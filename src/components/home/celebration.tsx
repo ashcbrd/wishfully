@@ -1,21 +1,10 @@
 "use client";
 import Image from "next/image";
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { scenes } from "./samples";
 import { Icon } from "../icons/icon";
 
-const motionQuery = "(prefers-reduced-motion: reduce)";
-function subscribeMotion(update: () => void) {
-  const query = matchMedia(motionQuery);
-  query.addEventListener("change", update);
-  return () => query.removeEventListener("change", update);
-}
+import { useReducedMotion } from "./motion";
 
 export function Celebration({
   active,
@@ -26,11 +15,7 @@ export function Celebration({
   onChange: (index: number) => void;
   suspended: boolean;
 }) {
-  const reduced = useSyncExternalStore(
-    subscribeMotion,
-    () => matchMedia(motionQuery).matches,
-    () => true,
-  );
+  const reduced = useReducedMotion();
   const [userPaused, setUserPaused] = useState<boolean | null>(null);
   const [phase, setPhase] = useState<"idle" | "leaving" | "arriving">("idle");
   const [visible, setVisible] = useState(true);
@@ -108,8 +93,8 @@ export function Celebration({
               width={1672}
               height={941}
               sizes="(max-width: 700px) 800px, 1680px"
-              loading="eager"
-              fetchPriority={index === 0 ? "high" : "low"}
+              loading="lazy"
+              fetchPriority="low"
               onLoad={() =>
                 setLoaded((previous) => new Set(previous).add(index))
               }

@@ -1,6 +1,6 @@
 :root {
-  --ink: #1d1d1f;
-  --muted: #626269;
+  --ink: #252126;
+  --muted: #69636a;
   --accent: #702d44;
   --surface: #f5f5f7;
   --line: #dddde1;
@@ -59,11 +59,11 @@ img {
 /* App-only foundations. The approved landing page has its own styles. */
 .app-shell {
   --line: #e7e4e5;
-  --surface: #f6f4f3;
+  --surface: #f8f6f7;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  background: #faf9f8;
+  background: #fff;
 }
 .app-shell .app-header,
 .app-shell .app-footer {
@@ -107,7 +107,7 @@ img {
 .app-shell nav a:hover,
 .app-shell nav a[aria-current="page"] {
   color: var(--accent);
-  background: #eee6e9;
+  background: #f9e0ea;
 }
 .app-shell > main {
   width: min(100% - 64px, 1160px);
@@ -120,7 +120,7 @@ img {
 }
 .app-shell h1 {
   font-size: clamp(34px, 4vw, 50px);
-  font-weight: 650;
+  font-weight: 450;
   letter-spacing: -1.8px;
   line-height: 1.1;
   margin: 0 0 18px;
@@ -129,7 +129,7 @@ img {
 }
 .app-shell h2 {
   font-size: 27px;
-  font-weight: 620;
+  font-weight: 500;
   letter-spacing: -0.8px;
   line-height: 1.2;
   margin: 36px 0 14px;
@@ -169,7 +169,7 @@ img {
   width: 48px;
   height: 48px;
   border-radius: 16px;
-  background: #eee4e8;
+  background: #f7d8e5;
   color: var(--accent);
   margin-bottom: 22px;
 }
@@ -286,9 +286,9 @@ img {
   justify-content: center;
   gap: 8px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   border: 1px solid var(--ink);
-  border-radius: 99px;
+  border-radius: 12px;
   background: var(--ink);
   color: white;
   padding: 13px 23px;
@@ -470,7 +470,7 @@ img {
 .app-shell .celebration-panel {
   min-width: 0;
   border-radius: 28px;
-  background: #f1ebed;
+  background: #f9e3ec;
   overflow: hidden;
   position: relative;
 }
@@ -485,7 +485,7 @@ img {
   line-height: 1.1;
   letter-spacing: -1.8px;
   margin: 0 0 20px;
-  font-weight: 620;
+  font-weight: 450;
 }
 .app-shell .celebration-copy .page-heading {
   margin: 0;
@@ -758,7 +758,7 @@ img {
   margin: 0;
 }
 .app-shell .empty-state {
-  background: #f1ebed;
+  background: #f9e3ec;
   text-align: center;
   padding: 64px 28px;
   border: 0;
@@ -783,7 +783,7 @@ img {
 }
 .app-shell .premium-pass {
   padding: 40px;
-  background: #f3edef;
+  background: #fbebf1;
 }
 .app-shell .premium-price {
   margin: 20px 0 8px;
@@ -1106,7 +1106,7 @@ img {
   display: grid;
   place-items: center;
   border-radius: 14px;
-  background: #f3edef;
+  background: #fbebf1;
   margin-bottom: 24px;
   color: #9c7584;
 }
@@ -1201,7 +1201,7 @@ img {
   }
   .app-shell .draft-guide {
     padding: 20px 24px;
-    background: #f1ebed;
+    background: #f9e3ec;
     border-radius: 18px;
   }
   .app-shell .draft-guide > p:has(svg) {

@@ -10,7 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Project delivery contract
 
-Read README.md and docs/IMPLEMENTATION_STATUS.md before editing. Follow the linked product specification and implementation plan. Do not represent this increment as release-ready. Use the approved white photographic Wishfully design and keep presentation separate from protected business rules. Preserve all planned Premium scope in documentation.
+Read README.md and docs/IMPLEMENTATION_STATUS.md before editing. Follow the linked product specification and implementation plan. Do not represent this increment as release-ready. Use the approved playful editorial Wishfully design with white space, burgundy/blush/yellow artwork and restrained motion on task screens and keep presentation separate from protected business rules. Preserve all planned Premium scope in documentation.
 
 Use strict TypeScript and server-side validation. Keep authorization in server/database boundaries. Never expose raw reservations, buyer identities, recovery emails, or management credentials to hosts. Never add a client-side-only permission check. Serialize quantity changes in PostgreSQL and verify duplicate/retry behavior.
 

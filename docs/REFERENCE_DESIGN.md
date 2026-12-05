@@ -1,0 +1,61 @@
+# Reference design implementation
+
+## Branch and scope
+
+Created `codex/celebration-reference` from the preserved `main` baseline (ef4c226). The checkout was not previously under Git. This is a local design implementation. It does not publish the app, activate providers, change database policy or remove any Free/Premium feature.
+
+The user's latest video direction supersedes the earlier photographic-hero direction. The four approved celebration photographs remain in the occasions section and onboarding. The new hero uses original sculptural stationery in Wishfully's burgundy, blush and butter-yellow palette.
+
+## Full video comparison
+
+Reviewed the complete 29.45-second, 1600 × 1200, 60fps desktop reference (`main.mp4`). Inspected the complete sequence plus denser frame sheets around transitions and full-size hero frames.
+
+| Reference timing | Observed design/motion                                                    | Wishfully implementation                                                                              |
+| ---------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 0–1s             | Spacious white hero, light oversized type, three overlapping tilted cards | Centered promise, paired real creation links, fixed navigation and yellow/pink/burgundy stack         |
+| 1–2.5s           | Headline exits upward as panels straighten and fill the viewport          | Native scroll drives sticky hero, copy fade/translation, card rotation, width and corner radius       |
+| 2–5.5s           | Full-bleed sculptural scene with independent floating objects             | Textured envelope, satin gift and dimensional heart with subtle independent drift and scroll rotation |
+| 5.5–6.5s         | Rounded white panel rises over artwork                                    | Rounded introduction section overlaps the end of the artwork stage                                    |
+| 6.5–11.5s        | Interactive product demonstrations and animated data                      | Wishlist sample and two-mode invitation sample; RSVP, budget filter and reversible gift reservations  |
+| 12–14.5s         | Very large editorial heading with embedded dimensional objects            | “Less guessing. More joy.” composition framed by original envelope/heart artwork                      |
+| 15–17s           | Three offset colour cards with staged entrances                           | Wishlist, invitation and sharing feature cards, staggered reveal, working calls to action             |
+| 17.5–18.5s       | Large text with inline dimensional details                                | Large celebration statement with a sculptural heart                                                   |
+| 19–22.5s         | Giant numeric rows, small image blocks and short explanations             | Factual 1 link, 0 guest sign-ups and 30 days; 30 counts up when revealed                              |
+| 23s              | Social-proof section                                                      | Four approved occasion photographs and interactive sample controls; no invented testimonials          |
+| 24–25.5s         | Minimal accordion FAQ                                                     | Native details/summary answers covering accounts, links, privacy, expiry and reservations             |
+| 26–27.5s         | Coloured closing CTA with large sculpture                                 | Blush closing panel with original stationery and real wishlist/invitation actions                     |
+| 28–29s           | Video edit loops to the hero                                              | Back-to-top navigation; no forced page loop                                                           |
+
+The video supplies the composition and motion language, not its branding or analytics claims. System Apple/Helvetica fonts meet the earlier font preference. No third-party icon library, motion library or WebGL runtime was added. The objects are transparent rendered assets animated with CSS, not live 3D meshes.
+
+## Engineering and accessibility
+
+Presentation remains in scoped CSS Modules and small React components. The native-scroll controller schedules at most one pending frame and cleans up listeners, observers and animation frames. Content remains visible without enhancement. Reduced-motion preferences remove the pinned transition, reveal effects, floating motion and automatic photographic transitions. A separate pause button controls continuous artwork motion. Hidden hero actions are removed from the focus path through visibility. Native dialog/FAQ semantics, focus restoration, Escape dismissal and existing server-side security boundaries remain intact.
+
+App pages share lighter typography, white surfaces, blush accents and matching action shapes. Existing invitation template IDs, local drafts, authentication, price/reservation rules, free wishlists and Premium entitlements are unchanged. No schema migration is needed.
+
+## Artwork provenance
+
+Generated three original transparent cutouts with the built-in image-generation tool in this session. Converted to WebP with Sharp at quality 88, preserving alpha. Combined delivered sources are about 520 KiB before responsive Next.js optimisation. Original PNGs remain in the image-generation output folder. No image-search assets or reference-brand assets were copied.
+
+### envelope.webp
+
+Use case: stylized-concept. Asset type: high-end website 3D object cutout, original Wishfully celebration stationery. Style: beautifully art-directed Cinema 4D / Octane studio render, sculptural yet realistic materials, finely textured paper, satin, subtle fine film grain. Warm cream, rich wine burgundy #702d44, blush pink #ed91b2, tiny butter yellow accents. Soft large area lights, convincing contact shading and depth, no floor or background, isolated with genuine transparent alpha. No text, no logos, no watermark, no people, no flat vector style, no cartoon outlines. Fill the square canvas with generous safe margins, a complete unclipped object, premium editorial design. Subject: a single oversized blush pink paper envelope, three-quarter front view, tilted slightly clockwise, with its triangular flap opened upward, a thick warm white blank invitation card emerging halfway from it. Deep burgundy lining just visible at the top. A small sculptural burgundy wax seal on the front embossed with a simple heart. Beautiful tactile paper folds, softly rounded corners. Card is entirely blank with no decoration. Envelope and card feel tangible, coherent geometry, crisp refined silhouette. No additional objects.
+
+### gift.webp
+
+Use case: stylized-concept. Asset type: high-end website 3D object cutout, original Wishfully celebration stationery. Style: beautifully art-directed Cinema 4D / Octane studio render, sculptural yet realistic materials, finely textured paper, satin, subtle fine film grain. Warm cream, rich wine burgundy #702d44, blush pink #ed91b2, tiny butter yellow accents. Soft large area lights, convincing contact shading and depth, no floor or background, isolated with genuine transparent alpha. No text, no logos, no watermark, no people, no flat vector style, no cartoon outlines. Fill the square canvas with generous safe margins, a complete unclipped object, premium editorial design. Subject: a single ivory square gift box viewed from above and three-quarter front view, gently tilted, tied with a luxurious sculptural deep burgundy satin ribbon and generous dimensional bow. One short ribbon tail curves outward elegantly; pale yellow lid edge. The lid sits slightly lifted above the box, just a small gap, bow attached to lid. All surfaces and ribbon loops physically coherent. Elegant joyful object with subtle textured paper, rich satin highlights, realistic folds. No additional objects.
+
+### heart.webp
+
+Use case: stylized-concept. Original Wishfully website art asset. A single dimensional sculptural heart-shaped loop, an open hollow heart with thick softly rounded bevels, like a beautiful solid pink ribbon bent into a heart. Three-quarter perspective, rotated slightly counterclockwise, front surface rich blush pink, side and underside deep burgundy, softly lit with a subtle warm buttery reflected highlight. High-end Octane/Cinema 4D editorial render, realistic tactile matte-satin material with extremely fine grain, polished studio area lighting, sharp refined silhouette. Full object centered and entirely unclipped, ample transparent margin. Genuine transparent alpha background. No backdrop, no floor, no shadows on a background, no text, no logo, no extra objects. Joyful, sculptural, sophisticated.
+
+## Verification
+
+Completed local checks: TypeScript, ESLint, import boundaries, Knip, zero duplicate-code findings at the repository threshold, 16 unit tests, three backup-integrity tests, production build, Prettier and redacted Gitleaks scan. The production HTTP suite passed host/guest export isolation, CSP/cache/referrer headers, QR/calendar, disabled checkout, maintenance/health and standalone wishlist isolation, expiry and photo cleanup.
+
+Chrome review covered the 1680px desktop viewport, 390px phone viewport and 320px narrow viewport. No document-width overflow was observed. Checked the expanding hero, staged reveals, complete feature-card layout, all four occasion selectors, next/pause controls, FAQ expansion, free-wishlist and invitation routes, invitation-only sample, combined sample, RSVP/undo, budget filtering, gift reservation/cancellation, keyboard focus and Escape dismissal. Fixed tilted-card/copy overlap, narrow navigation wrapping and placement of the artwork pause control below the fixed header. All images observed loaded without broken-image results.
+
+Reduced-motion and non-enhanced fallbacks were reviewed in source. Physical devices, OS-level reduced-motion emulation and screen-reader behavior were not tested in this increment. This is local design verification, not a claim of release approval or security certification. Existing external release gates remain in IMPLEMENTATION_STATUS.md.
+
+Screenshots: [desktop hero](design-proof/reference-hero-desktop.jpg), [expanded artwork](design-proof/reference-artwork-desktop.jpg), [feature cards](design-proof/reference-features-desktop.jpg), [mobile hero](design-proof/reference-hero-mobile.jpg), [free wishlist form](design-proof/reference-free-wishlist-desktop.jpg).
