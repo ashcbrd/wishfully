@@ -31,8 +31,15 @@ export function SampleDialog({
     setFeedback({ selection, message });
   }
   useEffect(() => {
-    if (selection) dialog.current?.showModal();
-    else dialog.current?.close();
+    const modal = dialog.current;
+    if (!modal) return;
+    if (selection && !modal.open) {
+      const top = window.scrollY;
+      const left = window.scrollX;
+      modal.showModal();
+      // Native dialog autofocus can scroll a transformed sticky hero behind the modal.
+      window.scrollTo({ top, left, behavior: "instant" });
+    } else if (!selection) modal.close();
   }, [selection]);
   const event = occasions[selection?.occasion ?? "birthday"];
   const standalone = selection?.view === "wishlist";

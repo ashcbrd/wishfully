@@ -4,8 +4,12 @@
   --accent: #702d44;
   --pink: #ed95b5;
   --yellow: #f8df74;
-  --progress: 0;
   --expand: 0;
+  --straighten: 0;
+  --copy-exit: 0;
+  --scene: 0;
+  --caption: 0;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
   color: var(--ink);
   background: white;
   font-family:
@@ -90,6 +94,22 @@
   justify-content: space-between;
   gap: 24px;
 }
+.root[data-in-artwork="true"] :global(.site-header) {
+  background: transparent;
+  backdrop-filter: none;
+}
+.root[data-in-artwork="true"] :global(.site-header .wordmark),
+.root[data-in-artwork="true"] :global(.header-actions > a:not(.button)) {
+  color: #fff8ef;
+}
+.root[data-in-artwork="true"] :global(.site-header .wordmark span) {
+  color: var(--pink);
+}
+.root[data-in-artwork="true"] :global(.header-actions .button) {
+  background: #fff8ef;
+  color: var(--accent);
+  border-color: #fff8ef;
+}
 .root :global(.wordmark) {
   font-size: 1.85rem;
   font-weight: 750;
@@ -162,24 +182,26 @@
 }
 .root :global(.hero-scroll) {
   position: relative;
-  height: 190svh;
-  min-height: 1300px;
+  height: 225svh;
+  min-height: 1500px;
 }
 .root :global(.hero-pin) {
+  --stack-start: 0px;
+  --stack-scale: 0.88;
   height: 100svh;
   min-height: 700px;
   position: sticky;
   top: 0;
 }
 .root :global(.hero-copy) {
-  position: absolute;
-  top: clamp(130px, 15svh, 180px);
-  left: 20px;
-  right: 20px;
+  position: relative;
+  padding-top: clamp(130px, 15svh, 180px);
+  width: calc(100% - 40px);
+  margin-inline: auto;
   text-align: center;
   z-index: 2;
-  transform: translateY(calc(var(--expand) * -170px));
-  opacity: calc(1 - var(--expand) * 2.4);
+  transform: translate3d(0, calc(var(--copy-exit) * -110px), 0);
+  opacity: calc(1 - var(--copy-exit));
   pointer-events: auto;
 }
 .root[data-copy-hidden="true"] :global(.hero-copy) {
@@ -213,11 +235,13 @@
   color: var(--muted);
 }
 .root :global(.card-stack) {
-  position: absolute;
-  top: calc(clamp(610px, 73svh, 700px) * (1 - var(--expand)));
-  left: 50%;
-  width: calc(87% + var(--expand) * 13%);
-  transform: translateX(-50%);
+  position: relative;
+  margin-top: 72px;
+  width: 100%;
+  transform: translate3d(0, calc(var(--stack-start) * -1 * var(--expand)), 0)
+    scale(calc(var(--stack-scale) + (1 - var(--stack-scale)) * var(--expand)));
+  transform-origin: 50% 0;
+  will-change: transform;
   height: calc(100svh + 60px);
   min-height: 720px;
 }
@@ -225,16 +249,18 @@
 .root :global(.art-panel) {
   position: absolute;
   inset: 0;
-  border-radius: calc(42px * (1 - var(--expand)));
+  border-radius: calc(38px * (1 - var(--expand)));
   transform-origin: 50% 0;
 }
 .root :global(.layer-yellow) {
   background: var(--yellow);
-  transform: rotate(calc((1 - var(--expand)) * -1deg)) translateY(-27px);
+  transform: rotate(calc((1 - var(--straighten)) * -1deg))
+    translateY(calc(-30px * (1 - var(--straighten))));
 }
 .root :global(.layer-pink) {
   background: var(--pink);
-  transform: rotate(calc((1 - var(--expand)) * -3deg)) translateY(-8px);
+  transform: rotate(calc((1 - var(--straighten)) * -3deg))
+    translateY(calc(-12px * (1 - var(--straighten))));
 }
 .root :global(.art-panel) {
   background: #702d44;
@@ -243,39 +269,45 @@
     #a04b65,
     transparent 62%
   );
-  transform: rotate(calc((1 - var(--expand)) * -5deg));
+  transform: rotate(calc((1 - var(--straighten)) * -5deg));
   overflow: hidden;
   isolation: isolate;
 }
 .root :global(.celebration-art) {
   position: absolute;
   inset: 0;
-  transform: translateY(calc(var(--progress) * -85px));
+  transform: translate3d(0, calc(var(--scene) * -60px), 0);
+  --art-play-state: paused;
   pointer-events: none;
 }
 .root :global(.art-object) {
   position: absolute;
-  filter: drop-shadow(0 22px 24px #31071735);
-  will-change: transform;
 }
 .root :global(.art-object img) {
   width: 100%;
   height: auto;
-  animation: drift 7s ease-in-out infinite alternate;
+  animation: drift 9s ease-in-out infinite alternate;
+  animation-play-state: var(--art-play-state);
 }
 .root :global(.art-envelope) {
   width: 49%;
   max-width: 720px;
   left: 32%;
   top: 60px;
-  transform: rotate(calc(-12deg + var(--progress) * 18deg));
+  transform: translate3d(
+      calc(var(--scene) * -28px),
+      calc(var(--scene) * 62px),
+      0
+    )
+    rotate(calc(-12deg + var(--scene) * 15deg));
   z-index: 2;
 }
 .root :global(.art-envelope img) {
   animation: none;
 }
 .root :global(.art-float) {
-  animation: drift 7s ease-in-out -2s infinite alternate;
+  animation: drift 10s ease-in-out -3s infinite alternate;
+  animation-play-state: var(--art-play-state);
 }
 .root :global(.envelope-note) {
   position: absolute;
@@ -299,14 +331,24 @@
   max-width: 490px;
   left: 2%;
   top: 100px;
-  transform: rotate(calc(13deg - var(--progress) * 15deg));
+  transform: translate3d(
+      calc(var(--scene) * 34px),
+      calc(var(--scene) * -65px),
+      0
+    )
+    rotate(calc(13deg - var(--scene) * 23deg));
 }
 .root :global(.art-heart) {
   width: 25%;
   max-width: 340px;
   right: -1%;
   top: 30px;
-  transform: rotate(calc(18deg + var(--progress) * -28deg));
+  transform: translate3d(
+      calc(var(--scene) * -40px),
+      calc(var(--scene) * -72px),
+      0
+    )
+    rotate(calc(18deg - var(--scene) * 30deg));
   z-index: 3;
 }
 .root :global(.art-heart img) {
@@ -317,13 +359,14 @@
   width: 110px;
   aspect-ratio: 1;
   border-radius: 50%;
-  left: 19%;
-  top: 65%;
+  left: 86%;
+  top: 47%;
   background: radial-gradient(circle at 30% 25%, #fff4c9, #e4be53 50%, #9b602a);
   box-shadow:
     inset -15px -15px 25px #93432633,
     12px 18px 30px #2c0e2920;
-  animation: drift 6s ease-in-out infinite alternate-reverse;
+  animation: drift 8s ease-in-out infinite alternate-reverse;
+  animation-play-state: var(--art-play-state);
 }
 .root :global(.orbit) {
   position: absolute;
@@ -387,7 +430,8 @@
   bottom: 12%;
   color: #fff8ef;
   z-index: 4;
-  opacity: var(--expand);
+  opacity: var(--caption);
+  transform: translate3d(0, calc(24px * (1 - var(--caption))), 0);
   visibility: hidden;
 }
 .root[data-in-artwork="true"] :global(.art-caption) {
@@ -403,7 +447,8 @@
   position: absolute;
   z-index: 4;
   right: 24px;
-  top: calc(24px + var(--expand) * 90px);
+  top: 24px;
+  transform: translate3d(0, calc(var(--expand) * 90px), 0);
   width: var(--control-height);
   height: var(--control-height);
   display: grid;
@@ -446,12 +491,12 @@
   color: var(--muted);
 }
 .root :global(.ways-section) {
-  padding-top: 108px;
-  padding-bottom: 80px;
+  width: 100%;
+  padding: 108px max(40px, calc((100% - 1240px) / 2)) 80px;
   position: relative;
   background: white;
   border-radius: 42px 42px 0 0;
-  margin-top: -42px;
+  margin-top: -64px;
   z-index: 3;
 }
 .root :global(.ways-grid) {
@@ -820,10 +865,17 @@
   opacity: 0;
   visibility: hidden;
   transform-origin: 50% 100%;
+  transform: translate3d(0, 12px, 0) scale(0.99);
+  transition:
+    opacity 620ms ease,
+    transform 900ms var(--motion-ease),
+    visibility 0s 620ms;
 }
 .root :global(.celebration-person.is-current) {
   opacity: 1;
   visibility: visible;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition-delay: 0s;
 }
 .root :global(.celebration-person img) {
   position: absolute;
@@ -836,12 +888,6 @@
 .root :global(.scene-wedding img),
 .root :global(.scene-home img) {
   width: 1350px;
-}
-.root :global(.phase-leaving) {
-  animation: people-leave 0.36s ease-in both;
-}
-.root :global(.phase-arriving) {
-  animation: people-enter 0.72s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 .root :global(.scene-controls) {
   position: absolute;
@@ -1054,10 +1100,10 @@
 }
 .root[data-motion-ready="true"] :global([data-reveal]) {
   opacity: 0;
-  translate: 0 32px;
+  translate: 0 42px;
   transition:
-    opacity 0.75s ease,
-    translate 0.75s cubic-bezier(0.18, 0.75, 0.25, 1);
+    opacity 700ms var(--motion-ease),
+    translate 900ms var(--motion-ease);
 }
 .root[data-motion-ready="true"] :global([data-reveal][data-visible="true"]) {
   opacity: 1;
@@ -1290,26 +1336,6 @@
     transform: translateY(0);
   }
 }
-@keyframes people-leave {
-  to {
-    opacity: 0;
-    filter: blur(6px);
-    transform: translateY(16px) scale(0.985);
-  }
-}
-@keyframes people-enter {
-  from {
-    opacity: 0;
-    filter: blur(8px);
-    transform: translateY(18px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    filter: blur(0);
-    transform: translateY(0) scale(1);
-  }
-}
-
 @media (max-width: 1000px) {
   .root :global(.site-header) {
     padding: 22px 28px;
@@ -1489,6 +1515,9 @@
     padding: 18px;
     gap: 10px;
   }
+  .root[data-in-artwork="true"] :global(.site-header) {
+    background: #702d44f5;
+  }
   .root :global(.wordmark) {
     font-size: 1.6rem;
   }
@@ -1506,16 +1535,16 @@
     width: calc(100% - 36px);
   }
   .root :global(.hero-scroll) {
-    height: 165svh;
-    min-height: 1120px;
+    height: 205svh;
+    min-height: 1340px;
   }
   .root :global(.hero-pin) {
+    --stack-scale: 0.9;
     min-height: 680px;
   }
   .root :global(.hero-copy) {
-    top: 122px;
-    left: 18px;
-    right: 18px;
+    padding-top: 122px;
+    width: calc(100% - 36px);
   }
   .root :global(.hero-copy .eyebrow) {
     font-size: 0.75rem;
@@ -1543,8 +1572,6 @@
     font-size: 0.75rem;
   }
   .root :global(.card-stack) {
-    width: calc(90% + var(--expand) * 10%);
-    top: calc(510px * (1 - var(--expand)));
     min-height: 680px;
   }
   .root :global(.art-envelope) {
@@ -1567,10 +1594,13 @@
   }
   .root :global(.art-ticket) {
     right: -2%;
-    bottom: 22%;
+    bottom: 30%;
     font-size: 0.75rem;
     padding: 10px;
     transform: rotate(-10deg);
+  }
+  .root :global(.spark-two) {
+    bottom: 32%;
   }
   .root :global(.art-orb) {
     width: 65px;
@@ -1589,9 +1619,10 @@
   }
   .root :global(.motion-control) {
     right: 14px;
-    top: calc(14px + var(--expand) * 90px);
+    top: 14px;
   }
   .root :global(.ways-section) {
+    padding-inline: 18px;
     padding-top: 70px;
     padding-bottom: 40px;
   }
@@ -1762,29 +1793,6 @@
   .root :global(.hero-copy h1) {
     font-size: 2rem;
   }
-  .root :global(.card-stack) {
-    top: calc(570px * (1 - var(--expand)));
-  }
-}
-.root[data-reduced="true"] :global(.hero-scroll) {
-  height: 1300px;
-  min-height: 0;
-}
-.root[data-reduced="true"] :global(.hero-pin) {
-  position: relative;
-  height: 100%;
-}
-.root[data-reduced="true"] :global(.card-stack) {
-  height: 600px;
-  min-height: 0;
-}
-.root[data-reduced="true"] :global(.art-caption) {
-  visibility: visible;
-  opacity: 1;
-}
-.root[data-reduced="true"] :global(.hero-copy) {
-  transform: none;
-  opacity: 1;
 }
 .root[data-reduced="true"] :global(*),
 .root[data-reduced="true"] :global(*::before),
@@ -1796,5 +1804,45 @@
   .root :global(*) {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Pause decorative loops outside the viewport, in background tabs and in dialogs. */
+.root :global(.celebration-art[data-art-visible="true"]) {
+  --art-play-state: running;
+}
+.root[data-document-hidden="true"] :global(.celebration-art),
+.root[data-paused="true"] :global(.celebration-art) {
+  --art-play-state: paused;
+}
+.root :global(.celebration-art[data-art-visible="true"] .art-object) {
+  will-change: transform;
+}
+.root[data-motion-ready="true"]
+  :global(.step[data-reveal]:not([data-visible="true"])) {
+  translate: 0 80px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .root :global(.hero-scroll) {
+    height: 1300px;
+    min-height: 0;
+  }
+  .root :global(.hero-pin) {
+    position: relative;
+    height: 100%;
+  }
+  .root :global(.card-stack) {
+    height: 600px;
+    min-height: 0;
+    transform: scale(var(--stack-scale));
+  }
+  .root :global(.art-caption) {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+  .root :global(.hero-copy) {
+    transform: none;
+    opacity: 1;
   }
 }

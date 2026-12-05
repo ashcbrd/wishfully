@@ -151,7 +151,7 @@ export function HomeHero() {
         </section>
 
         <section
-          className="ways-section section-wrap"
+          className="ways-section"
           id="how-it-works"
           aria-labelledby="ways-title"
         >

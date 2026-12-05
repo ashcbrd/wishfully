@@ -17,17 +17,15 @@ export function Celebration({
 }) {
   const reduced = useReducedMotion();
   const [userPaused, setUserPaused] = useState<boolean | null>(null);
-  const [phase, setPhase] = useState<"idle" | "leaving" | "arriving">("idle");
   const [visible, setVisible] = useState(true);
   const [loaded, setLoaded] = useState<Set<number>>(() => new Set());
   const [failed, setFailed] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
   const paused = userPaused ?? reduced;
   const next = useCallback(() => {
-    if (phase !== "idle" || loaded.size !== scenes.length || failed) return;
-    if (reduced) onChange((active + 1) % scenes.length);
-    else setPhase("leaving");
-  }, [active, failed, loaded.size, onChange, phase, reduced]);
+    if (loaded.size !== scenes.length || failed) return;
+    onChange((active + 1) % scenes.length);
+  }, [active, failed, loaded.size, onChange]);
   useEffect(() => {
     if (!stage.current) return;
     const observer = new IntersectionObserver(
@@ -46,7 +44,6 @@ export function Celebration({
         !suspended &&
         visible &&
         !document.hidden &&
-        phase === "idle" &&
         !failed &&
         loaded.size === scenes.length
       )
@@ -58,21 +55,7 @@ export function Celebration({
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", schedule);
     };
-  }, [failed, loaded.size, next, paused, phase, suspended, visible]);
-  // If a motion preference changes mid-transition, finish rather than leave a hidden layer.
-  useEffect(() => {
-    if (phase === "idle") return;
-    const timeout = setTimeout(
-      () => {
-        if (phase === "leaving") {
-          onChange((active + 1) % scenes.length);
-          setPhase("arriving");
-        } else setPhase("idle");
-      },
-      reduced ? 0 : phase === "leaving" ? 360 : 720,
-    );
-    return () => clearTimeout(timeout);
-  }, [active, onChange, phase, reduced]);
+  }, [failed, loaded.size, next, paused, suspended, visible]);
   return (
     <>
       <div
@@ -85,7 +68,7 @@ export function Celebration({
           <div
             key={scene.occasion}
             aria-hidden="true"
-            className={`celebration-person scene-${scene.occasion}${active === index ? ` is-current phase-${reduced ? "idle" : phase}` : ""}`}
+            className={`celebration-person scene-${scene.occasion}${active === index ? " is-current" : ""}`}
           >
             <Image
               src={`/hero/people-${scene.occasion}-natural-v2.png`}
@@ -116,7 +99,7 @@ export function Celebration({
         </button>
         <button
           type="button"
-          disabled={phase !== "idle" || loaded.size !== scenes.length || failed}
+          disabled={loaded.size !== scenes.length || failed}
           onClick={next}
           aria-label="Show next celebration"
         >
