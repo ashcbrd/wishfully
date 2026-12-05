@@ -5,7 +5,10 @@ import { Icon } from "../icons/icon";
 import { ProductPhoto } from "./product-photo";
 import { occasions, products, peso, type Occasion } from "./samples";
 
-type SampleView = { occasion: Occasion; wishlist: boolean };
+export type SampleView = {
+  occasion: Occasion;
+  view: "wishlist" | "invitation" | "invitation-wishlist";
+};
 export function SampleDialog({
   selection,
   onClose,
@@ -29,6 +32,7 @@ export function SampleDialog({
     else dialog.current?.close();
   }, [selection]);
   const event = occasions[selection?.occasion ?? "birthday"];
+  const standalone = selection?.view === "wishlist";
   return (
     <dialog
       ref={dialog}
@@ -56,77 +60,84 @@ export function SampleDialog({
       </button>
       {selection && (
         <div
-          className={`modal-inner${selection.wishlist ? "" : " invitation-only"}`}
+          className={`modal-inner${standalone ? " wishlist-only" : selection.view === "invitation" ? " invitation-only" : ""}`}
         >
-          <aside className="modal-invite">
-            <p className="eyebrow">YOU’RE INVITED</p>
-            <span className="large-monogram">{event.monogram}</span>
-            <h2 id="sample-heading">{event.title}</h2>
-            <p>{event.note}</p>
-            <p className="modal-date">
-              {event.date} · {event.location}
-            </p>
-            <div className="rsvp">
-              <span>Can you make it?</span>
-              <button
-                aria-pressed={attending.has(selection.occasion)}
-                onClick={() => {
-                  const occasion = selection.occasion;
-                  setAttending((previous) => {
-                    const next = new Set(previous);
-                    if (next.has(occasion)) next.delete(occasion);
-                    else next.add(occasion);
-                    return next;
-                  });
-                  announce(
-                    attending.has(occasion)
-                      ? "Your sample RSVP has been cleared."
-                      : "Your sample RSVP is set to attending.",
-                  );
-                }}
-              >
-                {attending.has(selection.occasion)
-                  ? "Attending · Undo"
-                  : "I’ll be there"}
-              </button>
-            </div>
-            {!selection.wishlist && (
-              <>
-                <p className="demo-note">
-                  Sample invitation only. Your RSVP resets when you reload.
-                </p>
-                <Link className="text-button" href="/new">
-                  Create an invitation
-                </Link>
-              </>
-            )}
-          </aside>
-          {selection.wishlist && (
+          {!standalone && (
+            <aside className="modal-invite">
+              <p className="eyebrow">SAMPLE INVITATION</p>
+              <span className="large-monogram">{event.monogram}</span>
+              <h2 id="sample-heading">{event.title}</h2>
+              <p>{event.note}</p>
+              <p className="modal-date">
+                {event.date} · {event.location}
+              </p>
+              <div className="rsvp">
+                <span>Can you make it?</span>
+                <button
+                  aria-pressed={attending.has(selection.occasion)}
+                  onClick={() => {
+                    const occasion = selection.occasion;
+                    setAttending((previous) => {
+                      const next = new Set(previous);
+                      if (next.has(occasion)) next.delete(occasion);
+                      else next.add(occasion);
+                      return next;
+                    });
+                    announce(
+                      attending.has(occasion)
+                        ? "Your sample RSVP has been cleared."
+                        : "Your sample RSVP is set to attending.",
+                    );
+                  }}
+                >
+                  {attending.has(selection.occasion)
+                    ? "Attending · Undo"
+                    : "I’ll be there"}
+                </button>
+              </div>
+              {selection.view === "invitation" && (
+                <>
+                  <p className="demo-note">
+                    Sample invitation only. Your RSVP resets when you reload.
+                  </p>
+                  <Link className="text-button" href="/new">
+                    Create an invitation
+                  </Link>
+                </>
+              )}
+            </aside>
+          )}
+          {selection.view !== "invitation" && (
             <section className="wishlist-content">
-              <p className="eyebrow">A FEW GIFT IDEAS</p>
-              <h2>
-                Something
-                <br />
-                they’ll love.
+              <p className="eyebrow">
+                {standalone ? "FREE WISHLIST SAMPLE" : "EVENT WISHLIST"}
+              </p>
+              <h2 id={standalone ? "sample-heading" : undefined}>
+                {standalone ? "Sofia’s birthday wishes" : "Choose a gift."}
               </h2>
               <p>
-                Being there is what matters most. If you’d like to bring a gift,
-                choose something from their wishlist.
+                {standalone
+                  ? "A few birthday gift ideas for anyone who asks. Thank you for thinking of me."
+                  : "If you’d like to bring a gift, reserve one to let other guests know you plan to buy it."}
               </p>
-              <label className="budget-label">
-                Gift budget
-                <select
-                  value={budget}
-                  onChange={(e) => setBudget(e.target.value)}
-                >
-                  <option value="all">All gifts</option>
-                  <option value="1000">Under ₱1,000</option>
-                </select>
-              </label>
+              {!standalone && (
+                <label className="budget-label">
+                  Gift budget
+                  <select
+                    value={budget}
+                    onChange={(e) => setBudget(e.target.value)}
+                  >
+                    <option value="all">All gifts</option>
+                    <option value="1000">Under ₱1,000</option>
+                  </select>
+                </label>
+              )}
               {event.gifts
                 .filter(
                   (id) =>
-                    budget === "all" || products[id].price < Number(budget),
+                    standalone ||
+                    budget === "all" ||
+                    products[id].price < Number(budget),
                 )
                 .map((id) => {
                   const key = `${selection.occasion}:${id}`;
@@ -138,40 +149,58 @@ export function SampleDialog({
                         <h3>{products[id].name}</h3>
                         <p>{peso(products[id].price)}</p>
                       </div>
-                      <button
-                        className="reserve"
-                        aria-pressed={claimed}
-                        aria-label={`${claimed ? "Cancel reservation for" : "Reserve"} ${products[id].name}`}
-                        onClick={() => {
-                          setReserved((previous) => {
-                            const next = new Set(previous);
-                            if (next.has(key)) next.delete(key);
-                            else next.add(key);
-                            return next;
-                          });
-                          announce(
-                            claimed
-                              ? "Reservation cancelled. The gift is available again."
-                              : "Sample gift reserved. Nothing has been purchased.",
-                          );
-                        }}
-                      >
-                        {claimed ? "Cancel" : "Reserve gift"}
-                      </button>
+                      {!standalone && (
+                        <button
+                          className="reserve"
+                          aria-pressed={claimed}
+                          aria-label={`${claimed ? "Cancel reservation for" : "Reserve"} ${products[id].name}`}
+                          onClick={() => {
+                            setReserved((previous) => {
+                              const next = new Set(previous);
+                              if (next.has(key)) next.delete(key);
+                              else next.add(key);
+                              return next;
+                            });
+                            announce(
+                              claimed
+                                ? "Reservation cancelled. The gift is available again."
+                                : "Sample gift reserved. Nothing has been purchased.",
+                            );
+                          }}
+                        >
+                          {claimed ? "Cancel" : "Reserve gift"}
+                        </button>
+                      )}
                     </article>
                   );
                 })}
-              <p className="privacy-note">
-                Guest names stay private in the host’s dashboard.
-              </p>
-              <p>
-                Reserving a gift does not purchase it. You can cancel your
-                reservation anytime.
-              </p>
-              <p className="demo-note">
-                Sample only. Reservations and RSVP responses reset when you
-                reload.
-              </p>
+              {standalone ? (
+                <>
+                  <p className="demo-note">
+                    Sample only. Add store links to your own gifts. Free
+                    wishlists have no reservations, so duplicate gifts are
+                    possible.
+                  </p>
+                  <Link className="text-button" href="/wishlists/new">
+                    Create a free wishlist
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <p className="privacy-note">
+                    The host’s dashboard does not show who reserved a gift.
+                  </p>
+                  <p>
+                    A reservation does not buy the gift. You still purchase it
+                    from the store and can cancel your reservation if plans
+                    change.
+                  </p>
+                  <p className="demo-note">
+                    Sample only. Reservations and RSVP responses reset when you
+                    reload.
+                  </p>
+                </>
+              )}
             </section>
           )}
         </div>

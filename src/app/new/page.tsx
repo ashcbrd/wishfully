@@ -5,13 +5,13 @@ export default function New() {
   return (
     <div className="invitation-create">
       <PageIntro
-        eyebrow="MAKE IT YOURS"
-        title="Your celebration starts here."
+        eyebrow="EVENT INVITATION"
+        title="Create your invitation."
         icon="envelope"
       >
         <p>
-          Add the details your guests need. Include a wishlist if you’d like to
-          share a few gift ideas.
+          Share your event details and let guests tell you if they’re coming.
+          You can add a wishlist with gift reservations too.
         </p>
       </PageIntro>
       <Draft />

@@ -1,6 +1,6 @@
 # Wishlist and invitation app
 
-A functional Philippines-focused web application, with the approved playful editorial homepage and a matching clean application interface. Hosts sign in; guests can RSVP and reserve gifts without accounts. Free and Premium application code is included. Paid checkout and affiliate monetization default to **off**. A separate free wishlist can now be created and shared without any account.
+A Philippines-focused web application for creating wishlists and sharing them by link or QR code, with event invitations and RSVP as an additional flow. Free standalone wishlists need no account and have no gift reservations. Event hosts sign in; their guests can RSVP and reserve gifts without accounts. The app uses the approved playful editorial design. Free and Premium application code is included. Paid checkout and affiliate monetization default to **off**.
 
 Read [implementation status](docs/IMPLEMENTATION_STATUS.md) and [verification evidence](docs/VERIFICATION.md). This is a local development delivery, not an approved public release. Real provider activation, deployment validation, physical-device testing and independent security review remain release gates.
 

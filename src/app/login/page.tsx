@@ -7,27 +7,35 @@ export default function Login() {
   return (
     <div className="onboarding-layout auth-layout">
       <CelebrationPanel>
-        <p className="eyebrow">FOR EVERY REASON TO CELEBRATE</p>
+        <p className="eyebrow">YOUR EVENTS, IN ONE PLACE</p>
         <h2>
-          Bring your people.
+          Send invitations.
           <br />
-          We’ll keep the details together.
+          Keep track of guest replies.
         </h2>
         <p>
-          Invitations, wishlists and all the little things that make it yours.
+          Save event details, manage RSVPs and add an optional wishlist. Your
+          guests can open their invitation without an account.
         </p>
       </CelebrationPanel>
       <div className="auth-page">
         <PageIntro
           eyebrow="WELCOME TO WISHFULLY"
-          title="A little closer to your big day."
+          title="Sign in to manage your events."
           icon="envelope"
         >
           <p>
-            Sign in to save and share your invitations. Your guests won’t need
-            an account.
+            Hosting an event? Sign in or create a free account to save and
+            publish your invitation.
           </p>
         </PageIntro>
+        <p className="subtle">
+          Just want to share gift ideas?{" "}
+          <Link href="/wishlists/new">
+            Create a free wishlist without an account
+          </Link>
+          .
+        </p>
         <Form action={login} label="Sign in">
           <label>
             Email

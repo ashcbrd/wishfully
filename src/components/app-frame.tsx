@@ -64,7 +64,7 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       <footer className="app-footer">
-        <p>For the joy of giving and getting together.</p>
+        <p>Wishlists and invitations, made easy to share.</p>
         <nav aria-label="Footer navigation">
           <Link href="/privacy">Privacy and retention</Link>
           <Link href="/recover">Recover a reservation</Link>

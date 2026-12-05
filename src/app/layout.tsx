@@ -3,9 +3,9 @@ import { AppFrame } from "@/components/app-frame";
 import "./style.css";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Wishfully | Invitations and wishlists",
+  title: "Wishfully | Share wishlists and event invitations",
   description:
-    "Invite everyone you love. Share your wishlist with the guests you choose, with no guest sign-up needed.",
+    "Create a free wishlist with gift ideas and store links. Share by link or QR code. For events, create invitations with RSVP and an optional wishlist.",
   robots: { index: false, follow: false },
 };
 export default function Layout({ children }: { children: React.ReactNode }) {

@@ -197,6 +197,8 @@
   font-size: 1.125rem;
   color: var(--muted);
   margin-top: 20px;
+  max-width: 650px;
+  margin-inline: auto;
 }
 .root :global(.hero-actions) {
   display: flex;
@@ -212,7 +214,7 @@
 }
 .root :global(.card-stack) {
   position: absolute;
-  top: calc(clamp(570px, 68svh, 660px) * (1 - var(--expand)));
+  top: calc(clamp(610px, 73svh, 700px) * (1 - var(--expand)));
   left: 50%;
   width: calc(87% + var(--expand) * 13%);
   transform: translateX(-50%);
@@ -1249,11 +1251,15 @@
 .root :global(.sample-feedback:not(:empty)) {
   padding-block: 16px;
 }
-.root :global(.modal-inner.invitation-only) {
+.root :global(.modal-inner.invitation-only),
+.root :global(.modal-inner.wishlist-only) {
   grid-template-columns: 1fr;
 }
 .root :global(.sample-dialog:has(.invitation-only)) {
   max-width: 480px;
+}
+.root :global(.sample-dialog:has(.wishlist-only)) {
+  max-width: 560px;
 }
 .root :global(.invitation-only .rsvp) {
   margin-top: 0;
@@ -1450,15 +1456,18 @@
     width: 1000px;
   }
   .root :global(.closing-panel) {
-    min-height: 700px;
+    min-height: 0;
   }
   .root :global(.closing-copy) {
     width: 100%;
     padding: 42px 32px;
   }
   .root :global(.compact-art) {
-    left: 20%;
-    top: 300px;
+    position: relative;
+    inset: auto;
+    width: 80%;
+    height: 360px;
+    margin-left: 20%;
   }
   .root :global(.site-footer) {
     grid-template-columns: 1fr;
@@ -1545,7 +1554,7 @@
   }
   .root :global(.card-stack) {
     width: calc(90% + var(--expand) * 10%);
-    top: calc(470px * (1 - var(--expand)));
+    top: calc(510px * (1 - var(--expand)));
     min-height: 680px;
   }
   .root :global(.art-envelope) {
@@ -1731,12 +1740,10 @@
   .root :global(.closing-copy) {
     padding: 36px 26px;
   }
-  .root :global(.closing-panel) {
-    min-height: 680px;
-  }
   .root :global(.compact-art) {
-    top: 380px;
-    left: 0;
+    width: 100%;
+    height: 300px;
+    margin-left: 0;
   }
   .root :global(.compact-art .art-envelope) {
     width: 74%;
@@ -1766,7 +1773,7 @@
     font-size: 2rem;
   }
   .root :global(.card-stack) {
-    top: calc(530px * (1 - var(--expand)));
+    top: calc(570px * (1 - var(--expand)));
   }
 }
 .root[data-reduced="true"] :global(.hero-scroll) {

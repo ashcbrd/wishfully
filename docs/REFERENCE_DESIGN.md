@@ -71,3 +71,13 @@ ChoiceTabs owns tab/tabpanel relationships, a single tab stop, arrow-key wrappin
 Verification for this refinement: type checking, lint, boundary/unused/duplicate checks, 16 unit tests, three backup checks and production build. Manual Chrome checks covered tab selection, arrow wrapping, Home/End, Tab-to-panel focus, selected-panel ARIA relationships, invitation-only versus combined sample content, Escape dismissal, matching app navigation, and desktop/390px/320px layouts. The 320px tab row measures 281px within 284px of available content width. No new dependencies, service/API changes or schema changes.
 
 Control refinement screenshots: [desktop selectors](design-proof/control-system-desktop.jpg), [320px occasion tabs](design-proof/control-system-mobile.jpg), [application navigation and icons](design-proof/control-system-app.jpg). Formatting and secret scan also passed; no browser console errors were observed in the final production preview.
+
+## Clear product copy
+
+The homepage leads with “The gifts you’d love. One wishlist to share.” Supporting copy explains adding gifts and store links, sharing by link or QR code, and creating event invitations with guest replies. Headings and actions name the actual task. Avoid vague feature descriptions and em dashes.
+
+Keep the two flows distinct. A free standalone wishlist needs no account and lets people browse gift ideas and store links. It does not reserve gifts, verify purchases or prevent duplicates. Event invitations require a host account and support RSVP, with an optional wishlist that supports guest reservations. An event with a wishlist provides both invitation-only and invitation-with-wishlist links. Guests do not sign in.
+
+The homepage now previews all three views accurately: standalone wishlist, invitation only, and invitation with wishlist. Standalone samples have no RSVP, reservation or budget-filter controls. Event samples retain their in-memory RSVP, budget filtering, reservation and cancellation interactions. Sample copy states that reservations are not purchases and explains the actual privacy limits. Page metadata, creation forms, sign-in and editor prompts follow the same vocabulary.
+
+Longer hero copy has additional space above the animated panels. The closing artwork follows the text in normal flow on phones and tablets, preventing longer copy from covering buttons. The approved artwork, icon family, colours and motion remain in use.

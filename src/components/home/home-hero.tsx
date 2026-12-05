@@ -1,44 +1,47 @@
 "use client";
 
-import { BrandSymbol } from "../icons/brand-symbol";
-
 import Link from "next/link";
 import Image from "next/image";
 import { useRef, useState } from "react";
+import { BrandSymbol } from "../icons/brand-symbol";
 import { Icon } from "../icons/icon";
 import { ChoiceTabs } from "../choice-tabs";
 import { Celebration } from "./celebration";
 import { CelebrationArt } from "./celebration-art";
 import { ProductPhoto } from "./product-photo";
-import { SampleDialog } from "./sample-dialog";
+import { SampleDialog, type SampleView } from "./sample-dialog";
 import { useLandingMotion, useReducedMotion } from "./motion";
-import { occasions, products, scenes, peso, type Occasion } from "./samples";
+import { occasions, products, scenes, peso } from "./samples";
 import styles from "./home.module.css";
 
 const questions = [
   [
-    "Do my guests need an account?",
-    "No. Guests can open your invitation, RSVP and choose a gift without signing up. Only hosts need an account to save and publish an event.",
+    "What’s the difference between a free wishlist and an event wishlist?",
+    "A free wishlist is a page of gift ideas and store links. You can create one without an account. It has no gift reservations. An event wishlist is part of an invitation. Guests can reserve a gift to let others know they plan to buy it.",
   ],
   [
-    "Can I make just a wishlist?",
-    "Yes. Create a free standalone wishlist without an account, then share its link or QR code. Guests can browse your gift ideas and store links. Standalone wishlists do not have reservation buttons, so duplicate gifts are possible.",
+    "Do I or my guests need an account?",
+    "You do not need an account to create a free wishlist. To save and publish an event, the host needs to sign in. Guests can view wishlists, reply to invitations and reserve gifts on event wishlists without an account.",
   ],
   [
-    "Who gets to see my gift ideas?",
-    "For an event, you get an invitation-only link and a separate invitation with your wishlist. Share each with the guests you choose. Anyone with a shared link can forward it, so share thoughtfully.",
+    "Can I send an invitation without a wishlist?",
+    "Yes. Create an invitation with just your event details and RSVP. If you add an event wishlist, you get two invitation links: one with the wishlist and one without. Send each version to the guests you choose.",
   ],
   [
-    "Will I know who picked a gift?",
-    "Gift reservation activity stays out of your host dashboard. Guests with the event wishlist can see which gifts are available, so a host opening that guest link can also see availability.",
+    "Who can see my wishlist?",
+    "Anyone with your shared wishlist link or QR code can open it and forward it. For an event, the invitation-only link does not include your gifts. Share the invitation with the wishlist only with the people you want to see it.",
   ],
   [
-    "How long does my page stay available?",
-    "Free invitations stay available for 30 days from their first publication. Standalone free wishlists last 30 days from creation. Editing does not restart either period.",
+    "Will I see who reserved a gift?",
+    "Your host dashboard does not show gift reservations or who made them. The guest wishlist shows which gifts are available, so you can still see availability if you open that shared link. Free wishlists do not track reservations.",
   ],
   [
-    "Does reserving a gift buy it?",
-    "No. A reservation lets other guests know a gift has been chosen. The guest still purchases it from the store. Wishfully does not collect payment for gifts.",
+    "How long will my page stay online?",
+    "Free wishlists stay online for 30 days from creation. Free event invitations stay online for 30 days from their first publication. Editing does not restart either period.",
+  ],
+  [
+    "Can people buy gifts on Wishfully?",
+    "No. Store links take people to the retailer to buy a gift. Reserving a gift on an event wishlist only tells other guests that someone plans to buy it. A reservation is not a purchase or proof of purchase.",
   ],
 ] as const;
 
@@ -50,14 +53,12 @@ export function HomeHero() {
   const [active, setActive] = useState(0);
   const [celebrationFocused, setCelebrationFocused] = useState(false);
   const [withWishlist, setWithWishlist] = useState(true);
-  const [sample, setSample] = useState<{
-    occasion: Occasion;
-    wishlist: boolean;
-  } | null>(null);
+  const [sample, setSample] = useState<SampleView | null>(null);
   useLandingMotion(root, stage, reduced);
   const scene = scenes[active];
   const event = occasions.birthday;
-  const explore = () => setSample({ occasion: "birthday", wishlist: true });
+  const explore = () =>
+    setSample({ occasion: "birthday", view: "invitation-wishlist" });
   return (
     <div
       ref={root}
@@ -75,12 +76,12 @@ export function HomeHero() {
         <nav className="center-nav" aria-label="Main navigation">
           <a href="#how-it-works">How it works</a>
           <a href="#occasions">Occasions</a>
-          <a href="#questions">Good to know</a>
+          <a href="#questions">FAQs</a>
         </nav>
         <div className="header-actions">
           <Link href="/login">Sign in</Link>
           <Link className="button small" href="/wishlists/new">
-            Make a wishlist
+            Create a wishlist
           </Link>
         </div>
       </header>
@@ -92,14 +93,14 @@ export function HomeHero() {
         >
           <div className="hero-pin">
             <div className="hero-copy">
-              <p className="eyebrow">A LITTLE WISH. A LOVELY SURPRISE.</p>
+              <p className="eyebrow">WISHLISTS AND EVENT INVITATIONS</p>
               <h1 id="hero-title">
-                <span>The gifts you want.</span>
-                <span>The people you love.</span>
+                <span>The gifts you’d love.</span>
+                <span>One wishlist to share.</span>
               </h1>
               <p className="hero-description">
-                Thoughtful wishlists. Beautiful invitations. All your people,
-                together.
+                Add gift ideas and store links. Share by link or QR code. For
+                events, create invitations and see who’s coming.
               </p>
               <div className="hero-actions">
                 <Link className="button accent" href="/wishlists/new">
@@ -110,7 +111,7 @@ export function HomeHero() {
                 </Link>
               </div>
               <p className="guest-note">
-                Free to start. Easy to share. No guest sign-up.
+                No account needed for a wishlist. Sign in to publish an event.
               </p>
             </div>
             <div className="card-stack">
@@ -120,12 +121,12 @@ export function HomeHero() {
                 <CelebrationArt />
                 <div className="art-caption">
                   <p>
-                    A little more
+                    See what your
                     <br />
-                    thoughtful.
+                    guests will see.
                   </p>
                   <button className="button light" onClick={explore}>
-                    Explore a sample
+                    Preview an invitation
                   </button>
                 </div>
                 <button
@@ -142,7 +143,7 @@ export function HomeHero() {
                   <Icon name={paused || reduced ? "play" : "pause"} />
                 </button>
                 <span className="art-panel-label">
-                  MADE FOR THE JOY OF GIVING
+                  INVITATIONS, GIFT IDEAS AND GUEST REPLIES
                 </span>
               </div>
             </div>
@@ -155,21 +156,22 @@ export function HomeHero() {
           aria-labelledby="ways-title"
         >
           <div className="section-heading" data-reveal>
-            <p className="eyebrow">YOUR CELEBRATION. YOUR WAY.</p>
+            <p className="eyebrow">TWO WAYS TO USE WISHFULLY</p>
             <h2 id="ways-title">
-              Good gifts.
+              A wishlist on its own.
               <br />
-              Great company.
+              Or with an invitation.
             </h2>
             <p>
-              Start with a few wishes. Bring the celebration along if you like.
+              Share gift ideas with family and friends, or create an event with
+              invitations, guest replies and an optional wishlist.
             </p>
           </div>
           <div className="ways-grid">
             <article className="wishlist-demo" data-reveal>
               <div className="demo-heading">
                 <Icon name="gift" />
-                <span>Your wishlist, in one place.</span>
+                <span>Free wishlist</span>
                 <span className="sample-tag">Sample</span>
               </div>
               <div className="wishlist-demo-body">
@@ -184,8 +186,10 @@ export function HomeHero() {
                   {(["headphones", "cup"] as const).map((id) => (
                     <button
                       key={id}
-                      onClick={explore}
-                      aria-label={`Explore sample gift: ${products[id].name}`}
+                      onClick={() =>
+                        setSample({ occasion: "birthday", view: "wishlist" })
+                      }
+                      aria-label={`Preview free wishlist with ${products[id].name}`}
                     >
                       <ProductPhoto product={id} />
                       <span>{products[id].name}</span>
@@ -195,21 +199,21 @@ export function HomeHero() {
                 </div>
                 <div className="share-strip">
                   <Icon name="link" />
-                  <span>One link. So many thoughtful possibilities.</span>
+                  <span>Share by link or QR code.</span>
                 </div>
               </div>
               <div className="demo-footer">
                 <p>
-                  Gift ideas, photos and store links. Share your free wishlist
-                  without an account.
+                  Add gifts, prices, photos and store links. Anyone with your
+                  link can browse. No account or gift reservations.
                 </p>
-                <Link href="/wishlists/new">Make your own wishlist</Link>
+                <Link href="/wishlists/new">Create a free wishlist</Link>
               </div>
             </article>
             <article className="invitation-demo" data-reveal>
               <div className="demo-heading">
                 <Icon name="envelope" />
-                <span>An invitation that feels like you.</span>
+                <span>Event invitation</span>
               </div>
               <ChoiceTabs
                 label="Sample invitation type"
@@ -233,26 +237,29 @@ export function HomeHero() {
                   </p>
                   <span className="invite-detail">
                     {withWishlist
-                      ? "A few wishes, just for you."
-                      : "Your company is the best gift."}
+                      ? "Event details, RSVP and gift ideas."
+                      : "Event details and RSVP. No wishlist."}
                   </span>
                   <button
                     className="button small"
                     onClick={() =>
                       setSample({
                         occasion: "birthday",
-                        wishlist: withWishlist,
+                        view: withWishlist
+                          ? "invitation-wishlist"
+                          : "invitation",
                       })
                     }
                   >
-                    Open sample invitation
+                    Preview this invitation
                   </button>
                 </div>
               </ChoiceTabs>
               <div className="demo-footer">
                 <p>
-                  Share the celebration with everyone. Include your wishlist for
-                  the guests you choose.
+                  Send event details and collect RSVPs. Add a wishlist for
+                  guests to reserve gifts, or send an invitation without one.
+                  The host signs in. Guests do not.
                 </p>
                 <Link href="/new">Create an invitation</Link>
               </div>
@@ -273,9 +280,9 @@ export function HomeHero() {
               height={140}
             />
             <h2 id="joy-title">
-              Less guessing.
+              Gift ideas, details
               <br />
-              <span>More joy.</span>
+              <span>and a link to share.</span>
             </h2>
             <Image
               className="joy-heart"
@@ -287,15 +294,15 @@ export function HomeHero() {
           </div>
           <div className="steps">
             <article className="step step-yellow" data-reveal>
-              <p className="eyebrow">MAKE IT PERSONAL</p>
+              <p className="eyebrow">YOUR GIFT IDEAS</p>
               <h3>
-                A few things
+                Add the gifts
                 <br />
-                you’d really love.
+                you’d love.
               </h3>
               <p>
-                Add gift ideas with prices, photos and the exact colours or
-                sizes you have in mind.
+                Save gift names, prices, photos and store links. Include the
+                size or colour so people know what to look for.
               </p>
               <div className="step-art">
                 <Image
@@ -305,17 +312,18 @@ export function HomeHero() {
                   height={260}
                 />
               </div>
-              <Link href="/wishlists/new">Start your wishlist</Link>
+              <Link href="/wishlists/new">Create a free wishlist</Link>
             </article>
             <article className="step step-pink" data-reveal>
-              <p className="eyebrow">BRING PEOPLE TOGETHER</p>
+              <p className="eyebrow">PLANNING AN EVENT?</p>
               <h3>
-                A little invite.
-                <br />A big occasion.
+                Invite guests.
+                <br />
+                See who’s coming.
               </h3>
               <p>
-                A birthday, a wedding, a new beginning. Give your guests the
-                details and an easy RSVP.
+                Share the date, location and dress code. Guests can tell you if
+                they’re coming without creating an account.
               </p>
               <div className="step-art">
                 <Image
@@ -325,24 +333,30 @@ export function HomeHero() {
                   height={260}
                 />
               </div>
-              <Link href="/new">Make an invitation</Link>
+              <Link href="/new">Create an invitation</Link>
             </article>
             <article className="step step-wine" data-reveal>
-              <p className="eyebrow">SHARE THE JOY</p>
+              <p className="eyebrow">READY TO SHARE</p>
               <h3>
-                Send a link.
+                Share a link.
                 <br />
-                Make someone’s day.
+                Or a QR code.
               </h3>
               <p>
-                Drop your wishlist link into a message or put its QR code on
-                your invitation or Story.
+                Send your wishlist link in a message. Put its QR code on an
+                invitation, Facebook Story or Instagram Story.
               </p>
               <div className="step-art link-art" aria-hidden="true">
                 <BrandSymbol name="link" size={160} />
-                <span>Made to be shared.</span>
+                <span>One link to your gift ideas.</span>
               </div>
-              <button onClick={explore}>See how it feels</button>
+              <button
+                onClick={() =>
+                  setSample({ occasion: "birthday", view: "wishlist" })
+                }
+              >
+                Preview a free wishlist
+              </button>
             </article>
           </div>
         </section>
@@ -352,9 +366,9 @@ export function HomeHero() {
           aria-label="Simple by design"
         >
           <p className="big-statement" data-reveal>
-            Less organising.
+            Help them choose
             <br />
-            More{" "}
+            something{" "}
             <span className="inline-heart">
               <Image
                 src="/celebration/heart.webp"
@@ -363,23 +377,21 @@ export function HomeHero() {
                 height={80}
               />
             </span>{" "}
-            looking forward
-            <br />
-            to being together.
+            you’ll love.
           </p>
           <div className="fact" data-reveal>
             <div className="fact-art pink">
               <BrandSymbol name="link" size={112} />
             </div>
             <p className="fact-number">
-              <span className="fact-sticker">ALL TOGETHER</span>1
+              <span className="fact-sticker">YOUR WISHLIST</span>1
               <span> link</span>
             </p>
             <div>
-              <h3>Your wishes, easy to share.</h3>
+              <h3>All your gift ideas in one place.</h3>
               <p>
-                One public page with all your gift ideas. Send the link or
-                download its QR code.
+                Share one wishlist link instead of sending separate photos and
+                product links. You can download a QR code too.
               </p>
             </div>
           </div>
@@ -388,14 +400,14 @@ export function HomeHero() {
               <BrandSymbol name="envelope" size={112} />
             </div>
             <p className="fact-number">
-              <span className="fact-sticker pink-sticker">COME AS YOU ARE</span>
-              0<span> sign-ups</span>
+              <span className="fact-sticker pink-sticker">FOR GUESTS</span>0
+              <span> sign-ups</span>
             </p>
             <div>
-              <h3>A warm welcome for guests.</h3>
+              <h3>Guests do not need an account.</h3>
               <p>
-                No account needed to browse, RSVP or reserve a gift on an event
-                wishlist.
+                Friends and family can open your link without signing in. Event
+                guests can also RSVP and reserve gifts.
               </p>
             </div>
           </div>
@@ -404,17 +416,17 @@ export function HomeHero() {
               <BrandSymbol name="calendar" size={112} />
             </div>
             <p className="fact-number" aria-label="30 days">
-              <span className="fact-sticker">FREE HOSTING</span>
+              <span className="fact-sticker">FREE PAGES</span>
               <span aria-hidden="true" data-count="30">
                 30
               </span>
               <span aria-hidden="true"> days</span>
             </p>
             <div>
-              <h3>Room for your next occasion.</h3>
+              <h3>Your free page stays online for 30 days.</h3>
               <p>
-                From first publication for invitations. From creation for
-                standalone wishlists.
+                The countdown starts when you create a free wishlist or first
+                publish an event invitation.
               </p>
             </div>
           </div>
@@ -431,11 +443,11 @@ export function HomeHero() {
           aria-labelledby="occasion-title"
         >
           <div className="section-heading" data-reveal>
-            <p className="eyebrow">BIG DAYS. LITTLE MILESTONES.</p>
+            <p className="eyebrow">GIFT IDEAS FOR EVERY OCCASION</p>
             <h2 id="occasion-title">
-              For every reason
+              Birthdays, weddings
               <br />
-              to get together.
+              and more.
             </h2>
           </div>
           <ChoiceTabs
@@ -456,14 +468,17 @@ export function HomeHero() {
               <button
                 className="photo-caption"
                 onClick={() =>
-                  setSample({ occasion: scene.occasion, wishlist: true })
+                  setSample({
+                    occasion: scene.occasion,
+                    view: "invitation-wishlist",
+                  })
                 }
               >
                 <ProductPhoto product={scene.gift} />
                 <span>
                   <small>{scene.heading}</small>
                   <strong>{products[scene.gift].name}</strong>
-                  <span>Explore this sample</span>
+                  <span>Preview invitation and wishlist</span>
                 </span>
               </button>
             </div>
@@ -472,7 +487,7 @@ export function HomeHero() {
             Birthdays, weddings, christenings and new beginnings.{" "}
             <button
               onClick={() =>
-                setSample({ occasion: "christening", wishlist: false })
+                setSample({ occasion: "christening", view: "invitation" })
               }
             >
               View a christening invitation
@@ -487,7 +502,7 @@ export function HomeHero() {
         >
           <div className="section-heading" data-reveal>
             <p className="eyebrow">A FEW THINGS TO KNOW</p>
-            <h2 id="faq-title">Glad you asked.</h2>
+            <h2 id="faq-title">Your questions, answered.</h2>
           </div>
           <div className="faq-list">
             {questions.map(([question, answer]) => (
@@ -507,18 +522,18 @@ export function HomeHero() {
         >
           <div className="closing-panel">
             <div className="closing-copy" data-reveal>
-              <p className="eyebrow">FOR THE JOY OF GIVING</p>
+              <p className="eyebrow">FREE. NO ACCOUNT NEEDED.</p>
               <h2 id="closing-title">
-                Make a little
+                Create your
                 <br />
-                room for joy.
+                wishlist.
               </h2>
-              <p>Your next celebration starts with a wish.</p>
+              <p>Add gift ideas, then share your link.</p>
               <Link className="button" href="/wishlists/new">
                 Create a free wishlist
               </Link>
               <Link className="closing-invite" href="/new">
-                Or start an invitation
+                Or create an invitation
               </Link>
             </div>
             <CelebrationArt compact />
@@ -529,7 +544,7 @@ export function HomeHero() {
         <Link className="wordmark" href="/">
           wishfully<span>.</span>
         </Link>
-        <p>For the joy of giving and getting together.</p>
+        <p>Wishlists and invitations, made easy to share.</p>
         <nav aria-label="Footer navigation">
           <Link href="/privacy">Privacy</Link>
           <Link href="/reservations">My reservations</Link>

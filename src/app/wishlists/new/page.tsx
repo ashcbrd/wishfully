@@ -16,15 +16,15 @@ export default async function NewFreeWishlist() {
     <div className="onboarding-layout free-wishlist-create">
       <CelebrationPanel>
         <div className="page-heading">
-          <p className="eyebrow">A LITTLE WISH. A LOVELY SURPRISE.</p>
+          <p className="eyebrow">FREE WISHLIST. NO ACCOUNT NEEDED.</p>
           <h1>
-            Your wishlist.
+            Share the gifts
             <br />
-            Ready to share.
+            you’d love.
           </h1>
           <p>
-            A few thoughtful gift ideas, all in one place. Make yours for
-            Christmas, a birthday, or just because.
+            Add gift ideas and store links, then share your wishlist by link or
+            QR code. For Christmas, birthdays or any occasion.
           </p>
           <div className="wishlist-benefits">
             <span>
@@ -44,8 +44,8 @@ export default async function NewFreeWishlist() {
           <span className="page-symbol">
             <BrandSymbol name="gift" />
           </span>
-          <h2>Let’s make your wishlist.</h2>
-          <p>Start with a name. The gift ideas come next.</p>
+          <h2>Name your wishlist.</h2>
+          <p>After this, you’ll add gifts and get your sharing link.</p>
         </div>
         {saved && (
           <p className="notice">
@@ -66,9 +66,9 @@ export default async function NewFreeWishlist() {
         >
           <WishlistDetailsFields />
           <p className="subtle">
-            Next, add up to 30 gifts with photos, prices and store links. Your
-            page stays available for 30 days from creation. Guests can browse
-            gift ideas, with no reservations or purchase tracking.
+            Add up to 30 gifts. Your wishlist stays online for 30 days from
+            creation. People can browse and open store links, but cannot reserve
+            gifts. Duplicate gifts are possible.
           </p>
         </Form>
         <p className="subtle">
@@ -76,9 +76,9 @@ export default async function NewFreeWishlist() {
           name or nickname and avoid addresses or other private details.
         </p>
         <p>
-          Planning a celebration too?{" "}
+          Need invitations and guest replies?{" "}
           <Link href="/new">
-            Create an invitation with RSVP and optional gift reservations
+            Create an event invitation with an optional wishlist
           </Link>
           .
         </p>

@@ -54,7 +54,7 @@ export default async function EditFreeWishlist({
           {wishlist.items.length === 0 && (
             <div className="empty-collection">
               <BrandSymbol name="gift" />
-              <h3>A little wish starts here.</h3>
+              <h3>Add your first gift idea.</h3>
               <p>
                 Add your first gift below. Your public page will update when you
                 save.
@@ -169,7 +169,7 @@ export default async function EditFreeWishlist({
         <aside className="editor-rail">
           <section className="wishlist-sharing" id="wishlist-sharing">
             <div>
-              <h2>Made to be shared.</h2>
+              <h2>Share your wishlist.</h2>
               <p>
                 Use this public link or QR code in a Story, message or
                 invitation.

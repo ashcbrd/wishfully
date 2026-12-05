@@ -16,7 +16,7 @@ export function WishlistDetailsFields({
         />
       </label>
       <label>
-        A little message (optional)
+        Message for people viewing your wishlist (optional)
         <textarea
           name="message"
           maxLength={1000}

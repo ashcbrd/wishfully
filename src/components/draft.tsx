@@ -126,7 +126,7 @@ export function Draft() {
           <input type="hidden" name="draft_key" />
           <EventFields />
           <fieldset className="form-section">
-            <legend>Make it feel like you</legend>
+            <legend>Invitation design</legend>
             <div className="field-grid">
               <label>
                 Template
@@ -256,19 +256,19 @@ export function Draft() {
             </div>
           )}
           <div className="draft-guide">
-            <h3>One event. Two ways to share.</h3>
+            <h3>Choose which invitation to send.</h3>
             <p>
               <Icon name="envelope" />
               <span>
-                <strong>Invitation only</strong>All the details and an easy
-                RSVP.
+                <strong>Invitation only</strong>Event details and RSVP, without
+                gift ideas.
               </span>
             </p>
             <p>
               <Icon name="gift" />
               <span>
-                <strong>Invitation + wishlist</strong>A few gift ideas for the
-                guests you choose.
+                <strong>Invitation + wishlist</strong>Event details, RSVP and
+                gifts guests can reserve. Available when you add a wishlist.
               </span>
             </p>
             <p className="subtle">
@@ -278,7 +278,8 @@ export function Draft() {
               in a new tab when you’re ready to save. Your draft will stay here.
             </p>
             <p className="subtle">
-              Your guests won’t need an account. Gift choices stay a surprise.
+              Your guests do not need an account. Your dashboard does not show
+              who reserved a gift.
             </p>
           </div>
         </div>
