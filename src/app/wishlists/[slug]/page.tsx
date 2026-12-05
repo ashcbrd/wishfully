@@ -1,4 +1,4 @@
-import { Icon } from "@/components/icons/icon";
+import { BrandSymbol } from "@/components/icons/brand-symbol";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { readFreeWishlist, wishlistDate } from "@/server/free-wishlists";
@@ -23,7 +23,7 @@ export default async function FreeWishlist({ params }: Props) {
     <div className="free-wishlist-public">
       <div className="free-wishlist-heading">
         <span className="public-wishlist-symbol">
-          <Icon name="gift" />
+          <BrandSymbol name="gift" />
         </span>
         <p className="eyebrow">A FEW THINGS I’D LOVE</p>
         <h1>{wishlist.title}</h1>
@@ -56,7 +56,7 @@ export default async function FreeWishlist({ params }: Props) {
                 />
               ) : (
                 <div className="gift-photo-placeholder" aria-hidden="true">
-                  <Icon name="gift" />
+                  <BrandSymbol name="gift" size={96} />
                 </div>
               )}
               <h2>{item.name}</h2>

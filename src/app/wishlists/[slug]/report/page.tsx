@@ -16,7 +16,7 @@ export default async function ReportWishlist({
       <PageIntro
         eyebrow="HELP KEEP WISHFULLY KIND"
         title="Report this wishlist"
-        icon="shield"
+        icon="seal"
       />
       <p>Let us know about harmful content, impersonation or unsafe links.</p>
       <Form action={reportFreeWishlist.bind(null, slug)} label="Submit report">

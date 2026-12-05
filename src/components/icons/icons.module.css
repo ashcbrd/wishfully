@@ -1,0 +1,23 @@
+.glyph {
+  --icon-paper: #fff9ee;
+  --icon-pink: #ed95b5;
+  --icon-yellow: #f8df74;
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.symbol {
+  display: inline-block;
+  flex-shrink: 0;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+@media (forced-colors: active) {
+  .glyph {
+    --icon-paper: Canvas;
+    --icon-pink: GrayText;
+    --icon-yellow: Canvas;
+  }
+}

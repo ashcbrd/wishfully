@@ -5,7 +5,7 @@ export default function Privacy() {
       <PageIntro
         eyebrow="YOUR INFORMATION"
         title="Privacy and retention"
-        icon="shield"
+        icon="seal"
       />
       <p>
         This is a development build. Before public launch, the operator must

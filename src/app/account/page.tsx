@@ -21,7 +21,7 @@ export default async function Account() {
       <PageIntro
         eyebrow="YOUR SPACE"
         title="A home for your celebrations."
-        icon="shield"
+        icon="seal"
       >
         <p>Sign in to manage your account, privacy and security.</p>
         <Link className="button-link" href="/login">
@@ -47,11 +47,7 @@ export default async function Account() {
     ]);
   return (
     <>
-      <PageIntro
-        eyebrow="YOUR ACCOUNT"
-        title="Account and privacy"
-        icon="shield"
-      >
+      <PageIntro eyebrow="YOUR ACCOUNT" title="Account and privacy" icon="seal">
         <p>{user.email}</p>
       </PageIntro>
       <section>

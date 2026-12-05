@@ -694,10 +694,9 @@
   align-content: center;
   gap: 14px;
 }
-.root :global(.link-art svg) {
-  width: 105px;
-  height: 105px;
-  transform: rotate(-15deg);
+.root :global(.link-art img) {
+  width: 160px;
+  height: 160px;
 }
 .root :global(.link-art span) {
   padding: 8px 12px;
@@ -744,9 +743,9 @@
   display: grid;
   place-items: center;
 }
-.root :global(.fact-art svg) {
-  width: 64px;
-  height: 64px;
+.root :global(.fact-art img) {
+  width: 112px;
+  height: 112px;
 }
 .root :global(.pink) {
   background: var(--pink);
@@ -1421,9 +1420,9 @@
     height: 100px;
     grid-row: 1 / 3;
   }
-  .root :global(.fact-art svg) {
-    width: 50px;
-    height: 50px;
+  .root :global(.fact-art img) {
+    width: 80px;
+    height: 80px;
   }
   .root :global(.fact > div:last-child) {
     grid-column: 2;
@@ -1681,9 +1680,9 @@
     border-radius: 14px;
     grid-row: 1;
   }
-  .root :global(.fact-art svg) {
-    width: 36px;
-    height: 36px;
+  .root :global(.fact-art img) {
+    width: 56px;
+    height: 56px;
   }
   .root :global(.fact-number) {
     font-size: 3.8rem;

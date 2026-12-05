@@ -8,7 +8,7 @@
   --control-height: 44px;
   --control-line: #ded8dc;
   --control-hover: #f5f2f3;
-  --control-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2369636a' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --control-chevron: url("/icons/chevron.svg");
   font-family:
     -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   font-synthesis: none;
@@ -174,12 +174,8 @@ img {
 .app-shell .public-wishlist-symbol {
   display: inline-grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--control-line);
-  border-radius: var(--control-radius);
-  background: white;
-  color: var(--ink);
+  width: 48px;
+  height: 48px;
   margin-bottom: 22px;
 }
 .app-shell section,
@@ -601,10 +597,9 @@ img {
   transform: rotate(1.5deg);
   margin: 24px 8px 36px;
 }
-.app-shell .invitation-specimen > svg {
-  color: var(--accent);
-  width: 36px;
-  height: 36px;
+.app-shell .invitation-specimen > img {
+  width: 64px;
+  height: 64px;
   margin-bottom: 24px;
 }
 .app-shell .invitation-specimen h2 {
@@ -1016,11 +1011,8 @@ img {
   text-align: center;
   padding: 40px 24px;
 }
-.app-shell .empty-collection > svg {
-  width: 40px;
-  height: 40px;
+.app-shell .empty-collection > img {
   margin-bottom: 20px;
-  color: var(--accent);
 }
 .app-shell .empty-collection p {
   font-size: 14px;
@@ -1039,7 +1031,7 @@ img {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.app-shell .free-gift-summary img,
+.app-shell .free-gift-summary > img,
 .app-shell .gift-mini-placeholder {
   object-fit: contain;
   width: 96px;
@@ -1075,14 +1067,13 @@ img {
   font-size: clamp(36px, 5vw, 60px);
 }
 .app-shell .public-wishlist-symbol {
-  width: 56px;
-  height: 56px;
-  border-radius: var(--control-radius);
+  width: 64px;
+  height: 64px;
   margin-bottom: 28px;
 }
-.app-shell .public-wishlist-symbol svg {
-  width: 28px;
-  height: 28px;
+.app-shell .public-wishlist-symbol img {
+  width: 64px;
+  height: 64px;
 }
 .app-shell .wishlist-message {
   font-size: 19px;
@@ -1116,10 +1107,6 @@ img {
   background: #fbebf1;
   margin-bottom: 24px;
   color: #9c7584;
-}
-.app-shell .gift-photo-placeholder svg {
-  width: 64px;
-  height: 64px;
 }
 .app-shell .wishlist-public-note {
   font-size: 14px;

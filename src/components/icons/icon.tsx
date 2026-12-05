@@ -1,27 +1,39 @@
-import paths from "./paths.json";
+import glyphs from "./glyphs.json";
+import styles from "./icons.module.css";
+
+const tones: Record<string, string> = {
+  ink: "currentColor",
+  fold: "currentColor",
+  paper: "var(--icon-paper)",
+  pink: "var(--icon-pink)",
+  yellow: "var(--icon-yellow)",
+};
 
 type IconProps = {
-  name: keyof typeof paths;
+  name: keyof typeof glyphs;
   className?: string;
 };
 
-/** Custom Wishfully artwork. Decorative: the enclosing control provides its label. */
+/** Original paper-cut glyphs for 18–24px UI. The enclosing control supplies its label. */
 export function Icon({ name, className }: IconProps) {
   return (
     <svg
-      className={className}
+      className={[styles.glyph, className].filter(Boolean).join(" ")}
       viewBox="0 0 24 24"
       width="20"
       height="20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      fillRule="evenodd"
       aria-hidden="true"
       focusable="false"
     >
-      <path d={paths[name]} />
+      {glyphs[name].map(({ d, tone }, index) => (
+        <path
+          key={index}
+          d={d}
+          fill={tones[tone]}
+          opacity={tone === "fold" ? 0.4 : undefined}
+        />
+      ))}
     </svg>
   );
 }

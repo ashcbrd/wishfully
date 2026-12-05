@@ -1,4 +1,4 @@
-import { Icon } from "../icons/icon";
+import { BrandSymbol } from "../icons/brand-symbol";
 import Link from "next/link";
 export function WishlistUnavailable({
   editing = false,
@@ -8,7 +8,7 @@ export function WishlistUnavailable({
   return (
     <div className="empty-state">
       <span className="page-symbol">
-        <Icon name="gift" />
+        <BrandSymbol name="gift" />
       </span>
       <h1>
         {editing

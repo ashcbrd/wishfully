@@ -7,7 +7,7 @@ export default function Reset() {
       <PageIntro
         eyebrow="ACCOUNT SECURITY"
         title="Reset password"
-        icon="shield"
+        icon="seal"
       />
       <Form action={changePassword} label="Update password">
         <label>

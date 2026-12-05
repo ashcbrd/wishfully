@@ -1,5 +1,5 @@
 import { CelebrationPanel, PageIntro } from "@/components/page-intro";
-import { Icon } from "@/components/icons/icon";
+import { BrandSymbol } from "@/components/icons/brand-symbol";
 import Link from "next/link";
 import { host, configured } from "@/lib/supabase";
 
@@ -71,7 +71,7 @@ export default async function Dashboard() {
             <article className="event-card" key={e.id}>
               <div className="event-card-top">
                 <span className="page-symbol">
-                  <Icon name="envelope" />
+                  <BrandSymbol name="envelope" />
                 </span>
                 <span className="status-badge">{e.status}</span>
               </div>
@@ -85,7 +85,7 @@ export default async function Dashboard() {
       ) : (
         <section className="empty-state">
           <span className="page-symbol">
-            <Icon name="envelope" />
+            <BrandSymbol name="envelope" />
           </span>
           <h2>Something worth celebrating?</h2>
           <p>

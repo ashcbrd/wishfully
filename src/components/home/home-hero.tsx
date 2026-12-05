@@ -1,5 +1,7 @@
 "use client";
 
+import { BrandSymbol } from "../icons/brand-symbol";
+
 import Link from "next/link";
 import Image from "next/image";
 import { useRef, useState } from "react";
@@ -337,7 +339,7 @@ export function HomeHero() {
                 your invitation or Story.
               </p>
               <div className="step-art link-art" aria-hidden="true">
-                <Icon name="link" />
+                <BrandSymbol name="link" size={160} />
                 <span>Made to be shared.</span>
               </div>
               <button onClick={explore}>See how it feels</button>
@@ -367,7 +369,7 @@ export function HomeHero() {
           </p>
           <div className="fact" data-reveal>
             <div className="fact-art pink">
-              <Icon name="link" />
+              <BrandSymbol name="link" size={112} />
             </div>
             <p className="fact-number">
               <span className="fact-sticker">ALL TOGETHER</span>1
@@ -383,7 +385,7 @@ export function HomeHero() {
           </div>
           <div className="fact" data-reveal>
             <div className="fact-art yellow">
-              <Icon name="envelope" />
+              <BrandSymbol name="envelope" size={112} />
             </div>
             <p className="fact-number">
               <span className="fact-sticker pink-sticker">COME AS YOU ARE</span>
@@ -399,7 +401,7 @@ export function HomeHero() {
           </div>
           <div className="fact" data-reveal>
             <div className="fact-art wine">
-              <Icon name="calendar" />
+              <BrandSymbol name="calendar" size={112} />
             </div>
             <p className="fact-number" aria-label="30 days">
               <span className="fact-sticker">FREE HOSTING</span>

@@ -1,4 +1,6 @@
 "use client";
+
+import { BrandSymbol } from "./icons/brand-symbol";
 import Link from "next/link";
 import { Icon } from "./icons/icon";
 import { uploadMedia } from "@/app/events/media-actions";
@@ -238,7 +240,7 @@ export function Draft() {
               className="invitation-specimen"
               aria-label="Example invitation"
             >
-              <Icon name="envelope" />
+              <BrandSymbol name="envelope" size={64} />
               <p className="eyebrow">YOU’RE INVITED</p>
               <h2>
                 A day for

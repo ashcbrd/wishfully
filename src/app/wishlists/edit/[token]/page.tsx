@@ -1,3 +1,4 @@
+import { BrandSymbol } from "@/components/icons/brand-symbol";
 import { PageIntro } from "@/components/page-intro";
 import { Icon } from "@/components/icons/icon";
 import { randomUUID } from "node:crypto";
@@ -52,7 +53,7 @@ export default async function EditFreeWishlist({
           </div>
           {wishlist.items.length === 0 && (
             <div className="empty-collection">
-              <Icon name="gift" />
+              <BrandSymbol name="gift" />
               <h3>A little wish starts here.</h3>
               <p>
                 Add your first gift below. Your public page will update when you
@@ -72,7 +73,7 @@ export default async function EditFreeWishlist({
                   />
                 ) : (
                   <span className="gift-mini-placeholder">
-                    <Icon name="gift" />
+                    <BrandSymbol name="gift" />
                   </span>
                 )}
                 <div>

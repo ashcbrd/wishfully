@@ -1,3 +1,4 @@
+import { BrandSymbol } from "@/components/icons/brand-symbol";
 import { CelebrationPanel } from "@/components/page-intro";
 import { Icon } from "@/components/icons/icon";
 import { randomBytes } from "node:crypto";
@@ -41,7 +42,7 @@ export default async function NewFreeWishlist() {
       <div className="creation-form">
         <div className="form-heading">
           <span className="page-symbol">
-            <Icon name="gift" />
+            <BrandSymbol name="gift" />
           </span>
           <h2>Let’s make your wishlist.</h2>
           <p>Start with a name. The gift ideas come next.</p>

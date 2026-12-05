@@ -1,4 +1,4 @@
-import { Icon } from "./icons/icon";
+import { BrandSymbol } from "./icons/brand-symbol";
 
 export function PageIntro({
   eyebrow,
@@ -9,13 +9,13 @@ export function PageIntro({
   eyebrow: string;
   title: string;
   children?: React.ReactNode;
-  icon?: "gift" | "envelope" | "calendar" | "shield";
+  icon?: "gift" | "envelope" | "calendar" | "seal";
 }) {
   return (
     <div className="page-heading">
       <div className="intro-kicker">
         <span className="page-symbol">
-          <Icon name={icon} />
+          <BrandSymbol name={icon} />
         </span>
         <p className="eyebrow">{eyebrow}</p>
       </div>
