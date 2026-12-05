@@ -1,0 +1,5 @@
+create table public.account_tombstones(user_id uuid primary key,deleted_at timestamptz not null default now());
+alter table public.account_tombstones enable row level security;revoke all on public.account_tombstones from anon,authenticated;grant all on public.account_tombstones to service_role;
+create function public.invitation_state(public_slug text,invite_digest text) returns text language plpgsql stable security definer set search_path='' as $$
+declare e public.events;begin select * into e from public.events where slug=public_slug;if e.id is null or e.deleted_at is not null then return 'unavailable';end if;if e.access_mode='invite_only' and not exists(select 1 from public.households where event_id=e.id and token_hash=invite_digest and not revoked) then return 'unavailable';end if;if e.expires_at<=now() then return 'expired';end if;if e.status='canceled' then return 'canceled';end if;return 'unavailable';end $$;
+revoke all on function public.invitation_state(text,text) from public,anon,authenticated;grant execute on function public.invitation_state(text,text) to service_role;

@@ -1,0 +1,23 @@
+alter table public.rsvps add column recovery_email text,add column recovery_token_encrypted text;
+create function public.save_response_recovery(credential text,email_address text,ciphertext text) returns void language plpgsql security definer set search_path='' as $$
+begin update public.rsvps r set recovery_email=email_address,recovery_token_encrypted=ciphertext from public.events e where r.token_hash=credential and r.event_id=e.id and e.deleted_at is null and e.expires_at>now();if not found then raise exception 'Unavailable';end if;end $$;
+create function public.response_recovery_records(email_digest text) returns table(id uuid,recovery_token_encrypted text) language sql stable security definer set search_path='' as $$
+select r.id,r.recovery_token_encrypted from public.rsvps r join public.events e on e.id=r.event_id where r.recovery_email=email_digest and e.expires_at>now() and e.deleted_at is null limit 20
+$$;
+create function public.rotate_response(credential text,replacement text) returns void language plpgsql security definer set search_path='' as $$
+begin update public.rsvps r set token_hash=replacement,recovery_email=null,recovery_token_encrypted=null from public.events e where r.token_hash=credential and r.event_id=e.id and e.deleted_at is null and e.expires_at>now();if not found then raise exception 'Unavailable';end if;end $$;
+create table public.daily_metrics(day date not null default current_date,name text not null,count bigint not null default 0,primary key(day,name));
+create table public.job_health(name text primary key,last_success timestamptz not null);
+alter table public.daily_metrics enable row level security;alter table public.job_health enable row level security;revoke all on public.daily_metrics,public.job_health from anon,authenticated;grant all on public.daily_metrics,public.job_health to service_role;
+create function public.record_metric(metric text) returns void language plpgsql security definer set search_path='' as $$
+begin if metric not in ('invitation_view','event_created','event_published','rsvp_saved','reservation_created','reservation_canceled','purchase_reported') then raise exception 'Invalid metric';end if;insert into public.daily_metrics(day,name,count) values((now() at time zone 'Asia/Manila')::date,metric,1) on conflict(day,name) do update set count=daily_metrics.count+1;end $$;
+create function public.track_aggregate() returns trigger language plpgsql security definer set search_path='' as $$
+begin if TG_TABLE_NAME='events' then if TG_OP='INSERT' then perform public.record_metric('event_created');elsif old.first_published_at is null and new.first_published_at is not null then perform public.record_metric('event_published');end if;
+elsif TG_TABLE_NAME='rsvps' and TG_OP='INSERT' then perform public.record_metric('rsvp_saved');
+elsif TG_TABLE_NAME='reservations' then if TG_OP='INSERT' then perform public.record_metric('reservation_created');elsif old.status<>new.status and new.status='canceled' then perform public.record_metric('reservation_canceled');elsif old.status<>new.status and new.status='purchased' then perform public.record_metric('purchase_reported');end if;end if;return new;end $$;
+create trigger event_metrics after insert or update on public.events for each row execute function public.track_aggregate();
+create trigger rsvp_metrics after insert on public.rsvps for each row execute function public.track_aggregate();
+create trigger reservation_metrics after insert or update on public.reservations for each row execute function public.track_aggregate();
+-- Reusing a household link rotates response authority; do not retain stale recovery ciphertext.
+do $$ declare body text;begin select pg_get_functiondef('public.save_rsvp(text,text,text,text,text,boolean,jsonb,jsonb)'::regprocedure) into body;body=replace(body,'answers=response_answers,token_hash=management_digest','answers=response_answers,recovery_email=case when token_hash=management_digest then recovery_email else null end,recovery_token_encrypted=case when token_hash=management_digest then recovery_token_encrypted else null end,token_hash=management_digest');execute body;end $$;
+do $$ declare f record;begin for f in select p.oid::regprocedure signature from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname in ('save_response_recovery','response_recovery_records','rotate_response','record_metric','track_aggregate') loop execute format('revoke all on function %s from public,anon,authenticated',f.signature);execute format('grant execute on function %s to service_role',f.signature);end loop;end $$;

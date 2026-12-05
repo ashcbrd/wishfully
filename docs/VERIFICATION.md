@@ -1,0 +1,81 @@
+# Verification evidence
+
+This records checks executed against the delivered local source. It is not a production release approval or a claim that every feature has end-to-end coverage.
+
+## Account-free wishlist verification, 5 December 2026
+
+- Migration `202612050001_free_wishlists.sql` applied to the existing local backend. Existing event/invitation migrations and data were preserved.
+- Source checks and production build passed: strict types, zero-warning lint, import boundaries, Knip, zero clones at the configured application-source threshold, 16 unit tests across seven files and three backup-integrity tests. Formatting and secret scanning also passed.
+- The full PostgreSQL suite passed, including all existing event, invitation, RSVP, reservation, Premium, seating and lifecycle assertions. New checks covered service-only table/RPC permissions, wrong editing credentials, cross-list item/image denial, stale revisions, creation retry deduplication, expiry not extending on edits, moderation, deletion and tombstones. Forty competing gift additions left exactly 30 gifts, including the initial item. Standalone item IDs could not be reserved through the existing reservation RPC.
+- The production HTTP suite passed using local Supabase and the documented HTTPS test-origin override. Public output excluded editing credentials and hashes, contained no guest mutation form, and retained no-store/no-referrer headers. Private-editor isolation, QR attachment, pending/ready image visibility, request-time expiry and authenticated scheduled storage cleanup passed. Existing event exports, QR/calendar, disabled checkout and maintenance checks also passed.
+- The expanded local recovery drill passed for both image buckets. A scoped database archive restored into a separate empty database and passed the DB regression suite. Current deletion-ledger replay remained idempotent; deleted event/account/wishlist photos stayed excluded; retained photos restored byte-exactly; mismatched existing objects were refused. This exposed and fixed a missing `pgcrypto` extension entry in the scoped backup, required by the existing invitation-slug default.
+- The signed-out Chrome walkthrough created a list, added three gifts, edited price/notes, returned through the same-browser editing link, and opened the public page. Copy link produced the public URL, not the private editor URL. PNG QR download completed; Apple's Vision decoder independently confirmed it encoded the local public URL.
+- The public page displayed seeded product-photo fixtures and zero forms. The public page had no horizontal overflow at 390 and 320 CSS pixels; creation and editing pages fit 390 pixels. Screenshots are `design-proof/free-wishlist-desktop.jpg` and `design-proof/free-wishlist-mobile.jpg`. These are development-browser checks, not physical-device certification.
+- Chrome's extension blocked the browser file-picker test because file-URL access is disabled. Photo decoding/metadata stripping/size limits, SQL photo ownership and ready-state transitions, HTTP delivery/expiry and storage cleanup were tested separately. Visual-review photos were seeded through the local fixture setup, not uploaded through the blocked browser flow.
+- A separate desktop/mobile Playwright scenario was authored for account-free creation, photo upload, cookie-based continuation, signed-out public access, QR and deletion. It was not executed in this increment. Hosted CI, physical-device/accessibility checks and the existing provider/deployment/independent-review gates remain open.
+
+## Design integration verification, 3 December 2026
+
+- `npm run check` passed on the final application source: strict type checking, zero-warning lint, import boundaries, unused-code/dependency scan, duplicate scan, 12 unit tests, two backup-integrity tests and production build.
+- The real PostgreSQL suite passed after migration `202612030001_invitation_views.sql`, including existing authorization/concurrency/lifecycle coverage and new assertions for independent invitation slugs, no gift data/full-link leakage, denied direct client RPC access, inability to reserve through the invitation-only slug, shared RSVP deduplication, household access and revocation.
+- The production HTTP suite passed with local Supabase and the documented `APP_ORIGIN=https://example.test` test-origin override. It additionally verified invitation-only HTML omits gifts/full slug/private credentials, changing to the wishlist route does not reveal gifts, and invitation-only calendar/QR responses work. This override is for verification, not a deployable public origin.
+- `npm run secrets` passed with no detected leaks.
+- The production browser walkthrough covered the real draft, sign-in, event save, gift creation, publication, signed-out RSVP, reservation ownership and cancellation flows, plus homepage/sample interactions and mobile layouts. See `HOMEPAGE_DESIGN.md` for exact scope, screenshot paths and limitations.
+- Photo upload through Chrome was not completed because the extension lacks file-URL access. The authored multi-context Playwright suite was updated for the new labels but was not executed in this increment. Physical-device, screen-reader, provider and independent security review gates remain open.
+
+## Executed and passed
+
+- `npm run check`: strict TypeScript, zero-warning ESLint, import boundaries, unused-code/dependency checks, duplicate detection, 12 domain/security tests across five files, two backup-integrity tests, and the Next.js production build.
+- Duplicate detection found zero clones at the configured 100-token/eight-line threshold in application source. Short framework wrappers and migration history are outside that claim.
+- The 12 domain/security tests cover validation, affiliate-domain safeguards, calendar injection/line handling, verified payment amounts/references/timestamps, and credential encryption/tampering.
+- A fresh disposable local Supabase database accepted migrations 001–018; migration 019 was then applied successfully. The full database suite passed against that final schema.
+- Database evidence covers host isolation, denied entitlement injection and secret-column access, immutable publication clocks, stale edits, invite-only access/revocation, RSVP capacity and retries, payment creation/settlement/replay, co-host permissions, seating capacity and revisions, outbox leases/cancellation, guest-session expiry, Manila month-end dates, deletion/restore and retention cleanup.
+- Fifty competing gift claims against one available unit produced exactly one successful reservation. Ownership, retry, purchase correction, cancellation, release/reclaim and management-link rotation assertions passed.
+- `TEST_DATABASE_IS_DISPOSABLE=1 npm run test:http` passed against the production build and real local Supabase Auth: sign-in, authenticator enrollment/challenge/verification to AAL2, authenticated export, guest export denial, private-data exclusion from public output, CSP/no-store/referrer headers, PNG QR, calendar download, disabled checkout, maintenance authorization and health.
+- A manual browser walkthrough completed draft preview → login → restored draft → saved event → added gift → publication → logout → guest RSVP → reservation → private management → purchase report → correction → cancellation → restored availability. It identified and verified fixes for authenticated draft insertion and keeping the private management link visible after the last gift unit is reserved.
+- The local recovery drill passed: scoped database archive restored into a separate empty database; the database regression suite passed against that restored copy. Separately, the local Storage/Auth drill verified repeatable deletion-ledger replay, deleted-object exclusion, exact media recovery, idempotent retries and refusal to overwrite mismatched destination content. It does not test a managed-cloud migration or real disaster response.
+- Two backup-integrity tests passed, covering corruption, missing/duplicate entries, path traversal and symlink refusal.
+- A second manual browser check created a Premium table, moved it with arrow keys, saved and reloaded the coordinates, then saved at a 390-pixel viewport. The observed page width matched the viewport without horizontal overflow. This was a disposable Premium fixture; it did not activate payment or certify physical-device behavior.
+- Playwright test discovery lists both desktop and mobile projects. Explicit host/guest browser contexts now inherit the configured device settings; discovery alone is not browser-suite execution.
+- Gitleaks found no source secrets within its configured scope. The local environment file, dependencies and generated output are excluded; these are also excluded from the source archive.
+- `npm audit --audit-level=high` reported zero known dependency vulnerabilities at the time of the check. This does not establish absence of vulnerabilities.
+
+## Present but not executed as release gates
+
+- The authored Playwright desktop/mobile Chromium multi-context suite and hosted CI workflow have not been run in this delivery. The manual walkthrough above is separate evidence.
+- Live email delivery, recovery emails, reminder delivery and receipts require real sender credentials and domain configuration.
+- Maya sandbox/merchant acceptance, actual enabled payment methods, uncertain-checkout reconciliation and refund/void outcomes require provider setup and external testing. Payment and affiliate features remain disabled by default.
+- Physical iPhone/Android/messaging-browser checks, complete screen-reader/accessibility coverage, staging load tests and independent ASVS Level 2 assessment remain pending.
+- The local recovery drill does not replace backup/media restoration, deletion-ledger replay, monitoring, alert routing and incident recovery exercises on the selected deployment infrastructure.
+
+## Reproduce
+
+Follow README.md for local setup. Use a disposable local Supabase project, never a production database:
+
+```sh
+npm run format:check
+npm run check
+npm run secrets
+npm audit --audit-level=high
+TEST_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres TEST_DATABASE_IS_DISPOSABLE=1 npm run test:db
+```
+
+For the HTTP suite, run the built server in a separate terminal. The example origin below is a local test value, not a deployment:
+
+```sh
+APP_ORIGIN=https://example.test npm run start
+```
+
+Then run `TEST_DATABASE_IS_DISPOSABLE=1 npm run test:http`. Database/HTTP fixtures create synthetic records and clean them up. The source archive contains no local secrets, dependencies or generated build output.
+
+## Non-landing design refinement, 5 December 2026
+
+- `npm run check` passed: TypeScript, zero-warning ESLint, import boundaries, unused-code checks, zero detected clones at the configured threshold, 16 unit tests in seven files, three backup tests and the Next.js production build.
+- `npm run format:check` and `npm run secrets` passed. No new dependencies or database migrations were introduced.
+- The production HTTP suite passed against local Supabase using the documented test-origin override. Coverage includes private/public wishlist separation, zero guest mutation forms, QR, photo visibility and expiry cleanup, host/guest exports, CSP/cache/referrer policies, calendar downloads, disabled checkout and maintenance authorization.
+- Chrome functional checks: signed-out free wishlist creation; gift creation; browser draft preview; host sign-in; event save after regrouping fields; sign-out; invitation-only guest RSVP; opening the private RSVP editing page. Synthetic host, event, RSVP, wishlist and photo fixtures were used.
+- Chrome responsive checks: 390px account, dashboard, event editor, draft, recovery, guest invitation, private RSVP editing, public free wishlist and free wishlist editor; 320px sign-in, free wishlist creation and invitation creation. Measured document widths matched the viewport in the reported checks. Mobile sharing navigation reached the QR section.
+- Desktop screenshots cover the new photographic creation/sign-in layouts, invitation form/preview and host sharing workspace. Public wishlist and invitation mobile evidence is retained under `docs/design-proof/`.
+- Landing component files and all server/domain/action files match the pre-change backup. Shared global defaults used by the landing page are retained; new design rules are scoped to `.app-shell`.
+
+The full authored Playwright suite was not executed for this design increment. Browser photo uploading was not retried; the visual product-photo fixture was created using the local Storage API. Active paid seating workflows, real provider transactions, physical devices, screen readers and independent security review were not newly verified. The database regression suite was not rerun because this increment changes no schema or database logic. Earlier evidence and pending release gates remain as recorded above.

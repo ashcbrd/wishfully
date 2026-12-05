@@ -1,0 +1,5 @@
+{
+  "entry": ["tests/**/*.test.ts"],
+  "project": ["src/**/*.{ts,tsx}", "tests/**/*.ts"],
+  "ignoreBinaries": ["gitleaks"]
+}

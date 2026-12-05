@@ -1,0 +1,79 @@
+# Implementation status
+
+The initial scaffold has been expanded into a functional local application. This document separates existing code from provider activation and release verification. **No public deployment or real payment processing was performed.**
+
+## Code delivered
+
+All Free application feature groups now have working code paths: host identity, pre-signup draft/artwork persistence, both invitation modes, versioned templates and font/color presets, cover and gift images, sharing/QR/calendar, household access and RSVP, wishlist pricing/details, private reservations/recovery, exports, lifecycle/deletion, administration and operations.
+
+The separately gated Premium code includes event passes, Maya integration, co-hosts, custom questions, branding, gallery, reminders/cancellation, seating/print/personal views and a versioned table-layout editor with pointer and keyboard operation. The two Free template compositions and one Premium composition are neutral functional layouts; final Premium artwork, animation and polished visual collections belong to the later design phase.
+
+The affiliate adapter preserves original URLs, validates configured merchant/affiliate domains, discloses monetization and falls back to the original link if conversion fails. It does not claim program approval, verified retail sales, commission accrual or supplier relationships.
+
+## Remaining external and release work
+
+- Supply production Supabase, email, Maya and approved affiliate configuration; configure domains, TLS, SMTP, trusted proxy behavior and a scheduler.
+- Run email delivery/recovery tests and Maya sandbox acceptance, then merchant-enabled production smoke tests. Test actual refund/void outcomes and finalize price, terms and financial-record retention before accepting money. Unknown checkout creation outcomes remain pending for reconciliation/manual review rather than risking duplicate charges.
+- Complete the hosted CI run and the authored multi-context Chromium/mobile-browser suite. The local computer-use walkthrough is recorded separately; it is not a substitute for every automated browser scenario.
+- Perform physical iPhone Safari, Android Chrome and messaging-app browser checks; complete screen-reader/accessibility and staging load tests.
+- Exercise backup/restore, media restoration and deletion-ledger replay on the chosen infrastructure; adopt RPO/RTO and backup retention; set alert/support owners.
+- Complete a requirement-by-requirement ASVS Level 2 assessment and qualified independent security review. Current tests and self-review do not establish certification or absence of vulnerabilities.
+- Complete physical-device and assistive-technology review of the integrated design. Additional Premium artwork collections remain future design work.
+
+These are release gates, not hidden features presented as working services. Free launch does not require activating paid or affiliate features.
+
+## Preserved later projects
+
+Supplier catalog/checkout/dropshipping, stock/fulfillment/shipping/refunds, commission reporting from approved retailer feeds, and the agency/client/mobile/offline workflow remain explicitly future scope. There are no pretend endpoints or disabled purchase buttons for those projects. Standalone account-free wishlists are now delivered separately at `/wishlists/[slug]`; the existing `/wishlist/[slug]` remains event-linked.
+
+## Engineering controls
+
+Strict TypeScript; runtime schemas; shared form/domain helpers; SQL row-level and column permissions; service-only guest endpoints; cryptographic bearer tokens stored as hashes; AES-GCM recovery payloads; keyed email lookup; server-side session TTL; atomic quotas/quantity writes; idempotent payment settlement; versioned event/layout editing; image decoding/re-encoding; nonce CSP; no-store/private headers; MFA-gated administrators; redacted application errors.
+
+Formatting, lint, import-boundary, unused-code/dependency, duplicate-code, secret, dependency, domain, database and HTTP checks are present. Duplicate scanning excludes migration history by scanning application source and uses a documented 100-token/8-line minimum to avoid treating short framework wrappers as duplicated business logic.
+
+## Latest local continuation
+
+The mobile browser-test contexts now inherit their project device settings, and CI includes the production HTTP boundary suite. Backup manifests verify file sizes/hashes and reject unsafe entries. The scoped database restore and separate media/deletion-replay drill passed locally. Premium table creation, keyboard movement, saved-coordinate persistence and phone-width layout were checked manually. Hosted CI, full browser-suite execution and deployment-specific recovery remain pending.
+
+## Reference-based homepage — 1 December 2026
+
+The public `/` route now uses a native React implementation of the latest image-reference composition: centered copy and paired actions, a central guest-view phone, staggered gift/invitation/sample RSVP cards, subtle arcs, and an occasion strip. It uses the porcelain/rose/burgundy palette with Lora headline typography and Manrope supporting text, following the latest reference-font request. The primary actions link to the existing `/new` draft flow; login, privacy and recovery links use real routes. Example dialogs are clearly labeled and perform no real reservation or RSVP writes.
+
+Presentation CSS is scoped under a CSS-module root. The other routes retain their existing application shell. Sample content lives separately in a typed catalog, and the two preview tabs support keyboard navigation. No authentication, reservation, payment, database, entitlement or retention rules changed.
+
+Verification: `npm run check` passed (type checking, lint, boundary checks, Knip, duplicate scan, 12 unit tests, 2 backup integrity tests, production build). Final production browser verification is recorded in `HOMEPAGE_DESIGN.md`. All previously listed external release gates remain open.
+
+## Custom icon refinement — 2 December 2026
+
+The homepage now uses a project-authored SVG icon set and shared typed component, replacing mixed symbol glyphs and per-icon stroke widths. No icon library was added. App checks, production build, and browser checks passed; details are in `HOMEPAGE_DESIGN.md`.
+
+## Interactive homepage samples — 2 December 2026
+
+Added occasion-driven entrance motion and paper colors, an unfolding invitation preview, sample gift reservation/undo, sample RSVP/undo, synchronized preview badges/counts, and brief paper confetti. All demo choices are in-memory, scoped per occasion, and reset on refresh. No backend or entitlement changes. Motion respects reduced-motion preferences. Validation and its limits are recorded in `HOMEPAGE_DESIGN.md`.
+
+## Stationery visual revision — 2 December 2026
+
+Replaced the homepage’s uniform pastel cards with a stronger burgundy and paper composition, custom occasion illustrations, prominent invitation artwork, a selector above the scene, and a two-panel invitation preview. Retained the Lora/Manrope families, custom icons, and all sample interactions. Production CSS stays scoped. Validation and remaining limits are documented in `HOMEPAGE_DESIGN.md`; this revision does not activate external services or change Premium scope.
+
+## Approved design integrated into the working app, 3 December 2026
+
+Replaced the earlier stationery homepage with the approved white photographic composition. All four celebration scenes, matching gift images, custom icons, responsive layouts and animation controls are now native React components. The primary actions open the real local-draft and account flows. Samples remain clearly labeled and in memory. System fonts, white surfaces, charcoal buttons and burgundy accents extend through the host dashboard, editor, account screens, guest invitations, RSVP, wishlists and reservation management. Premium functionality is retained. Superseded homepage components, illustrations and font assets were removed from the active source.
+
+Added a separate invitation-only URL for each event, alongside the combined invitation/wishlist and wishlist-only URLs. This is enforced in a service-only database projection rather than CSS hiding. The invitation-only response excludes gifts and the full wishlist slug. Its RSVP wrapper reuses existing authorization, lifecycle, capacity and concurrency rules. Hosts can choose the version for personal household links, and both versions support QR/calendar downloads. Migration `202612030001_invitation_views.sql` preserves existing links and backfills a random invitation slug for retained events.
+
+Verification and limitations for this increment are recorded in `VERIFICATION.md` and `HOMEPAGE_DESIGN.md`. External service activation, deployment, independent security review and the other release gates above remain open.
+
+## Additional account-free wishlists, 5 December 2026
+
+Added `/wishlists/new`, a private bearer-link editor, and a separate public browsing page with downloadable QR codes and native/copy sharing. Creators can add, edit and remove up to 30 gifts, including PHP prices, descriptions, preference notes, variants, HTTPS store links and sanitized product photos. No account is needed for creation, editing or viewing. Public visitors have no reservation, purchased-status or RSVP controls. Existing event, guest reservation and Premium flows are preserved.
+
+Lists last 30 elapsed days from creation. Private editing does not reset the deadline. The private editing credential is stored only as a hash in the database and is absent from public projections. An HttpOnly cookie remembers the last-created list; there is no email recovery for this feature. Read-time expiry, row locks, revision checks, atomic quotas, private image storage, abuse reporting/moderation, scheduled cleanup and deletion tombstones are implemented. Backup and media restoration include both image buckets and the current wishlist deletion ledger.
+
+The homepage and invitation draft page link to this additional flow. The existing white photographic homepage and all previous product scopes are retained. Verification for this increment is recorded in `VERIFICATION.md`; production configuration and the established release gates remain pending.
+
+## App page design refinement, 5 December 2026
+
+Refined non-landing pages to match the approved Wishfully brand: photographic onboarding and sign-in, grouped invitation forms and preview, event tool navigation, separate sharing cards, a collection-oriented free wishlist editor, public gift cards, account sections, utility-page hierarchy and a clearer Premium pass presentation. The landing components, business rules, APIs and database schema are unchanged. All Free and Premium scope remains.
+
+Verification passed: `npm run check` (including 16 unit tests, three backup-integrity tests and production build), formatting, secret scan and the production HTTP regression suite. Chrome walkthroughs exercised the changed forms and desktop/mobile layouts; details are in `VERIFICATION.md` and `HOMEPAGE_DESIGN.md`. This is a local design increment; the existing provider, deployment, accessibility, physical-device and independent security release gates still apply.

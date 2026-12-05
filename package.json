@@ -1,0 +1,50 @@
+{
+  "name": "wishlist-app",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "node scripts/start.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run lint && npm run boundaries && npm run unused && npm run duplicates && npm test && npm run test:backup && npm run build",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "unused": "knip",
+    "test:db": "python3 tests/database.py",
+    "test:e2e": "node --env-file=.env.local node_modules/@playwright/test/cli.js test",
+    "boundaries": "node scripts/check-boundaries.mjs",
+    "duplicates": "jscpd",
+    "secrets": "gitleaks dir . --redact --no-banner --config .gitleaks.toml",
+    "test:http": "node --env-file=.env.local tests/http.mjs",
+    "test:backup": "node --test tests/backup.test.mjs",
+    "test:recovery": "node --env-file=.env.local tests/recovery.mjs"
+  },
+  "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.0",
+    "next": "16.4.6",
+    "qrcode": "1.5.4",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "server-only": "0.0.1",
+    "sharp": "0.35.6",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "26.6.11",
+    "@types/qrcode": "1.5.6",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.6",
+    "jscpd": "5.4.3",
+    "knip": "6.49.0",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

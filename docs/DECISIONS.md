@@ -1,0 +1,45 @@
+# Working implementation decisions
+
+These choices implement the existing plan; they do not change the preserved future release scope.
+
+| Topic                | Implemented decision                                                                                                                                                                                                                             |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Identity             | Supabase email/password, confirmation in production, managed reset links, optional authenticator MFA; production administrators require AAL2                                                                                                     |
+| Anonymous ownership  | 256-bit random session and management credentials; SHA-256 storage; production `__Host-guest_session` cookie; server and browser session TTL 60 days                                                                                             |
+| Recovery             | Optional address lookup uses keyed HMAC; address and original bearer link are AES-256-GCM encrypted; possession of the mailbox authorizes access to an emailed link                                                                              |
+| Surprise privacy     | Host/co-host tools never read reservations or response management credentials; guest availability is visible to anyone with a valid shared invitation                                                                                            |
+| Hosting              | Free 30 elapsed days from immutable first publication; Premium 12 calendar months in Asia/Manila from confirmed payment, with PostgreSQL month-end clamping; no auto-renewal                                                                     |
+| Retention            | Event grace 30 days; never-published unpaid drafts 90 days; stale pending uploads one hour; sent mail metadata seven days; other queue metadata 30 days after due time; resolved reports 90 days; audit/aggregate metrics one year               |
+| Financial retention  | Minimal payment rows are retained pending an adopted financial retention policy; no card details are stored; merchant policy is a live-checkout blocker                                                                                          |
+| Quotas               | 20 retained events/account; 100 gifts/event; 500 households and responses/event; party size 1–20; five co-hosts; 100 tables; 1–100 chairs/table; one current cover/gift image; up to 20 Premium gallery images plus cover/replacement allowances |
+| Images               | JPEG/PNG/WebP only; input <=5 MB and <=20 million decoded pixels; metadata-stripped WebP at up to 1600×1000; private storage, authorized serving; no remote scraping/import                                                                      |
+| Published gift edits | Identity, variant, quantity and store URL lock after first publication for every item, avoiding a reservation-activity oracle. Price/notes/visibility can change; out-of-range gifts are excluded from new selections                            |
+| RSVP changes         | Existing seat assignments clear and a planner-review flag is set when names/attendance change. Hosts acknowledge after reviewing; guests see only their own explicitly published assignments                                                     |
+| Layout               | Versioned table coordinates; pointer, keyboard and numeric editing; individual seats remain numbered assignments. Custom chair artwork and richer rendering stay in the design expansion                                                         |
+| Reminders            | Explicit recipient/permission acknowledgment; pending deliveries are cancelable; already-dispatched email cannot be recalled. Event cancellation/unpublication cancels pending reminders                                                         |
+| Payments             | Maya hosted checkout; server retrieves provider transaction before entitlement changes; redirects and webhook bodies are not settlement proof; one open payment/event; unknown outcomes remain pending                                           |
+| Affiliate conversion | Operator-supplied, approved exact-domain templates; no guest identifiers in attribution; original-link fallback; no simulated retailer commissions                                                                                               |
+| Styles               | Two Free compositions and one gated Premium composition, versioned by identifier; approved white photographic design and shared clean UI now implemented; additional Premium artwork and 3D remain later scope                                   |
+
+## State/action matrix
+
+| State                        | Public details / new RSVP / new reservation                            | Private gift management                                                       | Host editing/export                                                             |
+| ---------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Draft                        | Closed                                                                 | No existing guest commitments expected                                        | Edit/export; publishing starts clock                                            |
+| Published, within hosting    | Open under invitation access; independent RSVP/gifting deadlines apply | Allowed for valid credential                                                  | Edit/export; published gift identity locked                                     |
+| Unpublished or canceled      | Closed                                                                 | Preserved through retention; bought status must be corrected before canceling | Canceled event cannot be republished; export remains available in retention     |
+| Expired, within 30-day grace | Closed                                                                 | Preserved through grace                                                       | Export/delete; a verified paid upgrade may extend retained data                 |
+| Deletion requested           | Public access closed; normal host editing blocked                      | Existing gift commitments remain manageable through their retention           | Restore within deletion grace; account export excludes gift identities          |
+| Beyond retention / purged    | Unavailable                                                            | Unavailable                                                                   | No normal event access; cleanup deletes data and leaves a non-reassignable slug |
+
+Locks serialize publication, guest quantities, entitlement changes and deletion. Cleanup queries current data under row locks rather than trusting an old queued expiration timestamp. A paid event already deleted or outside permitted recovery enters payment review; a late callback cannot recreate it.
+
+## Invitation sharing update, 3 December 2026
+
+A host can now share both Invitation only and Invitation + wishlist for one event. An independent random invitation slug prevents the invitation-only URL from disclosing the full wishlist URL. A server-only projection removes gift data before rendering. Existing combined links remain valid. Household invitations let hosts choose either version, with the same household revocation and party limits. Disabling the event wishlist still disables gifting globally. Shared links can be forwarded; host dashboards continue to hide reservation activity and buyer identities.
+
+## Additional free wishlists, 5 December 2026
+
+The explicit new request adds a no-account standalone feature while retaining all event features. It has its own tables, media bucket, routes and lifecycle. Creation immediately starts 30 elapsed days, shown in Asia/Manila; editing does not renew it. Each list supports 30 gifts and one active photo per gift, capped at 512 KiB after encoding. Product links stay as entered HTTPS links and are not automatically converted into affiliates in this new flow.
+
+A random private editing link replaces creator login for this feature only. The last-created list is remembered in an HttpOnly cookie. There is no email recovery or assumed verified creator identity. Public links and QR codes never carry the editing credential. Guests cannot reserve, mark bought or RSVP on standalone pages. This removes reservation-prank actions from this feature, but does not promise verified identities, unique gifts, or prevention of all content abuse. Invitations, RSVP and anonymous reservations keep their existing flows and controls.
