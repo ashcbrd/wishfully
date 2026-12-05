@@ -662,7 +662,7 @@
 .root :global(.joy-heading h2) {
   font-size: clamp(3.7rem, 7vw, 7rem);
 }
-.root :global(.joy-heading h2 span) {
+.root :global(.joy-heading h2 .accent-line) {
   color: var(--accent);
 }
 .root :global(.joy-heading img) {
@@ -677,6 +677,20 @@
 .root :global(.joy-heart) {
   right: 0;
   transform: rotate(20deg);
+}
+@media (min-width: 1200px) {
+  .root :global(.joy-envelope) {
+    left: -130px;
+  }
+  .root :global(.joy-heart) {
+    right: -130px;
+  }
+}
+@media (max-width: 1199px) {
+  .root :global(.joy-heading img) {
+    width: 90px;
+    top: -75px;
+  }
 }
 .root :global(.steps) {
   display: grid;
@@ -781,7 +795,7 @@
   gap: 40px;
   align-items: center;
   padding: 48px 0;
-  border-bottom: 1px solid #e8e3e6;
+  position: relative;
 }
 .root :global(.fact-art) {
   width: 160px;
@@ -1010,7 +1024,6 @@
   max-width: 720px;
   color: var(--muted);
   font-size: 1rem;
-  animation: answer-enter 0.25s ease-out;
 }
 .root :global(.closing-section) {
   margin-bottom: 50px;
@@ -1100,14 +1113,20 @@
 }
 .root[data-motion-ready="true"] :global([data-reveal]) {
   opacity: 0;
-  translate: 0 42px;
+  translate: 0 var(--reveal-rise, 42px);
+  scale: var(--reveal-scale, 1);
+  rotate: var(--reveal-turn, 0deg);
   transition:
-    opacity 700ms var(--motion-ease),
-    translate 900ms var(--motion-ease);
+    opacity 650ms var(--motion-ease),
+    translate 900ms var(--motion-ease),
+    scale 900ms var(--motion-ease),
+    rotate 900ms var(--motion-ease);
 }
 .root[data-motion-ready="true"] :global([data-reveal][data-visible="true"]) {
   opacity: 1;
   translate: 0 0;
+  scale: 1;
+  rotate: 0deg;
 }
 .root :global(.ways-grid > :nth-child(2)),
 .root :global(.steps > :nth-child(2)) {
@@ -1115,6 +1134,168 @@
 }
 .root :global(.steps > :nth-child(3)) {
   transition-delay: 0.24s;
+}
+
+/* Section-specific choreography shares one observer and one set of motion primitives. */
+.root :global(.motion-line) {
+  display: block;
+  overflow: clip;
+  padding-block: 0.12em;
+  margin-block: -0.12em;
+}
+.root :global(.motion-line-inner) {
+  display: block;
+  --part-rise: 110%;
+}
+.root :global(.motion-line:nth-child(2) .motion-line-inner) {
+  --part-delay: 100ms;
+}
+.root[data-motion-ready="true"] :global([data-reveal] [data-motion-part]) {
+  opacity: 0;
+  translate: 0 var(--part-rise, 24px);
+  scale: var(--part-scale, 1);
+  rotate: var(--part-turn, 0deg);
+  transition:
+    opacity 600ms var(--motion-ease) var(--part-delay, 0ms),
+    translate 900ms var(--motion-ease) var(--part-delay, 0ms),
+    scale 900ms var(--motion-ease) var(--part-delay, 0ms),
+    rotate 900ms var(--motion-ease) var(--part-delay, 0ms),
+    transform 240ms ease;
+}
+.root[data-motion-ready="true"]
+  :global([data-reveal][data-visible="true"] [data-motion-part]) {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  rotate: 0deg;
+}
+.root :global(.demo-products button) {
+  --part-delay: 120ms;
+  --part-rise: 36px;
+  --part-scale: 0.92;
+}
+.root :global(.demo-products button:nth-child(2)) {
+  --part-delay: 220ms;
+}
+.root :global(.share-strip) {
+  --part-delay: 320ms;
+  --part-rise: 12px;
+}
+.root :global(.little-invitation) {
+  --part-delay: 180ms;
+  --part-rise: 48px;
+  --part-scale: 0.94;
+  --part-turn: -4deg;
+}
+.root :global(.joy-heading),
+.root :global(.big-statement),
+.root :global(.fact) {
+  --reveal-rise: 0px;
+}
+.root :global(.joy-heading img) {
+  --part-scale: 0.25;
+  --part-rise: 18px;
+  --part-delay: 180ms;
+}
+.root :global(.joy-heart) {
+  --part-delay: 300ms;
+  --part-turn: -16deg;
+}
+.root :global(.joy-envelope) {
+  --part-turn: 16deg;
+}
+.root :global(.step) {
+  --reveal-rise: 110px;
+  --reveal-scale: 0.96;
+  --reveal-turn: -4deg;
+}
+.root :global(.step-pink) {
+  --reveal-turn: 4deg;
+}
+.root :global(.step-art) {
+  --part-delay: 200ms;
+  --part-rise: 44px;
+  --part-scale: 0.84;
+  --part-turn: -6deg;
+}
+.root :global(.fact-art) {
+  --part-scale: 0.6;
+  --part-turn: -8deg;
+  --part-rise: 0px;
+}
+.root :global(.fact-number) {
+  --part-delay: 80ms;
+  font-variant-numeric: tabular-nums;
+}
+.root :global(.fact-number [data-count]) {
+  display: inline-block;
+  min-width: 2ch;
+}
+.root :global(.fact-copy) {
+  --part-delay: 180ms;
+  --part-rise: 16px;
+}
+.root :global(.fact::after) {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  height: 1px;
+  background: #e8e3e6;
+  transform-origin: left;
+}
+.root[data-motion-ready="true"] :global(.fact::after) {
+  scale: 0 1;
+  transition: scale 1000ms var(--motion-ease);
+}
+.root[data-motion-ready="true"] :global(.fact[data-visible="true"]::after) {
+  scale: 1 1;
+}
+.root :global(.people-frame) {
+  --reveal-scale: 0.97;
+  --reveal-rise: 48px;
+}
+.root :global(.photo-caption) {
+  --part-delay: 220ms;
+  --part-rise: 18px;
+}
+.root :global(.faq-list details) {
+  --reveal-rise: 18px;
+}
+.root :global(.closing-panel) {
+  --reveal-rise: 64px;
+  --reveal-scale: 0.96;
+}
+.root :global(.compact-art) {
+  --part-delay: 180ms;
+  --part-rise: 80px;
+  --part-scale: 0.85;
+  --part-turn: -6deg;
+}
+.root[data-motion-ready="true"] :global([data-reveal-instant="true"]),
+.root[data-motion-ready="true"]
+  :global([data-reveal-instant="true"] [data-motion-part]),
+.root[data-motion-ready="true"] :global([data-reveal-instant="true"]::after) {
+  transition: transform 240ms ease;
+}
+@supports (interpolate-size: allow-keywords) {
+  .root :global(.faq-list details) {
+    interpolate-size: allow-keywords;
+  }
+  .root :global(.faq-list details::details-content) {
+    display: flow-root;
+    height: 0;
+    opacity: 0;
+    overflow: clip;
+    transition:
+      height 360ms var(--motion-ease),
+      opacity 220ms ease,
+      content-visibility 360ms allow-discrete;
+  }
+  .root :global(.faq-list details[open]::details-content) {
+    height: auto;
+    opacity: 1;
+  }
 }
 
 /* Shared, functional sample dialog. It never writes guest or host records. */
@@ -1326,16 +1507,6 @@
     transform: translateY(0) rotate(0);
   }
 }
-@keyframes answer-enter {
-  from {
-    opacity: 0;
-    transform: translateY(-5px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 @media (max-width: 1000px) {
   .root :global(.site-header) {
     padding: 22px 28px;
@@ -1406,6 +1577,9 @@
     padding-inline: 8px;
   }
   .root :global(.step) {
+    --reveal-rise: 42px;
+    --reveal-turn: 0deg;
+    --reveal-scale: 0.98;
     display: grid;
     grid-template-columns: 1fr 130px;
     column-gap: 16px;
@@ -1665,7 +1839,7 @@
   }
   .root :global(.joy-heading img) {
     width: 75px;
-    top: -18px;
+    top: -44px;
   }
   .root :global(.step) {
     grid-template-columns: 1fr;
@@ -1800,8 +1974,14 @@
   animation: none !important;
   transition: none !important;
 }
+.root[data-reduced="true"] :global(.faq-list details::details-content) {
+  transition: none !important;
+}
 @media (prefers-reduced-motion: reduce) {
-  .root :global(*) {
+  .root :global(*),
+  .root :global(*::before),
+  .root :global(*::after),
+  .root :global(.faq-list details::details-content) {
     animation: none !important;
     transition: none !important;
   }
@@ -1817,10 +1997,6 @@
 }
 .root :global(.celebration-art[data-art-visible="true"] .art-object) {
   will-change: transform;
-}
-.root[data-motion-ready="true"]
-  :global(.step[data-reveal]:not([data-visible="true"])) {
-  translate: 0 80px;
 }
 @media (prefers-reduced-motion: reduce) {
   .root :global(.hero-scroll) {

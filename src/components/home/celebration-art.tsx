@@ -4,6 +4,7 @@ export function CelebrationArt({ compact = false }: { compact?: boolean }) {
   return (
     <div
       className={`celebration-art${compact ? " compact-art" : ""}`}
+      data-motion-part={compact || undefined}
       aria-hidden="true"
     >
       <span className="orbit orbit-one" />

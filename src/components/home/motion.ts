@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore, type RefObject } from "react";
 import { followScroll, heroTimeline } from "./motion-timeline";
+import { observeReveals } from "./reveals";
 
 const query = "(prefers-reduced-motion: reduce)";
 function subscribe(update: () => void) {
@@ -40,7 +41,6 @@ export function useLandingMotion(
     let distance = 1;
     let pinHeight = 1;
     let disposed = false;
-    const counters = new Set<number>();
     const setFlag = (name: string, value: boolean) => {
       if (element.getAttribute(name) !== String(value))
         element.setAttribute(name, String(value));
@@ -102,43 +102,7 @@ export function useLandingMotion(
         previousTime = 0;
       } else measure();
     }
-    const revealObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const target = entry.target as HTMLElement;
-          target.dataset.visible = "true";
-          revealObserver.unobserve(target);
-          const number = target.querySelector<HTMLElement>("[data-count]");
-          if (!number) continue;
-          const goal = Number(number.dataset.count);
-          const start = performance.now();
-          let counterFrame = 0;
-          const count = (now: number) => {
-            counters.delete(counterFrame);
-            const progress = Math.min(1, (now - start) / 1100);
-            number.textContent = String(
-              Math.round(goal * (1 - (1 - progress) ** 3)),
-            );
-            if (progress < 1) {
-              counterFrame = requestAnimationFrame(count);
-              counters.add(counterFrame);
-            }
-          };
-          counterFrame = requestAnimationFrame(count);
-          counters.add(counterFrame);
-        }
-      },
-      { threshold: 0.08, rootMargin: "0px 0px -4% 0px" },
-    );
-    const reveals = element.querySelectorAll<HTMLElement>("[data-reveal]");
-    for (const item of reveals) {
-      // Never flash already-visible server content to hidden during hydration/restoration.
-      if (item.getBoundingClientRect().top < innerHeight)
-        item.dataset.visible = "true";
-      revealObserver.observe(item);
-    }
-    element.setAttribute("data-motion-ready", "true");
+    const stopReveals = observeReveals(element);
     const artObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries)
@@ -162,16 +126,10 @@ export function useLandingMotion(
     document.addEventListener("visibilitychange", visibility);
     return () => {
       disposed = true;
-      revealObserver.disconnect();
+      stopReveals();
       artObserver.disconnect();
       resizeObserver.disconnect();
       cancelAnimationFrame(frame);
-      counters.forEach(cancelAnimationFrame);
-      element
-        .querySelectorAll<HTMLElement>("[data-count]")
-        .forEach((number) => {
-          number.textContent = number.dataset.count ?? "";
-        });
       element
         .querySelectorAll<HTMLElement>("[data-art-visible]")
         .forEach((art) => art.removeAttribute("data-art-visible"));
@@ -179,7 +137,6 @@ export function useLandingMotion(
       window.removeEventListener("resize", measure);
       document.removeEventListener("visibilitychange", visibility);
       for (const name of [
-        "data-motion-ready",
         "data-in-artwork",
         "data-copy-hidden",
         "data-document-hidden",

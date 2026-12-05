@@ -8,6 +8,7 @@ import { Icon } from "../icons/icon";
 import { ChoiceTabs } from "../choice-tabs";
 import { Celebration } from "./celebration";
 import { CelebrationArt } from "./celebration-art";
+import { RevealLines } from "./reveal-lines";
 import { ProductPhoto } from "./product-photo";
 import { SampleDialog, type SampleView } from "./sample-dialog";
 import { useLandingMotion, useReducedMotion } from "./motion";
@@ -186,6 +187,7 @@ export function HomeHero() {
                   {(["headphones", "cup"] as const).map((id) => (
                     <button
                       key={id}
+                      data-motion-part
                       onClick={() =>
                         setSample({ occasion: "birthday", view: "wishlist" })
                       }
@@ -197,7 +199,7 @@ export function HomeHero() {
                     </button>
                   ))}
                 </div>
-                <div className="share-strip">
+                <div className="share-strip" data-motion-part>
                   <Icon name="link" />
                   <span>Share by link or QR code.</span>
                 </div>
@@ -224,7 +226,11 @@ export function HomeHero() {
                 value={withWishlist ? "wishlist" : "invitation"}
                 onChange={(value) => setWithWishlist(value === "wishlist")}
               >
-                <div className="little-invitation" key={String(withWishlist)}>
+                <div
+                  className="little-invitation"
+                  data-motion-part
+                  key={String(withWishlist)}
+                >
                   <span className="eyebrow">YOU’RE INVITED</span>
                   <span className="invite-monogram" aria-hidden="true">
                     {event.monogram}
@@ -274,18 +280,21 @@ export function HomeHero() {
           <div className="joy-heading" data-reveal>
             <Image
               className="joy-envelope"
+              data-motion-part
               src="/celebration/envelope.webp"
               alt=""
               width={140}
               height={140}
             />
             <h2 id="joy-title">
-              Gift ideas, details
-              <br />
-              <span>and a link to share.</span>
+              <RevealLines>
+                <span>Gift ideas, details</span>
+                <span className="accent-line">and a link to share.</span>
+              </RevealLines>
             </h2>
             <Image
               className="joy-heart"
+              data-motion-part
               src="/celebration/heart.webp"
               alt=""
               width={150}
@@ -304,7 +313,7 @@ export function HomeHero() {
                 Save gift names, prices, photos and store links. Include the
                 size or colour so people know what to look for.
               </p>
-              <div className="step-art">
+              <div className="step-art" data-motion-part>
                 <Image
                   src="/celebration/gift.webp"
                   alt=""
@@ -325,7 +334,7 @@ export function HomeHero() {
                 Share the date, location and dress code. Guests can tell you if
                 they’re coming without creating an account.
               </p>
-              <div className="step-art">
+              <div className="step-art" data-motion-part>
                 <Image
                   src="/celebration/envelope.webp"
                   alt=""
@@ -346,7 +355,11 @@ export function HomeHero() {
                 Send your wishlist link in a message. Put its QR code on an
                 invitation, Facebook Story or Instagram Story.
               </p>
-              <div className="step-art link-art" aria-hidden="true">
+              <div
+                className="step-art link-art"
+                data-motion-part
+                aria-hidden="true"
+              >
                 <BrandSymbol name="link" size={160} />
                 <span>One link to your gift ideas.</span>
               </div>
@@ -366,28 +379,31 @@ export function HomeHero() {
           aria-label="Simple by design"
         >
           <p className="big-statement" data-reveal>
-            Help them choose
-            <br />
-            something{" "}
-            <span className="inline-heart">
-              <Image
-                src="/celebration/heart.webp"
-                alt=""
-                width={80}
-                height={80}
-              />
-            </span>{" "}
-            you’ll love.
+            <RevealLines>
+              <span>Help them choose</span>
+              <span>
+                something{" "}
+                <span className="inline-heart">
+                  <Image
+                    src="/celebration/heart.webp"
+                    alt=""
+                    width={80}
+                    height={80}
+                  />
+                </span>{" "}
+                you’ll love.
+              </span>
+            </RevealLines>
           </p>
           <div className="fact" data-reveal>
-            <div className="fact-art pink">
+            <div className="fact-art pink" data-motion-part>
               <BrandSymbol name="link" size={112} />
             </div>
-            <p className="fact-number">
+            <p className="fact-number" data-motion-part>
               <span className="fact-sticker">YOUR WISHLIST</span>1
               <span> link</span>
             </p>
-            <div>
+            <div className="fact-copy" data-motion-part>
               <h3>All your gift ideas in one place.</h3>
               <p>
                 Share one wishlist link instead of sending separate photos and
@@ -396,14 +412,14 @@ export function HomeHero() {
             </div>
           </div>
           <div className="fact" data-reveal>
-            <div className="fact-art yellow">
+            <div className="fact-art yellow" data-motion-part>
               <BrandSymbol name="envelope" size={112} />
             </div>
-            <p className="fact-number">
+            <p className="fact-number" data-motion-part>
               <span className="fact-sticker pink-sticker">FOR GUESTS</span>0
               <span> sign-ups</span>
             </p>
-            <div>
+            <div className="fact-copy" data-motion-part>
               <h3>Guests do not need an account.</h3>
               <p>
                 Friends and family can open your link without signing in. Event
@@ -412,17 +428,17 @@ export function HomeHero() {
             </div>
           </div>
           <div className="fact" data-reveal>
-            <div className="fact-art wine">
+            <div className="fact-art wine" data-motion-part>
               <BrandSymbol name="calendar" size={112} />
             </div>
-            <p className="fact-number" aria-label="30 days">
+            <p className="fact-number" data-motion-part aria-label="30 days">
               <span className="fact-sticker">FREE PAGES</span>
               <span aria-hidden="true" data-count="30">
                 30
               </span>
               <span aria-hidden="true"> days</span>
             </p>
-            <div>
+            <div className="fact-copy" data-motion-part>
               <h3>Your free page stays online for 30 days.</h3>
               <p>
                 The countdown starts when you create a free wishlist or first
@@ -459,7 +475,7 @@ export function HomeHero() {
             value={active}
             onChange={setActive}
           >
-            <div className="people-frame">
+            <div className="people-frame" data-reveal>
               <Celebration
                 active={active}
                 onChange={setActive}
@@ -467,6 +483,7 @@ export function HomeHero() {
               />
               <button
                 className="photo-caption"
+                data-motion-part
                 onClick={() =>
                   setSample({
                     occasion: scene.occasion,
@@ -506,7 +523,7 @@ export function HomeHero() {
           </div>
           <div className="faq-list">
             {questions.map(([question, answer]) => (
-              <details key={question}>
+              <details key={question} data-reveal>
                 <summary>
                   {question}
                   <Icon name="plus" />
@@ -520,13 +537,14 @@ export function HomeHero() {
           className="closing-section section-wrap"
           aria-labelledby="closing-title"
         >
-          <div className="closing-panel">
-            <div className="closing-copy" data-reveal>
+          <div className="closing-panel" data-reveal>
+            <div className="closing-copy">
               <p className="eyebrow">FREE. NO ACCOUNT NEEDED.</p>
               <h2 id="closing-title">
-                Create your
-                <br />
-                wishlist.
+                <RevealLines>
+                  <span>Create your</span>
+                  <span>wishlist.</span>
+                </RevealLines>
               </h2>
               <p>Add gift ideas, then share your link.</p>
               <Link className="button" href="/wishlists/new">
