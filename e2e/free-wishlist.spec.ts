@@ -62,9 +62,16 @@ test("a signed-out creator shares a read-only wishlist and retains private editi
     })
       .png()
       .toBuffer();
+    const chooserPending = page.waitForEvent("filechooser");
     await page
-      .getByLabel("Gift photo (JPEG, PNG or WebP, up to 5 MB)", { exact: true })
-      .setInputFiles({ name: "gift.png", mimeType: "image/png", buffer });
+      .getByRole("button", {
+        name: "Gift photo (JPEG, PNG or WebP, up to 5 MB)",
+        exact: true,
+      })
+      .click();
+    await (
+      await chooserPending
+    ).setFiles({ name: "gift.png", mimeType: "image/png", buffer });
     await page
       .getByRole("button", { name: "Save gift photo", exact: true })
       .click();

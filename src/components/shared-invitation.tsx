@@ -1,3 +1,5 @@
+import { FormSurface } from "@/components/controls/form-surface";
+import { Select } from "@/components/controls/select";
 import { Icon } from "./icons/icon";
 import { Share } from "./share";
 import { randomBytes } from "node:crypto";
@@ -193,13 +195,17 @@ export async function Shared({
               Your name
               <input name="name" required maxLength={120} />
             </label>
-            <label>
+            <div className="wf-field">
               Response
-              <select name="attending">
-                <option value="yes">Going</option>
-                <option value="no">Not attending</option>
-              </select>
-            </label>
+              <Select
+                name="attending"
+                label={"Response"}
+                options={[
+                  { value: "yes", label: "Going" },
+                  { value: "no", label: "Not attending" },
+                ]}
+              />
+            </div>
             <label>
               Names of everyone attending (one per line)
               <textarea name="members" maxLength={2500} />
@@ -244,7 +250,7 @@ export async function Shared({
               commission on eligible purchases.
             </p>
           )}
-          <form method="get" className="budget-form">
+          <FormSurface method="get" className="budget-form">
             <input type="hidden" name="invite" value={invite} />
             <label>
               Your budget (₱)
@@ -256,7 +262,7 @@ export async function Shared({
               />
             </label>
             <button>Filter gifts</button>
-          </form>
+          </FormSurface>
           {filtered.length === 0 && (
             <p className="notice">
               No gifts match this budget yet. Try a higher amount or check back

@@ -20,7 +20,7 @@ Original assets created for the celebration-reference branch on 5 December 2026.
 | Heart calendar | Event date or hosting duration       | `public/icons/calendar.webp` |
 | Wax seal       | Privacy and account pages            | `public/icons/seal.webp`     |
 
-The five illustrations are 384 × 384 WebP with alpha, 84,946 bytes combined. They were resized and encoded with Sharp, quality 88 and alpha quality 100. Next Image supplies the appropriate displayed size. Editable vector source is `src/components/icons/glyphs.json`; rendering and colour rules live beside it. `public/icons/chevron.svg` is the matching native-select indicator. The old monoline catalogue and unused clipboard/shield variants were removed.
+The five illustrations are 384 × 384 WebP with alpha, 84,946 bytes combined. They were resized and encoded with Sharp, quality 88 and alpha quality 100. Next Image supplies the appropriate displayed size. Editable vector source is `src/components/icons/glyphs.json`; rendering and colour rules live beside it. `public/icons/chevron.svg` is the matching disclosure indicator. The old monoline catalogue and unused clipboard/shield variants were removed.
 
 ## Generation provenance and final prompts
 

@@ -1,4 +1,7 @@
 "use client";
+
+import { Select } from "@/components/controls/select";
+
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../icons/icon";
@@ -121,16 +124,18 @@ export function SampleDialog({
                   : "If you’d like to bring a gift, reserve one to let other guests know you plan to buy it."}
               </p>
               {!standalone && (
-                <label className="budget-label">
+                <div className="budget-label wf-field">
                   Gift budget
-                  <select
+                  <Select
                     value={budget}
-                    onChange={(e) => setBudget(e.target.value)}
-                  >
-                    <option value="all">All gifts</option>
-                    <option value="1000">Under ₱1,000</option>
-                  </select>
-                </label>
+                    onValueChange={setBudget}
+                    label={"Gift budget"}
+                    options={[
+                      { value: "all", label: "All gifts" },
+                      { value: "1000", label: "Under ₱1,000" },
+                    ]}
+                  />
+                </div>
               )}
               {event.gifts
                 .filter(

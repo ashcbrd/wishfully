@@ -1,3 +1,7 @@
+import { Select } from "@/components/controls/select";
+import { DateTimeField } from "@/components/controls/date-time";
+import { ColorField } from "@/components/controls/color";
+import { FileField } from "@/components/controls/file";
 import { PageIntro } from "@/components/page-intro";
 import { Icon } from "@/components/icons/icon";
 import { acknowledgeSeating } from "../premium-actions";
@@ -186,15 +190,21 @@ export default async function Event({
             <fieldset className="form-section">
               <legend>Guest access and deadlines</legend>
               <div className="field-grid">
-                <label>
+                <div className="wf-field">
                   Access
-                  <select name="access_mode" defaultValue={e.access_mode}>
-                    <option value="unlisted">Anyone with link</option>
-                    <option value="invite_only">
-                      Personal household links only
-                    </option>
-                  </select>
-                </label>
+                  <Select
+                    name="access_mode"
+                    defaultValue={e.access_mode}
+                    label={"Access"}
+                    options={[
+                      { value: "unlisted", label: "Anyone with link" },
+                      {
+                        value: "invite_only",
+                        label: "Personal household links only",
+                      },
+                    ]}
+                  />
+                </div>
                 <label>
                   Default party limit
                   <input
@@ -205,73 +215,91 @@ export default async function Event({
                     defaultValue={e.party_limit}
                   />
                 </label>
-                <label>
+                <div className="wf-field">
                   RSVP deadline (Philippines)
-                  <input
+                  <DateTimeField
                     name="rsvp_deadline"
-                    type="datetime-local"
                     defaultValue={local(e.rsvp_deadline)}
+                    label={"RSVP deadline (Philippines)"}
                   />
-                </label>
-                <label>
+                </div>
+                <div className="wf-field">
                   Gifting deadline (Philippines)
-                  <input
+                  <DateTimeField
                     name="gifting_deadline"
-                    type="datetime-local"
                     defaultValue={local(e.gifting_deadline)}
+                    label={"Gifting deadline (Philippines)"}
                   />
-                </label>
+                </div>
               </div>
             </fieldset>
             <fieldset className="form-section">
               <legend>Your invitation style</legend>
               <div className="field-grid">
-                <label>
+                <div className="wf-field">
                   Template
-                  <select name="template" defaultValue={e.template}>
-                    <option value="classic-v1">Classic</option>
-                    <option value="minimal-v1">Minimal</option>
-                    {e.premium_until &&
-                      new Date(e.premium_until) > new Date() && (
-                        <option value="celebration-v1">Celebration</option>
-                      )}
-                  </select>
-                </label>
-                <label>
+                  <Select
+                    name="template"
+                    defaultValue={e.template}
+                    label="Template"
+                    options={[
+                      { value: "classic-v1", label: "Classic" },
+                      { value: "minimal-v1", label: "Minimal" },
+                      ...(e.premium_until &&
+                      new Date(e.premium_until) > new Date()
+                        ? [{ value: "celebration-v1", label: "Celebration" }]
+                        : []),
+                    ]}
+                  />
+                </div>
+                <div className="wf-field">
                   Font
-                  <select name="font_preset" defaultValue={e.font_preset}>
-                    <option value="system">Clean sans</option>
-                    <option value="serif">Serif</option>
-                    <option value="rounded">Rounded sans</option>
-                  </select>
-                </label>
-                <label>
+                  <Select
+                    name="font_preset"
+                    defaultValue={e.font_preset}
+                    label={"Font"}
+                    options={[
+                      { value: "system", label: "Clean sans" },
+                      { value: "serif", label: "Serif" },
+                      { value: "rounded", label: "Rounded sans" },
+                    ]}
+                  />
+                </div>
+                <div className="wf-field">
                   Accent
-                  <input type="color" name="accent" defaultValue={e.accent} />
-                </label>
+                  <ColorField
+                    name="accent"
+                    defaultValue={e.accent}
+                    label={"Accent"}
+                  />
+                </div>
               </div>
             </fieldset>
           </Form>
           <Form action={uploadMedia.bind(null, id)} label="Upload cover">
-            <label>
+            <div className="wf-field">
               Invitation image (JPEG, PNG, WebP; max 5 MB)
-              <input
-                type="file"
+              <FileField
                 name="image"
                 accept="image/jpeg,image/png,image/webp"
                 required
+                label={"Invitation image (JPEG, PNG, WebP; max 5 MB)"}
               />
-            </label>
-            <label>
+            </div>
+            <div className="wf-field">
               Crop focus
-              <select name="position">
-                <option value="centre">Center</option>
-                <option value="north">Top</option>
-                <option value="south">Bottom</option>
-                <option value="east">Right</option>
-                <option value="west">Left</option>
-              </select>
-            </label>
+              <Select
+                name="position"
+                label={"Crop focus"}
+                options={[
+                  { value: "centre", label: "Center" },
+                  { value: "north", label: "Top" },
+                  { value: "south", label: "Bottom" },
+                  { value: "east", label: "Right" },
+                  { value: "west", label: "Left" },
+                ]}
+              />
+            </div>
           </Form>
           {media?.map((m) => (
             <article key={m.id}>
@@ -291,14 +319,18 @@ export default async function Event({
             </article>
           ))}
           <Form action={eventState.bind(null, id)} label="Update publication">
-            <label>
+            <div className="wf-field">
               State
-              <select name="state">
-                <option value="published">Publish</option>
-                <option value="unpublished">Unpublish</option>
-                <option value="canceled">Cancel event</option>
-              </select>
-            </label>
+              <Select
+                name="state"
+                label={"State"}
+                options={[
+                  { value: "published", label: "Publish" },
+                  { value: "unpublished", label: "Unpublish" },
+                  { value: "canceled", label: "Cancel event" },
+                ]}
+              />
+            </div>
           </Form>
           {e.has_wishlist && (
             <>
@@ -335,15 +367,15 @@ export default async function Event({
                   >
                     <input type="hidden" name="gift" value={i.id} />
                     <input type="hidden" name="position" value="centre" />
-                    <label>
+                    <div className="wf-field">
                       Gift photo
-                      <input
-                        type="file"
+                      <FileField
                         name="image"
                         accept="image/jpeg,image/png,image/webp"
                         required
+                        label={"Gift photo"}
                       />
-                    </label>
+                    </div>
                   </Form>
                   <Form
                     action={hideGift.bind(null, i.id)}
@@ -361,15 +393,19 @@ export default async function Event({
           )}
           <h2 id="guest-list">Household invitations</h2>
           <Form action={household.bind(null, id)} label="Create household link">
-            <label>
+            <div className="wf-field">
               Invitation type
-              <select name="view">
-                <option value="invitation">Invitation only</option>
-                {e.has_wishlist && (
-                  <option value="wishlist">Invitation + wishlist</option>
-                )}
-              </select>
-            </label>
+              <Select
+                name="view"
+                label="Invitation type"
+                options={[
+                  { value: "invitation", label: "Invitation only" },
+                  ...(e.has_wishlist
+                    ? [{ value: "wishlist", label: "Invitation + wishlist" }]
+                    : []),
+                ]}
+              />
+            </div>
             <label>
               Household label
               <input name="label" maxLength={120} required />
@@ -409,30 +445,34 @@ export default async function Event({
             action={offlineResponse.bind(null, id)}
             label="Record offline RSVP"
           >
-            <label>
+            <div className="wf-field">
               Household
-              <select name="household">
-                <option value="">New offline response</option>
-                {households
-                  ?.filter((h) => !h.revoked)
-                  .map((h) => (
-                    <option key={h.id} value={h.id}>
-                      {h.label}
-                    </option>
-                  ))}
-              </select>
-            </label>
+              <Select
+                name="household"
+                label="Household"
+                options={[
+                  { value: "", label: "New offline response" },
+                  ...(households
+                    ?.filter((h) => !h.revoked)
+                    .map((h) => ({ value: h.id, label: h.label })) ?? []),
+                ]}
+              />
+            </div>
             <label>
               Contact name
               <input name="name" required maxLength={120} />
             </label>
-            <label>
+            <div className="wf-field">
               Response
-              <select name="attending">
-                <option value="yes">Going</option>
-                <option value="no">Not attending</option>
-              </select>
-            </label>
+              <Select
+                name="attending"
+                label={"Response"}
+                options={[
+                  { value: "yes", label: "Going" },
+                  { value: "no", label: "Not attending" },
+                ]}
+              />
+            </div>
             <label>
               All attendees, one per line
               <textarea name="members" maxLength={2500} />

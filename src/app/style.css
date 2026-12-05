@@ -197,25 +197,24 @@ img {
 .app-shell section > h2:first-child {
   margin-top: 0;
 }
-.app-shell label {
+.app-shell :is(label, .wf-field) {
   display: block;
   font-size: 14px;
   font-weight: 550;
   line-height: 1.5;
   margin: 20px 0;
 }
-.app-shell label:first-child {
+.app-shell :is(label, .wf-field):first-child {
   margin-top: 0;
 }
-.app-shell label:has(input[type="checkbox"]) {
+.app-shell :is(label, .wf-field):has(input[type="checkbox"]) {
   display: flex;
   gap: 12px;
   align-items: center;
   font-weight: 400;
 }
 .app-shell input,
-.app-shell textarea,
-.app-shell select {
+.app-shell textarea {
   color: var(--ink);
   background: #fff;
   border: 1px solid #c9c5c7;
@@ -229,16 +228,14 @@ img {
 }
 .app-shell
   input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
-.app-shell textarea,
-.app-shell select {
+.app-shell textarea {
   width: 100%;
   display: block;
   margin-top: 8px;
   min-width: 0;
 }
 .app-shell input:focus,
-.app-shell textarea:focus,
-.app-shell select:focus {
+.app-shell textarea:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px #702d4410;
 }
@@ -246,40 +243,6 @@ img {
 .app-shell textarea::placeholder {
   color: #777279;
   font-weight: 400;
-}
-.app-shell select {
-  appearance: none;
-  padding-right: 42px;
-  background-image: var(--control-chevron);
-  background-repeat: no-repeat;
-  background-position: right 15px center;
-  background-size: 16px 16px;
-}
-.app-shell input[type="checkbox"],
-.app-shell input[type="radio"] {
-  width: 20px;
-  height: 20px;
-  min-height: 20px;
-  flex-shrink: 0;
-  accent-color: var(--accent);
-}
-.app-shell input[type="color"] {
-  max-width: 120px;
-  padding: 5px;
-}
-.app-shell input[type="file"] {
-  font-size: 14px;
-  background: var(--surface);
-  border-style: dashed;
-}
-.app-shell input::file-selector-button {
-  font: inherit;
-  background: white;
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 8px 12px;
-  margin-right: 12px;
 }
 .app-shell textarea {
   resize: vertical;
@@ -358,8 +321,8 @@ img {
   gap: 0 20px;
   align-items: start;
 }
-.app-shell .row > label,
-.app-shell .field-grid > label {
+.app-shell .row > :is(label, .wf-field),
+.app-shell .field-grid > :is(label, .wf-field) {
   margin: 12px 0;
 }
 .app-shell .field-grid > input[type="hidden"] {
@@ -395,9 +358,6 @@ img {
   min-height: 24px;
   font-size: 15px;
   font-weight: 550;
-}
-.app-shell summary::marker {
-  color: var(--accent);
 }
 .app-shell details[open] > summary {
   margin-bottom: 20px;
@@ -905,7 +865,7 @@ img {
   margin: auto 0 0;
   border-top: 1px solid var(--line);
 }
-.app-shell .gift-card form label {
+.app-shell .gift-card form :is(label, .wf-field) {
   margin-top: 0;
 }
 .app-shell .gift-card input {
@@ -930,7 +890,7 @@ img {
   background: #f0ebed;
   border: 0;
 }
-.app-shell .budget-form label {
+.app-shell .budget-form :is(label, .wf-field) {
   margin: 0;
   flex: 1;
   min-width: 160px;
@@ -1312,8 +1272,8 @@ img {
   .app-shell .row {
     grid-template-columns: 1fr;
   }
-  .app-shell .field-grid > label,
-  .app-shell .row > label {
+  .app-shell .field-grid > :is(label, .wf-field),
+  .app-shell .row > :is(label, .wf-field) {
     margin: 10px 0;
   }
   .app-shell .invitation {

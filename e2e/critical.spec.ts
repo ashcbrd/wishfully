@@ -47,8 +47,37 @@ test("draft survives login; the last gift keeps its management link; other guest
     await page.goto("/new");
     await page.getByLabel("Title", { exact: true }).fill("Browser regression");
     await page
-      .getByLabel("Date and time (Philippines)", { exact: true })
-      .fill("2027-01-15T18:00");
+      .getByRole("button", { name: "Date and time (Philippines)", exact: true })
+      .click();
+    await page
+      .getByRole("textbox", { name: "Calendar year", exact: true })
+      .fill("2027");
+    await page
+      .getByRole("textbox", { name: "Calendar year", exact: true })
+      .press("Enter");
+    // Jump from today's month to January after setting the year.
+    for (
+      let count = 0;
+      count < 12 &&
+      !(await page.getByRole("grid").getAttribute("aria-label"))?.startsWith(
+        "January",
+      );
+      count++
+    ) {
+      await page
+        .getByRole("button", { name: "Previous month", exact: true })
+        .click();
+    }
+    await page
+      .getByRole("button", { name: "Friday, January 15, 2027", exact: true })
+      .click();
+    await page
+      .getByRole("textbox", { name: "Hour, 0 to 23", exact: true })
+      .fill("18");
+    await page
+      .getByRole("textbox", { name: "Minute, 0 to 59", exact: true })
+      .fill("00");
+    await page.getByRole("button", { name: "Apply", exact: true }).click();
     await page.getByLabel("Location", { exact: true }).fill("Manila fixture");
     await page
       .getByRole("button", { name: "Preview invitation", exact: true })
@@ -139,9 +168,13 @@ test("draft survives login; the last gift keeps its management link; other guest
     await expect(
       gp.getByText("Reservation updated.", { exact: true }),
     ).toBeVisible();
+    await gp.getByRole("combobox", { name: "Action", exact: true }).click();
     await gp
-      .getByRole("combobox", { name: "Action", exact: true })
-      .selectOption("canceled");
+      .getByRole("option", {
+        name: "Cancel reservation and release gift",
+        exact: true,
+      })
+      .click();
     await gp
       .getByRole("button", { name: "Confirm change", exact: true })
       .click();
@@ -150,18 +183,23 @@ test("draft survives login; the last gift keeps its management link; other guest
         exact: true,
       }),
     ).toBeVisible();
+    await gp.getByRole("combobox", { name: "Action", exact: true }).click();
     await gp
-      .getByRole("combobox", { name: "Action", exact: true })
-      .selectOption("reserved");
+      .getByRole("option", { name: "Correct status to reserved", exact: true })
+      .click();
     await gp
       .getByRole("button", { name: "Confirm change", exact: true })
       .click();
     await expect(
       gp.getByText("Reservation updated.", { exact: true }),
     ).toBeVisible();
+    await gp.getByRole("combobox", { name: "Action", exact: true }).click();
     await gp
-      .getByRole("combobox", { name: "Action", exact: true })
-      .selectOption("canceled");
+      .getByRole("option", {
+        name: "Cancel reservation and release gift",
+        exact: true,
+      })
+      .click();
     await gp
       .getByRole("button", { name: "Confirm change", exact: true })
       .click();

@@ -1,5 +1,6 @@
 "use client";
 import { useActionState, useRef, useEffect } from "react";
+import { FormSurface } from "@/components/controls/form-surface";
 export type Result = { error?: string; success?: string; link?: string };
 export function Form({
   action,
@@ -39,9 +40,12 @@ export function Form({
       )
         element.value = String(submitted.current.get(element.name) ?? "");
     }
+    form.current?.dispatchEvent(
+      new Event("wishfully:restore", { bubbles: true }),
+    );
   }, [state]);
   return (
-    <form action={submit} ref={form} className={className}>
+    <FormSurface action={submit} ref={form} className={className}>
       {children}
       <button disabled={pending || disabled}>
         {pending ? "Please wait…" : label}
@@ -57,6 +61,6 @@ export function Form({
           ) : null}
         </p>
       )}
-    </form>
+    </FormSurface>
   );
 }

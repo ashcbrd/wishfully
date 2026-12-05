@@ -1,3 +1,4 @@
+import { Select } from "@/components/controls/select";
 import { PageIntro } from "@/components/page-intro";
 import { attachResponseRecovery } from "@/app/recover/actions";
 import { Form } from "@/app/forms";
@@ -38,13 +39,18 @@ export default async function Respond({
         assignments.
       </p>
       <Form action={editResponse.bind(null, token)} label="Update response">
-        <label>
+        <div className="wf-field">
           Attending
-          <select name="attending" defaultValue={r.attending ? "yes" : "no"}>
-            <option value="yes">Going</option>
-            <option value="no">Not attending</option>
-          </select>
-        </label>
+          <Select
+            name="attending"
+            defaultValue={r.attending ? "yes" : "no"}
+            label={"Attending"}
+            options={[
+              { value: "yes", label: "Going" },
+              { value: "no", label: "Not attending" },
+            ]}
+          />
+        </div>
         <label>
           Names of everyone attending (one per line)
           <textarea

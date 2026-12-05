@@ -8,7 +8,7 @@
     "start": "node scripts/start.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check": "npm run typecheck && npm run lint && npm run boundaries && npm run unused && npm run duplicates && npm test && npm run test:backup && npm run build",
+    "check": "npm run typecheck && npm run lint && npm run boundaries && npm run controls && npm run unused && npm run duplicates && npm test && npm run test:backup && npm run build",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -20,7 +20,8 @@
     "secrets": "gitleaks dir . --redact --no-banner --config .gitleaks.toml",
     "test:http": "node --env-file=.env.local tests/http.mjs",
     "test:backup": "node --test tests/backup.test.mjs",
-    "test:recovery": "node --env-file=.env.local tests/recovery.mjs"
+    "test:recovery": "node --env-file=.env.local tests/recovery.mjs",
+    "controls": "node scripts/check-controls.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

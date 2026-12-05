@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AppFrame } from "@/components/app-frame";
 import "./style.css";
+import "@/components/controls/controls.css";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Wishfully | Share wishlists and event invitations",

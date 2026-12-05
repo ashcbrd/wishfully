@@ -1,3 +1,4 @@
+import { FileField } from "@/components/controls/file";
 import { BrandSymbol } from "@/components/icons/brand-symbol";
 import { PageIntro } from "@/components/page-intro";
 import { Icon } from "@/components/icons/icon";
@@ -109,15 +110,15 @@ export default async function EditFreeWishlist({
                   )}
                   label="Save gift photo"
                 >
-                  <label>
+                  <div className="wf-field">
                     Gift photo (JPEG, PNG or WebP, up to 5 MB)
-                    <input
-                      type="file"
+                    <FileField
                       name="image"
                       accept="image/jpeg,image/png,image/webp"
                       required
+                      label={"Gift photo (JPEG, PNG or WebP, up to 5 MB)"}
                     />
-                  </label>
+                  </div>
                 </Form>
                 {item.image_id && (
                   <Form

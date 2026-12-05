@@ -9,7 +9,7 @@ export function EnrollMfa() {
   );
   return (
     <>
-      <form action={action}>
+      <form action={action} noValidate>
         <button disabled={pending}>Set up authenticator</button>
         {state.error && <p role="alert">{state.error}</p>}
         {state.success && <p role="status">{state.success}</p>}

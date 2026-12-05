@@ -1,3 +1,4 @@
+import { Select } from "@/components/controls/select";
 import { PageIntro } from "@/components/page-intro";
 import { digest } from "@/server/credentials";
 import { guestCookieName } from "@/server/guest-session";
@@ -44,14 +45,21 @@ export default async function Reservations() {
             </p>
             {r.status !== "canceled" && (
               <Form action={manageOwn.bind(null, r.id)} label="Confirm change">
-                <label>
+                <div className="wf-field">
                   Action
-                  <select name="state">
-                    <option value="purchased">I purchased this gift</option>
-                    <option value="reserved">Correct status to reserved</option>
-                    <option value="canceled">Cancel reservation</option>
-                  </select>
-                </label>
+                  <Select
+                    name="state"
+                    label={"Action"}
+                    options={[
+                      { value: "purchased", label: "I purchased this gift" },
+                      {
+                        value: "reserved",
+                        label: "Correct status to reserved",
+                      },
+                      { value: "canceled", label: "Cancel reservation" },
+                    ]}
+                  />
+                </div>
               </Form>
             )}
           </article>

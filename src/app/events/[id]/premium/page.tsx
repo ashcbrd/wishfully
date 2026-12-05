@@ -1,3 +1,6 @@
+import { Select } from "@/components/controls/select";
+import { FileField } from "@/components/controls/file";
+import { DateTimeField } from "@/components/controls/date-time";
 import { PageIntro } from "@/components/page-intro";
 import { Icon } from "@/components/icons/icon";
 import { FloorPlan } from "@/components/floor-plan";
@@ -52,13 +55,18 @@ function TableFields({
           defaultValue={value?.capacity ?? 8}
         />
       </label>
-      <label>
+      <div className="wf-field">
         Shape
-        <select name="shape" defaultValue={value?.shape}>
-          <option value="round">Round</option>
-          <option value="rectangle">Rectangle</option>
-        </select>
-      </label>
+        <Select
+          name="shape"
+          defaultValue={value?.shape}
+          label={"Shape"}
+          options={[
+            { value: "round", label: "Round" },
+            { value: "rectangle", label: "Rectangle" },
+          ]}
+        />
+      </div>
       <label>
         Horizontal position
         <input
@@ -211,15 +219,15 @@ export default async function Premium({
       <Form action={uploadMedia.bind(null, id)} label="Add gallery photo">
         <input type="hidden" name="purpose" value="gallery" />
         <input type="hidden" name="position" value="centre" />
-        <label>
+        <div className="wf-field">
           Photo
-          <input
+          <FileField
             name="image"
-            type="file"
             accept="image/jpeg,image/png,image/webp"
             required
+            label={"Photo"}
           />
-        </label>
+        </div>
       </Form>
       <h2>Co-hosts</h2>
       <p>
@@ -231,10 +239,14 @@ export default async function Premium({
           Existing host account email
           <input name="email" type="email" required />
         </label>
-        <select name="operation" aria-label="Co-host action">
-          <option value="add">Add</option>
-          <option value="remove">Remove</option>
-        </select>
+        <Select
+          name="operation"
+          label={"Co-host action"}
+          options={[
+            { value: "add", label: "Add" },
+            { value: "remove", label: "Remove" },
+          ]}
+        />
       </Form>
       <h2>Tables and chairs</h2>
       <Form action={publishSeats.bind(null, id)} label="Save seat visibility">
@@ -290,27 +302,31 @@ export default async function Premium({
         </article>
       ))}
       <Form action={assignSeat} label="Assign guest">
-        <label>
+        <div className="wf-field">
           Table
-          <select name="tid" required>
-            {tables?.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
+          <Select
+            name="tid"
+            label="Table"
+            required
+            options={
+              tables?.map((t) => ({ value: t.id, label: t.label })) ?? []
+            }
+          />
+        </div>
+        <div className="wf-field">
           RSVP household
-          <select name="rid" required>
-            {responses?.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name}:{" "}
-                {(r.members as string[]).map((m, i) => `${i}: ${m}`).join(", ")}
-              </option>
-            ))}
-          </select>
-        </label>
+          <Select
+            name="rid"
+            label="RSVP household"
+            required
+            options={
+              responses?.map((r) => ({
+                value: r.id,
+                label: `${r.name}: ${(r.members as string[]).map((m, i) => `${i}: ${m}`).join(", ")}`,
+              })) ?? []
+            }
+          />
+        </div>
         <label>
           Guest index (shown beside their name)
           <input name="member" type="number" min="0" required />
@@ -345,10 +361,14 @@ export default async function Premium({
           Message
           <textarea name="message" required maxLength={2000} />
         </label>
-        <label>
+        <div className="wf-field">
           Send at (Philippine time)
-          <input type="datetime-local" name="due" required />
-        </label>
+          <DateTimeField
+            name="due"
+            required
+            label={"Send at (Philippine time)"}
+          />
+        </div>
         <label>
           <input type="checkbox" name="consent" required />I have permission to
           email this recipient.

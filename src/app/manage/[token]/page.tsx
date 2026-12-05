@@ -1,3 +1,4 @@
+import { Select } from "@/components/controls/select";
 import { PageIntro } from "@/components/page-intro";
 import { service } from "@/server/service";
 import { validToken, digest } from "@/server/credentials";
@@ -55,16 +56,21 @@ export default async function Manage({
         link can use it.
       </p>
       <Form action={manage.bind(null, token)} label="Confirm change">
-        <label>
+        <div className="wf-field">
           Action
-          <select name="state">
-            <option value="purchased">I purchased this gift</option>
-            <option value="reserved">Correct status to reserved</option>
-            <option value="canceled">
-              Cancel reservation and release gift
-            </option>
-          </select>
-        </label>
+          <Select
+            name="state"
+            label={"Action"}
+            options={[
+              { value: "purchased", label: "I purchased this gift" },
+              { value: "reserved", label: "Correct status to reserved" },
+              {
+                value: "canceled",
+                label: "Cancel reservation and release gift",
+              },
+            ]}
+          />
+        </div>
       </Form>
       <Form
         action={attachRecovery.bind(null, token)}

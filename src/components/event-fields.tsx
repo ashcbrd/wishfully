@@ -1,3 +1,4 @@
+import { DateTimeField } from "@/components/controls/date-time";
 type Values = {
   title?: string;
   starts_at?: string;
@@ -32,15 +33,15 @@ export function EventFields({ value = {} }: { value?: Values }) {
           />
         </label>
         <div className="field-grid">
-          <label>
+          <div className="wf-field">
             Date and time (Philippines)
-            <input
+            <DateTimeField
               name="starts_at"
-              type="datetime-local"
               required
               defaultValue={time}
+              label={"Date and time (Philippines)"}
             />
-          </label>
+          </div>
           <label>
             Location
             <input

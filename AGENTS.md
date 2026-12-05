@@ -15,3 +15,7 @@ Read README.md and docs/IMPLEMENTATION_STATUS.md before editing. Follow the link
 Use strict TypeScript and server-side validation. Keep authorization in server/database boundaries. Never expose raw reservations, buyer identities, recovery emails, or management credentials to hosts. Never add a client-side-only permission check. Serialize quantity changes in PostgreSQL and verify duplicate/retry behavior.
 
 Before finishing a functional change, run the relevant tests and production build. Keep code formatted, remove dead code, avoid duplicate business rules, and update the status document with actual verification evidence and remaining gaps. Do not weaken tests or security controls to make checks pass.
+
+## Custom control policy
+
+All visible controls must use Wishfully's custom design system. Use the shared components in `src/components/controls` for selects, date/time, colour, uploads and validated forms. Do not introduce native select, datalist, date/time or colour-picker UI, browser validation bubbles, or JavaScript alert/confirm/prompt dialogs. Keep semantic buttons, inputs and dialogs for accessibility, with custom styling. The hidden file input may open the OS file chooser, as required by browser security. Preserve keyboard interaction, form values, resets, draft restoration and server validation. Run `npm run controls` with the other checks.

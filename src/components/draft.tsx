@@ -1,5 +1,9 @@
 "use client";
 
+import { Select } from "@/components/controls/select";
+import { ColorField } from "@/components/controls/color";
+import { FileField } from "@/components/controls/file";
+
 import { BrandSymbol } from "./icons/brand-symbol";
 import Link from "next/link";
 import { Icon } from "./icons/icon";
@@ -13,6 +17,7 @@ import { EventFields } from "./event-fields";
 const KEY = "wishlist-event-draft-v1";
 export function Draft() {
   const container = useRef<HTMLDivElement>(null);
+  const [uploadVersion, setUploadVersion] = useState(0);
   const [artwork, setArtwork] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const [preview, setPreview] = useState<Record<
@@ -48,6 +53,9 @@ export function Draft() {
             else el.value = String(v);
           }
         });
+      container.current?.dispatchEvent(
+        new Event("wishfully:restore", { bubbles: true }),
+      );
     } catch {
       queueMicrotask(() =>
         setNotice(
@@ -116,7 +124,7 @@ export function Draft() {
     return result;
   }
   return (
-    <div ref={container} onChange={save} className="draft-layout">
+    <div ref={container} onInput={save} className="draft-layout">
       <div className="draft-main">
         <p className="subtle">
           Your draft stays in this browser until you save it to your account.
@@ -128,33 +136,47 @@ export function Draft() {
           <fieldset className="form-section">
             <legend>Invitation design</legend>
             <div className="field-grid">
-              <label>
+              <div className="wf-field">
                 Template
-                <select name="template" defaultValue="classic-v1">
-                  <option value="classic-v1">Classic</option>
-                  <option value="minimal-v1">Minimal</option>
-                </select>
-              </label>
-              <label>
+                <Select
+                  name="template"
+                  defaultValue="classic-v1"
+                  label={"Template"}
+                  options={[
+                    { value: "classic-v1", label: "Classic" },
+                    { value: "minimal-v1", label: "Minimal" },
+                  ]}
+                />
+              </div>
+              <div className="wf-field">
                 Font
-                <select name="font_preset" defaultValue="system">
-                  <option value="system">Clean sans</option>
-                  <option value="serif">Serif</option>
-                  <option value="rounded">Rounded sans</option>
-                </select>
-              </label>
-              <label>
+                <Select
+                  name="font_preset"
+                  defaultValue="system"
+                  label={"Font"}
+                  options={[
+                    { value: "system", label: "Clean sans" },
+                    { value: "serif", label: "Serif" },
+                    { value: "rounded", label: "Rounded sans" },
+                  ]}
+                />
+              </div>
+              <div className="wf-field">
                 Accent
-                <input name="accent" type="color" defaultValue="#702d44" />
-              </label>
+                <ColorField
+                  name="accent"
+                  defaultValue="#702d44"
+                  label={"Accent"}
+                />
+              </div>
             </div>
           </fieldset>
         </Form>
         <div className="artwork-upload">
-          <label>
+          <div className="wf-field">
             Your invitation image (optional)
-            <input
-              type="file"
+            <FileField
+              key={uploadVersion}
               accept="image/jpeg,image/png,image/webp"
               onChange={async (e) => {
                 const file = e.target.files?.[0];
@@ -173,8 +195,9 @@ export function Draft() {
                   );
                 }
               }}
+              label={"Your invitation image (optional)"}
             />
-          </label>
+          </div>
           {artwork && (
             <img src={artwork} width={240} alt="Saved invitation artwork" />
           )}
@@ -200,6 +223,7 @@ export function Draft() {
               );
               if (artwork) URL.revokeObjectURL(artwork);
               setArtwork(null);
+              setUploadVersion((version) => version + 1);
               setPreview(null);
             }}
           >

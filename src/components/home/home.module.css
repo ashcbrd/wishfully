@@ -1176,19 +1176,9 @@
   font-size: 0.875rem;
   margin: 28px 0 12px;
 }
-.root :global(select) {
-  font: inherit;
-  color: var(--ink);
-  border: 1px solid #c8bec4;
-  border-radius: var(--control-radius);
-  background: white;
-  padding: 12px 38px 12px 12px;
-  min-width: 0;
-  appearance: none;
-  background-image: var(--control-chevron);
-  background-repeat: no-repeat;
-  background-position: right 12px center;
-  background-size: 16px 16px;
+.root :global(.budget-label .wf-control) {
+  margin-top: 0;
+  min-width: 170px;
 }
 .root :global(.gift-row) {
   display: grid;
