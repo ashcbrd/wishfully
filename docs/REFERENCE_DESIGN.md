@@ -59,3 +59,15 @@ Chrome review covered the 1680px desktop viewport, 390px phone viewport and 320p
 Reduced-motion and non-enhanced fallbacks were reviewed in source. Physical devices, OS-level reduced-motion emulation and screen-reader behavior were not tested in this increment. This is local design verification, not a claim of release approval or security certification. Existing external release gates remain in IMPLEMENTATION_STATUS.md.
 
 Screenshots: [desktop hero](design-proof/reference-hero-desktop.jpg), [expanded artwork](design-proof/reference-artwork-desktop.jpg), [feature cards](design-proof/reference-features-desktop.jpg), [mobile hero](design-proof/reference-hero-mobile.jpg), [free wishlist form](design-proof/reference-free-wishlist-desktop.jpg).
+
+## Control-system refinement
+
+The reference-inspired composition now uses one flat, underlined tab component for invitation modes and occasion selection. Buttons use a shared 12px corner radius and 44px minimum utility-control height. Active navigation uses the same underline treatment. Media and close controls use neutral bordered rectangles; functional controls do not float or cast hover shadows.
+
+The project-authored SVG set uses a 24-unit grid, 20px default display size, 1.7-unit stroke, round caps and round joins. Envelope, gift, calendar, link, clipboard, shield and media symbols were redrawn with consistent padding. Per-screen stroke overrides and the ornamental flower were removed. Select chevrons share one CSS token. Icon frames are neutral and aligned; circular avatars and round seating tables retain their semantic shapes. Small interface labels are at least 12px.
+
+ChoiceTabs owns tab/tabpanel relationships, a single tab stop, arrow-key wrapping, Home/End and automatic activation. Occasion playback pauses while focus is within the section. Short occasion labels keep all four choices visible at 320px without page overflow. These changes affect presentation and local sample interaction only.
+
+Verification for this refinement: type checking, lint, boundary/unused/duplicate checks, 16 unit tests, three backup checks and production build. Manual Chrome checks covered tab selection, arrow wrapping, Home/End, Tab-to-panel focus, selected-panel ARIA relationships, invitation-only versus combined sample content, Escape dismissal, matching app navigation, and desktop/390px/320px layouts. The 320px tab row measures 281px within 284px of available content width. No new dependencies, service/API changes or schema changes.
+
+Control refinement screenshots: [desktop selectors](design-proof/control-system-desktop.jpg), [320px occasion tabs](design-proof/control-system-mobile.jpg), [application navigation and icons](design-proof/control-system-app.jpg). Formatting and secret scan also passed; no browser console errors were observed in the final production preview.

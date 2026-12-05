@@ -73,6 +73,7 @@ export const scenes = [
   {
     occasion: "birthday",
     label: "Birthday wishes",
+    tabLabel: "Birthdays",
     heading: "SOFIA’S BIRTHDAY WISHLIST",
     gift: "headphones",
     detail: "A birthday wish, beautifully received.",
@@ -81,6 +82,7 @@ export const scenes = [
   {
     occasion: "wedding",
     label: "A new chapter",
+    tabLabel: "Weddings",
     heading: "ISABEL & MIGUEL’S WISHLIST",
     gift: "dinnerware",
     detail: "For the meals they’ll share as newlyweds.",
@@ -89,6 +91,7 @@ export const scenes = [
   {
     occasion: "child",
     label: "Birthday hugs",
+    tabLabel: "Kids",
     heading: "MIA’S BIRTHDAY WISHLIST",
     gift: "teddy",
     detail: "Her favorite wish, ready for a hug.",
@@ -97,6 +100,7 @@ export const scenes = [
   {
     occasion: "home",
     label: "Home, sweet home",
+    tabLabel: "New homes",
     heading: "ANA & NICO’S WISHLIST",
     gift: "espresso",
     detail: "A little joy for their new morning routine.",
@@ -105,6 +109,7 @@ export const scenes = [
 ] as const satisfies readonly {
   occasion: Occasion;
   label: string;
+  tabLabel: string;
   heading: string;
   gift: Product;
   detail: string;

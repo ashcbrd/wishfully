@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { Icon } from "../icons/icon";
+import { ChoiceTabs } from "../choice-tabs";
 import { Celebration } from "./celebration";
 import { CelebrationArt } from "./celebration-art";
 import { ProductPhoto } from "./product-photo";
@@ -45,6 +46,7 @@ export function HomeHero() {
   const reduced = useReducedMotion();
   const [paused, setPaused] = useState(false);
   const [active, setActive] = useState(0);
+  const [celebrationFocused, setCelebrationFocused] = useState(false);
   const [withWishlist, setWithWishlist] = useState(true);
   const [sample, setSample] = useState<{
     occasion: Occasion;
@@ -207,47 +209,44 @@ export function HomeHero() {
                 <Icon name="envelope" />
                 <span>An invitation that feels like you.</span>
               </div>
-              <div
-                className="invite-switch"
-                role="group"
-                aria-label="Sample invitation type"
+              <ChoiceTabs
+                label="Sample invitation type"
+                options={[
+                  { value: "invitation", label: "Invitation only" },
+                  { value: "wishlist", label: "With a wishlist" },
+                ]}
+                value={withWishlist ? "wishlist" : "invitation"}
+                onChange={(value) => setWithWishlist(value === "wishlist")}
               >
-                <button
-                  onClick={() => setWithWishlist(false)}
-                  aria-pressed={!withWishlist}
-                >
-                  Invitation only
-                </button>
-                <button
-                  onClick={() => setWithWishlist(true)}
-                  aria-pressed={withWishlist}
-                >
-                  With a wishlist
-                </button>
-              </div>
-              <div className="little-invitation" key={String(withWishlist)}>
-                <span className="eyebrow">YOU’RE INVITED</span>
-                <Icon name="flower" className="invite-flower" />
-                <h3>{event.title}</h3>
-                <p>
-                  {event.date}
-                  <br />
-                  {event.location}
-                </p>
-                <span className="invite-detail">
-                  {withWishlist
-                    ? "A few wishes, just for you."
-                    : "Your company is the best gift."}
-                </span>
-                <button
-                  className="button small"
-                  onClick={() =>
-                    setSample({ occasion: "birthday", wishlist: withWishlist })
-                  }
-                >
-                  Open sample invitation
-                </button>
-              </div>
+                <div className="little-invitation" key={String(withWishlist)}>
+                  <span className="eyebrow">YOU’RE INVITED</span>
+                  <span className="invite-monogram" aria-hidden="true">
+                    {event.monogram}
+                  </span>
+                  <h3>{event.title}</h3>
+                  <p>
+                    {event.date}
+                    <br />
+                    {event.location}
+                  </p>
+                  <span className="invite-detail">
+                    {withWishlist
+                      ? "A few wishes, just for you."
+                      : "Your company is the best gift."}
+                  </span>
+                  <button
+                    className="button small"
+                    onClick={() =>
+                      setSample({
+                        occasion: "birthday",
+                        wishlist: withWishlist,
+                      })
+                    }
+                  >
+                    Open sample invitation
+                  </button>
+                </div>
+              </ChoiceTabs>
               <div className="demo-footer">
                 <p>
                   Share the celebration with everyone. Include your wishlist for
@@ -422,6 +421,11 @@ export function HomeHero() {
         <section
           className="occasion-section section-wrap"
           id="occasions"
+          onFocusCapture={() => setCelebrationFocused(true)}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget))
+              setCelebrationFocused(false);
+          }}
           aria-labelledby="occasion-title"
         >
           <div className="section-heading" data-reveal>
@@ -432,41 +436,36 @@ export function HomeHero() {
               to get together.
             </h2>
           </div>
-          <div
-            className="occasion-options"
-            role="group"
-            aria-label="Choose a celebration"
+          <ChoiceTabs
+            label="Choose a celebration"
+            options={scenes.map((item, index) => ({
+              value: index,
+              label: item.tabLabel,
+            }))}
+            value={active}
+            onChange={setActive}
           >
-            {scenes.map((item, index) => (
+            <div className="people-frame">
+              <Celebration
+                active={active}
+                onChange={setActive}
+                suspended={sample !== null || paused || celebrationFocused}
+              />
               <button
-                key={item.occasion}
-                onClick={() => setActive(index)}
-                aria-pressed={index === active}
+                className="photo-caption"
+                onClick={() =>
+                  setSample({ occasion: scene.occasion, wishlist: true })
+                }
               >
-                {item.label}
+                <ProductPhoto product={scene.gift} />
+                <span>
+                  <small>{scene.heading}</small>
+                  <strong>{products[scene.gift].name}</strong>
+                  <span>Explore this sample</span>
+                </span>
               </button>
-            ))}
-          </div>
-          <div className="people-frame">
-            <Celebration
-              active={active}
-              onChange={setActive}
-              suspended={sample !== null || paused}
-            />
-            <button
-              className="photo-caption"
-              onClick={() =>
-                setSample({ occasion: scene.occasion, wishlist: true })
-              }
-            >
-              <ProductPhoto product={scene.gift} />
-              <span>
-                <small>{scene.heading}</small>
-                <strong>{products[scene.gift].name}</strong>
-                <span>Explore this sample</span>
-              </span>
-            </button>
-          </div>
+            </div>
+          </ChoiceTabs>
           <p className="occasion-note">
             Birthdays, weddings, christenings and new beginnings.{" "}
             <button
