@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: eventsEnabled
     ? "Wishfully | Share wishlists and event invitations"
-    : "Wishfully | Share gifts you’d love and cash gift ideas",
+    : "Wishfully | Free online wishlists",
   description: eventsEnabled
     ? "Create a free wishlist with gift ideas and store links. Share by link or QR code. For events, create invitations with RSVP and an optional wishlist."
     : "Create a free wishlist with gift ideas, store links and cash gifts with your wallet or bank QR. Share one link or QR code. No account needed.",

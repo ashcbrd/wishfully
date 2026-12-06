@@ -6,15 +6,18 @@ import { readFreeWishlist, wishlistDate } from "@/server/free-wishlists";
 import { WishlistUnavailable } from "@/components/free-wishlist/unavailable";
 import { Share } from "@/components/share";
 import { pesos } from "@/domain/validation";
+import { pageMetadata } from "@/server/seo";
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const wishlist = await readFreeWishlist((await params).slug);
-  return {
+  return pageMetadata({
     title: wishlist
       ? `${wishlist.title} | Wishfully`
       : "Wishlist unavailable | Wishfully",
-    description: "A few thoughtful gift ideas, shared with love.",
-  };
+    description:
+      "Gift ideas and optional cash gifts, shared by someone you know. Open the wishlist to see their wishes. No account needed.",
+    ...(wishlist ? { path: "/wishlists/" + wishlist.slug } : {}),
+  });
 }
 export default async function FreeWishlist({ params }: Props) {
   const { slug } = await params;
@@ -32,13 +35,12 @@ export default async function FreeWishlist({ params }: Props) {
           <p className="wishlist-message">{wishlist.message}</p>
         )}
         <p className="subtle">
-          Just gift ideas, shared with love. There’s no pressure to bring
-          anything.
+          A few ideas if you’d like to give a gift. There’s no pressure.
         </p>
       </div>
       {wishlist.items.length === 0 ? (
         <section className="empty-state">
-          <h2>A little wish is on its way.</h2>
+          <h2>No gifts added yet.</h2>
           <p>
             Gift ideas will appear here when they’re added. Check back soon.
           </p>
@@ -97,16 +99,15 @@ export default async function FreeWishlist({ params }: Props) {
       )}
       <div className="wishlist-public-note">
         <p>
-          Prices are added by the wishlist creator. Check the store for current
-          prices and availability. This list does not track reservations or
-          purchases. Cash gifts are sent outside Wishfully through your chosen
-          payment app. We do not collect money, track contributions or confirm
+          Check the store for current prices and availability. Gifts are not
+          reserved here, so someone else may choose the same one. Cash gifts are
+          sent in your payment app; Wishfully does not collect money or track
           transfers.
         </p>
-        <p>Available until {wishlistDate(wishlist.expires_at)}.</p>
+        <p>This wishlist expires {wishlistDate(wishlist.expires_at)}.</p>
       </div>
       <section className="wishlist-share-footer">
-        <h2>A little inspiration for someone you love.</h2>
+        <h2>Share this wishlist.</h2>
         <Share path={"/wishlists/" + slug} title={wishlist.title} />
         <a href={"/api/wishlist-qr/" + slug + "?download=1"}>
           Download wishlist QR
@@ -117,7 +118,8 @@ export default async function FreeWishlist({ params }: Props) {
           </Link>
         </p>
         <p className="subtle">
-          No account needed. Ready for Christmas and every occasion after.
+          Add your gift ideas and share them with family and friends. No account
+          needed.
         </p>
       </section>
       <p className="subtle">

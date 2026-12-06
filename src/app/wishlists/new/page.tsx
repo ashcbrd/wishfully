@@ -10,6 +10,15 @@ import { ownedFreeWishlist } from "@/server/free-wishlists";
 import { WishlistDetailsFields } from "@/components/free-wishlist/details-fields";
 import { Form } from "@/app/forms";
 import { createFreeWishlist } from "../actions";
+import { pageMetadata } from "@/server/seo";
+export function generateMetadata() {
+  return pageMetadata({
+    title: "Create a free wishlist | Wishfully",
+    description:
+      "Name your wishlist, then add gift ideas and optional cash gifts. Free for up to 30 gifts and 30 days. No account needed.",
+    path: "/wishlists/new",
+  });
+}
 export default async function NewFreeWishlist() {
   const previous = await lastFreeWishlist();
   const saved = previous ? await ownedFreeWishlist(previous) : null;
@@ -47,7 +56,10 @@ export default async function NewFreeWishlist() {
             <BrandSymbol name="gift" />
           </span>
           <h2>Name your wishlist.</h2>
-          <p>After this, you’ll add gifts and get your sharing link.</p>
+          <p>
+            Next, add your gifts. Your wishlist link is ready as soon as you
+            create it.
+          </p>
         </div>
         {saved && (
           <p className="notice">
@@ -68,14 +80,20 @@ export default async function NewFreeWishlist() {
         >
           <WishlistDetailsFields />
           <p className="subtle">
-            Add up to 30 gifts. Your wishlist stays online for 30 days from
-            creation. People can browse and open store links, but cannot reserve
-            gifts. Duplicate gifts are possible.
+            Free for up to 30 gifts. Your 30 days start when you create this
+            wishlist, even if you add gifts later.
           </p>
         </Form>
         <p className="subtle">
-          Your wishlist is visible to anyone with its public link. Use a first
-          name or nickname and avoid addresses or other private details.
+          Anyone with your public wishlist link can view and forward it. Save
+          the separate private editing link to make changes later.
+        </p>
+        <p className="subtle">
+          Need a hand?{" "}
+          <Link href="/guides/christmas-wishlist">
+            See how to make a Christmas wishlist
+          </Link>
+          .
         </p>
         {eventsEnabled && (
           <p>

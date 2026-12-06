@@ -13,18 +13,24 @@ import { service, limit } from "@/server/service";
 import { ownedFreeWishlist, readFreeWishlist } from "@/server/free-wishlists";
 import { rememberFreeWishlist } from "@/server/free-wishlist-browser";
 import { encodeImage } from "@/server/images";
-import { attempt, field } from "@/server/result";
+import { ActionError, attempt, field } from "@/server/result";
 import type { Result } from "../forms";
+import {
+  giftValidationMessage,
+  paymentValidationMessage,
+} from "@/domain/wishlist-feedback";
 
 const stale = {
   error:
-    "Your wishlist changed, expired or is unavailable. Refresh before trying again.",
+    "This change couldn’t be saved. Reload your wishlist before trying again. An expired or deleted wishlist can’t be edited.",
 };
 async function owner(credential: string, revision?: number) {
   if (revision !== undefined) z.number().int().positive().parse(revision);
-  if (!validToken(credential)) throw new Error("Unavailable");
+  const unavailable =
+    "This editing link is no longer available. Check that you saved the full link. If the wishlist expired or was deleted, you’ll need to create a new one.";
+  if (!validToken(credential)) throw new ActionError(unavailable);
   const wishlist = await ownedFreeWishlist(credential);
-  if (!wishlist) throw new Error("Unavailable");
+  if (!wishlist) throw new ActionError(unavailable);
   return wishlist;
 }
 function refreshWishlist(credential: string, slug: string) {
@@ -44,7 +50,9 @@ export async function createFreeWishlist(
     if (!parsed.success)
       return {
         error:
-          "Add a wishlist name up to 120 characters and a message up to 1,000 characters.",
+          parsed.error.issues[0]?.path[0] === "message"
+            ? "Shorten your message to 1,000 characters or fewer."
+            : "Enter a wishlist name between 1 and 120 characters.",
       };
     await limit("free-wishlist-create", 5);
     const { error } = await service().rpc("create_free_wishlist", {
@@ -71,7 +79,12 @@ export async function updateFreeWishlist(
     const wishlist = await owner(credential, revision);
     const parsed = freeWishlistInput.safeParse(Object.fromEntries(form));
     if (!parsed.success)
-      return { error: "Check your wishlist name and message lengths." };
+      return {
+        error:
+          parsed.error.issues[0]?.path[0] === "message"
+            ? "Shorten your message to 1,000 characters or fewer."
+            : "Enter a wishlist name between 1 and 120 characters.",
+      };
     const { error } = await service().rpc("edit_free_wishlist", {
       credential: digest(credential),
       expected_revision: revision,
@@ -97,8 +110,7 @@ export async function saveFreeGift(
     const parsed = freeGiftInput.safeParse(Object.fromEntries(form));
     if (!remove && !parsed.success)
       return {
-        error:
-          "Check the gift name and amount. Item links must use https:// without login details. Cash gifts cannot have store links or variants.",
+        error: giftValidationMessage(parsed.error.issues[0]?.path[0]),
       };
     const { error } = await service().rpc("write_free_wishlist_item", {
       credential: digest(credential),
@@ -110,7 +122,9 @@ export async function saveFreeGift(
     if (error)
       return {
         error:
-          "Gift not saved. Refresh to check for changes, or remove a gift if you have reached the 30-gift limit.",
+          error.message === "Gift limit reached"
+            ? "Your wishlist has 30 gifts. Remove one before adding another."
+            : "We couldn’t save this gift. Reload your wishlist and check the gift details before trying again.",
       };
     refreshWishlist(credential, wishlist.slug);
     return { success: remove ? "Gift removed." : "Gift saved." };
@@ -244,8 +258,7 @@ export async function savePaymentMethod(
     const parsed = paymentMethodInput.safeParse(Object.fromEntries(form));
     if (!remove && !parsed.success)
       return {
-        error:
-          "Add a payment method and recipient name, check the field lengths, and confirm that these details can be shared.",
+        error: paymentValidationMessage(parsed.error.issues[0]?.path[0]),
       };
     const { error } = await service().rpc(
       "write_free_wishlist_payment_method",
@@ -261,7 +274,9 @@ export async function savePaymentMethod(
     if (error)
       return {
         error:
-          "Payment method not saved. Refresh to check for changes. Each cash gift can have up to 3 payment methods.",
+          error.message === "Payment method limit"
+            ? "This cash gift has three receiving methods. Remove one before adding another."
+            : "We couldn’t save these receiving details. Reload your wishlist before trying again.",
       };
     refreshWishlist(credential, wishlist.slug);
     return {

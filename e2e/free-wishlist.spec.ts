@@ -32,6 +32,13 @@ test("a signed-out creator shares a read-only wishlist and retains private editi
       }),
     ).toBeVisible();
     const editingURL = page.url();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      "noindex, nofollow",
+    );
+    await expect(
+      page.locator('link[rel="canonical"], meta[property="og:url"]'),
+    ).toHaveCount(0);
     const publicPath = await page
       .getByRole("link", { name: "Open public wishlist", exact: true })
       .getAttribute("href");
@@ -46,10 +53,12 @@ test("a signed-out creator shares a read-only wishlist and retains private editi
     const add = page.locator("form").filter({
       has: page.getByRole("button", { name: "Add gift idea", exact: true }),
     });
-    await add.getByLabel("Name", { exact: true }).fill("A thoughtful gift");
-    await add.getByLabel("Price (₱)", { exact: true }).fill("1299.50");
     await add
-      .getByLabel("Product link", { exact: true })
+      .getByLabel("Gift name", { exact: true })
+      .fill("A thoughtful gift");
+    await add.getByLabel("Price in pesos (₱)", { exact: true }).fill("1299.50");
+    await add
+      .getByLabel("Store link (optional)", { exact: true })
       .fill("https://example.test/product");
     await add
       .getByRole("button", { name: "Add gift idea", exact: true })
@@ -81,7 +90,9 @@ test("a signed-out creator shares a read-only wishlist and retains private editi
     ).toBeVisible();
     // A cash gift is another item in the same list, with arbitrary payment providers.
     await add.getByRole("tab", { name: "A cash gift", exact: true }).click();
-    await add.getByLabel("Name", { exact: true }).fill("A travel fund");
+    await add
+      .getByLabel("Cash gift name", { exact: true })
+      .fill("A travel fund");
     await add
       .getByRole("button", { name: "Add gift idea", exact: true })
       .click();
@@ -170,6 +181,10 @@ test("a signed-out creator shares a read-only wishlist and retains private editi
     ).toHaveAttribute("href", new URL(editingURL).pathname);
     await page.context().clearCookies();
     await page.goto(publicPath!);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      "noindex, nofollow",
+    );
     await expect(
       page.getByRole("heading", { name: "A thoughtful gift", exact: true }),
     ).toBeVisible();
@@ -198,7 +213,7 @@ test("a signed-out creator shares a read-only wishlist and retains private editi
       }),
     ).toBeVisible();
     const qrPath = await publicCash
-      .getByRole("link", { name: "Save payment QR", exact: true })
+      .getByRole("link", { name: "Download payment QR", exact: true })
       .getAttribute("href");
     const paymentQR = await page.request.get(qrPath!);
     expect(paymentQR.headers()["content-type"]).toBe("image/png");

@@ -13,6 +13,12 @@ import { PrivateWishlistLink } from "@/components/free-wishlist/private-link";
 import { WishlistDetailsFields } from "@/components/free-wishlist/details-fields";
 import { WishlistUnavailable } from "@/components/free-wishlist/unavailable";
 import { pesos } from "@/domain/validation";
+export const metadata = {
+  title: "Edit your wishlist | Wishfully",
+  description:
+    "Your private wishlist editor. Keep this editing link to yourself.",
+  robots: { index: false, follow: false },
+};
 import {
   updateFreeWishlist,
   saveFreeGift,
@@ -31,8 +37,8 @@ export default async function EditFreeWishlist({
     <div className="wishlist-editor">
       <PageIntro eyebrow="YOUR FREE WISHLIST" title={wishlist.title}>
         <p>
-          Available until {wishlistDate(wishlist.expires_at)}. Editing does not
-          restart the 30-day period.
+          Expires {wishlistDate(wishlist.expires_at)}. Editing does not extend
+          this date.
         </p>
       </PageIntro>
       <PrivateWishlistLink path={"/wishlists/edit/" + token} />
@@ -56,8 +62,8 @@ export default async function EditFreeWishlist({
               <BrandSymbol name="gift" />
               <h3>Add your first gift idea.</h3>
               <p>
-                Add your first gift below. Your public page will update when you
-                save.
+                Add your first gift below. Each saved gift appears on your
+                public wishlist right away.
               </p>
             </div>
           )}
@@ -156,8 +162,8 @@ export default async function EditFreeWishlist({
             <div>
               <h2>Share your wishlist.</h2>
               <p>
-                Use this public link or QR code in a Story, message or
-                invitation.
+                This public link and wishlist QR open your gift list. Share them
+                in a message, Story or invitation.
               </p>
               <Link href={path}>Open public wishlist</Link>
               <Share path={path} title={wishlist.title} />
@@ -165,9 +171,9 @@ export default async function EditFreeWishlist({
                 Download wishlist QR
               </a>
               <p className="subtle">
-                Guests see gift ideas, store links and any cash-gift payment
-                details you add. There are no reservation buttons, so duplicate
-                gifts are possible.
+                Anyone with this link can see and forward your wishlist,
+                including payment details you add. The wishlist QR opens your
+                list; it does not send a payment.
               </p>
             </div>
             <img

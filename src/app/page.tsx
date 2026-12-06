@@ -1,4 +1,18 @@
 import { HomeHero } from "@/components/home/home-hero";
+import { eventsEnabled } from "@/domain/launch";
+import { pageMetadata } from "@/server/seo";
+
+export function generateMetadata() {
+  return pageMetadata({
+    title: eventsEnabled
+      ? "Wishlists and event invitations | Wishfully"
+      : "Free Online Wishlist with Links & QR Codes | Wishfully",
+    description:
+      "Create a free wishlist with gift ideas, store links and cash gifts. Share by link or QR code for Christmas, birthdays and more. No account needed.",
+    path: "/",
+    marketing: true,
+  });
+}
 
 export default function Home() {
   return <HomeHero />;

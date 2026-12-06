@@ -1,13 +1,18 @@
 "use client";
 import { useState } from "react";
 export function Share({ path, title }: { path: string; title: string }) {
+  const wishlist = path.startsWith("/wishlists/");
   const [notice, setNotice] = useState("");
   async function copy() {
     try {
       await navigator.clipboard.writeText(
         new URL(path, window.location.origin).href,
       );
-      setNotice("Link copied.");
+      setNotice(
+        wishlist
+          ? "Wishlist link copied. It’s ready to share."
+          : "Link copied.",
+      );
     } catch {
       setNotice(
         "Copy this link: " + new URL(path, window.location.origin).href,
@@ -17,7 +22,7 @@ export function Share({ path, title }: { path: string; title: string }) {
   return (
     <div className="share-actions">
       <button className="secondary" type="button" onClick={copy}>
-        Copy link
+        {wishlist ? "Copy wishlist link" : "Copy link"}
       </button>
       <button
         className="secondary"
@@ -30,12 +35,16 @@ export function Share({ path, title }: { path: string; title: string }) {
                 url: new URL(path, window.location.origin).href,
               });
             else await copy();
-          } catch {
-            setNotice("Sharing canceled or unavailable.");
+          } catch (error) {
+            if (error instanceof DOMException && error.name === "AbortError")
+              return;
+            setNotice(
+              "Sharing is unavailable. Use the copy link button instead.",
+            );
           }
         }}
       >
-        Share
+        {wishlist ? "Share wishlist" : "Share"}
       </button>
       {notice && <p role="status">{notice}</p>}
     </div>

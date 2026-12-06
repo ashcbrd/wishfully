@@ -40,7 +40,7 @@ function PaymentFields({ value }: { value?: PaymentMethod }) {
       </label>
       <p className="subtle">
         Add receiving details only. Never share a password, PIN, OTP or card
-        security code. You can upload a QR after saving.
+        security code. You can upload a payment QR after saving.
       </p>
       <PaymentVisibility />
     </>
@@ -82,7 +82,7 @@ export function PaymentMethodEditor({
           )}
           {!method.account && !method.image_id && (
             <p className="subtle">
-              Add a QR or account number to make this method visible to guests.
+              Add a payment QR or account number so people can use this method.
             </p>
           )}
           <details>

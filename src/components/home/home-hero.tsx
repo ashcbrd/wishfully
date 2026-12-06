@@ -23,7 +23,7 @@ const questions = [
     "A free wishlist is a page of gift ideas and store links. You can create one without an account. It has no gift reservations. An event wishlist is part of an invitation. Guests can reserve a gift to let others know they plan to buy it.",
   ],
   [
-    "Do I or my guests need an account?",
+    "Do I or the people viewing my wishlist need an account?",
     "You do not need an account to create a free wishlist. To save and publish an event, the host needs to sign in. Guests can view wishlists, reply to invitations and reserve gifts on event wishlists without an account.",
   ],
   [
@@ -51,15 +51,15 @@ const questions = [
 const launchQuestions = [
   [
     "What can I put on my wishlist?",
-    "Add things you’d love, with optional photos and store links. You can also add cash gifts for pamasko, a savings goal or any occasion, with receiving details and QR codes from your wallet or bank.",
+    "Add up to 30 gifts. Items need a name and price; photos, store links and other details are optional. You can also add cash gifts for pamasko or something you’re saving for.",
   ],
   [
-    "Do I or my guests need an account?",
+    "Do I or the people viewing my wishlist need an account?",
     "No. Create and share a wishlist without signing up. Save your private editing link so you can make changes later. Guests can open the public link without an account.",
   ],
   [
     "Are cash gifts only for GCash?",
-    "No. Add the name of your preferred wallet, bank or payment method. Each cash gift can have up to three methods, with a recipient name, optional account details and an uploaded receiving QR.",
+    "No. You can add receiving details from GCash, Maya, a bank or another payment service you use. Add up to three methods per cash gift. This displays your details; it does not connect your payment account to Wishfully.",
   ],
   [
     "Who can see my wishlist and payment QR?",
@@ -67,11 +67,19 @@ const launchQuestions = [
   ],
   [
     "Does Wishfully collect payments or reserve gifts?",
-    "No. Guests buy items at the store or send cash through their own payment app. Wishfully does not handle money, confirm transfers or reserve gifts. Duplicate gifts are possible.",
+    "No. People buy items from the store or send cash in their own payment app. Wishfully does not reserve gifts or track purchases and transfers, so more than one person may choose the same gift.",
   ],
   [
     "How long will my wishlist stay online?",
     "Your free wishlist stays online for 30 days from creation. Editing does not restart that period. You can delete it earlier using your private editing link.",
+  ],
+  [
+    "How do I edit my wishlist later?",
+    "Save your private editing link after creating your wishlist. This browser also remembers your most recent list. Signing in does not recover a lost link. Share only the public wishlist link with other people.",
+  ],
+  [
+    "What’s the difference between the two QR codes?",
+    "Your wishlist QR opens your list. A payment QR comes from your wallet or bank and helps someone send you a cash gift in a compatible payment app. Keep the two codes separate when sharing.",
   ],
 ] as const;
 
@@ -107,6 +115,7 @@ export function HomeHero() {
         <nav className="center-nav" aria-label="Main navigation">
           <a href="#how-it-works">How it works</a>
           <a href="#occasions">Occasions</a>
+          <Link href="/guides">Guides</Link>
           <a href="#questions">FAQs</a>
         </nav>
         <div className="header-actions">
@@ -136,7 +145,7 @@ export function HomeHero() {
               <p className="hero-description">
                 {eventsEnabled
                   ? "Add gift ideas and store links. Share by link or QR code. For events, create invitations and see who’s coming."
-                  : "Add gifts you’d love or cash towards a dream, with your wallet or bank QR. Share it all in one link."}
+                  : "Make a free wishlist with gift ideas, store links and optional cash gifts. Share it with family and friends by link or QR code."}
               </p>
               <div className="hero-actions">
                 <Link className="button accent" href="/wishlists/new">
@@ -155,7 +164,7 @@ export function HomeHero() {
               <p className="guest-note">
                 {eventsEnabled
                   ? "No account needed for a wishlist. Sign in to publish an event."
-                  : "Free to create. No account needed for you or your guests."}
+                  : "Free. No account needed. Your list expires after 30 days."}
               </p>
             </div>
             <div className="card-stack">
@@ -165,9 +174,9 @@ export function HomeHero() {
                 <CelebrationArt />
                 <div className="art-caption">
                   <p>
-                    See what your
+                    See your wishlist
                     <br />
-                    guests will see.
+                    through their eyes.
                   </p>
                   <button className="button light" onClick={explore}>
                     {eventsEnabled
@@ -201,6 +210,7 @@ export function HomeHero() {
         <WaysToUse onPreview={setSample} />
         <section
           className="joy-section section-wrap"
+          id="how-it-works"
           aria-labelledby="joy-title"
         >
           <div className="joy-heading" data-reveal>
@@ -214,8 +224,8 @@ export function HomeHero() {
             />
             <h2 id="joy-title">
               <RevealLines>
-                <span>Gift ideas, details</span>
-                <span className="accent-line">and a link to share.</span>
+                <span>Your wishlist,</span>
+                <span className="accent-line">ready in three steps.</span>
               </RevealLines>
             </h2>
             <Image
@@ -229,15 +239,15 @@ export function HomeHero() {
           </div>
           <div className="steps">
             <article className="step step-yellow" data-reveal>
-              <p className="eyebrow">YOUR GIFT IDEAS</p>
+              <p className="eyebrow">01 · MAKE IT YOURS</p>
               <h3>
-                Add the gifts
+                Name your
                 <br />
-                you’d love.
+                wishlist.
               </h3>
               <p>
-                Save gift names, prices, photos and store links. Include the
-                size or colour so people know what to look for.
+                Choose a name and add a message for family and friends. Save
+                your private editing link so you can come back to make changes.
               </p>
               <div className="step-art" data-motion-part>
                 <Image
@@ -251,17 +261,17 @@ export function HomeHero() {
             </article>
             <article className="step step-pink" data-reveal>
               <p className="eyebrow">
-                {eventsEnabled ? "PLANNING AN EVENT?" : "SAVING FOR SOMETHING?"}
+                {eventsEnabled ? "PLANNING AN EVENT?" : "02 · ADD YOUR WISHES"}
               </p>
               <h3>
-                {eventsEnabled ? "Invite guests." : "A little towards"}
+                {eventsEnabled ? "Invite guests." : "Gift ideas."}
                 <br />
-                {eventsEnabled ? "See who’s coming." : "a bigger dream."}
+                {eventsEnabled ? "See who’s coming." : "Cash gifts, too."}
               </h3>
               <p>
                 {eventsEnabled
                   ? "Share the date, location and dress code. Guests can tell you if they’re coming without creating an account."
-                  : "Add a cash gift with your wallet or bank details and receiving QR. For pamasko, a new laptop or whatever you’re wishing for."}
+                  : "Add items with prices, photos and store links. For cash gifts, add your wallet or bank details and a payment QR code."}
               </p>
               <div className="step-art" data-motion-part>
                 <Image
@@ -278,15 +288,15 @@ export function HomeHero() {
               </Link>
             </article>
             <article className="step step-wine" data-reveal>
-              <p className="eyebrow">READY TO SHARE</p>
+              <p className="eyebrow">03 · SHARE YOUR LIST</p>
               <h3>
                 Share a link.
                 <br />
                 Or a QR code.
               </h3>
               <p>
-                Send your wishlist link in a message. Put its QR code on an
-                invitation, Facebook Story or Instagram Story.
+                Send your public wishlist link in a message, or download its QR
+                code for a Story or invitation. Keep your editing link private.
               </p>
               <div
                 className="step-art link-art"
@@ -349,15 +359,19 @@ export function HomeHero() {
               <BrandSymbol name="envelope" size={112} />
             </div>
             <p className="fact-number" data-motion-part>
-              <span className="fact-sticker pink-sticker">FOR GUESTS</span>0
+              <span className="fact-sticker pink-sticker">FOR EVERYONE</span>0
               <span> sign-ups</span>
             </p>
             <div className="fact-copy" data-motion-part>
-              <h3>Guests do not need an account.</h3>
+              <h3>
+                {eventsEnabled
+                  ? "Guests do not need an account."
+                  : "No sign-up for you or them."}
+              </h3>
               <p>
                 {eventsEnabled
                   ? "Friends and family can open your link without signing in. Event guests can also RSVP and reserve gifts."
-                  : "Friends and family can browse your gifts and view payment details without signing in or installing Wishfully."}
+                  : "Create a wishlist in your browser. Friends and family can open it without signing in or installing an app."}
               </p>
             </div>
           </div>
@@ -366,14 +380,14 @@ export function HomeHero() {
               <BrandSymbol name="calendar" size={112} />
             </div>
             <p className="fact-number" data-motion-part aria-label="30 days">
-              <span className="fact-sticker">FREE PAGES</span>
+              <span className="fact-sticker">TIME TO SHARE</span>
               <span aria-hidden="true" data-count="30">
                 30
               </span>
               <span aria-hidden="true"> days</span>
             </p>
             <div className="fact-copy" data-motion-part>
-              <h3>Your free page stays online for 30 days.</h3>
+              <h3>Your wishlist stays online for 30 days.</h3>
               <p>
                 {eventsEnabled
                   ? "The countdown starts when you create a free wishlist or first publish an event invitation."
@@ -396,9 +410,9 @@ export function HomeHero() {
           <div className="section-heading" data-reveal>
             <p className="eyebrow">GIFT IDEAS FOR EVERY OCCASION</p>
             <h2 id="occasion-title">
-              Birthdays, weddings
+              For Christmas, birthdays
               <br />
-              and more.
+              and what comes next.
             </h2>
           </div>
           <ChoiceTabs
@@ -440,7 +454,8 @@ export function HomeHero() {
             </div>
           </ChoiceTabs>
           <p className="occasion-note">
-            Birthdays, weddings, christenings and new beginnings.{" "}
+            A Christmas list for family, a birthday wish or something for a new
+            home.{" "}
             <button
               onClick={() =>
                 setSample({
@@ -517,6 +532,7 @@ export function HomeHero() {
         </p>
         <nav aria-label="Footer navigation">
           <Link href="/privacy">Privacy</Link>
+          <Link href="/guides">Wishlist guides</Link>
           {eventsEnabled && <Link href="/reservations">My reservations</Link>}
           <Link href="/wishlists/new">Free wishlist</Link>
           {eventsEnabled && <Link href="/login">Sign in</Link>}

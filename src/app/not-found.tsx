@@ -9,8 +9,8 @@ export default function NotFound() {
         icon="envelope"
       />
       <p>
-        Check the link with the host. This page may have expired or been
-        removed.
+        Check that you copied the full link, or ask the person who shared it for
+        another one. The page may have expired or been removed.
       </p>
       <Link href="/">Return home</Link>
     </>

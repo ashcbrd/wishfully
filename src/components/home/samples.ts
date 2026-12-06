@@ -20,6 +20,7 @@ export const products = {
 export type Product = keyof typeof products;
 type Sample = {
   title: string;
+  wishlistTitle: string;
   date: string;
   location: string;
   monogram: string;
@@ -29,6 +30,7 @@ type Sample = {
 export const occasions = {
   birthday: {
     title: "Sofia turns 21",
+    wishlistTitle: "Sofia’s birthday wishlist",
     date: "23 January 2027",
     location: "Makati City",
     monogram: "S.",
@@ -37,6 +39,7 @@ export const occasions = {
   },
   wedding: {
     title: "Isabel & Miguel",
+    wishlistTitle: "Isabel and Miguel’s wedding wishlist",
     date: "20 February 2027",
     location: "Tagaytay",
     monogram: "i & m",
@@ -45,6 +48,7 @@ export const occasions = {
   },
   child: {
     title: "Mia turns 5",
+    wishlistTitle: "Mia’s birthday wishlist",
     date: "6 February 2027",
     location: "Pasig City",
     monogram: "M.",
@@ -53,6 +57,7 @@ export const occasions = {
   },
   home: {
     title: "Ana & Nico’s housewarming",
+    wishlistTitle: "Ana and Nico’s new home wishlist",
     date: "13 February 2027",
     location: "Mandaluyong",
     monogram: "a & n",
@@ -61,6 +66,7 @@ export const occasions = {
   },
   christening: {
     title: "Luca’s christening",
+    wishlistTitle: "Luca’s christening wishlist",
     date: "14 March 2027",
     location: "Quezon City",
     monogram: "L",

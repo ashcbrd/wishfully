@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { headers } from "next/headers";
 import { required } from "./config";
 import { digest } from "./credentials";
+import { ActionError } from "./result";
 export function service() {
   return createClient(
     required("NEXT_PUBLIC_SUPABASE_URL"),
@@ -21,6 +22,9 @@ export async function limit(action: string, maximum = 30, seconds = 3600) {
     maximum,
     seconds,
   });
-  if (error || !data)
-    throw new Error("Rate limit reached. Please try again later.");
+  if (error) throw error;
+  if (!data)
+    throw new ActionError(
+      "You’ve made several requests in a short time. Please wait before trying again.",
+    );
 }

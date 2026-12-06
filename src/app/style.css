@@ -1389,3 +1389,70 @@ img {
 .app-shell .cash-gift-caption {
   color: var(--accent);
 }
+/* Editorial guidance shares the app's typography and colours. */
+.wishlist-guides {
+  max-width: 960px;
+  margin: 0 auto;
+}
+.guide-list {
+  display: grid;
+  gap: 24px;
+  margin: 40px 0;
+}
+.guide-list article,
+.guide-next {
+  padding: clamp(24px, 4vw, 40px);
+  border-radius: 24px;
+  background: #fff8ef;
+}
+.guide-list article:nth-child(2) {
+  background: #f5e9ee;
+}
+.guide-list article:nth-child(3) {
+  background: #fff4c8;
+}
+.wishlist-guide {
+  max-width: 740px;
+  margin: 0 auto;
+  padding: 32px 0 64px;
+  overflow-wrap: anywhere;
+}
+.wishlist-guide header {
+  margin: 40px 0;
+}
+.wishlist-guide h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+.wishlist-guide h2,
+.guide-list h2 {
+  font-size: clamp(1.3rem, 3vw, 1.7rem);
+  line-height: 1.25;
+}
+.wishlist-guide section,
+.wishlist-guide nav {
+  margin: 40px 0;
+}
+.wishlist-guide p,
+.wishlist-guide li {
+  line-height: 1.75;
+}
+.wishlist-guide li + li {
+  margin-top: 16px;
+}
+.guide-intro {
+  font-size: 1.15rem;
+}
+.app-shell .wishlist-guide {
+  border: 0;
+  border-radius: 0;
+  padding: 24px 0 64px;
+}
+.app-shell .wishlist-guide > section {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin: 40px 0;
+  background: transparent;
+}

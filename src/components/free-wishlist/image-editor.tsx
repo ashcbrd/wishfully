@@ -8,8 +8,14 @@ import { FileField } from "@/components/controls/file";
 export function PaymentVisibility() {
   return (
     <label className="checkbox">
-      <input type="checkbox" name="visibility" required />I understand these
-      payment details and QR codes are visible to anyone with my wishlist link.
+      <input
+        type="checkbox"
+        name="visibility"
+        data-field-label="Permission to share payment details"
+        required
+      />
+      I understand these payment details and QR codes are visible to anyone with
+      my wishlist link.
     </label>
   );
 }

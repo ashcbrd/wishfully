@@ -26,7 +26,7 @@ function PaymentDetails({ method }: { method: PaymentMethod }) {
             href={"/api/wishlist-image/" + method.image_id + "?download=1"}
             download="payment-qr.png"
           >
-            <Icon name="download" /> Save payment QR
+            <Icon name="download" /> Download payment QR
           </a>
         </>
       )}
@@ -57,8 +57,9 @@ function PaymentDetails({ method }: { method: PaymentMethod }) {
         </>
       )}
       <p className="subtle">
-        Open your wallet or banking app. Check the recipient and amount before
-        sending. Wishfully does not verify these details or confirm transfers.
+        Use a compatible wallet or banking app to scan this payment QR or enter
+        the account details. Check the recipient and amount before sending.
+        Wishfully does not verify recipients or confirm transfers.
       </p>
     </details>
   );
@@ -74,7 +75,9 @@ export function CashGift({ methods }: { methods: PaymentMethod[] }) {
           <PaymentDetails key={method.id} method={method} />
         ))
       ) : (
-        <p className="subtle">Payment details have not been added yet.</p>
+        <p className="subtle">
+          The wishlist owner has not added receiving details yet.
+        </p>
       )}
     </div>
   );

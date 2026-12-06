@@ -124,7 +124,7 @@ export function SampleDialog({
                 {standalone ? "FREE WISHLIST SAMPLE" : "EVENT WISHLIST"}
               </p>
               <h2 id={standalone ? "sample-heading" : undefined}>
-                {standalone ? event.title + " wishlist" : "Choose a gift."}
+                {standalone ? event.wishlistTitle : "Choose a gift."}
               </h2>
               <p>
                 {standalone
@@ -191,16 +191,13 @@ export function SampleDialog({
                 <div className="sample-cash-gift">
                   <p className="eyebrow">SAMPLE CASH GIFT</p>
                   <h3>A travel fund</h3>
-                  <p>
-                    A little towards my next adventure. Any amount is
-                    appreciated.
-                  </p>
+                  <p>For my next adventure. Any amount is appreciated.</p>
                   <details>
                     <summary>Example wallet or bank</summary>
                     <p>
                       Your receiving QR and recipient details appear here.
-                      Guests can save the QR or copy account details, then send
-                      a gift in their own payment app.
+                      People can download the QR or copy account details, then
+                      send a gift in their own payment app.
                     </p>
                     <p className="subtle">
                       Preview only. No real payment details.
@@ -211,9 +208,9 @@ export function SampleDialog({
               {standalone ? (
                 <>
                   <p className="demo-note">
-                    Sample only. Add store links to your own gifts. Free
-                    wishlists have no reservations, so duplicate gifts are
-                    possible.
+                    This is a sample. Your own wishlist can include store links
+                    and payment details. Gifts cannot be reserved, so more than
+                    one person may choose the same item.
                   </p>
                   <Link className="text-button" href="/wishlists/new">
                     Create a free wishlist

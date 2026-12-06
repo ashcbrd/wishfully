@@ -29,9 +29,49 @@ test("the launch homepage offers wishlists and cash gifts without invitation con
   ).toHaveCount(0);
   await page.getByRole("button", { name: "Close sample", exact: true }).click();
   await expect(dialog).not.toBeVisible();
+  const howItWorks = page.getByRole("link", {
+    name: "How it works",
+    exact: true,
+  });
+  if (await howItWorks.isVisible()) await howItWorks.click();
+  await expect(page.locator("#how-it-works h3")).toHaveCount(3);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
+});
+
+test("editorial guides are reachable and personal pages stay out of search", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/guides");
+  const links = await page
+    .locator(".guide-list h2 a")
+    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href")!));
+  expect(links.length).toBe(3);
+  for (const path of links) {
+    await page.goto(path);
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(
+      page.getByRole("link", { name: "All wishlist guides", exact: true }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+  await page.goto("/wishlists/new");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    "noindex, nofollow",
+  );
+  expect((await request.get("/guides/not-an-article")).status()).toBe(404);
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).not.toMatch(/\/wishlists\/|\/account|\/admin|\/events\//);
+  const image = await request.get("/share-image");
+  expect(image.status()).toBe(200);
+  expect(image.headers()["content-type"]).toBe("image/png");
 });

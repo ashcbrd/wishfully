@@ -27,8 +27,8 @@ export function WishlistGiftFields({ value }: { value?: FreeGift }) {
       )}
       {kind === "cash" && (
         <p className="subtle">
-          Name what you’re saving for, or simply say “Pamasko”. After saving,
-          add a payment method and QR code. Any amount is welcome; Wishfully
+          Save this cash gift first, then add your receiving details and
+          optional payment QR. The savings goal is for context only. Wishfully
           does not track contributions.
         </p>
       )}

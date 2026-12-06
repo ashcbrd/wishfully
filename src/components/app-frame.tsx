@@ -45,7 +45,7 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
         </Link>
         <nav
           aria-label={
-            freeWishlist
+            !eventsEnabled || freeWishlist
               ? "Wishlist navigation"
               : guest
                 ? "Guest navigation"
@@ -74,6 +74,7 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
         </p>
         <nav aria-label="Footer navigation">
           <Link href="/privacy">Privacy and retention</Link>
+          <Link href="/guides">Wishlist guides</Link>
           {eventsEnabled && (
             <>
               <Link href="/recover">Recover a reservation</Link>

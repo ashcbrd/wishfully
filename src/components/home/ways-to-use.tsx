@@ -22,7 +22,7 @@ export function WaysToUse({
   return (
     <section
       className="ways-section"
-      id="how-it-works"
+      id="gift-types"
       aria-labelledby="ways-title"
     >
       <div className="section-heading" data-reveal>
@@ -49,7 +49,7 @@ export function WaysToUse({
           aria-labelledby="wishlist-way-title"
         >
           <div className={`${styles.scene} ${styles.wishlistScene}`}>
-            <span className={styles.sampleLabel}>A LITTLE WISHLIST</span>
+            <span className={styles.sampleLabel}>GIFT IDEAS</span>
             <span className={styles.sampleMark}>Sample</span>
             <div className={styles.wishlistStack} data-motion-part>
               <button
@@ -103,8 +103,8 @@ export function WaysToUse({
                   : "The things you’d love."}
               </h3>
               <p>
-                Add gifts and store links. Share your list by link or QR code.
-                No account needed, and no gift reservations.
+                Show the exact item, size or colour you have in mind. Add a
+                photo and store link to help someone find it.
               </p>
               <Link className={styles.action} href="/wishlists/new">
                 Create a free wishlist <Icon name="arrow" />
@@ -203,9 +203,7 @@ export function WaysToUse({
             aria-labelledby="cash-way-title"
           >
             <div className={`${styles.scene} ${styles.invitationScene}`}>
-              <span className={styles.sampleLabel}>
-                A LITTLE TOWARDS A DREAM
-              </span>
+              <span className={styles.sampleLabel}>A CASH GIFT</span>
               <span className={styles.sampleMark}>Sample</span>
               <div className={styles.invitationStack} data-motion-part>
                 <button
@@ -215,9 +213,7 @@ export function WaysToUse({
                   }
                   aria-label="Preview a wishlist with cash gifts"
                 >
-                  <span className={styles.overline}>
-                    MY NEXT LITTLE ADVENTURE
-                  </span>
+                  <span className={styles.overline}>MY NEXT ADVENTURE</span>
                   <strong className={styles.invitationTitle}>
                     A travel
                     <br />
@@ -227,7 +223,7 @@ export function WaysToUse({
                     Any amount is appreciated.
                   </span>
                   <span className={styles.inviteContents}>
-                    Your wallet or bank. Your receiving QR.
+                    Your wallet or bank details and payment QR.
                   </span>
                   <span className={styles.paperAction}>
                     Preview wishlist <Icon name="arrow" />
@@ -250,14 +246,13 @@ export function WaysToUse({
                 02
               </span>
               <div>
-                <h3 id="cash-way-title">A little towards your next chapter.</h3>
+                <h3 id="cash-way-title">For pamasko or a savings goal.</h3>
                 <p>
-                  Add a cash gift for pamasko or something you’re saving for.
-                  Include receiving QR codes from your preferred wallets or
-                  banks.
+                  Share a way to contribute to something you’re saving for.
+                  People send their gift through their own wallet or bank app.
                 </p>
                 <Link className={styles.action} href="/wishlists/new">
-                  Add your cash wishes <Icon name="arrow" />
+                  Create a free wishlist <Icon name="arrow" />
                 </Link>
               </div>
             </div>

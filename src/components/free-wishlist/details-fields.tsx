@@ -12,11 +12,11 @@ export function WishlistDetailsFields({
           required
           maxLength={120}
           defaultValue={value?.title}
-          placeholder="Mia’s Christmas wishes"
+          placeholder="For example, Mia’s Christmas wishes"
         />
       </label>
       <label>
-        Message for people viewing your wishlist (optional)
+        A message for family and friends (optional)
         <textarea
           name="message"
           maxLength={1000}

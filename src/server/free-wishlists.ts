@@ -25,7 +25,8 @@ export async function ownedFreeWishlist(
   return data;
 }
 export const wishlistDate = (date: string) =>
-  new Date(date).toLocaleDateString("en-PH", {
+  new Date(date).toLocaleString("en-PH", {
     timeZone: "Asia/Manila",
     dateStyle: "long",
-  });
+    timeStyle: "short",
+  }) + " (Philippine time)";

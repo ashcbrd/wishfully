@@ -20,19 +20,27 @@ export function GiftFields({
   return (
     <>
       <label>
-        Name
+        {simple ? (cash ? "Cash gift name" : "Gift name") : "Name"}
         <input
           name="name"
           maxLength={150}
           required
           defaultValue={value?.name}
           readOnly={locked}
-          placeholder="Something you’d love"
+          placeholder={
+            cash
+              ? "For example, Pamasko or a travel fund"
+              : "For example, wireless headphones"
+          }
         />
       </label>
       <div className="field-grid">
         <label>
-          {cash ? "Savings goal (₱, optional)" : "Price (₱)"}
+          {cash
+            ? "Savings goal (₱, optional)"
+            : simple
+              ? "Price in pesos (₱)"
+              : "Price (₱)"}
           <input
             name="price"
             type="number"
@@ -64,7 +72,7 @@ export function GiftFields({
           <input type="hidden" name="variant" value="" />
         ) : (
           <label>
-            Variant
+            {simple ? "Size, colour or model (optional)" : "Variant"}
             <input
               name="variant"
               maxLength={200}
@@ -78,7 +86,7 @@ export function GiftFields({
         <input type="hidden" name="url" value="" />
       ) : (
         <label>
-          Product link
+          {simple ? "Store link (optional)" : "Product link"}
           <input
             name="url"
             type="url"
@@ -90,7 +98,11 @@ export function GiftFields({
       )}
       <div className="field-grid">
         <label>
-          Description
+          {simple
+            ? cash
+              ? "What is it for? (optional)"
+              : "About this gift (optional)"
+            : "Description"}
           <textarea
             name="description"
             maxLength={1000}
@@ -98,7 +110,7 @@ export function GiftFields({
           />
         </label>
         <label>
-          Preference notes
+          {simple ? "Anything else to know? (optional)" : "Preference notes"}
           <textarea name="notes" maxLength={500} defaultValue={value?.notes} />
         </label>
       </div>

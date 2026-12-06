@@ -66,3 +66,11 @@ Backups now include `free-media/` objects and a `wishlists` array in the deletio
 - Photos and QR codes still use Supabase Storage; R2 migration was discussed but is not part of this change. Stored limits allow up to 30 items and three QR images per cash gift, plus at most three pending uploads per list. Apply ingress/global storage controls for an anonymous public launch.
 - The CI matrix runs wishlist launch gates in false mode and the retained event HTTP/browser suite in true mode. Local browser tests can use installed Chrome with `PLAYWRIGHT_CHANNEL=chrome`; CI installs bundled Chromium. Build and runtime must use matching feature configuration.
 - Publish operator identity, contact details and terms, configure the production origin/backend/scheduler and complete the existing device, load and independent-review gates before public deployment. No public deployment is performed by this code change.
+
+## Public search and sharing metadata
+
+Keep `SEARCH_INDEXING=false` on local and staging deployments. At public launch, set a real HTTPS `APP_ORIGIN` and explicitly enable `SEARCH_INDEXING=true`. The origin must contain no path, credentials, query or fragment. Only `/` and the editorial `/guides` pages are eligible for indexing and the sitemap. Creation, private editing, public personal wishlists, accounts and deferred features retain `noindex`. Do not remove the root default to enable marketing pages.
+
+`/robots.txt` allows crawling so engines can read each page's `noindex` directive. This is not access control. Private editing URLs must never be published or added to a sitemap. The social image is generic and contains no wishlist, recipient, account, QR or editing-credential data. Shared wishlist metadata uses the public title and URL only. Social-platform caching/import must be tested after the real domain is configured.
+
+Set the real `SITE_OPERATOR_NAME` and valid `PRIVACY_CONTACT_EMAIL` before launch. Until both are supplied, privacy copy clearly identifies the development state. Final terms, deployment checks and the existing release gates remain required. Confirm the production sitemap contains only the intended marketing URLs and submit that sitemap in Search Console; ranking and traffic are not verified by local tests.
