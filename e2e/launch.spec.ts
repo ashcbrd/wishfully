@@ -107,3 +107,68 @@ test("editorial guides are reachable and personal pages stay out of search", asy
   expect(image.status()).toBe(200);
   expect(image.headers()["content-type"]).toBe("image/png");
 });
+
+test("the hero preview stays clickable as the next section scrolls into view", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page.waitForFunction(() =>
+    document
+      .querySelector<HTMLElement>(".hero-pin")
+      ?.style.getPropertyValue("--stack-start"),
+  );
+  const handoff = await page
+    .locator(".hero-scroll")
+    .evaluate(
+      (hero) =>
+        hero.getBoundingClientRect().top +
+        window.scrollY +
+        (hero as HTMLElement).offsetHeight -
+        hero.querySelector<HTMLElement>(".hero-pin")!.offsetHeight,
+    );
+  const preview = page.locator(".art-caption button");
+  const isUncovered = () =>
+    preview.evaluate((button) => {
+      const box = button.getBoundingClientRect();
+      const next = document
+        .querySelector(".ways-section")!
+        .getBoundingClientRect();
+      return (
+        box.bottom + 24 <= next.top &&
+        [0.25, 0.5, 0.75].every((x) =>
+          [0.25, 0.5, 0.75].every((y) =>
+            button.contains(
+              document.elementFromPoint(
+                box.left + box.width * x,
+                box.top + box.height * y,
+              ),
+            ),
+          ),
+        )
+      );
+    });
+  for (const offset of [0, 64, 128, 0]) {
+    await page.evaluate((y) => window.scrollTo(0, y), handoff + offset);
+    await expect.poll(isUncovered).toBe(true);
+  }
+  await preview.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("button", { name: "Close sample", exact: true }).click();
+  await expect.poll(isUncovered).toBe(true);
+  await preview.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).not.toBeVisible();
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  // Reload restores the old scroll offset; center the static preview below the header.
+  await preview.evaluate((button) =>
+    button.scrollIntoView({ block: "center" }),
+  );
+  await expect.poll(isUncovered).toBe(true);
+  await preview.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+});

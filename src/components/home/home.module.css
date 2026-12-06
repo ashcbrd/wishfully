@@ -9,6 +9,7 @@
   --copy-exit: 0;
   --scene: 0;
   --caption: 0;
+  --hero-overlap: 64px;
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
   color: var(--ink);
   background: white;
@@ -242,8 +243,7 @@
     scale(calc(var(--stack-scale) + (1 - var(--stack-scale)) * var(--expand)));
   transform-origin: 50% 0;
   will-change: transform;
-  height: calc(100svh + 60px);
-  min-height: 720px;
+  height: 100%;
 }
 .root :global(.stack-layer),
 .root :global(.art-panel) {
@@ -423,7 +423,12 @@
 .root :global(.art-caption) {
   position: absolute;
   left: 6%;
-  bottom: 12%;
+  /* Keep the action above the next section, including short viewports. */
+  bottom: max(
+    12%,
+    calc(var(--hero-overlap) + 32px),
+    calc(100% - 100svh + 32px)
+  );
   color: #fff8ef;
   z-index: 4;
   opacity: var(--caption);
@@ -492,7 +497,7 @@
   position: relative;
   background: white;
   border-radius: 42px 42px 0 0;
-  margin-top: -64px;
+  margin-top: calc(-1 * var(--hero-overlap));
   z-index: 3;
 }
 .root :global(.joy-section) {
@@ -1553,9 +1558,6 @@
   .root :global(.guest-note) {
     font-size: 0.75rem;
   }
-  .root :global(.card-stack) {
-    min-height: 680px;
-  }
   .root :global(.art-envelope) {
     width: 85%;
     left: 24%;
@@ -1590,7 +1592,6 @@
     left: 8%;
   }
   .root :global(.art-caption) {
-    bottom: 9%;
     left: 7%;
   }
   .root :global(.art-caption > p) {

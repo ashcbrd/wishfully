@@ -904,16 +904,16 @@ img {
   padding-left: 28px;
 }
 .app-shell .private-wishlist-link {
-  background: #fffaf2;
-  border-left: 3px solid var(--accent);
-  padding: 20px 24px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 28px;
   margin-bottom: 40px;
   font-size: 14px;
+  color: var(--muted);
 }
 .app-shell .private-wishlist-link strong {
   display: block;
   font-size: 16px;
-  color: var(--accent);
+  color: var(--ink);
   margin-bottom: 8px;
 }
 .app-shell .wishlist-sharing {
@@ -1286,7 +1286,7 @@ img {
     margin-bottom: 32px;
   }
   .app-shell .private-wishlist-link {
-    padding: 20px;
+    padding-bottom: 24px;
   }
   .app-shell .collection-heading .button-link {
     margin: 0;

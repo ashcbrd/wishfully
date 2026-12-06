@@ -131,3 +131,14 @@ The full authored Playwright suite was not executed for this design increment. B
 - At 1440px, 390px and 320px, checked creation, the populated editor, item fields, cash-method fields and sharing. Empty submission displays custom feedback and focuses the required name field. A separate synthetic fixture verified name editing, item/cash saves and deletion. It was removed after inspection. No page errors or horizontal overflow were observed. A scratch assertion initially matched the framework route announcer as well as the form alert; scoping it to the form verified the actual validation feedback.
 - Field-border contrast against the input background is approximately 3.13:1; existing focus styling remains. This targeted check does not establish complete accessibility conformance. Screenshots are under `docs/design-proof/editorial-create-*` and `editorial-editor-*`.
 - Landing components, original artwork assets, server actions, data validation, authorization and schema are unchanged. Database, HTTP-boundary, event-enabled browser, physical-device, Safari and full assistive-technology suites were not rerun for this presentation change. Earlier release requirements remain open.
+
+## Hero preview overlap verification, 7 December 2026
+
+- Reproduced the screenshot issue at 1440×900, 1280×720, 390×844 and 320×568: the following section intercepted the lower button hit target. After the CSS correction, the complete action remains above the following section at the sticky handoff and while scrolling forward and back. No horizontal overflow was observed. Proof: `docs/design-proof/hero-preview-scroll-*`.
+- Six desktop/mobile cases in `e2e/launch.spec.ts` passed on local Chrome. The new regression checks actual hit targets, mouse activation, keyboard Enter/Escape, dialog return and the static reduced-motion preview. The first reduced-motion assertion retained the earlier scroll offset after reload and placed the button under the fixed header. Centering the static preview before that assertion corrected the test setup; normal-motion coverage was unchanged.
+- Node 24 `npm run check` passed: types, lint, boundaries, custom controls, unused/duplicate checks, 32 unit tests, three backup tests and the launch production build.
+
+## Editing-link notice verification, 7 December 2026
+
+- Inspected the plain notice at 1440px, 390px and 320px, verifying no left border and no horizontal overflow. A synthetic local wishlist verified that the copy action writes its exact private URL to the clipboard and shows the existing status text. The fixture was deleted afterward. Proof: `docs/design-proof/editing-notice-*`.
+- Privacy wording and editing-link behavior are unchanged. No server, database, dependency or asset changes were made. Full creator, database, HTTP-boundary, event-enabled, Safari, physical-device and screen-reader suites were not rerun for this CSS correction. Existing release requirements remain open.
