@@ -235,3 +235,9 @@ Verification: the full PostgreSQL suite passed, including competing claims, veri
 Production Auth SMTP, six-digit email templates and deployed confirmation/redirect settings still need configuration and delivery testing. Local tests used only synthetic `example.test` recipients in Mailpit. No real mail, provider activation or public deployment occurred. Existing physical-device, staging, hosted CI and independent security-review gates remain.
 
 The preserved events-enabled production build, HTTP suite and two desktop/mobile critical event browser checks also passed. The local server was returned to wishlist-only mode; invitation and paid features remain hidden.
+
+## Centered homepage navigation, 7 December 2026
+
+The homepage header now uses equal left and right grid columns so its navigation aligns with the center of the page regardless of the logo and creation-button widths. Compact tablet spacing keeps all five links and the creation button visible; the existing phone layout remains in place. A shared CSS padding variable also replaces the ineffective tablet padding override.
+
+Verified the production layout at 13 widths from 320px to 1920px: visible navigation stayed centered within one pixel, with no header overlap or clipping. The My wishlists link opened sign-in correctly. All six existing desktop/mobile launch browser checks passed, including the hero scroll handoff. The production build, custom-control policy check and formatting passed. Screenshots are under `docs/design-proof/header-centered-*`. This change affects homepage layout only; account and database behavior was not changed or retested.
