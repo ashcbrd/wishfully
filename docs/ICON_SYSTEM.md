@@ -1,10 +1,10 @@
 # Wishfully icon system
 
-Original assets created for the celebration-reference branch on 5 December 2026. No icon library or stock pack is used.
+Original assets created for the celebration-reference branch on 5 December 2026 and restyled on 6 December to follow the video’s geometric illustration direction. No icon library or stock pack is used.
 
 ## Two sizes, one visual language
 
-- **Illustrated symbols, 40px and above:** folded paper, blush reverse faces, asymmetric burgundy ribbons, heart seals and small butter-yellow folds. Used in page introductions, empty states, invitation previews and large feature panels.
+- **Illustrated symbols, 40px and above:** crisp geometric extrusions, matte grain, broad burgundy/blush front faces and contrasting butter-yellow/coral side faces. Used in page introductions, empty states, invitation previews and large feature panels. Envelope and gift use the same assets as the hero.
 - **Interface glyphs, 18–24px:** hand-authored SVG silhouettes that simplify those same folds. Play/next use a folded triangle, pause uses two ribbon tails, and check uses a folded ribbon. Close, add and disclosure keep familiar meanings with the same filled geometry.
 - Do not enlarge a UI glyph into feature artwork, shrink a detailed symbol into a tiny button, substitute emoji, or import a second icon pack. New symbols must match the palette, optical weight and construction of this family.
 - Symbols are decorative beside visible labels. SVGs are hidden from assistive technology; icon-only controls retain their explicit accessible labels, keyboard behavior and 44px hit areas. Forced-colour glyph palettes follow system colours.
@@ -12,19 +12,19 @@ Original assets created for the celebration-reference branch on 5 December 2026.
 
 ## Files
 
-| Symbol         | Meaning                              | Final local asset            |
-| -------------- | ------------------------------------ | ---------------------------- |
-| Envelope       | Invitation                           | `public/icons/envelope.webp` |
-| Gift           | Wishlist or an empty gift collection | `public/icons/gift.webp`     |
-| Paper loops    | Share a link                         | `public/icons/link.webp`     |
-| Heart calendar | Event date or hosting duration       | `public/icons/calendar.webp` |
-| Wax seal       | Privacy and account pages            | `public/icons/seal.webp`     |
+| Symbol          | Meaning                              | Final local asset              |
+| --------------- | ------------------------------------ | ------------------------------ |
+| Envelope        | Invitation                           | `public/artwork/envelope.webp` |
+| Gift            | Wishlist or an empty gift collection | `public/artwork/gift.webp`     |
+| Geometric links | Share a link                         | `public/artwork/link.webp`     |
+| Heart calendar  | Event date or hosting duration       | `public/artwork/calendar.webp` |
+| Heart badge     | Privacy and account pages            | `public/artwork/seal.webp`     |
 
-The five illustrations are 384 × 384 WebP with alpha, 84,946 bytes combined. They were resized and encoded with Sharp, quality 88 and alpha quality 100. Next Image supplies the appropriate displayed size. Editable vector source is `src/components/icons/glyphs.json`; rendering and colour rules live beside it. `public/icons/chevron.svg` is the matching disclosure indicator. The old monoline catalogue and unused clipboard/shield variants were removed.
+The current illustrations share the artwork directory with the landing page. [ARTWORK_DIRECTION.md](ARTWORK_DIRECTION.md) records dimensions, encoding and the current exact prompts. Next Image supplies the appropriate displayed size. Editable vector source for small controls is `src/components/icons/glyphs.json`; rendering and colour rules live beside it. `public/icons/chevron.svg` is the matching disclosure indicator. Superseded raster symbols were removed from the active source.
 
-## Generation provenance and final prompts
+## Historical generation provenance, 5 December 2026
 
-Mode: **built-in image_gen**. One generation call per symbol. The existing project-owned `public/celebration/envelope.webp` was supplied only as a material and palette reference. The original hero artwork remains unchanged.
+These prompts describe the superseded paper-and-ribbon illustrations, preserved here as provenance. The current six-asset geometric family and exact final prompts are in [ARTWORK_DIRECTION.md](ARTWORK_DIRECTION.md). The earlier generation used **built-in image_gen**, one call per symbol, with the then-current project envelope as a material and palette reference.
 
 Shared prompt, followed by the relevant subject:
 

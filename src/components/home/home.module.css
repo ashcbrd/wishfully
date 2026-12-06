@@ -263,12 +263,7 @@
     translateY(calc(-12px * (1 - var(--straighten))));
 }
 .root :global(.art-panel) {
-  background: #702d44;
-  background-image: radial-gradient(
-    ellipse at 75% 60%,
-    #a04b65,
-    transparent 62%
-  );
+  background: var(--accent);
   transform: rotate(calc((1 - var(--straighten)) * -5deg));
   overflow: hidden;
   isolation: isolate;
@@ -313,7 +308,8 @@
   position: absolute;
   top: 34%;
   left: 36%;
-  font-family: Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.045em;
   font-size: clamp(1.1rem, 3vw, 2.8rem);
   line-height: 1.1;
   text-align: center;
@@ -354,17 +350,17 @@
 .root :global(.art-heart img) {
   animation-delay: -4s;
 }
-.root :global(.art-orb) {
+.root :global(.art-disc) {
   position: absolute;
   width: 110px;
   aspect-ratio: 1;
   border-radius: 50%;
   left: 86%;
   top: 47%;
-  background: radial-gradient(circle at 30% 25%, #fff4c9, #e4be53 50%, #9b602a);
-  box-shadow:
-    inset -15px -15px 25px #93432633,
-    12px 18px 30px #2c0e2920;
+  background-color: var(--yellow);
+  background-image: radial-gradient(#702d4426 0.6px, transparent 0.8px);
+  background-size: 3px 3px;
+  box-shadow: 9px 11px 0 #bf5c70;
   animation: drift 8s ease-in-out infinite alternate-reverse;
   animation-play-state: var(--art-play-state);
 }
@@ -473,7 +469,7 @@
   white-space: nowrap;
 }
 .root[data-paused="true"] :global(.art-object img),
-.root[data-paused="true"] :global(.art-orb),
+.root[data-paused="true"] :global(.art-disc),
 .root[data-paused="true"] :global(.art-float) {
   animation-play-state: paused;
 }
@@ -1082,7 +1078,7 @@
 }
 .root :global(.compact-art .orbit),
 .root :global(.compact-art .art-ticket),
-.root :global(.compact-art .art-orb),
+.root :global(.compact-art .art-disc),
 .root :global(.compact-art .envelope-note) {
   display: none;
 }
@@ -1776,7 +1772,7 @@
   .root :global(.spark-two) {
     bottom: 32%;
   }
-  .root :global(.art-orb) {
+  .root :global(.art-disc) {
     width: 65px;
     top: 58%;
     left: 8%;

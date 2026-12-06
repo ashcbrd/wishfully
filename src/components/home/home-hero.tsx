@@ -281,7 +281,7 @@ export function HomeHero() {
             <Image
               className="joy-envelope"
               data-motion-part
-              src="/celebration/envelope.webp"
+              src="/artwork/envelope.webp"
               alt=""
               width={140}
               height={140}
@@ -295,7 +295,7 @@ export function HomeHero() {
             <Image
               className="joy-heart"
               data-motion-part
-              src="/celebration/heart.webp"
+              src="/artwork/heart.webp"
               alt=""
               width={150}
               height={150}
@@ -315,7 +315,7 @@ export function HomeHero() {
               </p>
               <div className="step-art" data-motion-part>
                 <Image
-                  src="/celebration/gift.webp"
+                  src="/artwork/gift.webp"
                   alt=""
                   width={260}
                   height={260}
@@ -336,7 +336,7 @@ export function HomeHero() {
               </p>
               <div className="step-art" data-motion-part>
                 <Image
-                  src="/celebration/envelope.webp"
+                  src="/artwork/envelope.webp"
                   alt=""
                   width={260}
                   height={260}
@@ -385,7 +385,7 @@ export function HomeHero() {
                 something{" "}
                 <span className="inline-heart">
                   <Image
-                    src="/celebration/heart.webp"
+                    src="/artwork/heart.webp"
                     alt=""
                     width={80}
                     height={80}

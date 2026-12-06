@@ -11,13 +11,13 @@ export function CelebrationArt({ compact = false }: { compact?: boolean }) {
       <span className="orbit orbit-two" />
       <span className="art-spark spark-one" />
       <span className="art-spark spark-two" />
-      <span className="art-orb" />
+      <span className="art-disc" />
       <div className="art-object art-gift">
         <Image
-          src="/celebration/gift.webp"
+          src="/artwork/gift.webp"
           alt=""
-          width={1280}
-          height={1280}
+          width={1200}
+          height={1200}
           sizes={compact ? "200px" : "(max-width: 700px) 260px, 480px"}
           loading={compact ? "lazy" : "eager"}
         />
@@ -25,10 +25,10 @@ export function CelebrationArt({ compact = false }: { compact?: boolean }) {
       <div className="art-object art-envelope">
         <div className="art-float">
           <Image
-            src="/celebration/envelope.webp"
+            src="/artwork/envelope.webp"
             alt=""
-            width={1280}
-            height={1280}
+            width={1200}
+            height={1200}
             sizes={compact ? "300px" : "(max-width: 700px) 350px, 650px"}
             loading={compact ? "lazy" : "eager"}
           />
@@ -41,10 +41,10 @@ export function CelebrationArt({ compact = false }: { compact?: boolean }) {
       </div>
       <div className="art-object art-heart">
         <Image
-          src="/celebration/heart.webp"
+          src="/artwork/heart.webp"
           alt=""
-          width={1280}
-          height={1280}
+          width={1200}
+          height={1200}
           sizes={compact ? "160px" : "(max-width: 700px) 160px, 300px"}
           loading={compact ? "lazy" : "eager"}
         />

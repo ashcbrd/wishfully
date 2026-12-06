@@ -4,27 +4,27 @@
 
 Created `codex/celebration-reference` from the preserved `main` baseline (ef4c226). The checkout was not previously under Git. This is a local design implementation. It does not publish the app, activate providers, change database policy or remove any Free/Premium feature.
 
-The user's latest video direction supersedes the earlier photographic-hero direction. The four approved celebration photographs remain in the occasions section and onboarding. The new hero uses original sculptural stationery in Wishfully's burgundy, blush and butter-yellow palette.
+The user's latest video direction supersedes the earlier photographic-hero direction. The four approved celebration photographs remain in the occasions section and onboarding. The hero and app symbols now use original geometric stationery with matte grain and contrasting side faces in Wishfully's burgundy, blush and butter-yellow palette. See [ARTWORK_DIRECTION.md](ARTWORK_DIRECTION.md) for the current six-asset family and exact prompts.
 
 ## Full video comparison
 
 Reviewed the complete 29.45-second, 1600 × 1200, 60fps desktop reference (`main.mp4`). Inspected the complete sequence plus denser frame sheets around transitions and full-size hero frames.
 
-| Reference timing | Observed design/motion                                                    | Wishfully implementation                                                                              |
-| ---------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| 0–1s             | Spacious white hero, light oversized type, three overlapping tilted cards | Centered promise, paired real creation links, fixed navigation and yellow/pink/burgundy stack         |
-| 1–2.5s           | Headline exits upward as panels straighten and fill the viewport          | Native scroll drives sticky hero, copy fade/translation, card rotation, scale and corner radius       |
-| 2–5.5s           | Full-bleed sculptural scene with independent floating objects             | Textured envelope, satin gift and dimensional heart with subtle independent drift and scroll rotation |
-| 5.5–6.5s         | Rounded white panel rises over artwork                                    | Rounded introduction section overlaps the end of the artwork stage                                    |
-| 6.5–11.5s        | Interactive product demonstrations and animated data                      | Wishlist sample and two-mode invitation sample; RSVP, budget filter and reversible gift reservations  |
-| 12–14.5s         | Very large editorial heading with embedded dimensional objects            | “Less guessing. More joy.” composition framed by original envelope/heart artwork                      |
-| 15–17s           | Three offset colour cards with staged entrances                           | Wishlist, invitation and sharing feature cards, staggered reveal, working calls to action             |
-| 17.5–18.5s       | Large text with inline dimensional details                                | Large celebration statement with a sculptural heart                                                   |
-| 19–22.5s         | Giant numeric rows, small image blocks and short explanations             | Factual 1 link, 0 guest sign-ups and 30 days; 30 counts up when revealed                              |
-| 23s              | Social-proof section                                                      | Four approved occasion photographs and interactive sample controls; no invented testimonials          |
-| 24–25.5s         | Minimal accordion FAQ                                                     | Native details/summary answers covering accounts, links, privacy, expiry and reservations             |
-| 26–27.5s         | Coloured closing CTA with large sculpture                                 | Blush closing panel with original stationery and real wishlist/invitation actions                     |
-| 28–29s           | Video edit loops to the hero                                              | Back-to-top navigation; no forced page loop                                                           |
+| Reference timing | Observed design/motion                                                       | Wishfully implementation                                                                                   |
+| ---------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| 0–1s             | Spacious white hero, light oversized type, three overlapping tilted cards    | Centered promise, paired real creation links, fixed navigation and yellow/pink/burgundy stack              |
+| 1–2.5s           | Headline exits upward as panels straighten and fill the viewport             | Native scroll drives sticky hero, copy fade/translation, card rotation, scale and corner radius            |
+| 2–5.5s           | Full-bleed geometric scene with matte grain and independent floating objects | Graphic envelope, angular ribbon gift and extruded heart with subtle independent drift and scroll rotation |
+| 5.5–6.5s         | Rounded white panel rises over artwork                                       | Rounded introduction section overlaps the end of the artwork stage                                         |
+| 6.5–11.5s        | Interactive product demonstrations and animated data                         | Wishlist sample and two-mode invitation sample; RSVP, budget filter and reversible gift reservations       |
+| 12–14.5s         | Very large editorial heading with embedded dimensional objects               | “Less guessing. More joy.” composition framed by original envelope/heart artwork                           |
+| 15–17s           | Three offset colour cards with staged entrances                              | Wishlist, invitation and sharing feature cards, staggered reveal, working calls to action                  |
+| 17.5–18.5s       | Large text with inline dimensional details                                   | Large celebration statement with a sculptural heart                                                        |
+| 19–22.5s         | Giant numeric rows, small image blocks and short explanations                | Factual 1 link, 0 guest sign-ups and 30 days; 30 counts up when revealed                                   |
+| 23s              | Social-proof section                                                         | Four approved occasion photographs and interactive sample controls; no invented testimonials               |
+| 24–25.5s         | Minimal accordion FAQ                                                        | Native details/summary answers covering accounts, links, privacy, expiry and reservations                  |
+| 26–27.5s         | Coloured closing CTA with large sculpture                                    | Blush closing panel with original stationery and real wishlist/invitation actions                          |
+| 28–29s           | Video edit loops to the hero                                                 | Back-to-top navigation; no forced page loop                                                                |
 
 The video supplies the composition and motion language, not its branding or analytics claims. System Apple/Helvetica fonts meet the earlier font preference. No third-party icon library, motion library or WebGL runtime was added. The objects are transparent rendered assets animated with CSS, not live 3D meshes.
 
@@ -34,9 +34,9 @@ Presentation remains in scoped CSS Modules and small React components. The nativ
 
 App pages share lighter typography, white surfaces, blush accents and matching action shapes. Existing invitation template IDs, local drafts, authentication, price/reservation rules, free wishlists and Premium entitlements are unchanged. No schema migration is needed.
 
-## Artwork provenance
+## Historical artwork provenance, initial implementation
 
-Generated three original transparent cutouts with the built-in image-generation tool in this session. Converted to WebP with Sharp at quality 88, preserving alpha. Combined delivered sources are about 520 KiB before responsive Next.js optimisation. Original PNGs remain in the image-generation output folder. No image-search assets or reference-brand assets were copied.
+The following prompts describe the superseded realistic-paper artwork. The current geometric artwork and final prompts are documented in [ARTWORK_DIRECTION.md](ARTWORK_DIRECTION.md). The initial three transparent cutouts used built-in image generation and WebP encoding with Sharp at quality 88. No image-search assets or reference-brand assets were copied.
 
 ### envelope.webp
 
@@ -125,3 +125,11 @@ Revisited the reference's 6–27.5 second sequence, including quarter-second fra
 The reusable `RevealLines` component and section observer replace duplicated reveal logic. One-shot entrances use CSS transforms and opacity; there is no additional scroll loop or animation dependency. Already visible server content remains visible during hydration. Focus entering a section immediately completes its entrance so controls never wait for delayed motion. Reduced-motion settings disable the entrances, counter and disclosure transitions. FAQ height interpolation is feature-gated; see the [details-content reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/::details-content). This is presentation work; product behavior and the Free/Premium scope remain intact.
 
 Production proof: [editorial heading and cards](design-proof/lower-motion-desktop.jpg), [factual rows](design-proof/lower-motion-facts.jpg), [320px headline and card](design-proof/lower-motion-mobile.jpg). These stills show final composition; the local preview shows the entrance timing. Formatting and the redacted secret scan passed. Physical-device timing and assistive-technology validation remain pending.
+
+## Art-style alignment, 6 December 2026
+
+The reference scene uses bold geometric extrusions, flat colour faces, contrasting sides and visible stippled shadows. The earlier satin ribbons, soft wax and photographic paper did not match that material direction. The current family replaces them with crisp matte geometry while retaining Wishfully’s invitation/gift subjects and burgundy, blush and yellow palette. The same envelope and gift files now serve the hero and app symbols; sharing links, the event calendar and privacy badge follow the same treatment. The hero backdrop is flat wine, and a geometric textured disc replaces the glossy sphere. The envelope note uses live system-font text.
+
+The six assets were created with built-in image generation and encoded as transparent WebP. Exact prompts, references, dimensions and paths are in [ARTWORK_DIRECTION.md](ARTWORK_DIRECTION.md). Existing small custom SVG controls and photographic products/people remain. Existing hero and lower-section animation controllers were preserved, with the disc’s pause selectors updated.
+
+Production proof: [expanded hero](design-proof/artstyle-hero-desktop.jpg), [feature cards](design-proof/artstyle-features-desktop.jpg), [closing panel](design-proof/artstyle-closing-desktop.jpg), [320px hero](design-proof/artstyle-mobile.jpg), [320px wishlist page](design-proof/artstyle-wishlist-mobile.jpg), [privacy badge](design-proof/artstyle-privacy-desktop.jpg). These show the reference-inspired art direction in Wishfully’s identity, not pixel identity with the reference or live 3D geometry.
