@@ -133,3 +133,13 @@ The reference scene uses bold geometric extrusions, flat colour faces, contrasti
 The six assets were created with built-in image generation and encoded as transparent WebP. Exact prompts, references, dimensions and paths are in [ARTWORK_DIRECTION.md](ARTWORK_DIRECTION.md). Existing small custom SVG controls and photographic products/people remain. Existing hero and lower-section animation controllers were preserved, with the disc’s pause selectors updated.
 
 Production proof: [expanded hero](design-proof/artstyle-hero-desktop.jpg), [feature cards](design-proof/artstyle-features-desktop.jpg), [closing panel](design-proof/artstyle-closing-desktop.jpg), [320px hero](design-proof/artstyle-mobile.jpg), [320px wishlist page](design-proof/artstyle-wishlist-mobile.jpg), [privacy badge](design-proof/artstyle-privacy-desktop.jpg). These show the reference-inspired art direction in Wishfully’s identity, not pixel identity with the reference or live 3D geometry.
+
+## Two ways to use Wishfully, 6 December 2026
+
+The previous grey card-within-card demos and formal serif invitation did not share the hero’s geometric editorial language. The replacement uses open columns, flat yellow/blush stages, contrasting paper layers, larger system-font typography and the approved link/envelope artwork. The headphone photograph comes from the existing product library. Copy and real creation links sit below each scene instead of inside another panel.
+
+Both paper previews are semantic buttons. The existing custom tabs switch invitation-only and invitation-with-wishlist modes; the previews use the existing sample dialog. The free wishlist remains browse-only. Decorations sit behind the paper, never over the preview labels. Labels are at least 12px; the tab-panel focus ring is inset to remain visible inside the clipped scene. Pointer hover gently straightens the paper; reduced-motion preferences disable this movement. The same observer handles the staggered entrances.
+
+Implementation lives in `WaysToUse` and its scoped CSS module. Removed superseded demo markup, style rules and the old paper-entry keyframes. No new animation controller, package, generated image or business rule was added.
+
+Production proof: [desktop compositions](design-proof/two-ways-desktop.jpg), [tablet layout](design-proof/two-ways-tablet.jpg), [320px wishlist preview](design-proof/two-ways-mobile.jpg). Browser checks also exercised free-wishlist, invitation-only and combined previews, tab keyboard navigation and Escape dismissal. See the dated status increment for checks and remaining limits.

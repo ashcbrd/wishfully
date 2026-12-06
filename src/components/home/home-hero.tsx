@@ -8,11 +8,12 @@ import { Icon } from "../icons/icon";
 import { ChoiceTabs } from "../choice-tabs";
 import { Celebration } from "./celebration";
 import { CelebrationArt } from "./celebration-art";
+import { WaysToUse } from "./ways-to-use";
 import { RevealLines } from "./reveal-lines";
 import { ProductPhoto } from "./product-photo";
 import { SampleDialog, type SampleView } from "./sample-dialog";
 import { useLandingMotion, useReducedMotion } from "./motion";
-import { occasions, products, scenes, peso } from "./samples";
+import { products, scenes } from "./samples";
 import styles from "./home.module.css";
 
 const questions = [
@@ -53,11 +54,9 @@ export function HomeHero() {
   const [paused, setPaused] = useState(false);
   const [active, setActive] = useState(0);
   const [celebrationFocused, setCelebrationFocused] = useState(false);
-  const [withWishlist, setWithWishlist] = useState(true);
   const [sample, setSample] = useState<SampleView | null>(null);
   useLandingMotion(root, stage, reduced);
   const scene = scenes[active];
-  const event = occasions.birthday;
   const explore = () =>
     setSample({ occasion: "birthday", view: "invitation-wishlist" });
   return (
@@ -151,128 +150,7 @@ export function HomeHero() {
           </div>
         </section>
 
-        <section
-          className="ways-section"
-          id="how-it-works"
-          aria-labelledby="ways-title"
-        >
-          <div className="section-heading" data-reveal>
-            <p className="eyebrow">TWO WAYS TO USE WISHFULLY</p>
-            <h2 id="ways-title">
-              A wishlist on its own.
-              <br />
-              Or with an invitation.
-            </h2>
-            <p>
-              Share gift ideas with family and friends, or create an event with
-              invitations, guest replies and an optional wishlist.
-            </p>
-          </div>
-          <div className="ways-grid">
-            <article className="wishlist-demo" data-reveal>
-              <div className="demo-heading">
-                <Icon name="gift" />
-                <span>Free wishlist</span>
-                <span className="sample-tag">Sample</span>
-              </div>
-              <div className="wishlist-demo-body">
-                <div className="wish-title">
-                  <span className="wish-avatar">S.</span>
-                  <div>
-                    <h3>Sofia’s birthday wishes</h3>
-                    <p>A few things I’d love.</p>
-                  </div>
-                </div>
-                <div className="demo-products">
-                  {(["headphones", "cup"] as const).map((id) => (
-                    <button
-                      key={id}
-                      data-motion-part
-                      onClick={() =>
-                        setSample({ occasion: "birthday", view: "wishlist" })
-                      }
-                      aria-label={`Preview free wishlist with ${products[id].name}`}
-                    >
-                      <ProductPhoto product={id} />
-                      <span>{products[id].name}</span>
-                      <strong>{peso(products[id].price)}</strong>
-                    </button>
-                  ))}
-                </div>
-                <div className="share-strip" data-motion-part>
-                  <Icon name="link" />
-                  <span>Share by link or QR code.</span>
-                </div>
-              </div>
-              <div className="demo-footer">
-                <p>
-                  Add gifts, prices, photos and store links. Anyone with your
-                  link can browse. No account or gift reservations.
-                </p>
-                <Link href="/wishlists/new">Create a free wishlist</Link>
-              </div>
-            </article>
-            <article className="invitation-demo" data-reveal>
-              <div className="demo-heading">
-                <Icon name="envelope" />
-                <span>Event invitation</span>
-              </div>
-              <ChoiceTabs
-                label="Sample invitation type"
-                options={[
-                  { value: "invitation", label: "Invitation only" },
-                  { value: "wishlist", label: "With a wishlist" },
-                ]}
-                value={withWishlist ? "wishlist" : "invitation"}
-                onChange={(value) => setWithWishlist(value === "wishlist")}
-              >
-                <div
-                  className="little-invitation"
-                  data-motion-part
-                  key={String(withWishlist)}
-                >
-                  <span className="eyebrow">YOU’RE INVITED</span>
-                  <span className="invite-monogram" aria-hidden="true">
-                    {event.monogram}
-                  </span>
-                  <h3>{event.title}</h3>
-                  <p>
-                    {event.date}
-                    <br />
-                    {event.location}
-                  </p>
-                  <span className="invite-detail">
-                    {withWishlist
-                      ? "Event details, RSVP and gift ideas."
-                      : "Event details and RSVP. No wishlist."}
-                  </span>
-                  <button
-                    className="button small"
-                    onClick={() =>
-                      setSample({
-                        occasion: "birthday",
-                        view: withWishlist
-                          ? "invitation-wishlist"
-                          : "invitation",
-                      })
-                    }
-                  >
-                    Preview this invitation
-                  </button>
-                </div>
-              </ChoiceTabs>
-              <div className="demo-footer">
-                <p>
-                  Send event details and collect RSVPs. Add a wishlist for
-                  guests to reserve gifts, or send an invitation without one.
-                  The host signs in. Guests do not.
-                </p>
-                <Link href="/new">Create an invitation</Link>
-              </div>
-            </article>
-          </div>
-        </section>
-
+        <WaysToUse onPreview={setSample} />
         <section
           className="joy-section section-wrap"
           aria-labelledby="joy-title"

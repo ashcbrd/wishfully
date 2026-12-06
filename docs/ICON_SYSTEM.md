@@ -5,7 +5,7 @@ Original assets created for the celebration-reference branch on 5 December 2026 
 ## Two sizes, one visual language
 
 - **Illustrated symbols, 40px and above:** crisp geometric extrusions, matte grain, broad burgundy/blush front faces and contrasting butter-yellow/coral side faces. Used in page introductions, empty states, invitation previews and large feature panels. Envelope and gift use the same assets as the hero.
-- **Interface glyphs, 18–24px:** hand-authored SVG silhouettes that simplify those same folds. Play/next use a folded triangle, pause uses two ribbon tails, and check uses a folded ribbon. Close, add and disclosure keep familiar meanings with the same filled geometry.
+- **Interface glyphs, 18–24px:** hand-authored SVG silhouettes that simplify those same folds. Play/next use a folded triangle, pause uses two ribbon tails, and check uses a folded ribbon. The directional arrow uses a broad filled shaft and folded tip for preview and creation links. Close, add and disclosure keep familiar meanings with the same filled geometry.
 - Do not enlarge a UI glyph into feature artwork, shrink a detailed symbol into a tiny button, substitute emoji, or import a second icon pack. New symbols must match the palette, optical weight and construction of this family.
 - Symbols are decorative beside visible labels. SVGs are hidden from assistive technology; icon-only controls retain their explicit accessible labels, keyboard behavior and 44px hit areas. Forced-colour glyph palettes follow system colours.
 - Use `BrandSymbol` for illustrations and `Icon` for interface glyphs. Page-level styles set the displayed size. The source image remains square and transparent.
