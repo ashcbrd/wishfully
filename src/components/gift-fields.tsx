@@ -2,6 +2,7 @@ export function GiftFields({
   value,
   locked = false,
   simple = false,
+  cash = false,
 }: {
   value?: {
     name: string;
@@ -14,6 +15,7 @@ export function GiftFields({
   };
   locked?: boolean;
   simple?: boolean;
+  cash?: boolean;
 }) {
   return (
     <>
@@ -30,14 +32,17 @@ export function GiftFields({
       </label>
       <div className="field-grid">
         <label>
-          Price (₱)
+          {cash ? "Savings goal (₱, optional)" : "Price (₱)"}
           <input
             name="price"
             type="number"
             step="0.01"
             min="0"
-            required
-            defaultValue={value ? value.price / 100 : undefined}
+            required={!cash}
+            defaultValue={
+              value && (!cash || value.price) ? value.price / 100 : undefined
+            }
+            placeholder={cash ? "Any amount is appreciated" : undefined}
           />
         </label>
         {simple ? (
@@ -55,26 +60,34 @@ export function GiftFields({
             />
           </label>
         )}
+        {cash ? (
+          <input type="hidden" name="variant" value="" />
+        ) : (
+          <label>
+            Variant
+            <input
+              name="variant"
+              maxLength={200}
+              defaultValue={value?.variant}
+              readOnly={locked}
+            />
+          </label>
+        )}
+      </div>
+      {cash ? (
+        <input type="hidden" name="url" value="" />
+      ) : (
         <label>
-          Variant
+          Product link
           <input
-            name="variant"
-            maxLength={200}
-            defaultValue={value?.variant}
+            name="url"
+            type="url"
+            placeholder="https://"
+            defaultValue={value?.url}
             readOnly={locked}
           />
         </label>
-      </div>
-      <label>
-        Product link
-        <input
-          name="url"
-          type="url"
-          placeholder="https://"
-          defaultValue={value?.url}
-          readOnly={locked}
-        />
-      </label>
+      )}
       <div className="field-grid">
         <label>
           Description

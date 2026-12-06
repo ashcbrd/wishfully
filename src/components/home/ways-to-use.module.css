@@ -409,3 +409,7 @@
     transition: none;
   }
 }
+
+.scene .cashSheet {
+  margin-top: 28px;
+}

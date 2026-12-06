@@ -68,3 +68,18 @@ One event can supply both an Invitation only link and an Invitation + wishlist l
 | FREEW-006 | Preserve existing app      | Event invitations, RSVP, gift reservations, payments and Premium paths retained; regression checks recorded in VERIFICATION.md |
 
 The private editing link is the creator's authority. Duplicate gifts remain possible because standalone pages intentionally do not track commitments. This is additional Free scope, not a replacement for the preserved event/Premium plans.
+
+## Wishlist-only launch override, 7 December 2026
+
+This user-approved launch scope supersedes the earlier launch packaging, not the preserved invitation/Premium roadmap. Accounts are not required for this iteration; the existing 30-gift limit and private editing links remain unchanged. Account-linked wishlist expansion remains a separate unimplemented proposal.
+
+| ID         | Requirement                      | Implementation                                                                                                                                     |
+| ---------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| LAUNCH-001 | Wishlist-only public experience  | Wishlist/cash-gift homepage, samples, navigation, privacy and metadata; no event creation, RSVP, reservation or Premium controls                   |
+| LAUNCH-002 | Preserve future features         | Build-time opt-in `NEXT_PUBLIC_ENABLE_EVENTS`; event routes and actions gated; original modules and data retained; event CI configuration retained |
+| CASH-001   | Items and cash gifts together    | Immutable item kind, optional PHP cash savings goal; no contribution tracking or payment processing                                                |
+| CASH-002   | Provider-neutral payment details | Up to three named methods per cash gift; recipient, optional account details and receiving QR; explicit public-sharing acknowledgement             |
+| CASH-003   | Guest QR and account access      | No login; lossless, uncropped QR image; PNG download and copyable account details; no transfer confirmation                                        |
+| CASH-004   | Protected QR lifecycle           | Hash-authorized writes, RLS, parent row locks, stale-write checks, quotas, pending uploads, current-image checks, moderation, expiry and cleanup   |
+
+A creator-supplied QR is not provider-verified. Guests must verify recipient and amount in their wallet or bank. Cash data is public to anyone with the shared link, as disclosed before saving.

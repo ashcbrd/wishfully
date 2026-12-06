@@ -1,5 +1,6 @@
 "use client";
 
+import { eventsEnabled } from "@/domain/launch";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -25,15 +26,20 @@ export function WaysToUse({
       aria-labelledby="ways-title"
     >
       <div className="section-heading" data-reveal>
-        <p className="eyebrow">TWO WAYS TO USE WISHFULLY</p>
+        <p className="eyebrow">
+          {eventsEnabled ? "TWO WAYS TO USE WISHFULLY" : "TWO KINDS OF WISHES"}
+        </p>
         <h2 id="ways-title">
-          A wishlist on its own.
+          {eventsEnabled ? "A wishlist on its own." : "Something to unwrap."}
           <br />
-          Or with an invitation.
+          {eventsEnabled
+            ? "Or with an invitation."
+            : "Or something to save for."}
         </h2>
         <p>
-          Share gift ideas with family and friends, or bring everyone together
-          with an invitation.
+          {eventsEnabled
+            ? "Share gift ideas with family and friends, or bring everyone together with an invitation."
+            : "Gifts and cash wishes can live together on the same wishlist. Let loved ones choose what feels right."}
         </p>
       </div>
       <div className={styles.grid}>
@@ -91,7 +97,11 @@ export function WaysToUse({
               01
             </span>
             <div>
-              <h3 id="wishlist-way-title">Just the wishlist.</h3>
+              <h3 id="wishlist-way-title">
+                {eventsEnabled
+                  ? "Just the wishlist."
+                  : "The things you’d love."}
+              </h3>
               <p>
                 Add gifts and store links. Share your list by link or QR code.
                 No account needed, and no gift reservations.
@@ -102,85 +112,157 @@ export function WaysToUse({
             </div>
           </div>
         </article>
-        <article
-          className={styles.way}
-          data-reveal
-          aria-labelledby="invitation-way-title"
-        >
-          <div className={`${styles.scene} ${styles.invitationScene}`}>
-            <span className={styles.sampleLabel}>A REASON TO GET TOGETHER</span>
-            <span className={styles.sampleMark}>Sample</span>
-            <ChoiceTabs
-              label="Sample invitation type"
-              options={[
-                { value: "invitation", label: "Invitation only" },
-                { value: "wishlist", label: "With a wishlist" },
-              ]}
-              value={withWishlist ? "wishlist" : "invitation"}
-              onChange={(value) => setWithWishlist(value === "wishlist")}
-            >
+        {eventsEnabled ? (
+          <article
+            className={styles.way}
+            data-reveal
+            aria-labelledby="invitation-way-title"
+          >
+            <div className={`${styles.scene} ${styles.invitationScene}`}>
+              <span className={styles.sampleLabel}>
+                A REASON TO GET TOGETHER
+              </span>
+              <span className={styles.sampleMark}>Sample</span>
+              <ChoiceTabs
+                label="Sample invitation type"
+                options={[
+                  { value: "invitation", label: "Invitation only" },
+                  { value: "wishlist", label: "With a wishlist" },
+                ]}
+                value={withWishlist ? "wishlist" : "invitation"}
+                onChange={(value) => setWithWishlist(value === "wishlist")}
+              >
+                <div className={styles.invitationStack} data-motion-part>
+                  <button
+                    className={styles.invitationSheet}
+                    onClick={() =>
+                      onPreview({
+                        occasion: "birthday",
+                        view: withWishlist
+                          ? "invitation-wishlist"
+                          : "invitation",
+                      })
+                    }
+                    aria-label="Preview this invitation"
+                  >
+                    <span className={styles.overline}>YOU’RE INVITED</span>
+                    <strong className={styles.invitationTitle}>
+                      {event.title}
+                      <span className={styles.invitationDot} aria-hidden="true">
+                        .
+                      </span>
+                    </strong>
+                    <span className={styles.eventDetails}>
+                      {event.date}
+                      <br />
+                      {event.location}
+                    </span>
+                    <span className={styles.inviteContents}>
+                      {withWishlist
+                        ? "Event details, RSVP + gift ideas"
+                        : "Event details + RSVP. No wishlist."}
+                    </span>
+                    <span className={styles.paperAction}>
+                      Preview invitation <Icon name="arrow" />
+                    </span>
+                  </button>
+                </div>
+              </ChoiceTabs>
+              <Image
+                className={styles.envelopeArt}
+                data-motion-part
+                src="/artwork/envelope.webp"
+                width={220}
+                height={220}
+                sizes="(max-width: 500px) 100px, 180px"
+                alt=""
+                aria-hidden="true"
+              />
+            </div>
+            <div className={styles.copy}>
+              <span className={styles.number} aria-hidden="true">
+                02
+              </span>
+              <div>
+                <h3 id="invitation-way-title">Make it an occasion.</h3>
+                <p>
+                  Send event details and collect RSVPs. Include a wishlist for
+                  selected guests, or send just the invitation. Only the host
+                  signs in.
+                </p>
+                <Link className={styles.action} href="/new">
+                  Create an invitation <Icon name="arrow" />
+                </Link>
+              </div>
+            </div>
+          </article>
+        ) : (
+          <article
+            className={styles.way}
+            data-reveal
+            aria-labelledby="cash-way-title"
+          >
+            <div className={`${styles.scene} ${styles.invitationScene}`}>
+              <span className={styles.sampleLabel}>
+                A LITTLE TOWARDS A DREAM
+              </span>
+              <span className={styles.sampleMark}>Sample</span>
               <div className={styles.invitationStack} data-motion-part>
                 <button
-                  className={styles.invitationSheet}
+                  className={`${styles.invitationSheet} ${styles.cashSheet}`}
                   onClick={() =>
-                    onPreview({
-                      occasion: "birthday",
-                      view: withWishlist ? "invitation-wishlist" : "invitation",
-                    })
+                    onPreview({ occasion: "birthday", view: "wishlist" })
                   }
-                  aria-label="Preview this invitation"
+                  aria-label="Preview a wishlist with cash gifts"
                 >
-                  <span className={styles.overline}>YOU’RE INVITED</span>
+                  <span className={styles.overline}>
+                    MY NEXT LITTLE ADVENTURE
+                  </span>
                   <strong className={styles.invitationTitle}>
-                    {event.title}
-                    <span className={styles.invitationDot} aria-hidden="true">
-                      .
-                    </span>
+                    A travel
+                    <br />
+                    fund<span className={styles.invitationDot}>.</span>
                   </strong>
                   <span className={styles.eventDetails}>
-                    {event.date}
-                    <br />
-                    {event.location}
+                    Any amount is appreciated.
                   </span>
                   <span className={styles.inviteContents}>
-                    {withWishlist
-                      ? "Event details, RSVP + gift ideas"
-                      : "Event details + RSVP. No wishlist."}
+                    Your wallet or bank. Your receiving QR.
                   </span>
                   <span className={styles.paperAction}>
-                    Preview invitation <Icon name="arrow" />
+                    Preview wishlist <Icon name="arrow" />
                   </span>
                 </button>
               </div>
-            </ChoiceTabs>
-            <Image
-              className={styles.envelopeArt}
-              data-motion-part
-              src="/artwork/envelope.webp"
-              width={220}
-              height={220}
-              sizes="(max-width: 500px) 100px, 180px"
-              alt=""
-              aria-hidden="true"
-            />
-          </div>
-          <div className={styles.copy}>
-            <span className={styles.number} aria-hidden="true">
-              02
-            </span>
-            <div>
-              <h3 id="invitation-way-title">Make it an occasion.</h3>
-              <p>
-                Send event details and collect RSVPs. Include a wishlist for
-                selected guests, or send just the invitation. Only the host
-                signs in.
-              </p>
-              <Link className={styles.action} href="/new">
-                Create an invitation <Icon name="arrow" />
-              </Link>
+              <Image
+                className={styles.envelopeArt}
+                data-motion-part
+                src="/artwork/envelope.webp"
+                width={220}
+                height={220}
+                sizes="(max-width: 500px) 100px, 180px"
+                alt=""
+                aria-hidden="true"
+              />
             </div>
-          </div>
-        </article>
+            <div className={styles.copy}>
+              <span className={styles.number} aria-hidden="true">
+                02
+              </span>
+              <div>
+                <h3 id="cash-way-title">A little towards your next chapter.</h3>
+                <p>
+                  Add a cash gift for pamasko or something you’re saving for.
+                  Include receiving QR codes from your preferred wallets or
+                  banks.
+                </p>
+                <Link className={styles.action} href="/wishlists/new">
+                  Add your cash wishes <Icon name="arrow" />
+                </Link>
+              </div>
+            </div>
+          </article>
+        )}
       </div>
     </section>
   );

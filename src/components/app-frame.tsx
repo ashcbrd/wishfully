@@ -1,5 +1,6 @@
 "use client";
 
+import { eventsEnabled } from "@/domain/launch";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -16,21 +17,23 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
     /^\/(account|auth|recover|reservations|manage|respond|payments|privacy|admin)(\/|$)/.test(
       pathname,
     );
-  const links = freeWishlist
-    ? [
-        { href: "/wishlists/new", label: "Create a free wishlist" },
-        { href: "/new", label: "Create an invitation" },
-      ]
-    : guest
+  const links = !eventsEnabled
+    ? [{ href: "/wishlists/new", label: "Create a free wishlist" }]
+    : freeWishlist
       ? [
-          { href: "/reservations", label: "My reservations" },
+          { href: "/wishlists/new", label: "Create a free wishlist" },
           { href: "/new", label: "Create an invitation" },
         ]
-      : [
-          { href: "/dashboard", label: "My events" },
-          { href: "/new", label: "Create invitation" },
-          { href: "/account", label: "Account" },
-        ];
+      : guest
+        ? [
+            { href: "/reservations", label: "My reservations" },
+            { href: "/new", label: "Create an invitation" },
+          ]
+        : [
+            { href: "/dashboard", label: "My events" },
+            { href: "/new", label: "Create invitation" },
+            { href: "/account", label: "Account" },
+          ];
   return (
     <div className={`app-shell${guest ? " guest-shell" : ""}`}>
       <a className="skip-link" href="#main">
@@ -64,11 +67,19 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       <footer className="app-footer">
-        <p>Wishlists and invitations, made easy to share.</p>
+        <p>
+          {eventsEnabled
+            ? "Wishlists and invitations, made easy to share."
+            : "The gifts you’d love. One wishlist to share."}
+        </p>
         <nav aria-label="Footer navigation">
           <Link href="/privacy">Privacy and retention</Link>
-          <Link href="/recover">Recover a reservation</Link>
-          <Link href="/login">Host sign in</Link>
+          {eventsEnabled && (
+            <>
+              <Link href="/recover">Recover a reservation</Link>
+              <Link href="/login">Host sign in</Link>
+            </>
+          )}
         </nav>
       </footer>
     </div>

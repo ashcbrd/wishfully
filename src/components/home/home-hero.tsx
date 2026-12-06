@@ -1,5 +1,6 @@
 "use client";
 
+import { eventsEnabled } from "@/domain/launch";
 import Link from "next/link";
 import Image from "next/image";
 import { useRef, useState } from "react";
@@ -47,6 +48,33 @@ const questions = [
   ],
 ] as const;
 
+const launchQuestions = [
+  [
+    "What can I put on my wishlist?",
+    "Add things you’d love, with optional photos and store links. You can also add cash gifts for pamasko, a savings goal or any occasion, with receiving details and QR codes from your wallet or bank.",
+  ],
+  [
+    "Do I or my guests need an account?",
+    "No. Create and share a wishlist without signing up. Save your private editing link so you can make changes later. Guests can open the public link without an account.",
+  ],
+  [
+    "Are cash gifts only for GCash?",
+    "No. Add the name of your preferred wallet, bank or payment method. Each cash gift can have up to three methods, with a recipient name, optional account details and an uploaded receiving QR.",
+  ],
+  [
+    "Who can see my wishlist and payment QR?",
+    "Anyone with your public link or QR code can view and forward it, including the payment details you add. Only share details you’re comfortable making available to those people.",
+  ],
+  [
+    "Does Wishfully collect payments or reserve gifts?",
+    "No. Guests buy items at the store or send cash through their own payment app. Wishfully does not handle money, confirm transfers or reserve gifts. Duplicate gifts are possible.",
+  ],
+  [
+    "How long will my wishlist stay online?",
+    "Your free wishlist stays online for 30 days from creation. Editing does not restart that period. You can delete it earlier using your private editing link.",
+  ],
+] as const;
+
 export function HomeHero() {
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLElement>(null);
@@ -58,7 +86,10 @@ export function HomeHero() {
   useLandingMotion(root, stage, reduced);
   const scene = scenes[active];
   const explore = () =>
-    setSample({ occasion: "birthday", view: "invitation-wishlist" });
+    setSample({
+      occasion: "birthday",
+      view: eventsEnabled ? "invitation-wishlist" : "wishlist",
+    });
   return (
     <div
       ref={root}
@@ -79,7 +110,7 @@ export function HomeHero() {
           <a href="#questions">FAQs</a>
         </nav>
         <div className="header-actions">
-          <Link href="/login">Sign in</Link>
+          {eventsEnabled && <Link href="/login">Sign in</Link>}
           <Link className="button small" href="/wishlists/new">
             Create a wishlist
           </Link>
@@ -93,25 +124,38 @@ export function HomeHero() {
         >
           <div className="hero-pin">
             <div className="hero-copy">
-              <p className="eyebrow">WISHLISTS AND EVENT INVITATIONS</p>
+              <p className="eyebrow">
+                {eventsEnabled
+                  ? "WISHLISTS AND EVENT INVITATIONS"
+                  : "GIFT IDEAS. CASH GIFTS. ONE WISHLIST."}
+              </p>
               <h1 id="hero-title">
                 <span>The gifts you’d love.</span>
                 <span>One wishlist to share.</span>
               </h1>
               <p className="hero-description">
-                Add gift ideas and store links. Share by link or QR code. For
-                events, create invitations and see who’s coming.
+                {eventsEnabled
+                  ? "Add gift ideas and store links. Share by link or QR code. For events, create invitations and see who’s coming."
+                  : "Add gifts you’d love or cash towards a dream, with your wallet or bank QR. Share it all in one link."}
               </p>
               <div className="hero-actions">
                 <Link className="button accent" href="/wishlists/new">
                   Create a free wishlist
                 </Link>
-                <Link className="button outline" href="/new">
-                  Create an invitation
-                </Link>
+                {eventsEnabled ? (
+                  <Link className="button outline" href="/new">
+                    Create an invitation
+                  </Link>
+                ) : (
+                  <button className="button outline" onClick={explore}>
+                    See a sample wishlist
+                  </button>
+                )}
               </div>
               <p className="guest-note">
-                No account needed for a wishlist. Sign in to publish an event.
+                {eventsEnabled
+                  ? "No account needed for a wishlist. Sign in to publish an event."
+                  : "Free to create. No account needed for you or your guests."}
               </p>
             </div>
             <div className="card-stack">
@@ -126,7 +170,9 @@ export function HomeHero() {
                     guests will see.
                   </p>
                   <button className="button light" onClick={explore}>
-                    Preview an invitation
+                    {eventsEnabled
+                      ? "Preview an invitation"
+                      : "Preview a wishlist"}
                   </button>
                 </div>
                 <button
@@ -143,7 +189,9 @@ export function HomeHero() {
                   <Icon name={paused || reduced ? "play" : "pause"} />
                 </button>
                 <span className="art-panel-label">
-                  INVITATIONS, GIFT IDEAS AND GUEST REPLIES
+                  {eventsEnabled
+                    ? "INVITATIONS, GIFT IDEAS AND GUEST REPLIES"
+                    : "LITTLE WISHES. MEANINGFUL GIFTS."}
                 </span>
               </div>
             </div>
@@ -202,15 +250,18 @@ export function HomeHero() {
               <Link href="/wishlists/new">Create a free wishlist</Link>
             </article>
             <article className="step step-pink" data-reveal>
-              <p className="eyebrow">PLANNING AN EVENT?</p>
+              <p className="eyebrow">
+                {eventsEnabled ? "PLANNING AN EVENT?" : "SAVING FOR SOMETHING?"}
+              </p>
               <h3>
-                Invite guests.
+                {eventsEnabled ? "Invite guests." : "A little towards"}
                 <br />
-                See who’s coming.
+                {eventsEnabled ? "See who’s coming." : "a bigger dream."}
               </h3>
               <p>
-                Share the date, location and dress code. Guests can tell you if
-                they’re coming without creating an account.
+                {eventsEnabled
+                  ? "Share the date, location and dress code. Guests can tell you if they’re coming without creating an account."
+                  : "Add a cash gift with your wallet or bank details and receiving QR. For pamasko, a new laptop or whatever you’re wishing for."}
               </p>
               <div className="step-art" data-motion-part>
                 <Image
@@ -220,7 +271,11 @@ export function HomeHero() {
                   height={260}
                 />
               </div>
-              <Link href="/new">Create an invitation</Link>
+              <Link href={eventsEnabled ? "/new" : "/wishlists/new"}>
+                {eventsEnabled
+                  ? "Create an invitation"
+                  : "Create a wishlist with cash gifts"}
+              </Link>
             </article>
             <article className="step step-wine" data-reveal>
               <p className="eyebrow">READY TO SHARE</p>
@@ -300,8 +355,9 @@ export function HomeHero() {
             <div className="fact-copy" data-motion-part>
               <h3>Guests do not need an account.</h3>
               <p>
-                Friends and family can open your link without signing in. Event
-                guests can also RSVP and reserve gifts.
+                {eventsEnabled
+                  ? "Friends and family can open your link without signing in. Event guests can also RSVP and reserve gifts."
+                  : "Friends and family can browse your gifts and view payment details without signing in or installing Wishfully."}
               </p>
             </div>
           </div>
@@ -319,8 +375,9 @@ export function HomeHero() {
             <div className="fact-copy" data-motion-part>
               <h3>Your free page stays online for 30 days.</h3>
               <p>
-                The countdown starts when you create a free wishlist or first
-                publish an event invitation.
+                {eventsEnabled
+                  ? "The countdown starts when you create a free wishlist or first publish an event invitation."
+                  : "The countdown starts when you create your wishlist. You’ll see the expiry date before sharing. Editing does not restart it."}
               </p>
             </div>
           </div>
@@ -365,7 +422,7 @@ export function HomeHero() {
                 onClick={() =>
                   setSample({
                     occasion: scene.occasion,
-                    view: "invitation-wishlist",
+                    view: eventsEnabled ? "invitation-wishlist" : "wishlist",
                   })
                 }
               >
@@ -373,7 +430,11 @@ export function HomeHero() {
                 <span>
                   <small>{scene.heading}</small>
                   <strong>{products[scene.gift].name}</strong>
-                  <span>Preview invitation and wishlist</span>
+                  <span>
+                    {eventsEnabled
+                      ? "Preview invitation and wishlist"
+                      : "Preview this wishlist"}
+                  </span>
                 </span>
               </button>
             </div>
@@ -382,10 +443,15 @@ export function HomeHero() {
             Birthdays, weddings, christenings and new beginnings.{" "}
             <button
               onClick={() =>
-                setSample({ occasion: "christening", view: "invitation" })
+                setSample({
+                  occasion: "christening",
+                  view: eventsEnabled ? "invitation" : "wishlist",
+                })
               }
             >
-              View a christening invitation
+              {eventsEnabled
+                ? "View a christening invitation"
+                : "View a christening wishlist"}
             </button>
           </p>
         </section>
@@ -400,15 +466,17 @@ export function HomeHero() {
             <h2 id="faq-title">Your questions, answered.</h2>
           </div>
           <div className="faq-list">
-            {questions.map(([question, answer]) => (
-              <details key={question} data-reveal>
-                <summary>
-                  {question}
-                  <Icon name="plus" />
-                </summary>
-                <p>{answer}</p>
-              </details>
-            ))}
+            {(eventsEnabled ? questions : launchQuestions).map(
+              ([question, answer]) => (
+                <details key={question} data-reveal>
+                  <summary>
+                    {question}
+                    <Icon name="plus" />
+                  </summary>
+                  <p>{answer}</p>
+                </details>
+              ),
+            )}
           </div>
         </section>
         <section
@@ -424,13 +492,15 @@ export function HomeHero() {
                   <span>wishlist.</span>
                 </RevealLines>
               </h2>
-              <p>Add gift ideas, then share your link.</p>
+              <p>Add gift ideas or cash gifts, then share your link.</p>
               <Link className="button" href="/wishlists/new">
                 Create a free wishlist
               </Link>
-              <Link className="closing-invite" href="/new">
-                Or create an invitation
-              </Link>
+              {eventsEnabled && (
+                <Link className="closing-invite" href="/new">
+                  Or create an invitation
+                </Link>
+              )}
             </div>
             <CelebrationArt compact />
           </div>
@@ -440,12 +510,16 @@ export function HomeHero() {
         <Link className="wordmark" href="/">
           wishfully<span>.</span>
         </Link>
-        <p>Wishlists and invitations, made easy to share.</p>
+        <p>
+          {eventsEnabled
+            ? "Wishlists and invitations, made easy to share."
+            : "The gifts you’d love. One wishlist to share."}
+        </p>
         <nav aria-label="Footer navigation">
           <Link href="/privacy">Privacy</Link>
-          <Link href="/reservations">My reservations</Link>
+          {eventsEnabled && <Link href="/reservations">My reservations</Link>}
           <Link href="/wishlists/new">Free wishlist</Link>
-          <Link href="/login">Sign in</Link>
+          {eventsEnabled && <Link href="/login">Sign in</Link>}
         </nav>
         <a className="back-top" href="#main">
           Back to top

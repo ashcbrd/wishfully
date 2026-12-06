@@ -21,7 +21,8 @@
     "test:http": "node --env-file=.env.local tests/http.mjs",
     "test:backup": "node --test tests/backup.test.mjs",
     "test:recovery": "node --env-file=.env.local tests/recovery.mjs",
-    "controls": "node scripts/check-controls.mjs"
+    "controls": "node scripts/check-controls.mjs",
+    "test:launch:http": "node --env-file=.env.local tests/launch-http.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

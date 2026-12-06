@@ -1,5 +1,9 @@
 import { it, expect } from "vitest";
-import { freeGiftInput, freeWishlistInput } from "../src/domain/free-wishlist";
+import {
+  freeGiftInput,
+  freeWishlistInput,
+  paymentMethodInput,
+} from "../src/domain/free-wishlist";
 const gift = {
   name: "Headphones",
   price: "1299.50",
@@ -21,6 +25,41 @@ it("bounds account-free content and prices while keeping retailer links optional
   expect(freeGiftInput.safeParse({ ...gift, price: "Infinity" }).success).toBe(
     false,
   );
+});
+it("supports optional cash goals without allowing product-only fields", () => {
+  const cash = { ...gift, kind: "cash", price: "", variant: "", url: "" };
+  expect(freeGiftInput.parse(cash).price).toBe(0);
+  expect(freeGiftInput.parse({ ...cash, price: "1500.50" }).price).toBe(150050);
+  for (const patch of [
+    { url: gift.url },
+    { variant: "Large" },
+    { quantity: 2 },
+    { kind: "payment" },
+    { price: -1 },
+  ])
+    expect(freeGiftInput.safeParse({ ...cash, ...patch }).success).toBe(false);
+});
+it("accepts arbitrary payment provider names, bounds details and requires sharing consent", () => {
+  for (const provider of ["GCash", "Maya", "My local bank", "Another wallet"])
+    expect(
+      paymentMethodInput.parse({
+        provider,
+        recipient: "Test recipient",
+        account: "0123456789",
+        visibility: "on",
+      }).provider,
+    ).toBe(provider);
+  const valid = { provider: "Bank", recipient: "Recipient", visibility: "on" };
+  for (const patch of [
+    { provider: " " },
+    { provider: "x".repeat(61) },
+    { recipient: "" },
+    { account: "x".repeat(101) },
+    { visibility: "off" },
+  ])
+    expect(paymentMethodInput.safeParse({ ...valid, ...patch }).success).toBe(
+      false,
+    );
 });
 it("rejects active-content, insecure and credential-bearing product links", () => {
   for (const url of [

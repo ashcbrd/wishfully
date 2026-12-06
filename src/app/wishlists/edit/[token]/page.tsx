@@ -1,4 +1,3 @@
-import { FileField } from "@/components/controls/file";
 import { BrandSymbol } from "@/components/icons/brand-symbol";
 import { PageIntro } from "@/components/page-intro";
 import { Icon } from "@/components/icons/icon";
@@ -6,7 +5,9 @@ import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { ownedFreeWishlist, wishlistDate } from "@/server/free-wishlists";
 import { Form } from "@/app/forms";
-import { GiftFields } from "@/components/gift-fields";
+import { WishlistGiftFields } from "@/components/free-wishlist/gift-fields";
+import { PaymentMethodEditor } from "@/components/free-wishlist/payment-method-editor";
+import { WishlistImageEditor } from "@/components/free-wishlist/image-editor";
 import { Share } from "@/components/share";
 import { PrivateWishlistLink } from "@/components/free-wishlist/private-link";
 import { WishlistDetailsFields } from "@/components/free-wishlist/details-fields";
@@ -15,8 +16,6 @@ import { pesos } from "@/domain/validation";
 import {
   updateFreeWishlist,
   saveFreeGift,
-  uploadFreeGiftImage,
-  removeFreeGiftImage,
   deleteFreeWishlist,
 } from "../../actions";
 export default async function EditFreeWishlist({
@@ -79,7 +78,13 @@ export default async function EditFreeWishlist({
                 )}
                 <div>
                   <h3>{item.name}</h3>
-                  <p>{pesos(item.price)}</p>
+                  <p>
+                    {item.kind === "cash"
+                      ? item.price
+                        ? "Savings goal: " + pesos(item.price)
+                        : "Cash gift · Any amount is appreciated"
+                      : pesos(item.price)}
+                  </p>
                 </div>
               </div>
               <details>
@@ -94,44 +99,23 @@ export default async function EditFreeWishlist({
                   )}
                   label="Save gift changes"
                 >
-                  <GiftFields value={item} simple />
+                  <WishlistGiftFields value={item} />
                 </Form>
               </details>
-              <details>
-                <summary>
-                  {item.image_id ? "Change gift photo" : "Add a gift photo"}
-                </summary>
-                <Form
-                  action={uploadFreeGiftImage.bind(
-                    null,
-                    token,
-                    wishlist.revision,
-                    item.id,
-                  )}
-                  label="Save gift photo"
-                >
-                  <div className="wf-field">
-                    Gift photo (JPEG, PNG or WebP, up to 5 MB)
-                    <FileField
-                      name="image"
-                      accept="image/jpeg,image/png,image/webp"
-                      required
-                      label={"Gift photo (JPEG, PNG or WebP, up to 5 MB)"}
-                    />
-                  </div>
-                </Form>
-                {item.image_id && (
-                  <Form
-                    action={removeFreeGiftImage.bind(
-                      null,
-                      token,
-                      wishlist.revision,
-                      item.id,
-                    )}
-                    label="Remove photo"
-                  />
-                )}
-              </details>
+              {item.kind === "cash" ? (
+                <PaymentMethodEditor
+                  credential={token}
+                  revision={wishlist.revision}
+                  item={item}
+                />
+              ) : (
+                <WishlistImageEditor
+                  credential={token}
+                  revision={wishlist.revision}
+                  gift={item.id}
+                  image={item.image_id}
+                />
+              )}
               <details>
                 <summary>Remove this gift</summary>
                 <p>This removes the gift from your shared wishlist.</p>
@@ -162,7 +146,7 @@ export default async function EditFreeWishlist({
                 )}
                 label="Add gift idea"
               >
-                <GiftFields simple />
+                <WishlistGiftFields key={wishlist.revision} />
               </Form>
             </section>
           )}
@@ -181,8 +165,9 @@ export default async function EditFreeWishlist({
                 Download wishlist QR
               </a>
               <p className="subtle">
-                Guests see your gift ideas and store links. There are no
-                reservation buttons, so duplicate gifts are possible.
+                Guests see gift ideas, store links and any cash-gift payment
+                details you add. There are no reservation buttons, so duplicate
+                gifts are possible.
               </p>
             </div>
             <img

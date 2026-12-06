@@ -1,4 +1,5 @@
 "use server";
+import { requireEvents } from "@/server/launch";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { host } from "@/lib/supabase";
@@ -9,6 +10,7 @@ import { createCheckout, reconcilePayment } from "@/server/payments";
 import { origin } from "@/server/config";
 import type { Result } from "../forms";
 export async function buyPremium(id: string) {
+  requireEvents();
   return attempt(async () => {
     await limit("checkout", 5);
     const { client, user } = await host();
@@ -35,6 +37,7 @@ export async function buyPremium(id: string) {
   });
 }
 export async function verifyPayment(paymentId: string) {
+  requireEvents();
   return attempt(async () => {
     await limit("verify-payment", 20);
     const { user } = await host();
@@ -56,6 +59,7 @@ export async function premiumSettings(
   _: Result,
   f: FormData,
 ) {
+  requireEvents();
   return attempt(async () => {
     const questions = z
       .array(z.string().trim().min(1).max(300))
@@ -81,6 +85,7 @@ export async function premiumSettings(
   });
 }
 export async function cohost(id: string, _: Result, f: FormData) {
+  requireEvents();
   return attempt(async () => {
     const email = z.email().max(254).parse(field(f, "email"));
     const { client } = await host();
@@ -104,6 +109,7 @@ export async function table(
   _: Result,
   f: FormData,
 ) {
+  requireEvents();
   return attempt(async () => {
     const p = z
       .object({
@@ -134,6 +140,7 @@ export async function table(
   });
 }
 export async function removeTable(id: string) {
+  requireEvents();
   return attempt(async () => {
     const { client } = await host();
     const { error } = await client.rpc("remove_table", { tid: id });
@@ -143,6 +150,7 @@ export async function removeTable(id: string) {
   });
 }
 export async function assignSeat(_: Result, f: FormData) {
+  requireEvents();
   return attempt(async () => {
     const p = z
       .object({
@@ -166,6 +174,7 @@ export async function assignSeat(_: Result, f: FormData) {
   });
 }
 export async function removeSeat(id: string) {
+  requireEvents();
   return attempt(async () => {
     const { client } = await host();
     const { error } = await client.rpc("remove_seat", { sid: id });
@@ -175,6 +184,7 @@ export async function removeSeat(id: string) {
   });
 }
 export async function reminder(id: string, _: Result, f: FormData) {
+  requireEvents();
   return attempt(async () => {
     await limit("reminder", 10);
     const { client, user } = await host();
@@ -212,6 +222,7 @@ export async function reminder(id: string, _: Result, f: FormData) {
 }
 
 export async function publishSeats(id: string, _: Result, f: FormData) {
+  requireEvents();
   return attempt(async () => {
     const { client } = await host();
     const { error } = await client.rpc("publish_seating", {
@@ -224,6 +235,7 @@ export async function publishSeats(id: string, _: Result, f: FormData) {
   });
 }
 export async function cancelReminder(job: string) {
+  requireEvents();
   return attempt(async () => {
     const { client } = await host();
     const { error } = await client.rpc("cancel_reminder", { job });
@@ -238,6 +250,7 @@ export async function saveLayout(
   _: Result,
   f: FormData,
 ) {
+  requireEvents();
   return attempt(async () => {
     const positions = z
       .array(
@@ -264,6 +277,7 @@ export async function saveLayout(
   });
 }
 export async function acknowledgeSeating(id: string) {
+  requireEvents();
   return attempt(async () => {
     const { client } = await host();
     const { error } = await client.rpc("acknowledge_seating", { rid: id });

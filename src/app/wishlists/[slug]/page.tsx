@@ -1,3 +1,4 @@
+import { CashGift } from "@/components/free-wishlist/cash-gift";
 import { BrandSymbol } from "@/components/icons/brand-symbol";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -45,7 +46,12 @@ export default async function FreeWishlist({ params }: Props) {
       ) : (
         <div className="free-wishlist-grid">
           {wishlist.items.map((item) => (
-            <article className="gift-card" key={item.id}>
+            <article
+              className={
+                "gift-card" + (item.kind === "cash" ? " cash-gift-card" : "")
+              }
+              key={item.id}
+            >
               {item.image_id ? (
                 <img
                   src={"/api/wishlist-image/" + item.image_id}
@@ -56,14 +62,26 @@ export default async function FreeWishlist({ params }: Props) {
                 />
               ) : (
                 <div className="gift-photo-placeholder" aria-hidden="true">
-                  <BrandSymbol name="gift" size={96} />
+                  <BrandSymbol
+                    name={item.kind === "cash" ? "envelope" : "gift"}
+                    size={96}
+                  />
                 </div>
               )}
+              {item.kind === "cash" && <p className="eyebrow">A CASH GIFT</p>}
               <h2>{item.name}</h2>
-              <p className="gift-price">{pesos(item.price)}</p>
+              {(item.kind === "item" || item.price > 0) && (
+                <p className="gift-price">
+                  {item.kind === "cash" ? "Savings goal: " : ""}
+                  {pesos(item.price)}
+                </p>
+              )}
               {item.variant && <p>{item.variant}</p>}
               {item.description && <p>{item.description}</p>}
               {item.notes && <p className="subtle">{item.notes}</p>}
+              {item.kind === "cash" && (
+                <CashGift methods={item.payment_methods} />
+              )}
               {item.url && (
                 <a
                   href={item.url}
@@ -81,7 +99,9 @@ export default async function FreeWishlist({ params }: Props) {
         <p>
           Prices are added by the wishlist creator. Check the store for current
           prices and availability. This list does not track reservations or
-          purchases.
+          purchases. Cash gifts are sent outside Wishfully through your chosen
+          payment app. We do not collect money, track contributions or confirm
+          transfers.
         </p>
         <p>Available until {wishlistDate(wishlist.expires_at)}.</p>
       </div>

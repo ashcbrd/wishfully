@@ -77,3 +77,5 @@ Use case: background-extraction. Edit target: this single Wishfully wax-seal ico
 ## Verification
 
 Verification evidence is recorded with this increment in IMPLEMENTATION_STATUS.md. This presentation change does not alter authorization, reservations, retention, payments or Free/Premium scope.
+
+The cash-gift controls add original `copy` and `download` SVG glyphs using the same filled ink, blush paper and folded-corner construction. The envelope illustration also represents a cash gift. No third-party icon library is used.

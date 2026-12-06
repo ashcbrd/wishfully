@@ -1,4 +1,5 @@
 "use server";
+import { requireEvents } from "@/server/launch";
 import { guestSession } from "@/server/guest-session";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
@@ -15,6 +16,7 @@ export async function saveResponse(
   _: Result,
   f: FormData,
 ) {
+  requireEvents();
   return attempt(async () => {
     await limit("rsvp", 60);
     const name = z.string().trim().min(1).max(120).parse(field(f, "name"));
@@ -52,6 +54,7 @@ export async function saveResponse(
   });
 }
 export async function editResponse(management: string, _: Result, f: FormData) {
+  requireEvents();
   return attempt(async () => {
     await limit("edit-rsvp", 60);
     if (!validToken(management)) throw new Error("Invalid token");
@@ -72,6 +75,7 @@ export async function editResponse(management: string, _: Result, f: FormData) {
   });
 }
 export async function reportEvent(eventId: string, _: Result, f: FormData) {
+  requireEvents();
   return attempt(async () => {
     await limit("report", 5);
     const reason = z.string().trim().min(1).max(2000).parse(field(f, "reason"));
@@ -83,6 +87,7 @@ export async function reportEvent(eventId: string, _: Result, f: FormData) {
   });
 }
 export async function rotateReservation(management: string) {
+  requireEvents();
   return attempt(async () => {
     await limit("rotate", 10);
     if (!validToken(management)) throw new Error("Invalid token");
@@ -103,6 +108,7 @@ export async function rotateReservation(management: string) {
 }
 
 export async function rotateResponse(management: string) {
+  requireEvents();
   return attempt(async () => {
     await limit("rotate-rsvp", 10);
     if (!validToken(management)) throw new Error("Invalid token");

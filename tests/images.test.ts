@@ -1,5 +1,6 @@
 import { it, expect, vi } from "vitest";
 import sharp from "sharp";
+import QRCode from "qrcode";
 vi.mock("server-only", () => ({}));
 import { encodeImage } from "../src/server/images";
 it("rejects unsupported or oversized uploads even when named as a photo", async () => {
@@ -21,6 +22,29 @@ it("rejects unsupported or oversized uploads even when named as a photo", async 
   expect((await encodeImage(svg, { position: "centre" })).error).toContain(
     "JPEG",
   );
+});
+it("preserves payment QR pixels and dimensions losslessly without metadata", async () => {
+  const png = await QRCode.toBuffer("WISHFULLY-TEST-NOT-A-PAYMENT", {
+    width: 503,
+    margin: 4,
+  });
+  const file = new File([new Uint8Array(png)], "receiving.png", {
+    type: "image/png",
+  });
+  const result = await encodeImage(file, {
+    position: "centre",
+    paymentQr: true,
+    maxBytes: 524288,
+  });
+  expect(result.bytes).toBeDefined();
+  expect(await sharp(result.bytes!).metadata()).toMatchObject({
+    width: 503,
+    height: 503,
+    format: "webp",
+  });
+  const before = await sharp(png).removeAlpha().raw().toBuffer();
+  const after = await sharp(result.bytes!).removeAlpha().raw().toBuffer();
+  expect(after.equals(before)).toBe(true);
 });
 it("produces metadata-free WebP and applies the free-photo size limit", async () => {
   const bytes = await sharp({

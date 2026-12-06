@@ -56,3 +56,13 @@ Apply `202612050001_free_wishlists.sql` before serving the new routes. It create
 The existing authenticated job deletes expired lists, orphans unfinished uploads after one hour, and removes at most 100 orphan photos per run. Failed storage removal preserves the manifest for a later retry. Monitor storage volume and cleanup backlog; without a running scheduler, expired content is inaccessible but remains stored. Editing cannot restart the 30-day clock.
 
 Backups now include `free-media/` objects and a `wishlists` array in the deletion ledger. Older ledgers without that array are refused when the restore target contains standalone lists. Preserve the newest ledger separately from snapshots. The scoped archive explicitly includes `pgcrypto` because the existing invitation-slug default depends on it. Run the recovery drill with app/cron writers stopped before infrastructure promotion.
+
+## Wishlist launch configuration, 7 December 2026
+
+- Apply migrations through `202612070001_cash_gifts.sql` before the new app build. No event records are removed. Existing items are backfilled as `item`.
+- Leave `NEXT_PUBLIC_ENABLE_EVENTS=false` at **build time**, and keep `ENABLE_PREMIUM_CHECKOUT=false` and affiliates off. Re-enabling requires a rebuild, event acceptance tests and the preserved provider/release gates. Existing accounts can still use security/deletion tools; event-host signup is gated.
+- No payment-provider keys are needed for cash gifts. These are uploaded receiving QRs and plain recipient details, not Wishfully checkout integrations. Do not advertise verified payments or automatic progress totals.
+- Maintain the authenticated five-minute cleanup schedule. It removes cash payment records with expired/deleted lists and retries object deletion for replaced/removed QRs. A stopped scheduler does not extend page/image access, but does allow stored data to accumulate.
+- Photos and QR codes still use Supabase Storage; R2 migration was discussed but is not part of this change. Stored limits allow up to 30 items and three QR images per cash gift, plus at most three pending uploads per list. Apply ingress/global storage controls for an anonymous public launch.
+- The CI matrix runs wishlist launch gates in false mode and the retained event HTTP/browser suite in true mode. Local browser tests can use installed Chrome with `PLAYWRIGHT_CHANNEL=chrome`; CI installs bundled Chromium. Build and runtime must use matching feature configuration.
+- Publish operator identity, contact details and terms, configure the production origin/backend/scheduler and complete the existing device, load and independent-review gates before public deployment. No public deployment is performed by this code change.

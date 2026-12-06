@@ -1,3 +1,4 @@
+import { eventsEnabled } from "@/domain/launch";
 import { PageIntro } from "@/components/page-intro";
 import Link from "next/link";
 import { host } from "@/lib/supabase";
@@ -56,9 +57,11 @@ export default async function Account() {
           Your data, payment records and account preferences.
         </p>
         <a href="/api/account/export">Download host data</a>
-        <p>
-          <Link href="/payments/result">Payment history</Link>
-        </p>
+        {eventsEnabled && (
+          <p>
+            <Link href="/payments/result">Payment history</Link>
+          </p>
+        )}
       </section>
       <section>
         <h2>Authenticator security</h2>
@@ -93,25 +96,28 @@ export default async function Account() {
             </section>
           ))}
       </section>
-      <section>
-        <h2>Deleted events</h2>
-        {!deleted?.length && (
-          <p className="subtle">
-            No deleted events. Your celebrations are right where you left them.
-          </p>
-        )}
-        {deleted?.map((e) => (
-          <article key={e.id}>
-            <p>
-              {e.title} · deletion requested {e.deleted_at}
+      {eventsEnabled && (
+        <section>
+          <h2>Deleted events</h2>
+          {!deleted?.length && (
+            <p className="subtle">
+              No deleted events. Your celebrations are right where you left
+              them.
             </p>
-            <Form
-              action={restoreEvent.bind(null, e.id)}
-              label="Restore within grace period"
-            />
-          </article>
-        ))}
-      </section>
+          )}
+          {deleted?.map((e) => (
+            <article key={e.id}>
+              <p>
+                {e.title} · deletion requested {e.deleted_at}
+              </p>
+              <Form
+                action={restoreEvent.bind(null, e.id)}
+                label="Restore within grace period"
+              />
+            </article>
+          ))}
+        </section>
+      )}
       <section className="danger-zone">
         <h2>Account deletion</h2>
         {deletion ? (

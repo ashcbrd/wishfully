@@ -1,36 +1,41 @@
 import { z } from "zod";
 import { service } from "@/server/service";
+import sharp from "sharp";
 export async function GET(
-  _: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success)
     return new Response(null, { status: 404 });
   const c = service();
-  // Only the current, ready photo of a live wishlist is visible, including between cleanup runs.
-  const { data: item } = await c
-    .from("free_wishlist_items")
-    .select("id,wishlist_id")
-    .eq("image_id", id)
-    .maybeSingle();
-  if (!item) return new Response(null, { status: 404 });
-  const { data: wishlist } = await c.rpc("free_wishlist_view", {
-    wid: item.wishlist_id,
+  // One database projection verifies live-list, item and current photo/QR ownership.
+  const { data: media } = await c.rpc("read_free_wishlist_image", {
+    media_id: id,
   });
-  if (!wishlist) return new Response(null, { status: 404 });
-  const { data: media } = await c
-    .from("free_wishlist_images")
-    .select("path")
-    .eq("id", id)
-    .eq("item_id", item.id)
-    .eq("ready", true)
-    .maybeSingle();
   if (!media) return new Response(null, { status: 404 });
   const { data, error } = await c.storage
     .from("free-wishlist-media")
     .download(media.path);
   if (error || !data) return new Response(null, { status: 404 });
+  if (
+    media.payment_qr &&
+    new URL(request.url).searchParams.get("download") === "1"
+  ) {
+    const png = await sharp(Buffer.from(await data.arrayBuffer()), {
+      limitInputPixels: 20000000,
+    })
+      .png()
+      .toBuffer();
+    return new Response(new Uint8Array(png), {
+      headers: {
+        "Content-Type": "image/png",
+        "Content-Disposition": 'attachment; filename="payment-qr.png"',
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  }
   return new Response(data, {
     headers: {
       "Content-Type": "image/webp",

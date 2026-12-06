@@ -1,4 +1,5 @@
 "use server";
+import { requireEvents } from "@/server/launch";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { host } from "@/lib/supabase";
@@ -12,6 +13,7 @@ export async function editEvent(
   _: Result,
   f: FormData,
 ) {
+  requireEvents();
   return attempt(async () => {
     const p = eventInput.parse({
       title: field(f, "title"),
@@ -60,6 +62,7 @@ export async function editEvent(
   });
 }
 export async function hideGift(id: string, _: Result, f: FormData) {
+  requireEvents();
   return attempt(async () => {
     const { client } = await host();
     const { error } = await client.rpc("update_item", {
@@ -74,6 +77,7 @@ export async function hideGift(id: string, _: Result, f: FormData) {
   });
 }
 export async function household(eventId: string, _: Result, f: FormData) {
+  requireEvents();
   return attempt(async () => {
     const p = z
       .object({
@@ -110,6 +114,7 @@ export async function household(eventId: string, _: Result, f: FormData) {
   });
 }
 export async function revokeHousehold(id: string) {
+  requireEvents();
   return attempt(async () => {
     const { client } = await host();
     const { error } = await client.rpc("revoke_household", { hid: id });
@@ -119,6 +124,7 @@ export async function revokeHousehold(id: string) {
   });
 }
 export async function deleteEvent(id: string, _: Result, f: FormData) {
+  requireEvents();
   return attempt(async () => {
     if (field(f, "confirm") !== "DELETE")
       return { error: "Type DELETE to confirm." };
@@ -133,6 +139,7 @@ export async function deleteEvent(id: string, _: Result, f: FormData) {
   });
 }
 export async function editGift(id: string, _: Result, f: FormData) {
+  requireEvents();
   return attempt(async () => {
     const { itemInput } = await import("@/domain/validation");
     const p = itemInput.parse(Object.fromEntries(f));
@@ -162,6 +169,7 @@ export async function editGift(id: string, _: Result, f: FormData) {
 }
 
 export async function offlineResponse(id: string, _: Result, f: FormData) {
+  requireEvents();
   return attempt(async () => {
     const { client } = await host();
     const { error } = await client.rpc("offline_rsvp", {

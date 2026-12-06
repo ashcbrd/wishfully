@@ -1,4 +1,5 @@
 "use server";
+import { requireEvents } from "@/server/launch";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { host } from "@/lib/supabase";
@@ -30,6 +31,7 @@ export async function cancelDeletion() {
   });
 }
 export async function restoreEvent(id: string) {
+  requireEvents();
   return attempt(async () => {
     const { client } = await host();
     const { error } = await client.rpc("restore_event", { eid: id });

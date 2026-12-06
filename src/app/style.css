@@ -1042,6 +1042,7 @@ img {
 }
 .app-shell .free-wishlist-grid {
   display: grid;
+  align-items: start;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
 }
@@ -1342,4 +1343,49 @@ img {
     width: 100%;
     padding: 0;
   }
+}
+
+/* Cash gifts reuse the wishlist typography, paper surfaces and custom controls. */
+.app-shell .payment-method-editor {
+  margin-top: 24px;
+}
+.app-shell .payment-method {
+  min-width: 0;
+  padding: 20px;
+  margin: 16px 0;
+  background: #fff8f2;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  overflow-wrap: anywhere;
+}
+.app-shell .payment-method-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.app-shell .payment-qr {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  object-fit: contain;
+  background: white;
+  margin: 20px auto;
+}
+.app-shell .payment-account {
+  font-variant-numeric: tabular-nums;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+.app-shell .cash-gift-card .gift-photo-placeholder {
+  background: #fff0bf;
+  height: 180px;
+}
+.app-shell .cash-gift-methods .button-link {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+.app-shell .cash-gift-caption {
+  color: var(--accent);
 }

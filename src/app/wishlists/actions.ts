@@ -3,7 +3,11 @@ import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { freeGiftInput, freeWishlistInput } from "@/domain/free-wishlist";
+import {
+  freeGiftInput,
+  freeWishlistInput,
+  paymentMethodInput,
+} from "@/domain/free-wishlist";
 import { digest, validToken } from "@/server/credentials";
 import { service, limit } from "@/server/service";
 import { ownedFreeWishlist, readFreeWishlist } from "@/server/free-wishlists";
@@ -16,7 +20,8 @@ const stale = {
   error:
     "Your wishlist changed, expired or is unavailable. Refresh before trying again.",
 };
-async function owner(credential: string) {
+async function owner(credential: string, revision?: number) {
+  if (revision !== undefined) z.number().int().positive().parse(revision);
   if (!validToken(credential)) throw new Error("Unavailable");
   const wishlist = await ownedFreeWishlist(credential);
   if (!wishlist) throw new Error("Unavailable");
@@ -63,7 +68,7 @@ export async function updateFreeWishlist(
 ) {
   return attempt(async () => {
     await limit("free-wishlist-edit", 100);
-    const wishlist = await owner(credential);
+    const wishlist = await owner(credential, revision);
     const parsed = freeWishlistInput.safeParse(Object.fromEntries(form));
     if (!parsed.success)
       return { error: "Check your wishlist name and message lengths." };
@@ -88,12 +93,12 @@ export async function saveFreeGift(
 ) {
   return attempt(async () => {
     await limit("free-wishlist-gift", 120);
-    const wishlist = await owner(credential);
+    const wishlist = await owner(credential, revision);
     const parsed = freeGiftInput.safeParse(Object.fromEntries(form));
     if (!remove && !parsed.success)
       return {
         error:
-          "Check the gift name, price and product link. Links must start with https:// and contain no login details.",
+          "Check the gift name and amount. Item links must use https:// without login details. Cash gifts cannot have store links or variants.",
       };
     const { error } = await service().rpc("write_free_wishlist_item", {
       credential: digest(credential),
@@ -115,18 +120,32 @@ export async function uploadFreeGiftImage(
   credential: string,
   revision: number,
   gift: string,
+  method: string | null,
   _: Result,
   form: FormData,
 ) {
   return attempt(async () => {
     await limit("free-wishlist-upload", 20);
-    const wishlist = await owner(credential);
-    if (!wishlist.items.some((item) => item.id === gift))
+    const wishlist = await owner(credential, revision);
+    const item = wishlist.items.find((item) => item.id === gift);
+    if (
+      !item ||
+      (method
+        ? item.kind !== "cash" ||
+          !item.payment_methods.some((p) => p.id === method)
+        : item.kind !== "item")
+    )
       throw new Error("Unavailable");
+    if (method && field(form, "visibility") !== "on")
+      return {
+        error:
+          "Confirm that your payment QR can be shared with anyone who has your wishlist link.",
+      };
     const encoded = await encodeImage(form.get("image"), {
       position: "centre",
       fit: "inside",
       maxBytes: 524288,
+      paymentQr: Boolean(method),
     });
     if (encoded.error) return { error: encoded.error };
     const c = service();
@@ -138,6 +157,7 @@ export async function uploadFreeGiftImage(
         expected_revision: revision,
         gift,
         media_path: path,
+        payment_method: method,
       },
     );
     if (reserveError || !mid) return stale;
@@ -154,6 +174,7 @@ export async function uploadFreeGiftImage(
           expected_revision: revision,
           gift,
           media_id: mid,
+          payment_method: method,
         });
     if (finishError) {
       // A lost RPC response can follow a committed write. Leave its manifest intact:
@@ -161,7 +182,7 @@ export async function uploadFreeGiftImage(
       if (!uploadError)
         return {
           error:
-            "We couldn't confirm the photo was saved. Refresh to check before trying again.",
+            "We couldn't confirm the image was saved. Refresh to check before trying again.",
         };
       // Retain the manifest row until storage removal succeeds, so maintenance can retry.
       const { error: removeError } = await c.storage
@@ -176,30 +197,78 @@ export async function uploadFreeGiftImage(
           .eq("id", mid);
       return {
         error:
-          "Photo not saved. Refresh and try again. Your previous photo is unchanged.",
+          "Image not saved. Refresh and try again. Your previous image is unchanged.",
       };
     }
     refreshWishlist(credential, wishlist.slug);
-    return { success: "Gift photo saved." };
+    return {
+      success: method
+        ? "Payment QR saved. Check it in your payment app before sharing."
+        : "Gift photo saved.",
+    };
   });
 }
 export async function removeFreeGiftImage(
   credential: string,
   revision: number,
   gift: string,
+  method: string | null = null,
 ) {
   return attempt(async () => {
     await limit("free-wishlist-edit", 100);
-    const wishlist = await owner(credential);
+    const wishlist = await owner(credential, revision);
     const { error } = await service().rpc("finish_free_wishlist_image", {
       credential: digest(credential),
       expected_revision: revision,
       gift: z.uuid().parse(gift),
       media_id: null,
+      payment_method: method === null ? null : z.uuid().parse(method),
     });
     if (error) return stale;
     refreshWishlist(credential, wishlist.slug);
-    return { success: "Gift photo removed." };
+    return { success: method ? "Payment QR removed." : "Gift photo removed." };
+  });
+}
+export async function savePaymentMethod(
+  credential: string,
+  revision: number,
+  gift: string,
+  method: string,
+  remove: boolean,
+  _: Result,
+  form: FormData,
+) {
+  return attempt(async () => {
+    await limit("free-wishlist-payment-method", 60);
+    const wishlist = await owner(credential, revision);
+    const parsed = paymentMethodInput.safeParse(Object.fromEntries(form));
+    if (!remove && !parsed.success)
+      return {
+        error:
+          "Add a payment method and recipient name, check the field lengths, and confirm that these details can be shared.",
+      };
+    const { error } = await service().rpc(
+      "write_free_wishlist_payment_method",
+      {
+        credential: digest(credential),
+        expected_revision: revision,
+        gift: z.uuid().parse(gift),
+        method: z.uuid().parse(method),
+        patch: parsed.success ? parsed.data : {},
+        remove_method: remove,
+      },
+    );
+    if (error)
+      return {
+        error:
+          "Payment method not saved. Refresh to check for changes. Each cash gift can have up to 3 payment methods.",
+      };
+    refreshWishlist(credential, wishlist.slug);
+    return {
+      success: remove
+        ? "Payment method removed."
+        : "Payment details saved. You can now add a QR code.",
+    };
   });
 }
 export async function deleteFreeWishlist(

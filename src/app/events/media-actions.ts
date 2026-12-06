@@ -1,4 +1,5 @@
 "use server";
+import { requireEvents } from "@/server/launch";
 import { encodeImage } from "@/server/images";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
@@ -7,6 +8,7 @@ import { service, limit } from "@/server/service";
 import { attempt, field } from "@/server/result";
 import type { Result } from "../forms";
 export async function uploadMedia(eventId: string, _: Result, f: FormData) {
+  requireEvents();
   return attempt(async () => {
     await limit("upload", 20);
     const { client } = await host();
@@ -56,6 +58,7 @@ export async function uploadMedia(eventId: string, _: Result, f: FormData) {
 }
 
 export async function removeMedia(id: string) {
+  requireEvents();
   return attempt(async () => {
     const { client } = await host();
     const { error } = await client.rpc("remove_media", { mid: id });

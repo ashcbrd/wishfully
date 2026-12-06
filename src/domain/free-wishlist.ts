@@ -5,20 +5,46 @@ export const freeWishlistInput = z.object({
   title: z.string().trim().min(1).max(120),
   message: z.string().trim().max(1000).default(""),
 });
-export const freeGiftInput = itemInput.extend({
-  url: itemInput.shape.url.refine(
-    (url) =>
-      url.length <= 2000 &&
-      (!url ||
-        (URL.canParse(url) &&
-          !new URL(url).username &&
-          !new URL(url).password)),
-    "Use a product link without login details, up to 2,000 characters",
-  ),
+export const freeGiftInput = itemInput
+  .extend({
+    kind: z.enum(["item", "cash"]).default("item"),
+    url: itemInput.shape.url.refine(
+      (url) =>
+        url.length <= 2000 &&
+        (!url ||
+          (URL.canParse(url) &&
+            !new URL(url).username &&
+            !new URL(url).password)),
+      "Use a product link without login details, up to 2,000 characters",
+    ),
+  })
+  .superRefine((gift, ctx) => {
+    if (
+      gift.kind === "cash" &&
+      (gift.url || gift.variant || gift.quantity !== 1)
+    )
+      ctx.addIssue({
+        code: "custom",
+        message: "Cash gifts cannot have store links, variants or quantities.",
+      });
+  });
+export const paymentMethodInput = z.object({
+  provider: z.string().trim().min(1).max(60),
+  recipient: z.string().trim().min(1).max(100),
+  account: z.string().trim().max(100).default(""),
+  visibility: z.literal("on"),
 });
-type FreeGift = z.output<typeof freeGiftInput> & {
+export type PaymentMethod = Omit<
+  z.output<typeof paymentMethodInput>,
+  "visibility"
+> & {
   id: string;
   image_id: string | null;
+};
+export type FreeGift = z.output<typeof freeGiftInput> & {
+  id: string;
+  image_id: string | null;
+  payment_methods: PaymentMethod[];
 };
 export type FreeWishlist = z.output<typeof freeWishlistInput> & {
   id: string;

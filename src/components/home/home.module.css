@@ -1809,3 +1809,10 @@
     opacity: 1;
   }
 }
+
+.root :global(.sample-cash-gift) {
+  padding: 24px;
+  margin: 24px 0;
+  border-radius: 12px;
+  background: #fff0bf;
+}

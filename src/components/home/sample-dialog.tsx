@@ -1,5 +1,6 @@
 "use client";
 
+import { eventsEnabled } from "@/domain/launch";
 import { Select } from "@/components/controls/select";
 
 import Link from "next/link";
@@ -42,7 +43,7 @@ export function SampleDialog({
     } else if (!selection) modal.close();
   }, [selection]);
   const event = occasions[selection?.occasion ?? "birthday"];
-  const standalone = selection?.view === "wishlist";
+  const standalone = !eventsEnabled || selection?.view === "wishlist";
   return (
     <dialog
       ref={dialog}
@@ -117,17 +118,17 @@ export function SampleDialog({
               )}
             </aside>
           )}
-          {selection.view !== "invitation" && (
+          {(standalone || selection.view !== "invitation") && (
             <section className="wishlist-content">
               <p className="eyebrow">
                 {standalone ? "FREE WISHLIST SAMPLE" : "EVENT WISHLIST"}
               </p>
               <h2 id={standalone ? "sample-heading" : undefined}>
-                {standalone ? "Sofia’s birthday wishes" : "Choose a gift."}
+                {standalone ? event.title + " wishlist" : "Choose a gift."}
               </h2>
               <p>
                 {standalone
-                  ? "A few birthday gift ideas for anyone who asks. Thank you for thinking of me."
+                  ? "A few gift ideas for anyone who asks. Thank you for thinking of me."
                   : "If you’d like to bring a gift, reserve one to let other guests know you plan to buy it."}
               </p>
               {!standalone && (
@@ -186,6 +187,27 @@ export function SampleDialog({
                     </article>
                   );
                 })}
+              {standalone && !eventsEnabled && (
+                <div className="sample-cash-gift">
+                  <p className="eyebrow">SAMPLE CASH GIFT</p>
+                  <h3>A travel fund</h3>
+                  <p>
+                    A little towards my next adventure. Any amount is
+                    appreciated.
+                  </p>
+                  <details>
+                    <summary>Example wallet or bank</summary>
+                    <p>
+                      Your receiving QR and recipient details appear here.
+                      Guests can save the QR or copy account details, then send
+                      a gift in their own payment app.
+                    </p>
+                    <p className="subtle">
+                      Preview only. No real payment details.
+                    </p>
+                  </details>
+                </div>
+              )}
               {standalone ? (
                 <>
                   <p className="demo-note">

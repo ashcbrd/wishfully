@@ -1,6 +1,10 @@
 import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
+test.skip(
+  process.env.NEXT_PUBLIC_ENABLE_EVENTS !== "true",
+  "Preserved invitation flow runs in the events-enabled CI configuration.",
+);
 test("draft survives login; the last gift keeps its management link; other guests cannot manage it", async ({
   browser,
 }, testInfo) => {

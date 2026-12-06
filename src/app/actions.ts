@@ -1,4 +1,6 @@
 "use server";
+import { eventsEnabled } from "@/domain/launch";
+import { requireEvents } from "@/server/launch";
 import { randomBytes } from "node:crypto";
 import { digest } from "@/server/credentials";
 import { guestSession, guestCookieName } from "@/server/guest-session";
@@ -19,10 +21,15 @@ export async function login(_: Result, f: FormData) {
     });
     return error
       ? { error: "Unable to sign in with those credentials." }
-      : { success: "Signed in. Open My events to continue." };
+      : {
+          success: eventsEnabled
+            ? "Signed in. Open My events to continue."
+            : "Signed in. Open account settings to continue.",
+        };
   });
 }
 export async function signup(_: Result, f: FormData) {
+  requireEvents();
   return run(async () => {
     if (text(f, "password").length < 12)
       return { error: "Use at least 12 characters." };
@@ -49,6 +56,7 @@ export async function logout() {
   });
 }
 export async function createEvent(_: Result, f: FormData) {
+  requireEvents();
   return run(async () => {
     const parsed = eventInput.safeParse({
       title: text(f, "title"),
@@ -104,6 +112,7 @@ export async function createEvent(_: Result, f: FormData) {
   });
 }
 export async function addItem(eventId: string, _: Result, f: FormData) {
+  requireEvents();
   return run(async () => {
     const p = itemInput.safeParse(Object.fromEntries(f));
     if (!p.success)
@@ -121,6 +130,7 @@ export async function addItem(eventId: string, _: Result, f: FormData) {
   });
 }
 export async function eventState(eventId: string, _: Result, f: FormData) {
+  requireEvents();
   return run(async () => {
     const { client } = await host();
     const { error } = await client.rpc("set_event_state", {
@@ -140,6 +150,7 @@ export async function reserve(
   _: Result,
   f: FormData,
 ) {
+  requireEvents();
   return run(async () => {
     await limit("reserve", 240);
     const session = await guestSession();
@@ -166,6 +177,7 @@ export async function reserve(
   });
 }
 export async function manage(token: string, _: Result, f: FormData) {
+  requireEvents();
   return run(async () => {
     if (!/^[a-f0-9]{64}$/.test(token))
       return { error: "Invalid management link." };
@@ -182,6 +194,7 @@ export async function manage(token: string, _: Result, f: FormData) {
   });
 }
 export async function manageOwn(reservationId: string, _: Result, f: FormData) {
+  requireEvents();
   return run(async () => {
     const session = (await cookies()).get(guestCookieName())?.value;
     if (!session) return { error: "Use your saved private management link." };

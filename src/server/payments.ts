@@ -1,10 +1,12 @@
 import "server-only";
+import { eventsEnabled } from "@/domain/launch";
 import { z } from "zod";
 import { service } from "./service";
 import { required, origin } from "./config";
 import { verifiedSettlement, providerPayment } from "@/domain/payment";
 export function paymentsEnabled() {
   return (
+    eventsEnabled &&
     process.env.ENABLE_PREMIUM_CHECKOUT === "true" &&
     Boolean(process.env.MAYA_PUBLIC_KEY && process.env.MAYA_SECRET_KEY)
   );

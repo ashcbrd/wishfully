@@ -1,3 +1,4 @@
+import { eventsEnabled } from "@/domain/launch";
 import { BrandSymbol } from "@/components/icons/brand-symbol";
 import { CelebrationPanel } from "@/components/page-intro";
 import { Icon } from "@/components/icons/icon";
@@ -23,8 +24,9 @@ export default async function NewFreeWishlist() {
             you’d love.
           </h1>
           <p>
-            Add gift ideas and store links, then share your wishlist by link or
-            QR code. For Christmas, birthdays or any occasion.
+            Add gift ideas, store links or cash gifts with payment QR codes,
+            then share your wishlist by link or QR code. For Christmas,
+            birthdays or any occasion.
           </p>
           <div className="wishlist-benefits">
             <span>
@@ -75,13 +77,15 @@ export default async function NewFreeWishlist() {
           Your wishlist is visible to anyone with its public link. Use a first
           name or nickname and avoid addresses or other private details.
         </p>
-        <p>
-          Need invitations and guest replies?{" "}
-          <Link href="/new">
-            Create an event invitation with an optional wishlist
-          </Link>
-          .
-        </p>
+        {eventsEnabled && (
+          <p>
+            Need invitations and guest replies?{" "}
+            <Link href="/new">
+              Create an event invitation with an optional wishlist
+            </Link>
+            .
+          </p>
+        )}
       </div>
     </div>
   );

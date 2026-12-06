@@ -1,4 +1,5 @@
 import "server-only";
+import { eventsEnabled } from "@/domain/launch";
 import { cleanupFreeWishlists } from "./free-wishlist-maintenance";
 import { queueNotices } from "./notices";
 import { z } from "zod";
@@ -14,7 +15,7 @@ export async function runJobs() {
   const c = service();
   let sent = 0,
     failed = 0;
-  if (emailEnabled()) {
+  if (eventsEnabled && emailEnabled()) {
     await queueNotices();
     await c
       .from("outbox")

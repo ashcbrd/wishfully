@@ -6,6 +6,7 @@ export default defineConfig({
   retries: 0,
   timeout: 60000,
   use: {
+    channel: process.env.PLAYWRIGHT_CHANNEL === "chrome" ? "chrome" : undefined,
     baseURL: "http://127.0.0.1:3000",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",

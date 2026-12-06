@@ -1,4 +1,5 @@
 "use server";
+import { requireEvents } from "@/server/launch";
 import { z } from "zod";
 import { service, limit } from "@/server/service";
 import {
@@ -44,6 +45,7 @@ async function attach(
   });
 }
 export async function requestRecovery(_: Result, f: FormData) {
+  requireEvents();
   return attempt(async () => {
     await limit("recover", 5);
     if (!emailEnabled())
@@ -91,6 +93,7 @@ export async function requestRecovery(_: Result, f: FormData) {
 }
 
 export async function attachRecovery(secret: string, _: Result, f: FormData) {
+  requireEvents();
   return attach(secret, f, "reservation");
 }
 export async function attachResponseRecovery(
@@ -98,5 +101,6 @@ export async function attachResponseRecovery(
   _: Result,
   f: FormData,
 ) {
+  requireEvents();
   return attach(secret, f, "rsvp");
 }
