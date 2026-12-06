@@ -1,41 +1,37 @@
+import { pendingWishlistClaim } from "@/server/free-wishlist-browser";
 import { eventsEnabled } from "@/domain/launch";
 import { CelebrationPanel, PageIntro } from "@/components/page-intro";
 import Link from "next/link";
 import { requestReset } from "../auth/actions";
 import { Form } from "../forms";
 import { login, signup, logout } from "../actions";
-export default function Login() {
+import { WishlistSignIn } from "@/components/free-wishlist/sign-in";
+export default async function Login() {
+  if (!eventsEnabled || (await pendingWishlistClaim()))
+    return <WishlistSignIn />;
   return (
     <div className="onboarding-layout auth-layout">
       <CelebrationPanel>
-        <p className="eyebrow">
-          {eventsEnabled ? "YOUR EVENTS, IN ONE PLACE" : "WELCOME BACK"}
-        </p>
+        <p className="eyebrow">YOUR EVENTS, IN ONE PLACE</p>
         <h2>
-          {eventsEnabled ? "Send invitations." : "Your account."}
+          Send invitations.
           <br />
-          {eventsEnabled ? "Keep track of guest replies." : "Your privacy."}
+          Keep track of guest replies.
         </h2>
         <p>
-          {eventsEnabled
-            ? "Save event details, manage RSVPs and add an optional wishlist. Your guests can open their invitation without an account."
-            : "You don’t need an account to create or view a wishlist. This sign-in is for existing accounts and administration."}
+          Save event details, manage RSVPs and add an optional wishlist. Your
+          guests can open their invitation without an account.
         </p>
       </CelebrationPanel>
       <div className="auth-page">
         <PageIntro
           eyebrow="WELCOME TO WISHFULLY"
-          title={
-            eventsEnabled
-              ? "Sign in to manage your events."
-              : "Sign in to your account."
-          }
+          title="Sign in to manage your events."
           icon="envelope"
         >
           <p>
-            {eventsEnabled
-              ? "Hosting an event? Sign in or create a free account to save and publish your invitation."
-              : "To edit a no-account wishlist, use the private editing link you saved. Signing in does not recover that link."}
+            Hosting an event? Sign in or create a free account to save and
+            publish your invitation.
           </p>
         </PageIntro>
         <p className="subtle">

@@ -1,6 +1,19 @@
 import { z } from "zod";
 import { itemInput } from "./validation";
 
+export const anonymousGiftLimit = 10;
+export const accountGiftLimit = 20;
+export const wishlistAccess = z.union([
+  z.object({ token: z.string().regex(/^[a-f0-9]{64}$/) }).strict(),
+  z.object({ id: z.uuid() }).strict(),
+]);
+export type WishlistAccess = z.output<typeof wishlistAccess>;
+export function wishlistEditorPath(access: WishlistAccess) {
+  return "token" in access
+    ? "/wishlists/edit/" + access.token
+    : "/wishlists/mine/" + access.id;
+}
+
 export const freeWishlistInput = z.object({
   title: z.string().trim().min(1).max(120),
   message: z.string().trim().max(1000).default(""),
@@ -52,4 +65,8 @@ export type FreeWishlist = z.output<typeof freeWishlistInput> & {
   revision: number;
   expires_at: string;
   items: FreeGift[];
+};
+export type EditableWishlist = FreeWishlist & {
+  account_linked: boolean;
+  item_limit: number;
 };

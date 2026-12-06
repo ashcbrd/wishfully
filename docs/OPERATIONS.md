@@ -59,13 +59,25 @@ Backups now include `free-media/` objects and a `wishlists` array in the deletio
 
 ## Wishlist launch configuration, 7 December 2026
 
-- Apply migrations through `202612070001_cash_gifts.sql` before the new app build. No event records are removed. Existing items are backfilled as `item`.
+- Apply migrations through `202612070002_wishlist_accounts.sql` before the new app build. No event records or existing gifts are removed. Account ownership is optional; insertion limits are 10 anonymous items and 20 account-owned items per list.
 - Leave `NEXT_PUBLIC_ENABLE_EVENTS=false` at **build time**, and keep `ENABLE_PREMIUM_CHECKOUT=false` and affiliates off. Re-enabling requires a rebuild, event acceptance tests and the preserved provider/release gates. Existing accounts can still use security/deletion tools; event-host signup is gated.
 - No payment-provider keys are needed for cash gifts. These are uploaded receiving QRs and plain recipient details, not Wishfully checkout integrations. Do not advertise verified payments or automatic progress totals.
 - Maintain the authenticated five-minute cleanup schedule. It removes cash payment records with expired/deleted lists and retries object deletion for replaced/removed QRs. A stopped scheduler does not extend page/image access, but does allow stored data to accumulate.
-- Photos and QR codes still use Supabase Storage; R2 migration was discussed but is not part of this change. Stored limits allow up to 30 items and three QR images per cash gift, plus at most three pending uploads per list. Apply ingress/global storage controls for an anonymous public launch.
+- Photos and QR codes still use Supabase Storage; R2 migration was discussed but is not part of this change. New lists allow 10 anonymous or 20 account-owned items and three QR images per cash gift, plus at most three pending uploads per list. Existing larger lists retain their gifts. Apply ingress/global storage controls for an anonymous public launch.
 - The CI matrix runs wishlist launch gates in false mode and the retained event HTTP/browser suite in true mode. Local browser tests can use installed Chrome with `PLAYWRIGHT_CHANNEL=chrome`; CI installs bundled Chromium. Build and runtime must use matching feature configuration.
 - Publish operator identity, contact details and terms, configure the production origin/backend/scheduler and complete the existing device, load and independent-review gates before public deployment. No public deployment is performed by this code change.
+
+## Optional wishlist accounts
+
+Deploy `202612070002_wishlist_accounts.sql` before this application version. It replaces the old four-argument creation RPC with a compatible optional owner argument, adds account ownership and enforces 10/20 item limits under the existing list-row lock. Historical lists over their new cap remain readable and editable. Do not delete gifts to enforce the new limits.
+
+Configure Supabase Auth email signup, email confirmation and a real SMTP provider. Install `supabase/templates/wishlist-code.html` as both the **Magic Link** and **Confirm Signup** template, with six-digit OTPs. The app uses `signInWithOtp` and `verifyOtp`; it does not send authentication mail through the optional Resend outbox. Keep password-confirmation links available for the deferred event workflow. Set exact Site URL and `/auth/callback` redirect allowlists. The app accepts a pending email challenge for ten minutes; use an OTP expiry of ten minutes or less on the deployed Auth service. Test both first signup and returning-user email codes on the deployed origin. The local CLI configuration uses the templates automatically; restart local Supabase after template/config changes without resetting data.
+
+`DATA_ENCRYPTION_KEY` is required for the encrypted pending-email cookie. The pending claim capability and session are HTTP-only, SameSite=Lax and Secure in production. Redact cookies and OTP request bodies from logs. Rate limits apply to sending and verifying codes by trusted client IP and keyed email digest. Configure the trusted proxy correctly before launch; the local fallback is one shared bucket. Configure provider rate limits and mail delivery monitoring for the expected volume.
+
+Linking requires a verified active account and the list's private editing capability. It does not change public URLs, media, QR codes or expiry. Once linked, all application mutations require the account owner. Export includes only that account's saved lists; no management hashes are exported. Deletion requests hide saved lists and images immediately; cancellation restores only unexpired lists. Account purging cascades list deletion and records wishlist tombstones before orphaned images are cleaned by the job. Anonymous lists remain separate from account deletion.
+
+Run `e2e/wishlist-account.spec.ts` only against disposable local Supabase with Mailpit at port 54324. It sends synthetic `example.test` emails locally and cleans its own mail, accounts, lists and media. It never uses real recipients. Existing browser tests still cover anonymous creation and cash payment QR uploads. Production SMTP and physical-device acceptance remain deployment work.
 
 ## Public search and sharing metadata
 

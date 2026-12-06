@@ -1,3 +1,4 @@
+import type { WishlistAccess } from "@/domain/free-wishlist";
 import { Form } from "@/app/forms";
 import {
   uploadFreeGiftImage,
@@ -21,13 +22,13 @@ export function PaymentVisibility() {
 }
 
 export function WishlistImageEditor({
-  credential,
+  access,
   revision,
   gift,
   image,
   method = null,
 }: {
-  credential: string;
+  access: WishlistAccess;
   revision: number;
   gift: string;
   image: string | null;
@@ -48,13 +49,7 @@ export function WishlistImageEditor({
             : "Add a gift photo"}
       </summary>
       <Form
-        action={uploadFreeGiftImage.bind(
-          null,
-          credential,
-          revision,
-          gift,
-          method,
-        )}
+        action={uploadFreeGiftImage.bind(null, access, revision, gift, method)}
         label={method ? "Save payment QR" : "Save gift photo"}
       >
         <div className="wf-field">
@@ -81,7 +76,7 @@ export function WishlistImageEditor({
         <Form
           action={removeFreeGiftImage.bind(
             null,
-            credential,
+            access,
             revision,
             gift,
             method,

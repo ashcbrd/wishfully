@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { guides } from "@/content/guides";
 import { pageMetadata } from "@/server/seo";
+import { anonymousGiftLimit, accountGiftLimit } from "@/domain/free-wishlist";
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
@@ -46,8 +47,9 @@ export default async function GuidePage({ params }: Props) {
       <aside className="guide-next">
         <h2>Ready to make your own?</h2>
         <p>
-          Add up to 30 gifts for free, with no account needed. Your list expires
-          30 days after you create it.
+          Add up to {anonymousGiftLimit} items without an account, or{" "}
+          {accountGiftLimit} with a free account. Your list expires 30 days
+          after you create it.
         </p>
         <Link className="button-link" href="/wishlists/new">
           Create my free wishlist

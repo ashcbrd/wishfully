@@ -1,5 +1,6 @@
 "use client";
 
+import { anonymousGiftLimit, accountGiftLimit } from "@/domain/free-wishlist";
 import { eventsEnabled } from "@/domain/launch";
 import Link from "next/link";
 import Image from "next/image";
@@ -51,11 +52,11 @@ const questions = [
 const launchQuestions = [
   [
     "What can I put on my wishlist?",
-    "Up to 30 gift ideas, including cash gifts. For an item, add a name and price. Photos, store links, sizes and other details are optional.",
+    `Up to ${anonymousGiftLimit} items without an account, or ${accountGiftLimit} with a free account. Cash gifts count as one item. Photos, store links, sizes and other details are optional.`,
   ],
   [
     "Does anyone need an account?",
-    "No. You can make a wishlist without signing up, and family and friends can open it without an account. Save your private editing link so you can come back and make changes.",
+    `You can add up to ${anonymousGiftLimit} items without signing up. A free account gives you ${accountGiftLimit} items per list and lets you find your saved lists on another device. Family and friends never need an account to view your wishlist.`,
   ],
   [
     "Are cash gifts only for GCash?",
@@ -75,7 +76,7 @@ const launchQuestions = [
   ],
   [
     "How do I edit my wishlist later?",
-    "Save your private editing link. Anyone with it can edit or delete your list, so keep it to yourself. This browser also saves a shortcut to your latest list, but clearing browser data removes it. We can’t recover a lost editing link by email or sign-in.",
+    "Save your private editing link, or save the wishlist to a free account and find it later in My wishlists. Anonymous lists can be edited by anyone with their private link. Saved lists require signing in to their account. We can’t recover an anonymous list if you lose its editing link and browser shortcut before saving it to an account.",
   ],
   [
     "What’s the difference between the two QR codes?",
@@ -116,6 +117,7 @@ export function HomeHero() {
           <a href="#how-it-works">How it works</a>
           <a href="#occasions">Occasions</a>
           <Link href="/guides">Guides</Link>
+          <Link href="/wishlists/mine">My wishlists</Link>
           <a href="#questions">FAQs</a>
         </nav>
         <div className="header-actions">
@@ -164,7 +166,7 @@ export function HomeHero() {
               <p className="guest-note">
                 {eventsEnabled
                   ? "No account needed for a wishlist. Sign in to publish an event."
-                  : "Free. No account needed. Your list expires 30 days after you create it."}
+                  : `${anonymousGiftLimit} items without an account. ${accountGiftLimit} with a free account. Lists expire after 30 days.`}
               </p>
             </div>
             <div className="card-stack">
@@ -386,13 +388,20 @@ export function HomeHero() {
             <p
               className="fact-number"
               data-motion-part
-              aria-label={eventsEnabled ? "30 days" : "Up to 30 gift ideas"}
+              aria-label={
+                eventsEnabled
+                  ? "30 days"
+                  : `Up to ${anonymousGiftLimit} gift ideas without an account`
+              }
             >
               <span className="fact-sticker">
                 {eventsEnabled ? "TIME TO SHARE" : "UP TO"}
               </span>
-              <span aria-hidden="true" data-count="30">
-                30
+              <span
+                aria-hidden="true"
+                data-count={eventsEnabled ? 30 : anonymousGiftLimit}
+              >
+                {eventsEnabled ? 30 : anonymousGiftLimit}
               </span>
               <span aria-hidden="true">
                 {eventsEnabled ? " days" : " gifts"}
@@ -407,7 +416,7 @@ export function HomeHero() {
               <p>
                 {eventsEnabled
                   ? "The countdown starts when you create a free wishlist or first publish an event invitation."
-                  : "A useful little thing, something special or a cash gift. Add ideas at different prices so everyone can choose what works for them."}
+                  : `Start with up to ${anonymousGiftLimit} items without an account. Save your list to a free account for ${accountGiftLimit}. Add ideas at different prices so everyone can choose what works for them.`}
               </p>
             </div>
           </div>
@@ -563,6 +572,7 @@ export function HomeHero() {
         <nav aria-label="Footer navigation">
           <Link href="/privacy">Privacy</Link>
           <Link href="/guides">Wishlist guides</Link>
+          <Link href="/wishlists/mine">My wishlists</Link>
           {eventsEnabled && <Link href="/reservations">My reservations</Link>}
           <Link href="/wishlists/new">Free wishlist</Link>
           {eventsEnabled && <Link href="/login">Sign in</Link>}

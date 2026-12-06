@@ -17,8 +17,15 @@ export async function limit(action: string, maximum = 30, seconds = 3600) {
     process.env.TRUST_PROXY === "true"
       ? (h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown")
       : "local";
+  return consumeLimit(action + ":" + ip, maximum, seconds);
+}
+export async function consumeLimit(
+  bucket: string,
+  maximum: number,
+  seconds: number,
+) {
   const { data, error } = await service().rpc("consume_limit", {
-    bucket: digest(action + ":" + ip),
+    bucket: digest(bucket),
     maximum,
     seconds,
   });

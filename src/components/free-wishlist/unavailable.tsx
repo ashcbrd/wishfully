@@ -17,9 +17,14 @@ export function WishlistUnavailable({
       </h1>
       <p>
         {editing
-          ? "Check your saved editing link. The wishlist may have expired or been deleted. Signing in cannot restore access."
+          ? "Check your private editing link, or sign in to the account you saved this list to. Expired or deleted wishlists cannot be restored."
           : "The link may be incomplete, or the wishlist may have expired or been removed. Ask the person who shared it for the full link."}
       </p>
+      {editing && (
+        <p>
+          <Link href="/wishlists/mine">Open my saved wishlists</Link>
+        </p>
+      )}
       <Link className="button-link" href="/wishlists/new">
         Create a free wishlist
       </Link>

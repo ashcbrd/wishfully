@@ -35,13 +35,27 @@ export default function Privacy() {
         You can create and view a wishlist without an account or email address.
         Anyone with the public link can see and forward its contents. The
         separate private editing link gives its holder permission to edit or
-        delete the list. Keep that link private. Lost links cannot be recovered
-        by email or by signing in.
+        delete an anonymous list. Keep that link private. After saving the list
+        to an account, editing requires signing in to that account. An anonymous
+        list cannot be recovered if both its editing link and browser shortcut
+        are lost.
+      </p>
+      <h2>Optional free accounts</h2>
+      <p>
+        Without an account, a wishlist holds up to 10 items. A free account
+        supports 20 items per list. We use your email to send sign-in codes and
+        link saved wishlists to your account. Saving a list requires its private
+        editing link. Its public link is not proof of ownership. Once saved, you
+        can sign in to find and edit the list on another device. Guests never
+        need an account. Signing in does not subscribe you to marketing emails.
       </p>
       <p>
         A browser cookie remembers your most recently created wishlist for up to
         30 days. Clearing browser data removes that shortcut. We do not use
-        device fingerprinting to identify anonymous creators.
+        device fingerprinting to identify anonymous creators. Signing in uses a
+        short-lived encrypted cookie for your email and a temporary cookie for
+        the list you choose to save. After verification, a session cookie keeps
+        you signed in until you sign out or the session expires.
       </p>
       <h2>Cash gifts and payment QR codes</h2>
       <p>
@@ -61,10 +75,18 @@ export default function Privacy() {
       <h2>Expiry and deletion</h2>
       <p>
         Wishlists expire 30 elapsed days after creation. Editing does not extend
-        that deadline. Expired or deleted lists and their images become
-        unavailable immediately through Wishfully, and scheduled cleanup removes
-        the stored content. Files guests have already downloaded cannot be
-        recalled.
+        that deadline, and neither does saving a list to an account. Expired or
+        deleted lists and their images become unavailable immediately through
+        Wishfully, and scheduled cleanup removes the stored content. Files
+        guests have already downloaded cannot be recalled.
+      </p>
+      <p>
+        Requesting account deletion hides its saved wishlists and images
+        immediately. You can cancel within 30 days; a list returns only if it
+        has not already expired or been deleted. After the account deletion
+        period, the account and its remaining lists are deleted. Unsaved
+        anonymous lists are separate and must be deleted using their private
+        editing links.
       </p>
       <p>
         Replaced photos and payment QR images are removed by cleanup. Minimal

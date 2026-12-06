@@ -7,8 +7,8 @@ export function PrivateWishlistLink({ path }: { path: string }) {
       <p>
         <strong>Keep your editing link safe.</strong> Anyone with it can change
         or delete this wishlist. Share the public wishlist link with friends.
-        This browser remembers your most recent list, but email and sign-in
-        cannot recover a lost editing link.
+        This browser remembers your most recent list. Save it to a free account
+        to find it again if you lose this link.
       </p>
       <button
         className="secondary"

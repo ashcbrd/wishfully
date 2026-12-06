@@ -1,3 +1,4 @@
+import { anonymousGiftLimit, accountGiftLimit } from "@/domain/free-wishlist";
 type Section = { heading: string; paragraphs: string[]; steps?: string[] };
 type Guide = {
   slug: string;
@@ -25,7 +26,7 @@ export const guides: Guide[] = [
       {
         heading: "Create your list",
         paragraphs: [
-          "You don’t need an account. Each free wishlist holds up to 30 gifts, including cash gifts.",
+          `Add up to ${anonymousGiftLimit} items without an account, or ${accountGiftLimit} with a free account. Cash gifts count as one item.`,
         ],
         steps: [
           "Choose “Create my free wishlist” and give your list a name, such as Mia’s Christmas wishes. Add a message if you’d like.",
@@ -126,7 +127,7 @@ export const guides: Guide[] = [
         heading: "Before you send it",
         paragraphs: [
           "Nobody needs an account to open your wishlist. Anyone with the public link can pass it on, so check that you’re happy to share everything on the page, including payment details.",
-          "Save your private editing link. This browser keeps a shortcut to your most recent list, but clearing browser data removes it. We can’t recover a lost editing link by email or sign-in.",
+          "Keep your private editing link safe. You can also choose ‘Save to a free account’ to find this list in My wishlists after signing in on another device. The public link and QR stay the same. Signing in cannot recover an anonymous list you never saved to that account.",
           "Check your expiry date before sharing. Your list expires 30 days after you create it, and changes won’t extend that time. Both the public link and wishlist QR stop opening the list when it expires or you delete it.",
         ],
       },

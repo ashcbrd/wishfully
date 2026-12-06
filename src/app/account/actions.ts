@@ -13,9 +13,10 @@ export async function requestDeletion(_: Result, f: FormData) {
     const { error } = await client.rpc("request_account_delete");
     if (error) throw error;
     revalidatePath("/account");
+    revalidatePath("/wishlists", "layout");
     return {
       success:
-        "Account deletion requested. Events are hidden; deletion runs after 30 days. You can cancel within that period.",
+        "Account deletion requested. Saved wishlists and events are hidden; deletion runs after 30 days. You can cancel within that period. Wishlist expiry still applies.",
     };
   });
 }
@@ -25,8 +26,10 @@ export async function cancelDeletion() {
     const { error } = await client.rpc("cancel_account_delete");
     if (error) throw error;
     revalidatePath("/account");
+    revalidatePath("/wishlists", "layout");
     return {
-      success: "Account deletion canceled. Restored events remain unpublished.",
+      success:
+        "Account deletion canceled. Unexpired wishlists are available again. Restored events remain unpublished.",
     };
   });
 }

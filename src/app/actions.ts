@@ -6,27 +6,35 @@ import { digest } from "@/server/credentials";
 import { guestSession, guestCookieName } from "@/server/guest-session";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { origin } from "@/server/config";
 import { db, host } from "@/lib/supabase";
 import { eventInput, itemInput, appearanceInput } from "@/domain/validation";
 import type { Result } from "./forms";
 import { field as text, attempt as run } from "@/server/result";
 import { service, limit } from "@/server/service";
+import { finishWishlistSignIn } from "@/server/wishlist-auth";
+import { pendingWishlistClaim } from "@/server/free-wishlist-browser";
 export async function login(_: Result, f: FormData) {
-  return run(async () => {
+  const result = await run(async () => {
     const c = await db();
     const { error } = await c.auth.signInWithPassword({
       email: text(f, "email"),
       password: text(f, "password"),
     });
-    return error
-      ? { error: "Unable to sign in with those credentials." }
-      : {
-          success: eventsEnabled
-            ? "Signed in. Open My events to continue."
-            : "Signed in. Open account settings to continue.",
-        };
+    if (error) return { error: "Unable to sign in with those credentials." };
+    const wishlistSignIn =
+      !eventsEnabled || Boolean(await pendingWishlistClaim());
+    revalidatePath("/", "layout");
+    return {
+      success: wishlistSignIn
+        ? "Signed in. Open your wishlist to continue."
+        : "Signed in. Open My events to continue.",
+      ...(wishlistSignIn ? { link: await finishWishlistSignIn() } : {}),
+    };
   });
+  if (result.link) redirect(result.link);
+  return result;
 }
 export async function signup(_: Result, f: FormData) {
   requireEvents();
@@ -52,6 +60,7 @@ export async function logout() {
     const c = await db();
     const { error } = await c.auth.signOut();
     if (error) throw error;
+    revalidatePath("/", "layout");
     return { success: "Signed out." };
   });
 }

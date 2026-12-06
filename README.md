@@ -20,7 +20,7 @@ npm run dev
 
 Open `http://127.0.0.1:3000`. The environment generator creates `.env.local` using your local Supabase keys and random development encryption/cron keys. It refuses to overwrite an existing file. If `.env.local` already exists, retain it and compare it with `.env.example`; do not regenerate the encryption key casually.
 
-Start a wishlist at `/wishlists/new`. The existing-account `/login` and Account security tools remain available for administration. New event-host signup and `/new` are disabled in the launch configuration. Local Supabase email confirmation is disabled in the included development configuration. Enable confirmation and configure SMTP before staging or production. Never reuse this local authentication configuration in production unchanged.
+Start a wishlist at `/wishlists/new`. Creators can optionally sign in or create a free account at `/login` using an emailed six-digit code, then find saved lists at `/wishlists/mine`. Local test emails appear at `http://127.0.0.1:54324`. New event-host signup and `/new` remain disabled in the launch configuration. Enable email confirmation, configure SMTP and install the supplied OTP email templates before staging or production. Never reuse the local authentication configuration in production unchanged.
 
 The already-created local `.env.local` is ignored and is **not** part of the source archive. No live payment or email credentials were added.
 
@@ -36,27 +36,30 @@ The already-created local `.env.local` is ignored and is **not** part of the sou
 - Approved affiliate-template adapter with exact-domain checks, disclosure and original-link fallback. No retailer approval or commission reporting is simulated.
 - Maintenance/outbox jobs, expiry notices, media/record cleanup, aggregate metrics, abuse reports, administrator MFA, operational health, verified backup manifests, media restoration and deletion-ledger replay tools.
 
-## Free wishlists without an account
+## Free wishlists and optional accounts
 
-Open `/wishlists/new`, name the list, then add up to 30 gifts. Choose an item with a PHP price, optional photo and HTTPS store link, or a cash gift with an optional savings goal. Each cash gift supports up to three provider-neutral receiving methods. Enter a wallet/bank label, recipient name and optional account number, confirm public visibility, then upload a receiving QR. Empty methods are not displayed as guest controls until account details or a QR are present. Creation opens a private editing page. Save that editing link securely; the browser also remembers the most recently created wishlist for 30 days. No account or email recovery is required or offered.
+Open `/wishlists/new`, name the list, then add up to **10 items without an account**, or **20 with a free account**. A cash gift counts as one item, regardless of its receiving methods. Choose an item with a PHP price, optional photo and HTTPS store link, or a cash gift with an optional savings goal. Each cash gift supports up to three provider-neutral receiving methods. Enter a wallet/bank label, recipient name and optional account number, confirm public visibility, then upload a receiving QR. Empty methods are not displayed as guest controls until account details or a QR are present.
+
+Anonymous creation opens a private editing page. Keep that editing link securely; the browser remembers the most recently created wishlist for 30 days. “Save to a free account” links the existing wishlist after email verification, preserving its gifts, images, public URL, QR and original expiry. After linking, editing requires the owner’s account; an old private link redirects to the account editor. The `/wishlists/mine` dashboard recovers saved lists on another device. Public links cannot claim ownership or recover an anonymous list. Signed-in creation saves directly to the account. Legacy lists above the new cap retain every gift and permit editing/removal; new additions require available space. The database enforces limits under concurrent writes.
 
 Share the **public** `/wishlists/[slug]` link or its downloadable PNG QR code. Visitors can browse, open store links, view/download payment QRs as PNGs and copy account details without signing in. Wishfully does not hold money, verify recipients, record contributions or confirm transfers. There are no reserve, bought or RSVP controls, and duplicate gifts remain possible. Anyone holding the public link can forward it.
 
-The list expires 30 elapsed days after creation. Edits do not extend it. The private link allows editing and immediate permanent deletion. Scheduled maintenance removes expired content and orphaned photos; a small deletion tombstone prevents accidental revival during recovery. Apply all migrations through `202612070001_cash_gifts.sql` before using this feature. Payment QRs use lossless WebP storage without cropping/resizing; PNG downloads preserve their pixels. Existing event records and Premium scope are preserved. The earlier discussion of smaller anonymous limits and account-based expansion is not implemented here: the existing 30-gift private-link model remains in place.
+The list expires 30 elapsed days after creation. Editing or saving to an account does not extend it. Creators can permanently delete their lists. Account deletion hides linked lists and media immediately, with the existing 30-day cancellation period; wishlist expiry still applies. Account data exports include saved wishlist gifts and receiving details without management credentials. Scheduled maintenance removes expired content and orphaned photos; deletion tombstones prevent accidental revival during recovery, including account-cascade deletions. Apply all migrations through `202612070002_wishlist_accounts.sql` before using this feature. Payment QRs use lossless WebP storage without cropping/resizing; PNG downloads preserve their pixels. Existing event records and Premium scope are preserved.
 
 ## Configuration later
 
 Copy values from `.env.example` into your deployment secret store. The required backend values are the Supabase URL, publishable key and **server-only** service-role key. Optional integrations require:
 
-| Integration                      | Configuration                                                                            |
-| -------------------------------- | ---------------------------------------------------------------------------------------- |
-| Recovery, reminders and receipts | `DATA_ENCRYPTION_KEY`, `RESEND_API_KEY`, `EMAIL_FROM`                                    |
-| Maintenance and monitoring       | `CRON_SECRET`; authenticated POST `/api/jobs` every five minutes; GET `/api/health`      |
-| Administration                   | `ADMIN_USER_IDS`; production sessions must verify an authenticator                       |
-| Launch mode                      | `NEXT_PUBLIC_ENABLE_EVENTS=false` at build time; enable only for the later event release |
-| Maya checkout                    | `MAYA_PUBLIC_KEY`, `MAYA_SECRET_KEY`, `MAYA_ENVIRONMENT`, `ENABLE_PREMIUM_CHECKOUT`      |
-| Affiliates                       | Approved merchant rules in `AFFILIATE_RULES_JSON`, then `ENABLE_AFFILIATES`              |
-| Public origin                    | HTTPS `APP_ORIGIN`, matching authentication redirect configuration                       |
+| Integration                      | Configuration                                                                                                                                                              |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Recovery, reminders and receipts | `DATA_ENCRYPTION_KEY`, `RESEND_API_KEY`, `EMAIL_FROM`                                                                                                                      |
+| Wishlist account sign-in         | Supabase Auth SMTP, email signup enabled, confirmation enabled, six-digit OTP and both supplied email templates; `DATA_ENCRYPTION_KEY` protects the pending sign-in cookie |
+| Maintenance and monitoring       | `CRON_SECRET`; authenticated POST `/api/jobs` every five minutes; GET `/api/health`                                                                                        |
+| Administration                   | `ADMIN_USER_IDS`; production sessions must verify an authenticator                                                                                                         |
+| Launch mode                      | `NEXT_PUBLIC_ENABLE_EVENTS=false` at build time; enable only for the later event release                                                                                   |
+| Maya checkout                    | `MAYA_PUBLIC_KEY`, `MAYA_SECRET_KEY`, `MAYA_ENVIRONMENT`, `ENABLE_PREMIUM_CHECKOUT`                                                                                        |
+| Affiliates                       | Approved merchant rules in `AFFILIATE_RULES_JSON`, then `ENABLE_AFFILIATES`                                                                                                |
+| Public origin                    | HTTPS `APP_ORIGIN`, matching authentication redirect configuration                                                                                                         |
 
 The ₱299 Premium price remains the agreed experiment. Do not enable checkout until the price, terms/refund policy and merchant methods are adopted and tested. GCash, Maya, cards and Apple Pay are offered by the merchant’s enabled checkout configuration; the app does not claim an unavailable method is active.
 

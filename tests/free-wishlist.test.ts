@@ -3,6 +3,8 @@ import {
   freeGiftInput,
   freeWishlistInput,
   paymentMethodInput,
+  wishlistAccess,
+  wishlistEditorPath,
 } from "../src/domain/free-wishlist";
 const gift = {
   name: "Headphones",
@@ -11,6 +13,24 @@ const gift = {
   variant: "Cream",
   url: "https://example.test/gift",
 };
+it("accepts exactly one editing credential, without treating a public slug as ownership", () => {
+  const token = "a".repeat(64);
+  const id = "8c65d5bf-97b7-427e-8c71-2a681a368d82";
+  expect(wishlistEditorPath(wishlistAccess.parse({ token }))).toBe(
+    "/wishlists/edit/" + token,
+  );
+  expect(wishlistEditorPath(wishlistAccess.parse({ id }))).toBe(
+    "/wishlists/mine/" + id,
+  );
+  for (const value of [
+    {},
+    { token, id },
+    { token: "a".repeat(36) },
+    { id: "../account" },
+    { token, owner: id },
+  ])
+    expect(wishlistAccess.safeParse(value).success).toBe(false);
+});
 it("bounds account-free content and prices while keeping retailer links optional", () => {
   expect(freeGiftInput.parse(gift).price).toBe(129950);
   expect(freeGiftInput.parse({ ...gift, url: "" }).url).toBe("");

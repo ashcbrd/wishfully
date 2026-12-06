@@ -7,10 +7,16 @@ import {
   freeGiftInput,
   freeWishlistInput,
   paymentMethodInput,
+  wishlistEditorPath,
+  type WishlistAccess,
 } from "@/domain/free-wishlist";
 import { digest, validToken } from "@/server/credentials";
 import { service, limit } from "@/server/service";
-import { ownedFreeWishlist, readFreeWishlist } from "@/server/free-wishlists";
+import {
+  editableWishlist,
+  readFreeWishlist,
+  wishlistAccount,
+} from "@/server/free-wishlists";
 import { rememberFreeWishlist } from "@/server/free-wishlist-browser";
 import { encodeImage } from "@/server/images";
 import { ActionError, attempt, field } from "@/server/result";
@@ -24,17 +30,18 @@ const stale = {
   error:
     "This change couldn’t be saved. Reload your wishlist before trying again. An expired or deleted wishlist can’t be edited.",
 };
-async function owner(credential: string, revision?: number) {
+async function owner(access: WishlistAccess, revision?: number) {
   if (revision !== undefined) z.number().int().positive().parse(revision);
-  const unavailable =
-    "This editing link is no longer available. Check that you saved the full link. If the wishlist expired or was deleted, you’ll need to create a new one.";
-  if (!validToken(credential)) throw new ActionError(unavailable);
-  const wishlist = await ownedFreeWishlist(credential);
-  if (!wishlist) throw new ActionError(unavailable);
-  return wishlist;
+  const editable = await editableWishlist(access);
+  if (!editable)
+    throw new ActionError(
+      "This wishlist is unavailable. Sign in to its account or use its saved private editing link. Expired or deleted wishlists cannot be edited.",
+    );
+  return { ...editable.wishlist, credential: editable.hash };
 }
-function refreshWishlist(credential: string, slug: string) {
-  revalidatePath("/wishlists/edit/" + credential);
+function refreshWishlist(access: WishlistAccess, slug: string) {
+  revalidatePath(wishlistEditorPath(access));
+  revalidatePath("/wishlists/mine", "layout");
   revalidatePath("/wishlists/" + slug);
 }
 export async function createFreeWishlist(
@@ -55,28 +62,32 @@ export async function createFreeWishlist(
             : "Enter a wishlist name between 1 and 120 characters.",
       };
     await limit("free-wishlist-create", 5);
-    const { error } = await service().rpc("create_free_wishlist", {
+    const user = await wishlistAccount();
+    const { data: id, error } = await service().rpc("create_free_wishlist", {
       public_slug: slug,
       credential: digest(credential),
       list_title: parsed.data.title,
       list_message: parsed.data.message,
+      account_owner: user?.id ?? null,
     });
     if (error) throw error;
-    await rememberFreeWishlist(credential);
-    return { link: "/wishlists/edit/" + credential };
+    if (!user) await rememberFreeWishlist(credential);
+    return {
+      link: user ? "/wishlists/mine/" + id : "/wishlists/edit/" + credential,
+    };
   });
   if (result.link) redirect(result.link);
   return result;
 }
 export async function updateFreeWishlist(
-  credential: string,
+  access: WishlistAccess,
   revision: number,
   _: Result,
   form: FormData,
 ) {
   return attempt(async () => {
     await limit("free-wishlist-edit", 100);
-    const wishlist = await owner(credential, revision);
+    const wishlist = await owner(access, revision);
     const parsed = freeWishlistInput.safeParse(Object.fromEntries(form));
     if (!parsed.success)
       return {
@@ -86,18 +97,18 @@ export async function updateFreeWishlist(
             : "Enter a wishlist name between 1 and 120 characters.",
       };
     const { error } = await service().rpc("edit_free_wishlist", {
-      credential: digest(credential),
+      credential: wishlist.credential,
       expected_revision: revision,
       list_title: parsed.data.title,
       list_message: parsed.data.message,
     });
     if (error) return stale;
-    refreshWishlist(credential, wishlist.slug);
+    refreshWishlist(access, wishlist.slug);
     return { success: "Wishlist details saved." };
   });
 }
 export async function saveFreeGift(
-  credential: string,
+  access: WishlistAccess,
   revision: number,
   gift: string,
   remove: boolean,
@@ -106,14 +117,14 @@ export async function saveFreeGift(
 ) {
   return attempt(async () => {
     await limit("free-wishlist-gift", 120);
-    const wishlist = await owner(credential, revision);
+    const wishlist = await owner(access, revision);
     const parsed = freeGiftInput.safeParse(Object.fromEntries(form));
     if (!remove && !parsed.success)
       return {
         error: giftValidationMessage(parsed.error.issues[0]?.path[0]),
       };
     const { error } = await service().rpc("write_free_wishlist_item", {
-      credential: digest(credential),
+      credential: wishlist.credential,
       expected_revision: revision,
       gift: z.uuid().parse(gift),
       patch: parsed.success ? parsed.data : {},
@@ -123,15 +134,15 @@ export async function saveFreeGift(
       return {
         error:
           error.message === "Gift limit reached"
-            ? "Your wishlist has 30 gifts. Remove one before adding another."
+            ? `Your wishlist has reached its ${wishlist.item_limit}-item limit. ${wishlist.account_linked ? "Remove a gift before adding another." : "Create a free account for up to 20 items, or remove a gift."}`
             : "We couldn’t save this gift. Reload your wishlist and check the gift details before trying again.",
       };
-    refreshWishlist(credential, wishlist.slug);
+    refreshWishlist(access, wishlist.slug);
     return { success: remove ? "Gift removed." : "Gift saved." };
   });
 }
 export async function uploadFreeGiftImage(
-  credential: string,
+  access: WishlistAccess,
   revision: number,
   gift: string,
   method: string | null,
@@ -140,7 +151,7 @@ export async function uploadFreeGiftImage(
 ) {
   return attempt(async () => {
     await limit("free-wishlist-upload", 20);
-    const wishlist = await owner(credential, revision);
+    const wishlist = await owner(access, revision);
     const item = wishlist.items.find((item) => item.id === gift);
     if (
       !item ||
@@ -167,7 +178,7 @@ export async function uploadFreeGiftImage(
     const { data: mid, error: reserveError } = await c.rpc(
       "reserve_free_wishlist_image",
       {
-        credential: digest(credential),
+        credential: wishlist.credential,
         expected_revision: revision,
         gift,
         media_path: path,
@@ -184,7 +195,7 @@ export async function uploadFreeGiftImage(
     const { error: finishError } = uploadError
       ? { error: uploadError }
       : await c.rpc("finish_free_wishlist_image", {
-          credential: digest(credential),
+          credential: wishlist.credential,
           expected_revision: revision,
           gift,
           media_id: mid,
@@ -214,7 +225,7 @@ export async function uploadFreeGiftImage(
           "Image not saved. Refresh and try again. Your previous image is unchanged.",
       };
     }
-    refreshWishlist(credential, wishlist.slug);
+    refreshWishlist(access, wishlist.slug);
     return {
       success: method
         ? "Payment QR saved. Check it in your payment app before sharing."
@@ -223,28 +234,28 @@ export async function uploadFreeGiftImage(
   });
 }
 export async function removeFreeGiftImage(
-  credential: string,
+  access: WishlistAccess,
   revision: number,
   gift: string,
   method: string | null = null,
 ) {
   return attempt(async () => {
     await limit("free-wishlist-edit", 100);
-    const wishlist = await owner(credential, revision);
+    const wishlist = await owner(access, revision);
     const { error } = await service().rpc("finish_free_wishlist_image", {
-      credential: digest(credential),
+      credential: wishlist.credential,
       expected_revision: revision,
       gift: z.uuid().parse(gift),
       media_id: null,
       payment_method: method === null ? null : z.uuid().parse(method),
     });
     if (error) return stale;
-    refreshWishlist(credential, wishlist.slug);
+    refreshWishlist(access, wishlist.slug);
     return { success: method ? "Payment QR removed." : "Gift photo removed." };
   });
 }
 export async function savePaymentMethod(
-  credential: string,
+  access: WishlistAccess,
   revision: number,
   gift: string,
   method: string,
@@ -254,7 +265,7 @@ export async function savePaymentMethod(
 ) {
   return attempt(async () => {
     await limit("free-wishlist-payment-method", 60);
-    const wishlist = await owner(credential, revision);
+    const wishlist = await owner(access, revision);
     const parsed = paymentMethodInput.safeParse(Object.fromEntries(form));
     if (!remove && !parsed.success)
       return {
@@ -263,7 +274,7 @@ export async function savePaymentMethod(
     const { error } = await service().rpc(
       "write_free_wishlist_payment_method",
       {
-        credential: digest(credential),
+        credential: wishlist.credential,
         expected_revision: revision,
         gift: z.uuid().parse(gift),
         method: z.uuid().parse(method),
@@ -278,7 +289,7 @@ export async function savePaymentMethod(
             ? "This cash gift has three receiving methods. Remove one before adding another."
             : "We couldn’t save these receiving details. Reload your wishlist before trying again.",
       };
-    refreshWishlist(credential, wishlist.slug);
+    refreshWishlist(access, wishlist.slug);
     return {
       success: remove
         ? "Payment method removed."
@@ -287,7 +298,7 @@ export async function savePaymentMethod(
   });
 }
 export async function deleteFreeWishlist(
-  credential: string,
+  access: WishlistAccess,
   _: Result,
   form: FormData,
 ) {
@@ -295,12 +306,12 @@ export async function deleteFreeWishlist(
     if (field(form, "confirm") !== "DELETE")
       return { error: "Type DELETE to permanently delete this wishlist." };
     await limit("free-wishlist-delete", 20);
-    const wishlist = await owner(credential);
+    const wishlist = await owner(access);
     const { error } = await service().rpc("delete_free_wishlist", {
-      credential: digest(credential),
+      credential: wishlist.credential,
     });
     if (error) return stale;
-    refreshWishlist(credential, wishlist.slug);
+    refreshWishlist(access, wishlist.slug);
     return {
       success: "Wishlist deleted. Its public link is no longer available.",
     };

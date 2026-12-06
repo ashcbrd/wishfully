@@ -1,3 +1,4 @@
+import type { WishlistAccess } from "@/domain/free-wishlist";
 import { randomUUID } from "node:crypto";
 import { Form } from "@/app/forms";
 import { savePaymentMethod } from "@/app/wishlists/actions";
@@ -49,11 +50,11 @@ function PaymentFields({ value }: { value?: PaymentMethod }) {
 }
 
 export function PaymentMethodEditor({
-  credential,
+  access,
   revision,
   item,
 }: {
-  credential: string;
+  access: WishlistAccess;
   revision: number;
   item: FreeGift;
 }) {
@@ -91,7 +92,7 @@ export function PaymentMethodEditor({
             <Form
               action={savePaymentMethod.bind(
                 null,
-                credential,
+                access,
                 revision,
                 item.id,
                 method.id,
@@ -103,7 +104,7 @@ export function PaymentMethodEditor({
             </Form>
           </details>
           <WishlistImageEditor
-            credential={credential}
+            access={access}
             revision={revision}
             gift={item.id}
             image={method.image_id}
@@ -115,7 +116,7 @@ export function PaymentMethodEditor({
             <Form
               action={savePaymentMethod.bind(
                 null,
-                credential,
+                access,
                 revision,
                 item.id,
                 method.id,
@@ -132,7 +133,7 @@ export function PaymentMethodEditor({
           <Form
             action={savePaymentMethod.bind(
               null,
-              credential,
+              access,
               revision,
               item.id,
               randomUUID(),

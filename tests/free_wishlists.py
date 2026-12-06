@@ -43,8 +43,8 @@ def verify_free_wishlists(sql, scalar, denied, key, owner_sql, server_sql):
         def add(_): return sql(write(credential,'null',str(uuid.uuid4())),ok=False).returncode
         with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
             outcomes=list(pool.map(add,range(40)))
-        assert outcomes.count(0)==29
-        assert scalar(f"select count(*) from free_wishlist_items where wishlist_id='{wid}'")=='30'
+        assert outcomes.count(0)==9
+        assert scalar(f"select count(*) from free_wishlist_items where wishlist_id='{wid}'")=='10'
         rev=int(scalar(f"select revision from free_wishlists where id='{wid}'"))
         path=f'{wid}/{uuid.uuid4()}.webp'
         denied(server_sql+f"select reserve_free_wishlist_image('{other_credential}',2,'{gift}','{path}');")
@@ -82,7 +82,7 @@ def verify_free_wishlists(sql, scalar, denied, key, owner_sql, server_sql):
         sql(server_sql+'select cleanup_free_wishlists();')
         assert scalar(f"select count(*) from free_wishlists where id='{other_id}'")=='0'
         assert scalar(f"select count(*) from free_wishlist_tombstones where slug in ('{slug}','{other_slug}')")=='2'
-        print('PASS: free wishlist private credentials, read-only projections, CRUD, stale-write rejection, atomic 30-gift quota, photo ownership, moderation, expiration and deletion')
+        print('PASS: free wishlist private credentials, read-only projections, CRUD, stale-write rejection, atomic 10-gift quota, photo ownership, moderation, expiration and deletion')
     finally:
         for wid in ids:
             sql(f"delete from audit where resource='{wid}';delete from free_wishlists where id='{wid}';delete from free_wishlist_images where path like '{wid}/%';")

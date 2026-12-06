@@ -18,11 +18,15 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
       pathname,
     );
   const links = !eventsEnabled
-    ? [{ href: "/wishlists/new", label: "Create a free wishlist" }]
+    ? [
+        { href: "/wishlists/new", label: "Create a free wishlist" },
+        { href: "/wishlists/mine", label: "My wishlists" },
+      ]
     : freeWishlist
       ? [
           { href: "/wishlists/new", label: "Create a free wishlist" },
           { href: "/new", label: "Create an invitation" },
+          { href: "/wishlists/mine", label: "My wishlists" },
         ]
       : guest
         ? [

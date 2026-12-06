@@ -50,13 +50,14 @@ export default async function Account() {
     <>
       <PageIntro eyebrow="YOUR ACCOUNT" title="Account and privacy" icon="seal">
         <p>{user.email}</p>
+        <Link href="/wishlists/mine">My wishlists</Link>
       </PageIntro>
       <section>
         <h2>Your information</h2>
         <p className="subtle">
           Your data, payment records and account preferences.
         </p>
-        <a href="/api/account/export">Download host data</a>
+        <a href="/api/account/export">Download my account data</a>
         {eventsEnabled && (
           <p>
             <Link href="/payments/result">Payment history</Link>
@@ -66,7 +67,7 @@ export default async function Account() {
       <section>
         <h2>Authenticator security</h2>
         <p className="subtle">
-          Add an extra layer of protection to your host account.
+          Add an extra layer of protection to your account.
         </p>
         <EnrollMfa />
         {factors?.totp
@@ -128,9 +129,10 @@ export default async function Account() {
         ) : (
           <Form action={requestDeletion} label="Request account deletion">
             <p>
-              Events disappear immediately. The account and event data are
-              deleted after 30 days. Minimal payment and audit records follow
-              the published retention policy.
+              Saved wishlists and events disappear immediately. The account and
+              its data are deleted after 30 days. Wishlist expiry still applies
+              during that period. Minimal payment and audit records follow the
+              published retention policy.
             </p>
             <label>
               Type DELETE MY ACCOUNT

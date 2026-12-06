@@ -1,10 +1,12 @@
+import { anonymousGiftLimit, accountGiftLimit } from "@/domain/free-wishlist";
+import { ActionError } from "@/server/result";
 import { eventsEnabled } from "@/domain/launch";
 import Image from "next/image";
 import { randomBytes } from "node:crypto";
 import Link from "next/link";
 import { token } from "@/server/credentials";
 import { lastFreeWishlist } from "@/server/free-wishlist-browser";
-import { ownedFreeWishlist } from "@/server/free-wishlists";
+import { editableWishlist, wishlistAccount } from "@/server/free-wishlists";
 import { WishlistDetailsFields } from "@/components/free-wishlist/details-fields";
 import { Form } from "@/app/forms";
 import { createFreeWishlist } from "../actions";
@@ -12,19 +14,35 @@ import { pageMetadata } from "@/server/seo";
 export function generateMetadata() {
   return pageMetadata({
     title: "Create a free wishlist | Wishfully",
-    description:
-      "Make a wishlist with up to 30 gift ideas and cash gifts. It’s free, with no account needed. Your list expires 30 days after you create it.",
+    description: `Make a wishlist with ${anonymousGiftLimit} items without an account or ${accountGiftLimit} with a free account. Share gift ideas and cash gifts for 30 days.`,
     path: "/wishlists/new",
   });
 }
 export default async function NewFreeWishlist() {
+  let user;
+  try {
+    user = await wishlistAccount();
+  } catch (error) {
+    if (!(error instanceof ActionError)) throw error;
+    return (
+      <p role="alert">
+        {error.message} <Link href="/account">Open account settings</Link>
+      </p>
+    );
+  }
   const previous = await lastFreeWishlist();
-  const saved = previous ? await ownedFreeWishlist(previous) : null;
+  const saved = previous
+    ? (await editableWishlist({ token: previous }))?.wishlist
+    : null;
   return (
     <div className="free-wishlist-create">
       <div className="wishlist-create-intro">
         <div className="page-heading">
-          <p className="eyebrow">FREE WISHLIST. NO ACCOUNT NEEDED.</p>
+          <p className="eyebrow">
+            {user
+              ? "SAVED TO YOUR FREE ACCOUNT"
+              : "FREE WISHLIST. NO ACCOUNT NEEDED."}
+          </p>
           <h1>
             Let’s make
             <br />
@@ -81,14 +99,18 @@ export default async function NewFreeWishlist() {
         >
           <WishlistDetailsFields />
           <p className="subtle wishlist-form-note">
-            Your free wishlist holds up to 30 gifts. It expires 30 days after
-            you create it, even if you add gifts later.
+            {user
+              ? `Your free account includes up to ${accountGiftLimit} items per wishlist.`
+              : `Add up to ${anonymousGiftLimit} items without an account, or ${accountGiftLimit} with a free account.`}{" "}
+            Cash gifts count as one item. Your list expires 30 days after
+            creation, even if you add gifts or save it to an account later.
           </p>
         </Form>
         <p className="subtle">
-          You’ll get a public link to share and a private link for editing.
-          Anyone with the public link can view and forward your list. Keep the
-          editing link to yourself.
+          {user
+            ? "This wishlist will be saved to your account. You’ll get a public link to share."
+            : "You’ll get a public link to share and a private link for editing. Keep the editing link to yourself."}{" "}
+          Anyone with the public link can view and forward your list.
         </p>
         <p className="subtle">
           Need a hand?{" "}

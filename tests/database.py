@@ -3,6 +3,7 @@ Run migrations first. TEST_DATABASE_URL and TEST_DATABASE_IS_DISPOSABLE=1 requir
 """
 from free_wishlists import verify_free_wishlists
 from cash_gifts import verify_cash_gifts
+from wishlist_accounts import verify_wishlist_accounts
 import concurrent.futures
 import hashlib
 import os
@@ -192,6 +193,7 @@ try:
     checks.append('request-time expiry, deletion restore/cancel and grace-period purge with tombstones')
     verify_free_wishlists(sql, scalar, denied, key, owner_sql, server_sql)
     verify_cash_gifts(sql, scalar, denied, key, owner_sql, server_sql)
+    verify_wishlist_accounts(sql, scalar, denied, key, server_sql)
     for check in checks: print('PASS:',check)
 finally:
     sql(f"delete from events where id in ('{event}','{second}');delete from payments where owner_id in ('{owner}','{other}');delete from media where path like '{event}/%';delete from auth.users where id in ('{owner}','{other}');delete from tombstones where slug like '{slug}%';delete from rate_buckets where key='test-{slug}';delete from audit where resource in ('{event}','{second}');")

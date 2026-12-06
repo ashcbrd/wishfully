@@ -222,6 +222,14 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
+[auth.email.template.magic_link]
+subject = "Your Wishfully sign-in code"
+content_path = "./supabase/templates/wishlist-code.html"
+
+[auth.email.template.confirmation]
+subject = "Confirm your Wishfully account"
+content_path = "./supabase/templates/wishlist-code.html"
+
 # Uncomment to customize email template
 # [auth.email.template.invite]
 # subject = "You have been invited"

@@ -10,6 +10,27 @@ export async function GET() {
       .eq("owner_id", user.id);
     if (error) throw error;
     const ids = events?.map((e) => e.id) ?? [];
+    const { data: wishlists, error: wishlistError } = await c
+      .from("free_wishlists")
+      .select("id,slug,title,message,created_at,expires_at")
+      .eq("owner_id", user.id);
+    if (wishlistError) throw wishlistError;
+    const { data: wishlistItems, error: itemError } = await c
+      .from("free_wishlist_items")
+      .select("*")
+      .in(
+        "wishlist_id",
+        (wishlists ?? []).map((w) => w.id),
+      );
+    if (itemError) throw itemError;
+    const { data: wishlistPaymentMethods, error: methodError } = await c
+      .from("free_wishlist_payment_methods")
+      .select("*")
+      .in(
+        "item_id",
+        (wishlistItems ?? []).map((i) => i.id),
+      );
+    if (methodError) throw methodError;
     const [{ data: items }, { data: rsvps }, { data: payments }] =
       await Promise.all([
         c.from("items").select("*").in("event_id", ids),
@@ -29,10 +50,13 @@ export async function GET() {
         items,
         rsvps,
         payments,
+        wishlists,
+        wishlistItems,
+        wishlistPaymentMethods,
       },
       {
         headers: {
-          "Content-Disposition": 'attachment; filename="host-data.json"',
+          "Content-Disposition": 'attachment; filename="account-data.json"',
           "Cache-Control": "private, no-store",
         },
       },

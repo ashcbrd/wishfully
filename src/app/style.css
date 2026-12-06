@@ -187,7 +187,18 @@ img {
   border-radius: 22px;
   margin: 24px 0;
 }
-.app-shell :is(section, article, details, .creation-form, .auth-page) form {
+.app-shell
+  :is(
+    section,
+    article,
+    details,
+    .creation-form,
+    .auth-page,
+    .wishlist-auth-page,
+    .account-wishlists,
+    .wishlist-account-prompt
+  )
+  form {
   background: transparent;
   border: 0;
   padding: 0;
@@ -916,6 +927,40 @@ img {
   color: var(--ink);
   margin-bottom: 8px;
 }
+.app-shell .wishlist-account-prompt {
+  margin-top: 28px;
+  padding-block: 24px;
+  border-top: 1px solid var(--line);
+}
+.app-shell .wishlist-account-prompt > p {
+  max-width: 58ch;
+}
+.app-shell .wishlist-auth-page {
+  max-width: 520px;
+  margin: 36px auto 72px;
+}
+.app-shell .wishlist-auth-page > details {
+  margin-block: 28px;
+}
+.app-shell .account-wishlist-list {
+  margin-block: 32px;
+}
+.app-shell .account-wishlist-list article {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px 32px;
+  padding: 24px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.app-shell .account-wishlist-list article > div {
+  min-width: 0;
+  flex: 1 1 240px;
+  overflow-wrap: anywhere;
+}
 .app-shell .wishlist-sharing {
   padding: 0;
   border: 0;
@@ -1529,7 +1574,7 @@ img {
 }
 
 /* Wishlist forms use one open workspace and a consistent field treatment. */
-.app-shell :is(.free-wishlist-create, .wishlist-editor) {
+.app-shell :is(.free-wishlist-create, .wishlist-editor, .wishlist-auth-page) {
   --control-radius: 6px;
 }
 .app-shell .free-wishlist-create {
@@ -1591,15 +1636,17 @@ img {
   margin-top: 32px;
 }
 .app-shell
-  :is(.free-wishlist-create, .wishlist-editor)
+  :is(.free-wishlist-create, .wishlist-editor, .wishlist-auth-page)
   input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
-.app-shell :is(.free-wishlist-create, .wishlist-editor) textarea {
+.app-shell
+  :is(.free-wishlist-create, .wishlist-editor, .wishlist-auth-page)
+  textarea {
   background: #faf9f8;
   border-color: #988a91;
   padding: 15px 16px;
 }
 .app-shell
-  :is(.free-wishlist-create, .wishlist-editor)
+  :is(.free-wishlist-create, .wishlist-editor, .wishlist-auth-page)
   :is(input, textarea):focus {
   background: #fff;
   border-color: var(--accent);
@@ -1627,29 +1674,34 @@ img {
 .app-shell .wishlist-editor [role="tablist"] {
   margin-left: 0;
 }
-.app-shell .wishlist-editor details {
+.app-shell :is(.wishlist-editor, .wishlist-auth-page) details {
   border-width: 0 0 1px;
   border-radius: 0;
   padding: 20px 0;
 }
-.app-shell .wishlist-editor summary {
+.app-shell :is(.wishlist-editor, .wishlist-auth-page) summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   list-style: none;
 }
-.app-shell .wishlist-editor summary::-webkit-details-marker {
+.app-shell
+  :is(.wishlist-editor, .wishlist-auth-page)
+  summary::-webkit-details-marker {
   display: none;
 }
-.app-shell .wishlist-editor summary::after {
+.app-shell :is(.wishlist-editor, .wishlist-auth-page) summary::after {
   content: "";
   flex-shrink: 0;
   width: 18px;
   height: 18px;
   background: var(--control-chevron) center / contain no-repeat;
 }
-.app-shell .wishlist-editor details[open] > summary::after {
+.app-shell
+  :is(.wishlist-editor, .wishlist-auth-page)
+  details[open]
+  > summary::after {
   transform: rotate(180deg);
 }
 .app-shell .wishlist-editor .payment-method {
