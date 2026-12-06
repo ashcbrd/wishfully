@@ -16,10 +16,12 @@ export function WishlistDetailsFields({
         />
       </label>
       <label>
-        A message for family and friends (optional)
+        A message for family and friends{" "}
+        <span className="field-optional">(optional)</span>
         <textarea
           name="message"
           maxLength={1000}
+          rows={3}
           defaultValue={value?.message}
           placeholder="A few ideas for anyone who asks. Thank you for thinking of me."
         />

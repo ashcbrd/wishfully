@@ -1,7 +1,5 @@
 import { eventsEnabled } from "@/domain/launch";
-import { BrandSymbol } from "@/components/icons/brand-symbol";
-import { CelebrationPanel } from "@/components/page-intro";
-import { Icon } from "@/components/icons/icon";
+import Image from "next/image";
 import { randomBytes } from "node:crypto";
 import Link from "next/link";
 import { token } from "@/server/credentials";
@@ -23,8 +21,8 @@ export default async function NewFreeWishlist() {
   const previous = await lastFreeWishlist();
   const saved = previous ? await ownedFreeWishlist(previous) : null;
   return (
-    <div className="onboarding-layout free-wishlist-create">
-      <CelebrationPanel>
+    <div className="free-wishlist-create">
+      <div className="wishlist-create-intro">
         <div className="page-heading">
           <p className="eyebrow">FREE WISHLIST. NO ACCOUNT NEEDED.</p>
           <h1>
@@ -36,25 +34,32 @@ export default async function NewFreeWishlist() {
             Start with a name and a note if you’d like. You can add gift ideas
             and cash gifts on the next page.
           </p>
-          <div className="wishlist-benefits">
-            <span>
-              <Icon name="check" /> Free
-            </span>
-            <span>
-              <Icon name="check" /> No account
-            </span>
-            <span>
-              <Icon name="check" /> Link + QR code
-            </span>
-          </div>
         </div>
-      </CelebrationPanel>
+        <ol className="wishlist-setup" aria-label="Creating your wishlist">
+          <li aria-current="step">
+            <span aria-hidden="true">01</span> Name your list
+          </li>
+          <li>
+            <span aria-hidden="true">02</span> Add your gifts
+          </li>
+          <li>
+            <span aria-hidden="true">03</span> Share your link
+          </li>
+        </ol>
+        <Image
+          className="wishlist-create-art"
+          src="/artwork/envelope.webp"
+          width={320}
+          height={320}
+          sizes="(max-width: 800px) 0px, 240px"
+          alt=""
+          aria-hidden="true"
+        />
+      </div>
       <div className="creation-form">
         <div className="form-heading">
-          <span className="page-symbol">
-            <BrandSymbol name="gift" />
-          </span>
-          <h2>Name your wishlist.</h2>
+          <p className="eyebrow">YOUR LIST</p>
+          <h2>Start with a name.</h2>
           <p>Make it yours. You can change the name and message later.</p>
         </div>
         {saved && (
@@ -75,7 +80,7 @@ export default async function NewFreeWishlist() {
           label="Create my free wishlist"
         >
           <WishlistDetailsFields />
-          <p className="subtle">
+          <p className="subtle wishlist-form-note">
             Your free wishlist holds up to 30 gifts. It expires 30 days after
             you create it, even if you add gifts later.
           </p>

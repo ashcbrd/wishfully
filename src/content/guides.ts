@@ -1,6 +1,7 @@
 type Section = { heading: string; paragraphs: string[]; steps?: string[] };
 type Guide = {
   slug: string;
+  topic: string;
   title: string;
   description: string;
   sections: Section[];
@@ -9,6 +10,7 @@ type Guide = {
 export const guides: Guide[] = [
   {
     slug: "christmas-wishlist",
+    topic: "For Christmas",
     title: "How to make a Christmas wishlist to share with family",
     description:
       "When family, friends or godparents ask what you’d like, have a few ideas ready. Here’s how to make a Christmas wishlist you can share.",
@@ -51,6 +53,7 @@ export const guides: Guide[] = [
   },
   {
     slug: "cash-gifts-and-payment-qr",
+    topic: "Cash gifts",
     title: "How to add cash gifts to your wishlist",
     description:
       "Saving for something? Add a cash gift with your GCash, Maya, bank or other payment details. Here’s how it works for you and the people giving.",
@@ -92,6 +95,7 @@ export const guides: Guide[] = [
   },
   {
     slug: "share-wishlist-link-qr",
+    topic: "Sharing your list",
     title: "How to share your wishlist by link or QR code",
     description:
       "Ready to send your list? Here’s which link to share, where a QR code helps and how to keep your editing link private.",
