@@ -17,6 +17,7 @@ export function WaysToUse({
 }) {
   const [withWishlist, setWithWishlist] = useState(true);
   const event = occasions.birthday;
+  const wishlistOccasion = eventsEnabled ? "birthday" : "christmas";
   const gift = products.headphones;
 
   return (
@@ -39,7 +40,7 @@ export function WaysToUse({
         <p>
           {eventsEnabled
             ? "Share gift ideas with family and friends, or bring everyone together with an invitation."
-            : "Gifts and cash wishes can live together on the same wishlist. Let loved ones choose what feels right."}
+            : "Gift ideas and optional cash gifts belong on the same list. Give loved ones a choice that works for them."}
         </p>
       </div>
       <div className={styles.grid}>
@@ -55,11 +56,15 @@ export function WaysToUse({
               <button
                 className={styles.wishlistSheet}
                 onClick={() =>
-                  onPreview({ occasion: "birthday", view: "wishlist" })
+                  onPreview({ occasion: wishlistOccasion, view: "wishlist" })
                 }
-                aria-label="Preview Sofia’s free wishlist"
+                aria-label={
+                  "Preview " + occasions[wishlistOccasion].wishlistTitle
+                }
               >
-                <span className={styles.overline}>SOFIA’S BIRTHDAY</span>
+                <span className={styles.overline}>
+                  {eventsEnabled ? "SOFIA’S BIRTHDAY" : "SOFIA’S CHRISTMAS"}
+                </span>
                 <strong className={styles.wishlistTitle}>
                   A few things
                   <br />
@@ -100,14 +105,14 @@ export function WaysToUse({
               <h3 id="wishlist-way-title">
                 {eventsEnabled
                   ? "Just the wishlist."
-                  : "The things you’d love."}
+                  : "Help them find the right one."}
               </h3>
               <p>
                 Show the exact item, size or colour you have in mind. Add a
                 photo and store link to help someone find it.
               </p>
               <Link className={styles.action} href="/wishlists/new">
-                Create a free wishlist <Icon name="arrow" />
+                Create my free wishlist <Icon name="arrow" />
               </Link>
             </div>
           </div>
@@ -209,7 +214,7 @@ export function WaysToUse({
                 <button
                   className={`${styles.invitationSheet} ${styles.cashSheet}`}
                   onClick={() =>
-                    onPreview({ occasion: "birthday", view: "wishlist" })
+                    onPreview({ occasion: wishlistOccasion, view: "wishlist" })
                   }
                   aria-label="Preview a wishlist with cash gifts"
                 >
@@ -246,13 +251,13 @@ export function WaysToUse({
                 02
               </span>
               <div>
-                <h3 id="cash-way-title">For pamasko or a savings goal.</h3>
+                <h3 id="cash-way-title">Include a cash-gift option.</h3>
                 <p>
-                  Share a way to contribute to something you’re saving for.
-                  People send their gift through their own wallet or bank app.
+                  Prefer a cash gift? Include your wallet or bank’s receiving
+                  details. People send their gift through their own payment app.
                 </p>
                 <Link className={styles.action} href="/wishlists/new">
-                  Create a free wishlist <Icon name="arrow" />
+                  Create my free wishlist <Icon name="arrow" />
                 </Link>
               </div>
             </div>

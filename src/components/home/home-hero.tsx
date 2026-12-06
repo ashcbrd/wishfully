@@ -51,11 +51,11 @@ const questions = [
 const launchQuestions = [
   [
     "What can I put on my wishlist?",
-    "Add up to 30 gifts. Items need a name and price; photos, store links and other details are optional. You can also add cash gifts for pamasko or something you’re saving for.",
+    "Add up to 30 gifts. Items need a name and price; photos, store links and other details are optional. You can also add Christmas cash gifts or something you’re saving for.",
   ],
   [
     "Do I or the people viewing my wishlist need an account?",
-    "No. Create and share a wishlist without signing up. Save your private editing link so you can make changes later. Guests can open the public link without an account.",
+    "No. Create and share a wishlist without signing up. Save your private editing link so you can make changes later. Anyone with your public link can open it without an account.",
   ],
   [
     "Are cash gifts only for GCash?",
@@ -95,7 +95,7 @@ export function HomeHero() {
   const scene = scenes[active];
   const explore = () =>
     setSample({
-      occasion: "birthday",
+      occasion: eventsEnabled ? "birthday" : "christmas",
       view: eventsEnabled ? "invitation-wishlist" : "wishlist",
     });
   return (
@@ -145,11 +145,11 @@ export function HomeHero() {
               <p className="hero-description">
                 {eventsEnabled
                   ? "Add gift ideas and store links. Share by link or QR code. For events, create invitations and see who’s coming."
-                  : "Make a free wishlist with gift ideas, store links and optional cash gifts. Share it with family and friends by link or QR code."}
+                  : "Give family and friends a few ideas when they ask. Add gift ideas, store links and optional cash-gift details, then share your wishlist by link or QR code."}
               </p>
               <div className="hero-actions">
                 <Link className="button accent" href="/wishlists/new">
-                  Create a free wishlist
+                  Create my free wishlist
                 </Link>
                 {eventsEnabled ? (
                   <Link className="button outline" href="/new">
@@ -164,7 +164,7 @@ export function HomeHero() {
               <p className="guest-note">
                 {eventsEnabled
                   ? "No account needed for a wishlist. Sign in to publish an event."
-                  : "Free. No account needed. Your list expires after 30 days."}
+                  : "Free. No account needed. Lists expire 30 days after creation."}
               </p>
             </div>
             <div className="card-stack">
@@ -200,7 +200,7 @@ export function HomeHero() {
                 <span className="art-panel-label">
                   {eventsEnabled
                     ? "INVITATIONS, GIFT IDEAS AND GUEST REPLIES"
-                    : "LITTLE WISHES. MEANINGFUL GIFTS."}
+                    : "A FEW IDEAS FOR THE PEOPLE ASKING."}
                 </span>
               </div>
             </div>
@@ -246,8 +246,8 @@ export function HomeHero() {
                 wishlist.
               </h3>
               <p>
-                Choose a name and add a message for family and friends. Save
-                your private editing link so you can come back to make changes.
+                Give your list a name and add an optional message. Save your
+                private editing link so you can make changes later.
               </p>
               <div className="step-art" data-motion-part>
                 <Image
@@ -257,7 +257,7 @@ export function HomeHero() {
                   height={260}
                 />
               </div>
-              <Link href="/wishlists/new">Create a free wishlist</Link>
+              <Link href="/wishlists/new">Create my free wishlist</Link>
             </article>
             <article className="step step-pink" data-reveal>
               <p className="eyebrow">
@@ -271,7 +271,7 @@ export function HomeHero() {
               <p>
                 {eventsEnabled
                   ? "Share the date, location and dress code. Guests can tell you if they’re coming without creating an account."
-                  : "Add items with prices, photos and store links. For cash gifts, add your wallet or bank details and a payment QR code."}
+                  : "Save an item with its name and price, or choose a cash gift. Add photos, store links or receiving details when you’re ready."}
               </p>
               <div className="step-art" data-motion-part>
                 <Image
@@ -295,8 +295,8 @@ export function HomeHero() {
                 Or a QR code.
               </h3>
               <p>
-                Send your public wishlist link in a message, or download its QR
-                code for a Story or invitation. Keep your editing link private.
+                Check your public wishlist, then copy its link or download its
+                QR code. Keep your editing link to yourself.
               </p>
               <div
                 className="step-art link-art"
@@ -308,7 +308,10 @@ export function HomeHero() {
               </div>
               <button
                 onClick={() =>
-                  setSample({ occasion: "birthday", view: "wishlist" })
+                  setSample({
+                    occasion: eventsEnabled ? "birthday" : "christmas",
+                    view: "wishlist",
+                  })
                 }
               >
                 Preview a free wishlist
@@ -347,10 +350,10 @@ export function HomeHero() {
               <span> link</span>
             </p>
             <div className="fact-copy" data-motion-part>
-              <h3>All your gift ideas in one place.</h3>
+              <h3>One list to send when they ask.</h3>
               <p>
-                Share one wishlist link instead of sending separate photos and
-                product links. You can download a QR code too.
+                Give people a single place to browse your wishes. Saved changes
+                appear on the same link, so you can update it after sharing.
               </p>
             </div>
           </div>
@@ -366,12 +369,12 @@ export function HomeHero() {
               <h3>
                 {eventsEnabled
                   ? "Guests do not need an account."
-                  : "No sign-up for you or them."}
+                  : "Easy for you to make. Easy for them to open."}
               </h3>
               <p>
                 {eventsEnabled
                   ? "Friends and family can open your link without signing in. Event guests can also RSVP and reserve gifts."
-                  : "Create a wishlist in your browser. Friends and family can open it without signing in or installing an app."}
+                  : "Start in your browser without registering. The people you share with can browse right away, with no account or app download."}
               </p>
             </div>
           </div>
@@ -379,19 +382,31 @@ export function HomeHero() {
             <div className="fact-art wine" data-motion-part>
               <BrandSymbol name="calendar" size={112} />
             </div>
-            <p className="fact-number" data-motion-part aria-label="30 days">
-              <span className="fact-sticker">TIME TO SHARE</span>
+            <p
+              className="fact-number"
+              data-motion-part
+              aria-label={eventsEnabled ? "30 days" : "Up to 30 gift ideas"}
+            >
+              <span className="fact-sticker">
+                {eventsEnabled ? "TIME TO SHARE" : "UP TO"}
+              </span>
               <span aria-hidden="true" data-count="30">
                 30
               </span>
-              <span aria-hidden="true"> days</span>
+              <span aria-hidden="true">
+                {eventsEnabled ? " days" : " gifts"}
+              </span>
             </p>
             <div className="fact-copy" data-motion-part>
-              <h3>Your wishlist stays online for 30 days.</h3>
+              <h3>
+                {eventsEnabled
+                  ? "Your wishlist stays online for 30 days."
+                  : "Room for different ways to give."}
+              </h3>
               <p>
                 {eventsEnabled
                   ? "The countdown starts when you create a free wishlist or first publish an event invitation."
-                  : "The countdown starts when you create your wishlist. You’ll see the expiry date before sharing. Editing does not restart it."}
+                  : "Mix everyday items, something special and optional cash gifts. Include different prices so people can choose what works for them."}
               </p>
             </div>
           </div>
@@ -456,6 +471,18 @@ export function HomeHero() {
           <p className="occasion-note">
             A Christmas list for family, a birthday wish or something for a new
             home.{" "}
+            {!eventsEnabled && (
+              <>
+                <button
+                  onClick={() =>
+                    setSample({ occasion: "christmas", view: "wishlist" })
+                  }
+                >
+                  View a Christmas wishlist
+                </button>
+                {" · "}
+              </>
+            )}
             <button
               onClick={() =>
                 setSample({
@@ -503,13 +530,13 @@ export function HomeHero() {
               <p className="eyebrow">FREE. NO ACCOUNT NEEDED.</p>
               <h2 id="closing-title">
                 <RevealLines>
-                  <span>Create your</span>
-                  <span>wishlist.</span>
+                  <span>Ready when</span>
+                  <span>they ask.</span>
                 </RevealLines>
               </h2>
-              <p>Add gift ideas or cash gifts, then share your link.</p>
+              <p>Give the people who want to celebrate you a place to start.</p>
               <Link className="button" href="/wishlists/new">
-                Create a free wishlist
+                Create my free wishlist
               </Link>
               {eventsEnabled && (
                 <Link className="closing-invite" href="/new">

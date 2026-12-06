@@ -44,13 +44,13 @@ export default async function GuidePage({ params }: Props) {
         </section>
       ))}
       <aside className="guide-next">
-        <h2>Ready to make your list?</h2>
+        <h2>Have a few ideas in mind?</h2>
         <p>
-          Add up to 30 gifts. Free for 30 days from creation, with no account
-          needed.
+          Free to use, with no account needed. Add up to 30 gifts. Your list
+          expires 30 days after creation.
         </p>
         <Link className="button-link" href="/wishlists/new">
-          Create a free wishlist
+          Create my free wishlist
         </Link>
       </aside>
       <nav aria-label="More wishlist guides">

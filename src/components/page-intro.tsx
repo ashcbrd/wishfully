@@ -37,9 +37,7 @@ export function CelebrationPanel({ children }: { children: React.ReactNode }) {
           height={941}
         />
       </div>
-      <p className="celebration-caption">
-        Good company. Thoughtful gifts. Happy memories.
-      </p>
+      <p className="celebration-caption">A few ideas to help them choose.</p>
     </div>
   );
 }

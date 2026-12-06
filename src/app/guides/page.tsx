@@ -34,7 +34,7 @@ export default function Guides() {
         ))}
       </div>
       <Link className="button-link" href="/wishlists/new">
-        Create a free wishlist
+        Create my free wishlist
       </Link>
     </div>
   );

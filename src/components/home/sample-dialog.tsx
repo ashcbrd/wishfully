@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../icons/icon";
 import { ProductPhoto } from "./product-photo";
+import { PaymentDetails } from "../free-wishlist/cash-gift";
 import { occasions, products, peso, type Occasion } from "./samples";
 
 export type SampleView = {
@@ -128,7 +129,9 @@ export function SampleDialog({
               </h2>
               <p>
                 {standalone
-                  ? "A few gift ideas for anyone who asks. Thank you for thinking of me."
+                  ? selection.occasion === "christmas"
+                    ? "For anyone asking what I’d like this Christmas, here are a few ideas. No pressure, and thank you for thinking of me."
+                    : "A few gift ideas for anyone who asks. Thank you for thinking of me."
                   : "If you’d like to bring a gift, reserve one to let other guests know you plan to buy it."}
               </p>
               {!standalone && (
@@ -192,28 +195,28 @@ export function SampleDialog({
                   <p className="eyebrow">SAMPLE CASH GIFT</p>
                   <h3>A travel fund</h3>
                   <p>For my next adventure. Any amount is appreciated.</p>
-                  <details>
-                    <summary>Example wallet or bank</summary>
-                    <p>
-                      Your receiving QR and recipient details appear here.
-                      People can download the QR or copy account details, then
-                      send a gift in their own payment app.
-                    </p>
-                    <p className="subtle">
-                      Preview only. No real payment details.
-                    </p>
-                  </details>
+                  <PaymentDetails
+                    sample
+                    method={{
+                      provider: "Example wallet or bank",
+                      recipient: "Sample recipient",
+                      account: "SAMPLE ONLY. NOT AN ACCOUNT.",
+                      qr: {
+                        image: "/samples/payment-qr-demo.png",
+                        download: "/samples/payment-qr-demo.png",
+                      },
+                    }}
+                  />
                 </div>
               )}
               {standalone ? (
                 <>
                   <p className="demo-note">
-                    This is a sample. Your own wishlist can include store links
-                    and payment details. Gifts cannot be reserved, so more than
-                    one person may choose the same item.
+                    Sample wishlist with example prices. Gifts cannot be
+                    reserved, so more than one person may choose the same item.
                   </p>
                   <Link className="text-button" href="/wishlists/new">
-                    Create a free wishlist
+                    Create my free wishlist
                   </Link>
                 </>
               ) : (

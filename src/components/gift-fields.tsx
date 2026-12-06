@@ -29,7 +29,7 @@ export function GiftFields({
           readOnly={locked}
           placeholder={
             cash
-              ? "For example, Pamasko or a travel fund"
+              ? "For example, Christmas cash gifts or a travel fund"
               : "For example, wireless headphones"
           }
         />

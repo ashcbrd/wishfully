@@ -15,7 +15,7 @@ export function generateMetadata() {
   return pageMetadata({
     title: "Create a free wishlist | Wishfully",
     description:
-      "Name your wishlist, then add gift ideas and optional cash gifts. Free for up to 30 gifts and 30 days. No account needed.",
+      "Create a free wishlist with up to 30 gifts. Share gift ideas and optional cash-gift details. No account needed. Lists expire 30 days after creation.",
     path: "/wishlists/new",
   });
 }
@@ -33,9 +33,8 @@ export default async function NewFreeWishlist() {
             you’d love.
           </h1>
           <p>
-            Add gift ideas, store links or cash gifts with payment QR codes,
-            then share your wishlist by link or QR code. For Christmas,
-            birthdays or any occasion.
+            Give family and friends a place to find what you have in mind. Start
+            with a name, then add the gifts you’d love.
           </p>
           <div className="wishlist-benefits">
             <span>
@@ -80,8 +79,8 @@ export default async function NewFreeWishlist() {
         >
           <WishlistDetailsFields />
           <p className="subtle">
-            Free for up to 30 gifts. Your 30 days start when you create this
-            wishlist, even if you add gifts later.
+            Free to use. Each wishlist holds up to 30 gifts and expires 30 days
+            after creation, even if you add gifts later.
           </p>
         </Form>
         <p className="subtle">

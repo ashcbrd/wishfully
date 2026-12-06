@@ -49,7 +49,7 @@ export function CelebrationArt({ compact = false }: { compact?: boolean }) {
           loading={compact ? "lazy" : "eager"}
         />
       </div>
-      <span className="art-ticket">A little wish. A lovely surprise.</span>
+      <span className="art-ticket">A few ideas, from me to you.</span>
     </div>
   );
 }

@@ -28,6 +28,15 @@ type Sample = {
   gifts: readonly Product[];
 };
 export const occasions = {
+  christmas: {
+    title: "Sofia’s Christmas wishes",
+    wishlistTitle: "Sofia’s Christmas wishlist",
+    date: "25 December 2026",
+    location: "Makati City",
+    monogram: "S.",
+    note: "A few ideas for anyone asking what I’d love this Christmas.",
+    gifts: ["headphones", "cup"],
+  },
   birthday: {
     title: "Sofia turns 21",
     wishlistTitle: "Sofia’s birthday wishlist",

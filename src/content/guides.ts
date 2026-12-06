@@ -11,12 +11,12 @@ export const guides: Guide[] = [
     slug: "christmas-wishlist",
     title: "How to make a Christmas wishlist to share with family",
     description:
-      "Choose gift ideas, add optional pamasko details and share one wishlist with family, friends, ninongs and ninangs.",
+      "Give family, friends and godparents a few gift ideas when they ask. Make a Christmas wishlist with optional cash-gift details.",
     sections: [
       {
         heading: "Start with the things you would actually use",
         paragraphs: [
-          "A wishlist gives people a few ideas when they ask what you would like. You can include everyday items, something you have been saving for or a cash gift for pamasko. You do not need to fill every space. A short list of useful gifts can be easier to choose from.",
+          "A wishlist gives people a few ideas when they ask what you would like. You can include everyday items, something you have been saving for or a Christmas cash gift. You do not need to fill every space. A short list of useful gifts can be easier to choose from.",
           "Choose a mix of prices so people can decide what works for them. For clothing, add the size and colour. For a gadget, include the model and a store link. Enter the current price as a guide, and remember that a store may change it later. Wishfully does not import product details or check prices for you.",
         ],
       },
@@ -26,16 +26,17 @@ export const guides: Guide[] = [
           "You can create a Wishfully list without an account. Each list holds up to 30 gifts, including cash gifts.",
         ],
         steps: [
-          "Choose Create a free wishlist. Give it a name, such as Mia’s Christmas wishes, and add an optional message.",
+          "Choose Create my free wishlist. Give it a name, such as Mia’s Christmas wishes, and add an optional message.",
           "Save the private editing link. It lets you change or delete the list later. Keep it separate from the link you share with family.",
           "Add an item with its name and price. Add a photo, store link and preferences if they help someone choose.",
-          "For pamasko, choose A cash gift. Save it, then add your wallet or bank’s receiving details and an optional payment QR.",
+          "For Christmas cash gifts, choose A cash gift. Save it, then add your wallet or bank’s receiving details and an optional payment QR.",
         ],
       },
       {
         heading: "Share it without making a gift feel expected",
         paragraphs: [
-          "A simple message is enough: “For anyone asking what I’d like this Christmas, here are a few ideas. No pressure, and thank you for thinking of me.” You can send your public link directly to family, friends, ninongs and ninangs, or download the wishlist QR for a post.",
+          "Try this message: “For anyone asking what I’d like this Christmas, here are a few ideas. No pressure, and thank you for thinking of me.”",
+          "Send your public link directly to family, friends and godparents, or download the wishlist QR for a post.",
           "If you make a list for a child, use a first name or nickname. Leave out school details, home addresses and other information that does not help someone choose a gift. Anyone with the public link can forward it.",
         ],
       },
@@ -57,7 +58,7 @@ export const guides: Guide[] = [
       {
         heading: "A way to share your receiving details",
         paragraphs: [
-          "A cash gift can be something specific, such as a laptop fund, or simply pamasko. It sits beside the other gifts on your wishlist. Adding a wallet or bank name does not connect that account to Wishfully. You are sharing the receiving details that someone can use in their own payment app.",
+          "A cash gift can be something specific, such as a laptop fund, or a Christmas cash gift. It sits beside the other gifts on your wishlist. Adding a wallet or bank name does not connect that account to Wishfully. You are sharing the receiving details that someone can use in their own payment app.",
           "Wishfully does not collect money, verify the recipient, confirm transfers or show a total raised. An optional savings goal explains what you are saving for. It is not a required contribution or a progress tracker.",
         ],
       },

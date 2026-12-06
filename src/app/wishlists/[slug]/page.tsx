@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? `${wishlist.title} | Wishfully`
       : "Wishlist unavailable | Wishfully",
     description:
-      "Gift ideas and optional cash gifts, shared by someone you know. Open the wishlist to see their wishes. No account needed.",
+      "Open this wishlist to see gift ideas and optional cash-gift details. No account needed.",
     ...(wishlist ? { path: "/wishlists/" + wishlist.slug } : {}),
   });
 }
