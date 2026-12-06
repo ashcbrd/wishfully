@@ -39,8 +39,9 @@ function PaymentFields({ value }: { value?: PaymentMethod }) {
         />
       </label>
       <p className="subtle">
-        Add receiving details only. Never share a password, PIN, OTP or card
-        security code. You can upload a payment QR after saving.
+        Only add details someone needs to send you a gift. Never share a
+        password, PIN, one-time password (OTP) or card security code. You can
+        upload a payment QR after saving.
       </p>
       <PaymentVisibility />
     </>

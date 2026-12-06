@@ -70,7 +70,7 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
         <p>
           {eventsEnabled
             ? "Wishlists and invitations, made easy to share."
-            : "The gifts you’d love. One wishlist to share."}
+            : "A little help choosing a gift you’ll love."}
         </p>
         <nav aria-label="Footer navigation">
           <Link href="/privacy">Privacy and retention</Link>

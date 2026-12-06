@@ -73,7 +73,7 @@ export function pageMetadata({
                 url: image,
                 width: 1200,
                 height: 630,
-                alt: "Wishfully. The gifts you’d love. One wishlist to share.",
+                alt: "Wishfully. Make a wishlist. Help them choose a gift.",
               },
             ],
           },

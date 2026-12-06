@@ -40,7 +40,7 @@ export function WaysToUse({
         <p>
           {eventsEnabled
             ? "Share gift ideas with family and friends, or bring everyone together with an invitation."
-            : "Gift ideas and optional cash gifts belong on the same list. Give loved ones a choice that works for them."}
+            : "Add something you’ve had your eye on, a little help with a bigger plan, or both."}
         </p>
       </div>
       <div className={styles.grid}>
@@ -108,8 +108,8 @@ export function WaysToUse({
                   : "Help them find the right one."}
               </h3>
               <p>
-                Show the exact item, size or colour you have in mind. Add a
-                photo and store link to help someone find it.
+                Share the size, colour or model you want. A photo or store link
+                helps them find the one you mean.
               </p>
               <Link className={styles.action} href="/wishlists/new">
                 Create my free wishlist <Icon name="arrow" />
@@ -228,7 +228,7 @@ export function WaysToUse({
                     Any amount is appreciated.
                   </span>
                   <span className={styles.inviteContents}>
-                    Your wallet or bank details and payment QR.
+                    A little help with my next adventure.
                   </span>
                   <span className={styles.paperAction}>
                     Preview wishlist <Icon name="arrow" />
@@ -251,10 +251,10 @@ export function WaysToUse({
                 02
               </span>
               <div>
-                <h3 id="cash-way-title">Include a cash-gift option.</h3>
+                <h3 id="cash-way-title">Saving for something?</h3>
                 <p>
-                  Prefer a cash gift? Include your wallet or bank’s receiving
-                  details. People send their gift through their own payment app.
+                  Add a cash gift and your wallet or bank details. Family and
+                  friends can send a gift through their own payment app.
                 </p>
                 <Link className={styles.action} href="/wishlists/new">
                   Create my free wishlist <Icon name="arrow" />

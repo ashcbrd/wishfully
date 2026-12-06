@@ -62,8 +62,8 @@ export default async function EditFreeWishlist({
               <BrandSymbol name="gift" />
               <h3>Add your first gift idea.</h3>
               <p>
-                Add your first gift below. Each saved gift appears on your
-                public wishlist right away.
+                What have you had your eye on? Add an item or a cash gift below.
+                It appears on your public wishlist as soon as you save it.
               </p>
             </div>
           )}
@@ -162,8 +162,8 @@ export default async function EditFreeWishlist({
             <div>
               <h2>Share your wishlist.</h2>
               <p>
-                This public link and wishlist QR open your gift list. Share them
-                in a message, Story or invitation.
+                Ready to share? Send this link or QR code in a message, Story or
+                invitation. They both open your public wishlist.
               </p>
               <Link href={path}>Open public wishlist</Link>
               <Share path={path} title={wishlist.title} />

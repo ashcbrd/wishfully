@@ -11,7 +11,7 @@ test("the launch homepage offers wishlists and cash gifts without invitation con
   await page.goto("/");
   await expect(
     page.getByRole("heading", {
-      name: "The gifts you’d love. One wishlist to share.",
+      name: "Make a wishlist. Help them choose a gift.",
       exact: true,
     }),
   ).toBeVisible();

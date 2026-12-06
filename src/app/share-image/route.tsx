@@ -24,11 +24,11 @@ export function GET() {
           letterSpacing: "-3px",
         }}
       >
-        <span>The gifts you’d love.</span>
-        <span>One wishlist to share.</span>
+        <span>Make a wishlist.</span>
+        <span>Help them choose a gift.</span>
       </div>
       <div style={{ display: "flex", marginTop: 46, fontSize: 27 }}>
-        Gift ideas. Cash gifts. No account needed.
+        Your free wishlist. Ready to share.
       </div>
       <div
         style={{

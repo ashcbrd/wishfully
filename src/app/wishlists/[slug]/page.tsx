@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? `${wishlist.title} | Wishfully`
       : "Wishlist unavailable | Wishfully",
     description:
-      "Open this wishlist to see gift ideas and optional cash-gift details. No account needed.",
+      "Looking for a gift idea? Open this wishlist to see what they’d love, including any cash gifts they’ve added. No account needed.",
     ...(wishlist ? { path: "/wishlists/" + wishlist.slug } : {}),
   });
 }
@@ -40,9 +40,10 @@ export default async function FreeWishlist({ params }: Props) {
       </div>
       {wishlist.items.length === 0 ? (
         <section className="empty-state">
-          <h2>No gifts added yet.</h2>
+          <h2>This list is just getting started.</h2>
           <p>
-            Gift ideas will appear here when they’re added. Check back soon.
+            There aren’t any gifts here yet. Check back after the owner adds a
+            few ideas.
           </p>
         </section>
       ) : (
@@ -99,9 +100,9 @@ export default async function FreeWishlist({ params }: Props) {
       )}
       <div className="wishlist-public-note">
         <p>
-          Check the store for current prices and availability. Gifts are not
-          reserved here, so someone else may choose the same one. Cash gifts are
-          sent in your payment app; Wishfully does not collect money or track
+          Check the store for the latest price and availability. Gifts aren’t
+          reserved here, so someone else may choose the same one. To send cash,
+          use your own payment app. Wishfully doesn’t collect money or track
           transfers.
         </p>
         <p>This wishlist expires {wishlistDate(wishlist.expires_at)}.</p>
@@ -118,8 +119,8 @@ export default async function FreeWishlist({ params }: Props) {
           </Link>
         </p>
         <p className="subtle">
-          Add your gift ideas and share them with family and friends. No account
-          needed.
+          Have a few wishes of your own? Put them on a list and share it. No
+          account needed.
         </p>
       </section>
       <p className="subtle">

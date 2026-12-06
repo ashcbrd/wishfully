@@ -15,7 +15,7 @@ export function generateMetadata() {
   return pageMetadata({
     title: "Create a free wishlist | Wishfully",
     description:
-      "Create a free wishlist with up to 30 gifts. Share gift ideas and optional cash-gift details. No account needed. Lists expire 30 days after creation.",
+      "Make a wishlist with up to 30 gift ideas and cash gifts. It’s free, with no account needed. Your list expires 30 days after you create it.",
     path: "/wishlists/new",
   });
 }
@@ -28,13 +28,13 @@ export default async function NewFreeWishlist() {
         <div className="page-heading">
           <p className="eyebrow">FREE WISHLIST. NO ACCOUNT NEEDED.</p>
           <h1>
-            Share the gifts
+            Let’s make
             <br />
-            you’d love.
+            your wishlist.
           </h1>
           <p>
-            Give family and friends a place to find what you have in mind. Start
-            with a name, then add the gifts you’d love.
+            Start with a name and a note if you’d like. You can add gift ideas
+            and cash gifts on the next page.
           </p>
           <div className="wishlist-benefits">
             <span>
@@ -55,10 +55,7 @@ export default async function NewFreeWishlist() {
             <BrandSymbol name="gift" />
           </span>
           <h2>Name your wishlist.</h2>
-          <p>
-            Next, add your gifts. Your wishlist link is ready as soon as you
-            create it.
-          </p>
+          <p>Make it yours. You can change the name and message later.</p>
         </div>
         {saved && (
           <p className="notice">
@@ -79,13 +76,14 @@ export default async function NewFreeWishlist() {
         >
           <WishlistDetailsFields />
           <p className="subtle">
-            Free to use. Each wishlist holds up to 30 gifts and expires 30 days
-            after creation, even if you add gifts later.
+            Your free wishlist holds up to 30 gifts. It expires 30 days after
+            you create it, even if you add gifts later.
           </p>
         </Form>
         <p className="subtle">
-          Anyone with your public wishlist link can view and forward it. Save
-          the separate private editing link to make changes later.
+          You’ll get a public link to share and a private link for editing.
+          Anyone with the public link can view and forward your list. Keep the
+          editing link to yourself.
         </p>
         <p className="subtle">
           Need a hand?{" "}

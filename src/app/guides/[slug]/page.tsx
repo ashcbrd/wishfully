@@ -24,7 +24,7 @@ export default async function GuidePage({ params }: Props) {
     <article className="wishlist-guide">
       <Link href="/guides">All wishlist guides</Link>
       <header>
-        <p className="eyebrow">A WISHFULLY PRODUCT GUIDE</p>
+        <p className="eyebrow">THE WISHFULLY GUIDE</p>
         <h1>{guide.title}</h1>
         <p className="guide-intro">{guide.description}</p>
       </header>
@@ -44,10 +44,10 @@ export default async function GuidePage({ params }: Props) {
         </section>
       ))}
       <aside className="guide-next">
-        <h2>Have a few ideas in mind?</h2>
+        <h2>Ready to make your own?</h2>
         <p>
-          Free to use, with no account needed. Add up to 30 gifts. Your list
-          expires 30 days after creation.
+          Add up to 30 gifts for free, with no account needed. Your list expires
+          30 days after you create it.
         </p>
         <Link className="button-link" href="/wishlists/new">
           Create my free wishlist

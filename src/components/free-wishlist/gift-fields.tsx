@@ -27,9 +27,9 @@ export function WishlistGiftFields({ value }: { value?: FreeGift }) {
       )}
       {kind === "cash" && (
         <p className="subtle">
-          Save this cash gift first, then add your receiving details and
-          optional payment QR. The savings goal is for context only. Wishfully
-          does not track contributions.
+          Save your cash gift, then add your wallet or bank details and an
+          optional payment QR. A savings goal tells people what you’re saving
+          for. It doesn’t track how much you’ve received.
         </p>
       )}
     </>

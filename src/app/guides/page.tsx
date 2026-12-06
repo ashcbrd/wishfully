@@ -6,7 +6,7 @@ export function generateMetadata() {
   return pageMetadata({
     title: "Wishlist guides for gifts, cash and sharing | Wishfully",
     description:
-      "Make a Christmas wishlist, add cash gift details and share the right link or QR code. Practical guides to using Wishfully.",
+      "Need a hand with your wishlist? Learn how to add gift ideas and cash gifts, then share your list by link or QR code.",
     path: "/guides",
     marketing: true,
   });
@@ -15,12 +15,12 @@ export default function Guides() {
   return (
     <div className="wishlist-guides">
       <PageIntro
-        eyebrow="A HAND WITH YOUR WISHLIST"
-        title="Gift ideas, ready to share."
+        eyebrow="WISHLIST GUIDES"
+        title="A little help getting started."
       >
         <p>
-          Practical guides to making your list, adding cash gifts and sharing it
-          with the people you love.
+          Learn how to make your list, add cash gifts and share it with family
+          and friends.
         </p>
       </PageIntro>
       <div className="guide-list">

@@ -11,81 +11,81 @@ export const guides: Guide[] = [
     slug: "christmas-wishlist",
     title: "How to make a Christmas wishlist to share with family",
     description:
-      "Give family, friends and godparents a few gift ideas when they ask. Make a Christmas wishlist with optional cash-gift details.",
+      "When family, friends or godparents ask what you’d like, have a few ideas ready. Here’s how to make a Christmas wishlist you can share.",
     sections: [
       {
-        heading: "Start with the things you would actually use",
+        heading: "Start with things you’d love to use",
         paragraphs: [
-          "A wishlist gives people a few ideas when they ask what you would like. You can include everyday items, something you have been saving for or a Christmas cash gift. You do not need to fill every space. A short list of useful gifts can be easier to choose from.",
-          "Choose a mix of prices so people can decide what works for them. For clothing, add the size and colour. For a gadget, include the model and a store link. Enter the current price as a guide, and remember that a store may change it later. Wishfully does not import product details or check prices for you.",
+          "Think about things you’ll use, something you’ve had your eye on or a cash gift towards a bigger plan. You don’t need a long list. A few ideas give people somewhere to start.",
+          "Include different prices so people can choose what works for them. Add your size and favourite colour for clothes, or the model and store link for a gadget. Enter the price you see at the store. Wishfully doesn’t look up product details or update prices automatically.",
         ],
       },
       {
         heading: "Create your list",
         paragraphs: [
-          "You can create a Wishfully list without an account. Each list holds up to 30 gifts, including cash gifts.",
+          "You don’t need an account. Each free wishlist holds up to 30 gifts, including cash gifts.",
         ],
         steps: [
-          "Choose Create my free wishlist. Give it a name, such as Mia’s Christmas wishes, and add an optional message.",
-          "Save the private editing link. It lets you change or delete the list later. Keep it separate from the link you share with family.",
-          "Add an item with its name and price. Add a photo, store link and preferences if they help someone choose.",
-          "For Christmas cash gifts, choose A cash gift. Save it, then add your wallet or bank’s receiving details and an optional payment QR.",
+          "Choose “Create my free wishlist” and give your list a name, such as Mia’s Christmas wishes. Add a message if you’d like.",
+          "Keep your private editing link somewhere safe. Anyone with it can change or delete your list, so keep it to yourself.",
+          "Add an item and its price. Include a photo, store link, size or colour if it helps someone find the right one.",
+          "For cash gifts, choose “A cash gift” and save it. Then add the wallet or bank details people need to send money, with a payment QR if you’d like.",
         ],
       },
       {
-        heading: "Share it without making a gift feel expected",
+        heading: "Keep the message simple",
         paragraphs: [
           "Try this message: “For anyone asking what I’d like this Christmas, here are a few ideas. No pressure, and thank you for thinking of me.”",
-          "Send your public link directly to family, friends and godparents, or download the wishlist QR for a post.",
-          "If you make a list for a child, use a first name or nickname. Leave out school details, home addresses and other information that does not help someone choose a gift. Anyone with the public link can forward it.",
+          "Send your public wishlist link in a message, or download its QR code for a post. Share it with family, friends and godparents who’ve asked for ideas.",
+          "Making a list for a child? A first name or nickname is enough. Leave out school details and home addresses. Anyone with the public link can pass it on.",
         ],
       },
       {
-        heading: "Check the date before sharing",
+        heading: "Check when your list expires",
         paragraphs: [
-          "A wishlist expires 30 days after creation, including time spent setting it up. Editing does not extend that period. Check the expiry date and Philippine time in your editor before sending the link, especially if you are preparing well ahead of Christmas.",
-          "People buy gifts at the store or send cash through their own payment app. Wishfully does not reserve items or track transfers. If avoiding duplicates matters, family members can coordinate with each other before buying.",
+          "Your list expires 30 days after you create it, including the days you spend adding gifts. Changes won’t extend that time. Check the date and time in your editor, shown in Philippine time, especially if you’re planning ahead for Christmas.",
+          "People buy items from the store or send cash through their own payment app. Wishfully doesn’t reserve gifts or track transfers. To avoid buying the same gift, family members can check with each other first.",
         ],
       },
     ],
   },
   {
     slug: "cash-gifts-and-payment-qr",
-    title: "How cash gifts and payment QR codes work on Wishfully",
+    title: "How to add cash gifts to your wishlist",
     description:
-      "Add receiving details from GCash, Maya, a bank or another service, and understand what your family and friends will see.",
+      "Saving for something? Add a cash gift with your GCash, Maya, bank or other payment details. Here’s how it works for you and the people giving.",
     sections: [
       {
-        heading: "A way to share your receiving details",
+        heading: "Tell them what you’re saving for",
         paragraphs: [
-          "A cash gift can be something specific, such as a laptop fund, or a Christmas cash gift. It sits beside the other gifts on your wishlist. Adding a wallet or bank name does not connect that account to Wishfully. You are sharing the receiving details that someone can use in their own payment app.",
-          "Wishfully does not collect money, verify the recipient, confirm transfers or show a total raised. An optional savings goal explains what you are saving for. It is not a required contribution or a progress tracker.",
+          "A laptop, a trip or a Christmas treat. Give your cash gift a name and add it alongside your other wishes. You can include a savings goal, but it’s optional. It tells people about your plan, not how much they need to give.",
+          "You’re sharing the details someone needs to send a gift through their own payment app. Your account isn’t connected to Wishfully. We don’t collect money, verify recipients, confirm transfers or track how much you’ve received.",
         ],
       },
       {
         heading: "Add a cash gift",
         paragraphs: [
-          "Each cash gift can have up to three receiving methods. Use the services you already receive money through; the feature is not limited to GCash.",
+          "Each cash gift can include up to three ways to send money. Use GCash, Maya, a bank or another service you already receive money through.",
         ],
         steps: [
-          "In your wishlist editor, choose A cash gift. Add a name and an optional savings goal in pesos, then save it.",
-          "Enter the wallet or bank name and the recipient name shown in that service. You can also enter an account or mobile number.",
-          "Confirm that the details may be seen by anyone with your wishlist link, then save the receiving method.",
-          "If you want to include a payment QR, upload the original receiving QR from that service. Keep the full code and its border, and check it before sharing.",
+          "In your wishlist editor, choose “A cash gift”. Add a name and a savings goal in pesos if you’d like, then save it.",
+          "Enter the wallet or bank name and the recipient name shown in that service. Add an account or mobile number if you want people to use it.",
+          "Confirm that anyone with your wishlist link can see these details, then choose “Add payment method”.",
+          "To add a payment QR, upload the original code for receiving money from your wallet or bank. Keep the full code and its border, and check it before sharing.",
         ],
       },
       {
-        heading: "What someone giving a gift does",
+        heading: "How family and friends send a gift",
         paragraphs: [
-          "The person opens your wishlist and expands the wallet or bank name. They can download the payment QR or copy the account details. They then use a compatible payment app to scan or import the QR, or enter the account details. Availability and fees depend on the service they use.",
-          "The name and amount shown in the payment app should be checked before sending. Wishfully cannot confirm that a QR belongs to the person named on the wishlist. If something is unclear, ask the wishlist owner directly. After sending, the payment app is where the sender checks the transfer result.",
+          "They open your wishlist and select the wallet or bank name. From there, they can download your payment QR or copy the account details. They use a compatible payment app to scan or import the QR, or enter the account details. Options and fees depend on their payment service.",
+          "Before sending, they should check the recipient name and amount in their payment app. Wishfully can’t confirm who owns a QR code. If anything looks wrong, they should ask you first. The payment app is where they check whether the transfer went through.",
         ],
       },
       {
-        heading: "Keep payment QRs separate from wishlist QRs",
+        heading: "Know which QR code you’re sharing",
         paragraphs: [
-          "The wishlist QR opens your gift list in a browser. A payment QR is supplied by your wallet or bank for receiving money. Download wishlist QR is the code to post when you want people to browse all your wishes.",
-          "Only share receiving details you have permission to publish. Do not upload a login or approval QR, password, PIN, OTP or card security code. People with your public link can save and forward the details. Removing them from Wishfully cannot remove copies someone already downloaded.",
+          "Your wishlist QR opens the whole gift list. A payment QR comes from your wallet or bank and is used to send money. Choose “Download wishlist QR” when you want to share all your gift ideas in a post or on a card.",
+          "Only share receiving details you have permission to publish. Never upload a login or approval QR, password, PIN, one-time password (OTP) or card security code. Anyone with your public link can save and forward the details. Deleting them from Wishfully won’t remove copies someone has already saved.",
         ],
       },
     ],
@@ -94,35 +94,36 @@ export const guides: Guide[] = [
     slug: "share-wishlist-link-qr",
     title: "How to share your wishlist by link or QR code",
     description:
-      "Choose the right link for messages and Stories, keep your editing link private and check what people can see before sharing.",
+      "Ready to send your list? Here’s which link to share, where a QR code helps and how to keep your editing link private.",
     sections: [
       {
-        heading: "Start with the public wishlist link",
+        heading: "One link to share. One to keep.",
         paragraphs: [
-          "Your wishlist has a public link for other people and a private editing link for you. The public link opens the gifts, store links and payment details you have added. It does not let someone change the list. The private link lets its holder edit or delete it, so keep that one to yourself.",
-          "In the editor’s Share your wishlist section, choose Open public wishlist to review the page. Check gift names, prices and receiving details before copying the public link. Every saved change appears on that page immediately; there is no separate publish button.",
+          "Your public wishlist link is for family and friends. It shows your gifts, store links and any payment details you’ve added. People can browse, but they can’t change the list through that link.",
+          "Your private editing link is for you. Anyone with it can edit or delete the list, so keep it somewhere only you can access.",
+          "Under “Share your wishlist”, choose “Open public wishlist” to check what people will see. Review gift names, prices and payment details. Changes appear there as soon as you save them. There’s no separate publish step.",
         ],
       },
       {
         heading: "Send a link in a message or Story",
         paragraphs: [
-          "Copy wishlist link gives you the public address to paste into a message. Share wishlist uses your device’s sharing options where available. If sharing is unavailable, the copy button still gives you the link.",
-          "For a Story, use a clickable link where your social app supports one. Add a short note that explains what the page is, such as “My Christmas wishlist, for anyone asking.” A direct link is useful when people are already viewing your post on the phone they would use to open the list.",
+          "Choose “Copy wishlist link” to paste your link into a message. You can also use “Share wishlist” to open your device’s sharing options. If that option isn’t available, use the copy button.",
+          "For a Story, add a clickable link if your social app supports one. A short note is enough: “My Christmas wishlist, for anyone asking.” A link is easy to open when someone is already looking at your post on their phone.",
         ],
       },
       {
-        heading: "Use a wishlist QR for an image or printout",
+        heading: "Add a QR code to a post or card",
         paragraphs: [
-          "Choose Download wishlist QR to save an image that opens your list. You can place it on an invitation, a printed card or a Story image. Add a label such as “Open my wishlist” so people know what scanning it will do.",
-          "Keep the whole QR, including its border, visible. Avoid stretching it or covering it with text. Test the final image or printout before sharing. Include the public link as another way to open the list, especially when someone may find it difficult to scan a code on the same screen.",
+          "Choose “Download wishlist QR” to save your code as an image. Put it on a Story, invitation or printed card with a label like “Open my wishlist”.",
+          "Keep the whole code and its border visible. Don’t stretch it or cover it with text. Test your finished image or printout before sharing, and include the public link too. It helps people who can’t easily scan a code on the screen they’re using.",
         ],
       },
       {
-        heading: "Know what stays private",
+        heading: "Before you send it",
         paragraphs: [
-          "People do not need an account to view your wishlist. Anyone who receives the public link can pass it on, so include only information you are comfortable sharing. Your payment QR is different from your wishlist QR and can contain receiving details.",
-          "Save your private editing link somewhere only you can access. This browser also remembers your most recently created wishlist, but clearing browser data removes that shortcut. Email and sign-in cannot recover a lost editing link.",
-          "Your link stops working when the wishlist expires, 30 days after creation, or when you delete it. Editing does not restart the clock. Check the expiry date in the editor before reusing a link or QR for another occasion.",
+          "Nobody needs an account to open your wishlist. Anyone with the public link can pass it on, so check that you’re happy to share everything on the page, including payment details.",
+          "Save your private editing link. This browser keeps a shortcut to your most recent list, but clearing browser data removes it. We can’t recover a lost editing link by email or sign-in.",
+          "Check your expiry date before sharing. Your list expires 30 days after you create it, and changes won’t extend that time. Both the public link and wishlist QR stop opening the list when it expires or you delete it.",
         ],
       },
     ],

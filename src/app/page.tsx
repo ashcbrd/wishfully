@@ -8,7 +8,7 @@ export function generateMetadata() {
       ? "Wishlists and event invitations | Wishfully"
       : "Free Online Wishlist with Links & QR Codes | Wishfully",
     description:
-      "Create a free wishlist with gift ideas, store links and cash gifts. Share by link or QR code for Christmas, birthdays and more. No account needed.",
+      "Show family and friends what you’d love. Make a free wishlist with gift ideas, store links and cash gifts. Share by link or QR code. No account needed.",
     path: "/",
     marketing: true,
   });
