@@ -4,6 +4,39 @@ async function phaseTime(phase: Locator) {
   return phase.evaluate((el) => Number(el.getAnimations()[0]?.currentTime));
 }
 
+test("sample previews survive reopening before a queued close event", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const preview = page.locator(".art-caption button");
+  await preview.evaluate((button) =>
+    button.scrollIntoView({ block: "center" }),
+  );
+  await preview.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  // Closing queues a native event. Reopen in the same task, then allow that
+  // event and React's updates to finish before checking the resulting state.
+  await page.evaluate(async () => {
+    document
+      .querySelector<HTMLButtonElement>('[aria-label="Close sample"]')!
+      .click();
+    document.querySelector<HTMLButtonElement>(".art-caption button")!.click();
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    });
+  });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect(preview).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeVisible();
+  await page.getByRole("button", { name: "Close sample", exact: true }).click();
+  await expect(dialog).not.toBeVisible();
+});
+
 test("wish demos cycle, suspend offscreen and keep their preview actions usable", async ({
   page,
 }) => {

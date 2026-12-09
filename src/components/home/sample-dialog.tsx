@@ -51,7 +51,12 @@ export function SampleDialog({
       ref={dialog}
       className="sample-dialog"
       aria-labelledby="sample-heading"
-      onClose={onClose}
+      // Update selection directly. A delayed native close event must not
+      // clear a newer selection after the user has reopened the preview.
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
       onClick={(e) => {
         if (e.target !== e.currentTarget) return;
         const box = e.currentTarget.getBoundingClientRect();
@@ -61,14 +66,10 @@ export function SampleDialog({
           e.clientY < box.top ||
           e.clientY > box.bottom
         )
-          e.currentTarget.close();
+          onClose();
       }}
     >
-      <button
-        className="close"
-        aria-label="Close sample"
-        onClick={() => dialog.current?.close()}
-      >
+      <button className="close" aria-label="Close sample" onClick={onClose}>
         <Icon name="close" />
       </button>
       {selection && (
