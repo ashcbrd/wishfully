@@ -6,6 +6,12 @@ Current standalone wishlist limits are **10 items without an account and 20 with
 
 ## Code delivered
 
+### Estimated-price wording, 9 December 2026
+
+Standalone add/edit forms now say **Estimated price (₱, optional)**, with “Add a rough price, or leave it blank if you’re open to different options.” Appearance settings say **Show estimated prices**; autofill feedback and guides use the same wording. Public amounts still appear as **Around ₱…**. This is a copy change only: optional values, cash savings goals, existing data and invitation spending-budget filters retain their behavior. The earlier optional-budget entry describes the original implementation before this wording update.
+
+Verification: production build, lint, formatting and diff checks passed. All six desktop/mobile wishlist-creation, account and Story-export browser cases passed with the updated accessible field label, including adding and clearing an estimated price.
+
 ### CI browser regressions, 9 December 2026
 
 Fixed Story rendering on systems without Arial. The renderer now waits only for the bundled primary UI font, retaining the full fallback stack when drawing. Previously, loading Next's local Arial fallback could reject the entire render even when Nunito and every image were available. A browser regression deliberately installs an unavailable local fallback; it reproduced the failure before the fix and now checks all Story designs, palettes, QR pixels and recovery behavior.

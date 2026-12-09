@@ -159,7 +159,7 @@ export function WishlistAppearance({
                         })
                       }
                     />
-                    Show gift budgets
+                    Show estimated prices
                   </label>
                   <label className="checkbox">
                     <input

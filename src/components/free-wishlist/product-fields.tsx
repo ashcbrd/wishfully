@@ -168,7 +168,7 @@ export function WishlistProductFields({
         }));
         if (!manual.current.image && product.image) setImage(product.image);
         setMessage(
-          "Product details checked. Your edits are kept. Review the details and keep, change or clear the suggested budget.",
+          "Product details checked. Your edits are kept. Review the details and keep, change or clear the suggested price.",
         );
       } catch {
         if (!controller.signal.aborted && version.current === requestVersion) {

@@ -20,7 +20,7 @@ export const guides: Guide[] = [
         heading: "Start with things you’d love to use",
         paragraphs: [
           "Think about things you’ll use, something you’ve had your eye on or a cash gift towards a bigger plan. You don’t need a long list. A few ideas give people somewhere to start.",
-          "A budget can help people choose, but you can leave it blank. Add your size and favourite colour for clothes, or a model and store link if you have something specific in mind. Shopee, Lazada and TikTok Shop links can fill in details when available. You can keep, change or clear the suggested budget before saving. Store prices may change.",
+          "An estimated price can help people choose, but you can leave it blank. Add your size and favourite colour for clothes, or a model and store link if you have something specific in mind. Shopee, Lazada and TikTok Shop links can fill in details when available. You can keep, change or clear the suggested price before saving. Store prices may change.",
         ],
       },
       {
@@ -31,7 +31,7 @@ export const guides: Guide[] = [
         steps: [
           "Give your list a name, such as Mia’s Christmas wishes, add a message if you’d like, then choose “Create my wishlist draft”.",
           "Keep your private editing link somewhere safe. Anyone with it can change or delete your list, so keep it to yourself.",
-          "Name a gift you’d like. Add a budget, photo, store link, size or colour if it helps. You can leave the budget blank and let them choose a brand and price that works for them.",
+          "Name a gift you’d like. Add an estimated price, photo, store link, size or colour if it helps. You can leave the price blank and let them choose a brand and price that works for them.",
           "For cash gifts, choose “A cash gift” and save it. Then add the wallet or bank details people need to send money, with a payment QR if you’d like.",
           "When your list is ready, choose “Publish wishlist”. You can then share its public link or QR code. Saved changes to a published wishlist appear immediately.",
         ],

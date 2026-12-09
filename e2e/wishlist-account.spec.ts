@@ -68,7 +68,9 @@ test("a creator upgrades 10 to 20, retains gifts and sharing, and recovers owner
       .click();
     const form = page.locator("#add-gift form");
     await form.getByLabel("Gift name", { exact: true }).fill(name);
-    await form.getByLabel("Budget (₱, optional)", { exact: true }).fill("500");
+    await form
+      .getByLabel("Estimated price (₱, optional)", { exact: true })
+      .fill("500");
     await form.getByRole("button", { name: "Add gift", exact: true }).click();
     await expect(
       page.getByRole("heading", { name, exact: true }),

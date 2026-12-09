@@ -49,7 +49,7 @@ export function GiftFields({
           {cash
             ? "Savings goal (₱, optional)"
             : simple
-              ? "Budget (₱, optional)"
+              ? "Estimated price (₱, optional)"
               : "Price (₱)"}
           <input
             name="price"
@@ -97,7 +97,8 @@ export function GiftFields({
       </div>
       {simple && !cash && (
         <p className="subtle">
-          Add a budget as a guide, or leave it blank so they can choose.
+          Add a rough price, or leave it blank if you’re open to different
+          options.
         </p>
       )}
       {!productLink && (

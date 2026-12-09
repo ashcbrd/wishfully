@@ -98,7 +98,7 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
       "A thoughtful gift",
     );
     await expect(
-      add.getByLabel("Budget (₱, optional)", { exact: true }),
+      add.getByLabel("Estimated price (₱, optional)", { exact: true }),
     ).toHaveValue("");
     await add
       .getByLabel("Store link (optional)", { exact: true })
@@ -254,9 +254,11 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
       name: "Edit A thoughtful gift",
       exact: true,
     });
-    const budget = edit.getByLabel("Budget (₱, optional)", { exact: true });
-    await expect(budget).toHaveValue("");
-    await budget.fill("1299.50");
+    const price = edit.getByLabel("Estimated price (₱, optional)", {
+      exact: true,
+    });
+    await expect(price).toHaveValue("");
+    await price.fill("1299.50");
     await edit
       .getByRole("button", { name: "Save gift changes", exact: true })
       .click();
@@ -267,7 +269,7 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
     expect(await (await page.request.get(publicPath)).text()).toContain(
       "₱1,299.50",
     );
-    await budget.fill("");
+    await price.fill("");
     await edit
       .getByRole("button", { name: "Save gift changes", exact: true })
       .click();
