@@ -28,15 +28,15 @@ export const illustratedStoryLayouts = {
       size: 29,
       width: 325,
       weight: 750,
-      max: 3,
+      max: 2,
       leading: 1.3,
     });
-    text(655, 965, note, {
+    text(655, 925, note, {
       size: 31,
       width: 325,
       weight: 450,
-      max: 5,
-      leading: 1.35,
+      max: 4,
+      leading: 1.25,
     });
     qrFrame(() => {
       shadow(() =>
@@ -331,7 +331,7 @@ export const illustratedStoryLayouts = {
     });
     text(90, 790, note, {
       size: 33,
-      width: 510,
+      width: 420,
       weight: 450,
       max: 3,
       leading: 1.3,

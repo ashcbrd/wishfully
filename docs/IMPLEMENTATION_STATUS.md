@@ -6,6 +6,12 @@ Current standalone wishlist limits are **10 items without an account and 20 with
 
 ## Code delivered
 
+### Live Story layout audit, 10 December 2026
+
+Downloaded all twelve designs from `wishfully.me`, both with normal birthday copy and with the maximum 36/120/100-character label/headline/note. All 24 PNGs were 1080 × 1920; independent QR decoding and four-module quiet-zone bounds passed against the existing 230/1740 Story guides. OCR and visual review placed branding and visible text inside the guides. The long-copy inspection also caught two internal overlaps: the Unwrapped tag covered the end of the note, and the Signed with love heart covered its right edge. Those note areas now fit above/beside the artwork without changing QR sizes or the overall compositions.
+
+The source pipeline and production build passed with 159 unit tests. Final browser and deployment evidence is recorded in [VERIFICATION.md](VERIFICATION.md). Actual Facebook/Instagram posting and physical-device verification remain open.
+
 ### Story margin corrections, 10 December 2026
 
 Moved the illustrated header rows below the preview’s top Story guide, raised QR panels with their codes and captions together, and shortened lower paper edges where needed. The envelope is now fully visible above the lower guide with its large QR on a separate letter insert. Bottom captions and the keepsake seal no longer overlap the reserved areas or header copy. All twelve designs retain their existing QR dimensions, artwork style, palettes and text customization. The five delivered HTML preview filenames use the same corrected compositions as the application renderer.

@@ -2,6 +2,13 @@
 
 This records checks executed against the delivered local source. It is not a production release approval or a claim that every feature has end-to-end coverage.
 
+## Live twelve-design Story audit, 10 December 2026
+
+- Created one synthetic anonymous wishlist on `https://wishfully.me` and downloaded all twelve Story designs through the live download button. Repeated with labels at the exact 36/120/100-character limits, for 24 production PNGs total. Over-limit inputs also blocked export until corrected.
+- All images measured 1080 × 1920. Independent OpenCV decoding recovered the exact public wishlist URL from every QR. The complete symbols plus inferred four-module quiet zones fit within the unchanged y=230 and y=1740 guides. Apple Vision recognized 222 text boxes with none outside those guides; full-size visual review supplemented OCR.
+- Long-text visual review found two internal artwork overlaps despite the safe outer margins. Unwrapped now fits its note above the tag, with two label lines and four note lines; Signed with love keeps its note to the left of the heart. QR dimensions, colors, links and other layouts are unchanged.
+- The source pipeline passed with 159 unit tests, three backup tests, four maintenance tests, static guards and the production build. Both final production browser Story scenarios passed (1.8 minutes), exercising 144 design/palette exports and complete public QR/quiet-zone pixel assertions. Formatting and diff checks passed. Actual Facebook/Instagram uploads and physical-device tests are not claimed.
+
 ## Story top and bottom margins, 10 December 2026
 
 - The illustrated wordmarks previously used alphabetic baselines at 230–235 on a 1080 × 1920 image, placing the letters inside the top guide. Header rows now use 285, matching the minimal collection’s existing spacing. Lower QR panels, captions, paper folds/tag edges and the full envelope were checked against the existing bottom guide at 1740. Background ribbons and decorative full-bleed gifts may still extend into the reserved area; titles, branding, QR codes, calls to action and the envelope stay inside it.
