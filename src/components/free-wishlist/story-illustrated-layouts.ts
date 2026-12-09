@@ -94,13 +94,13 @@ export const illustratedStoryLayouts = {
         spacing: 2,
       });
     });
-    text(95, 1015, note, {
-      size: 28,
+    text(95, 1035, note, {
+      size: 24,
       width: 850,
       color: c.p,
       weight: 450,
       max: 2,
-      leading: 1.3,
+      leading: 1.25,
     });
     art("gift", 500, 1130, 820, 12);
     qrFrame(() => {

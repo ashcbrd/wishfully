@@ -24,7 +24,7 @@ export const storyDesigns = [
     colour: "#702d44",
     description: "An offbeat poster with a gift breaking the frame.",
     qr: {
-      offsetY: -70,
+      offsetY: -45,
       x: 97,
       y: 1160,
       size: 520,
