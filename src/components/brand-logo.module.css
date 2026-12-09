@@ -3,11 +3,12 @@
   position: relative;
   width: var(--logo-width, 180px);
   height: calc(var(--logo-width, 180px) / 4.1);
-  overflow: hidden;
+  overflow: visible;
   flex-shrink: 0;
 }
 .logo .mark {
   position: absolute;
+  z-index: 1;
   width: 36%;
   height: auto;
   left: -4%;
