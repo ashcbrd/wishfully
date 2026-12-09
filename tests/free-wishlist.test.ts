@@ -48,7 +48,7 @@ it("bounds account-free content and prices while keeping retailer links optional
 });
 it("supports optional cash goals without allowing product-only fields", () => {
   const cash = { ...gift, kind: "cash", price: "", variant: "", url: "" };
-  expect(freeGiftInput.parse(cash).price).toBe(0);
+  expect(freeGiftInput.parse(cash).price).toBeNull();
   expect(freeGiftInput.parse({ ...cash, price: "1500.50" }).price).toBe(150050);
   for (const patch of [
     { url: gift.url },
@@ -58,6 +58,13 @@ it("supports optional cash goals without allowing product-only fields", () => {
     { price: -1 },
   ])
     expect(freeGiftInput.safeParse({ ...cash, ...patch }).success).toBe(false);
+});
+it("keeps an unspecified budget distinct from zero and rejects invalid amounts", () => {
+  for (const price of ["", "   ", undefined, null])
+    expect(freeGiftInput.parse({ ...gift, price }).price).toBeNull();
+  expect(freeGiftInput.parse({ ...gift, price: "0" }).price).toBe(0);
+  for (const price of ["-0.01", "10000000.01", "abc", "NaN"])
+    expect(freeGiftInput.safeParse({ ...gift, price }).success).toBe(false);
 });
 it("accepts arbitrary payment provider names, bounds details and requires sharing consent", () => {
   for (const provider of ["GCash", "Maya", "My local bank", "Another wallet"])

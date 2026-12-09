@@ -95,7 +95,9 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
     await expect(add.getByLabel("Gift name", { exact: true })).toHaveValue(
       "A thoughtful gift",
     );
-    await add.getByLabel("Price in pesos (₱)", { exact: true }).fill("1299.50");
+    await expect(
+      add.getByLabel("Budget (₱, optional)", { exact: true }),
+    ).toHaveValue("");
     await add
       .getByLabel("Store link (optional)", { exact: true })
       .fill("example.com/gift");
@@ -130,11 +132,12 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
     );
     const imageRecord = await service
       .from("free_wishlist_items")
-      .select("image_id")
+      .select("image_id,price")
       .eq("wishlist_id", id)
       .eq("name", "A thoughtful gift")
       .single();
     const imageID = imageRecord.data!.image_id;
+    expect(imageRecord.data!.price).toBeNull();
     expect(imageID).toBeTruthy();
     expect(
       (await page.request.get("/api/wishlist-image/" + imageID)).status(),
@@ -249,6 +252,24 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
       name: "Edit A thoughtful gift",
       exact: true,
     });
+    const budget = edit.getByLabel("Budget (₱, optional)", { exact: true });
+    await expect(budget).toHaveValue("");
+    await budget.fill("1299.50");
+    await edit
+      .getByRole("button", { name: "Save gift changes", exact: true })
+      .click();
+    await expect(first).toContainText("Around ₱1,299.50");
+    expect(await (await page.request.get(publicPath)).text()).toContain(
+      "Around ",
+    );
+    expect(await (await page.request.get(publicPath)).text()).toContain(
+      "₱1,299.50",
+    );
+    await budget.fill("");
+    await edit
+      .getByRole("button", { name: "Save gift changes", exact: true })
+      .click();
+    await expect(first).not.toContainText("₱");
     await expect(
       edit.getByRole("button", { name: "Upload gift photo", exact: true }),
     ).toBeVisible();
@@ -272,6 +293,14 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
       page.getByRole("heading", { name: "A thoughtful gift", exact: true }),
     ).toBeVisible();
     await expect(page.locator("form")).toHaveCount(0);
+    const publicGift = page.locator("article.gift-card").filter({
+      has: page.getByRole("heading", {
+        name: "A thoughtful gift",
+        exact: true,
+      }),
+    });
+    await expect(publicGift).not.toContainText("₱");
+    await expect(publicGift).not.toContainText("Around");
     await expect(
       page.getByRole("img", { name: "A thoughtful gift", exact: true }),
     ).not.toHaveJSProperty("naturalWidth", 0);

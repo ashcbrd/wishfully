@@ -37,6 +37,13 @@ export const freeWishlistInput = z.object({
 export const freeGiftInput = itemInput
   .extend({
     kind: z.enum(["item", "cash"]).default("item"),
+    price: z.preprocess(
+      (value) =>
+        value == null || (typeof value === "string" && !value.trim())
+          ? null
+          : value,
+      itemInput.shape.price.nullable(),
+    ),
     url: itemInput.shape.url.refine(
       (url) =>
         textLength(url) <= textLimits.productLink &&
@@ -88,7 +95,5 @@ export type EditableWishlist = FreeWishlist & {
   account_linked: boolean;
   item_limit: number;
 };
-export type PublicGift = Omit<FreeGift, "price"> & { price: number | null };
-export type PublicWishlist = Omit<FreeWishlist, "items"> & {
-  items: PublicGift[];
-};
+export type PublicGift = FreeGift;
+export type PublicWishlist = FreeWishlist;

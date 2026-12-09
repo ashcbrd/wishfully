@@ -57,7 +57,7 @@ export function WishlistGiftCard({
           item.price !== null &&
           (item.kind === "item" || item.price > 0) && (
             <p className={styles.price}>
-              {item.kind === "cash" ? "Savings goal: " : ""}
+              {item.kind === "cash" ? "Savings goal: " : "Around "}
               {pesos(item.price)}
             </p>
           )}

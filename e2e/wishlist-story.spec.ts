@@ -41,7 +41,7 @@ test("Story designs export only the public wishlist QR and recover from failures
       .fill("Story gift");
     await page
       .locator("#add-gift")
-      .getByLabel("Price in pesos (₱)", { exact: true })
+      .getByLabel("Budget (₱, optional)", { exact: true })
       .fill("500");
     await page.getByRole("button", { name: "Add gift", exact: true }).click();
     await page

@@ -147,13 +147,17 @@ export function WishlistEditor({
                       <h3 id={`gift-${item.id}`} tabIndex={-1}>
                         {item.name}
                       </h3>
-                      <p>
-                        {item.kind === "cash"
-                          ? item.price
-                            ? "Savings goal: " + pesos(item.price)
-                            : "Cash gift · Any amount"
-                          : pesos(item.price)}
-                      </p>
+                      {(item.kind === "cash" || item.price !== null) && (
+                        <p>
+                          {item.kind === "cash"
+                            ? item.price
+                              ? "Savings goal: " + pesos(item.price)
+                              : "Cash gift · Any amount"
+                            : item.price !== null
+                              ? "Around " + pesos(item.price)
+                              : null}
+                        </p>
+                      )}
                     </div>
                   </div>
                   <div className="wishlist-row-actions">

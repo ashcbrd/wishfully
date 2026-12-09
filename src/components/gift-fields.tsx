@@ -13,7 +13,7 @@ export function GiftFields({
 }: {
   value?: {
     name: string;
-    price: number;
+    price: number | null;
     quantity: number;
     variant: string;
     url: string;
@@ -49,16 +49,19 @@ export function GiftFields({
           {cash
             ? "Savings goal (₱, optional)"
             : simple
-              ? "Price in pesos (₱)"
+              ? "Budget (₱, optional)"
               : "Price (₱)"}
           <input
             name="price"
             type="number"
             step="0.01"
             min="0"
-            required={!cash}
+            required={!cash && !simple}
             defaultValue={
-              !priceInput && value && (!cash || value.price)
+              !priceInput &&
+              value &&
+              value.price !== null &&
+              (!cash || value.price)
                 ? value.price / 100
                 : undefined
             }
@@ -92,6 +95,11 @@ export function GiftFields({
         />
         {cash && <input type="hidden" name="variant" value="" />}
       </div>
+      {simple && !cash && (
+        <p className="subtle">
+          Add a budget as a guide, or leave it blank so they can choose.
+        </p>
+      )}
       {!productLink && (
         <TextField
           label={simple ? "Store link (optional)" : "Product link"}

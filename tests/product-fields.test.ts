@@ -115,6 +115,17 @@ it("preserves manual input typed before and during a request", async () => {
   expect(input("price").value).toBe("99");
 });
 
+it("allows a blank budget and preserves an intentionally cleared amount during autofill", async () => {
+  expect(input("price").required).toBe(false);
+  expect(input("price").value).toBe("");
+  await fill("price", "1200");
+  await importLink();
+  await fill("price", "");
+  await respond(0, { product });
+  expect(input("price").value).toBe("");
+  expect(input("name").value).toBe(product.name);
+});
+
 it("ignores an older response after the link changes", async () => {
   await importLink();
   await importLink("https://www.lazada.com.ph/products/gift-i123.html");

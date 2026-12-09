@@ -26,7 +26,10 @@ export function WishlistProductFields({
   const root = useRef<HTMLDivElement>(null);
   const [fields, setFields] = useState({
     name: value?.name ?? "",
-    price: value && (!cash || value.price) ? String(value.price / 100) : "",
+    price:
+      value && value.price !== null && (!cash || value.price)
+        ? String(value.price / 100)
+        : "",
   });
   const [url, setUrl] = useState(value?.url ?? "");
   const [enabled, setEnabled] = useState(true);
@@ -71,7 +74,9 @@ export function WishlistProductFields({
       setFields({
         name: value?.name ?? "",
         price:
-          value && (value.kind !== "cash" || value.price)
+          value &&
+          value.price !== null &&
+          (value.kind !== "cash" || value.price)
             ? String(value.price / 100)
             : "",
       });
@@ -163,7 +168,7 @@ export function WishlistProductFields({
         }));
         if (!manual.current.image && product.image) setImage(product.image);
         setMessage(
-          "Product details checked. Your edits are kept. Review the name, price and variant before saving.",
+          "Product details checked. Your edits are kept. Review the details and keep, change or clear the suggested budget.",
         );
       } catch {
         if (!controller.signal.aborted && version.current === requestVersion) {
@@ -300,7 +305,9 @@ export function WishlistProductFields({
               value={image}
               disabled={cash}
             />
-            <p className="subtle">Store prices may change.</p>
+            <p className="subtle">
+              A store price is only a guide. Prices may change.
+            </p>
           </div>
         }
       />

@@ -6,6 +6,14 @@ Current standalone wishlist limits are **10 items without an account and 20 with
 
 ## Code delivered
 
+### Optional wishlist budgets, 9 December 2026
+
+Standalone gift forms now use **Budget (₱, optional)**. A blank or cleared amount is stored as null, distinct from an explicitly entered zero, and produces no amount on the public gift card. Provided budgets display **Around ₱…**. Product autofill can suggest an amount, but clearing it prevents a later response from restoring it. Add/edit fields, editor summaries, appearance controls and guides use the same budget language. Cash goals remain optional; previous zero-goal records keep their existing behavior. Invitation/event price requirements are unchanged.
+
+Migration `202612090002_optional_wishlist_budgets.sql` only removes the standalone price column's NOT NULL constraint. Existing amounts, bounds, service-only access, publication rules, revision checks and hidden-amount projections are preserved. It has been applied locally and to hosted Supabase.
+
+Verification: all 150 unit tests, source checks, 3 backup tests, 4 maintenance tests and the production build passed. All six selected desktop/mobile production-browser cases passed, including blank creation, publication, budget addition and clearing, account ownership and Story exports. Existing database suites passed; the new optional-budget case passed after correcting its fixture's cover ID. Deployment and live verification are recorded in VERIFICATION.md.
+
 ### Homepage thumbnails in Facebook and Messenger, 9 December 2026
 
 Facebook's Sharing Debugger initially reported that it had not fetched `https://wishfully.me/`. Fetching new information returned HTTP 200 and displayed the correct illustrated thumbnail. The live page already supplied its Open Graph tags in the HTML head, and crawler requests could fetch the 1200 × 630 PNG.
