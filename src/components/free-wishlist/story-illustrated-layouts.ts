@@ -121,7 +121,7 @@ export const illustratedStoryLayouts = {
     );
   },
   letter(p: StoryPainter, { label, headline, note }: StoryText) {
-    const { c, rect, brand, text, art, qrFrame } = p;
+    const { c, rect, brand, text, art, qrFrame, shadow } = p;
     rect(0, 0, 1080, 1920, c.s);
     brand(90, 285, c.a, "start");
     text(980, 285, "A NOTE FOR YOU", {
@@ -149,17 +149,18 @@ export const illustratedStoryLayouts = {
       max: 2,
       leading: 1.3,
     });
-    art("envelope", 30, 720, 1020, -2);
+    const envelope = (clip?: string) =>
+      art("envelope", 30, 740, 1020, -2, clip);
+    envelope();
     qrFrame(() => {
-      rect(260, 745, 550, 580, c.p, 18);
-      text(535, 790, "A few wishes, just for me.", {
-        size: 28,
-        width: 570,
-        align: "middle",
-        weight: 600,
-        max: 1,
-      });
+      shadow(() => rect(170, 770, 700, 850, c.p, 18), "1a");
     });
+    // Trace the existing 1200px artwork's pocket lip and heart seal. Painting
+    // this foreground after the QR puts the letter inside the envelope.
+    return () =>
+      envelope(
+        "M92 520L108 550L465 766C465 749 488 732 513 729C542 720 566 732 580 749C597 732 623 719 649 726C668 728 684 741 694 757L1022 469L1120 1200H0Z",
+      );
   },
   edit(p: StoryPainter, { label, headline, note }: StoryText) {
     const { c, rect, text, art, rotate, qrFrame, line } = p;

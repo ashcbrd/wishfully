@@ -2,6 +2,12 @@
 
 This records checks executed against the delivered local source. It is not a production release approval or a claim that every feature has end-to-end coverage.
 
+## Envelope letter layering, 10 December 2026
+
+- Reused the original envelope artwork in two layers: the full illustration behind a continuous inserted letter, then a clipped foreground tracing the pocket lip and heart seal. The lower paper edge is hidden inside the pocket. Removed the redundant extra caption and retained the 480-pixel QR.
+- Local Chrome export visually confirmed the inserted letter. Independent OpenCV decoding returned the exact local public wishlist URL. All 592 sampled quiet-zone cells were the paper color, with no envelope pixels covering them. The envelope's visible alpha bounds remain above y=1740; header/title/note positions are unchanged.
+- Source checks passed with 159 unit tests, backup/maintenance tests and static guards. After the final QR positioning adjustment, the production build and both desktop/mobile Story scenarios passed (1.8 minutes), covering all 144 design/palette exports, full QR-module/quiet-zone assertions, input validation, state and failure recovery. Formatting and diff checks passed.
+
 ## Live twelve-design Story audit, 10 December 2026
 
 - Created one synthetic anonymous wishlist on `https://wishfully.me` and downloaded all twelve Story designs through the live download button. Repeated with labels at the exact 36/120/100-character limits, for 24 production PNGs total. Over-limit inputs also blocked export until corrected.

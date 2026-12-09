@@ -15,7 +15,10 @@ import { minimalStoryLayouts } from "./story-minimal-layouts";
 const layouts = {
   ...illustratedStoryLayouts,
   ...minimalStoryLayouts,
-} satisfies Record<StoryDesign, (paint: StoryPainter, text: StoryText) => void>;
+} satisfies Record<
+  StoryDesign,
+  (paint: StoryPainter, text: StoryText) => void | (() => void)
+>;
 
 export function drawStory(
   context: CanvasRenderingContext2D,
@@ -27,7 +30,9 @@ export function drawStory(
 ) {
   const option = storyDesigns.find((item) => item.id === design)!;
   const painter = createStoryPainter(context, artwork, palette, option.qr);
-  layouts[design](painter, text);
-  // Last paint keeps every QR module and its quiet zone unobstructed.
+  const foreground = layouts[design](painter, text);
+  // Codes sit on the paper. A pocket can cover the inserted paper's lower edge;
+  // export tests verify that every QR module and its quiet zone remain clear.
   painter.qr(qr);
+  if (foreground) foreground();
 }

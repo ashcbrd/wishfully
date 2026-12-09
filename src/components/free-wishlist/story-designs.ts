@@ -41,12 +41,12 @@ export const storyDesigns = [
     description: "A wishlist tucked into an actual letter.",
     qr: {
       offsetY: 0,
-      x: 295,
-      y: 820,
+      x: 270,
+      y: 780,
       size: 480,
       angle: -7,
-      cx: 535,
-      cy: 1060,
+      cx: 510,
+      cy: 1020,
     },
   },
   {

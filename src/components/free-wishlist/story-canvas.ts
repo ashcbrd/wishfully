@@ -194,10 +194,15 @@ export function createStoryPainter(
     w: number,
     h: number,
     angle = 0,
+    clip?: string,
   ) {
-    rotate(angle, x + w / 2, y + h / 2, () =>
-      context.drawImage(artwork[name], x, y, w, h),
-    );
+    rotate(angle, x + w / 2, y + h / 2, () => {
+      const asset = artwork[name];
+      context.translate(x, y);
+      context.scale(w / asset.naturalWidth, h / asset.naturalHeight);
+      if (clip) context.clip(new Path2D(clip));
+      context.drawImage(asset, 0, 0);
+    });
   }
   function art(
     name: keyof StoryArtwork,
@@ -205,8 +210,9 @@ export function createStoryPainter(
     y: number,
     size: number,
     angle = 0,
+    clip?: string,
   ) {
-    image(name, x, y, size, size, angle);
+    image(name, x, y, size, size, angle, clip);
   }
   function circle(x: number, y: number, radius: number, color: string) {
     context.fillStyle = color;

@@ -6,6 +6,10 @@ Current standalone wishlist limits are **10 items without an account and 20 with
 
 ## Code delivered
 
+### Inserted envelope Story card, 10 December 2026
+
+The From me, with love card now extends into the envelope, with the existing pocket folds and heart seal painted in front of its lower edge. This replaces the separate floating panel and its repeated caption with one continuous letter. The original artwork is unchanged, the QR remains 480 pixels wide, and its full clear border sits above the pocket. The envelope remains inside the existing Story guides. The renderer supports a clipped artwork foreground without changing the other compositions. Verification is recorded in [VERIFICATION.md](VERIFICATION.md).
+
 ### Live Story layout audit, 10 December 2026
 
 Downloaded all twelve designs from `wishfully.me`, both with normal birthday copy and with the maximum 36/120/100-character label/headline/note. All 24 PNGs were 1080 × 1920; independent QR decoding and four-module quiet-zone bounds passed against the existing 230/1740 Story guides. OCR and visual review placed branding and visible text inside the guides. Inspection also caught three internal overlaps: the Unwrapped tag covered the end of a long note, the Signed with love heart covered its right edge, and Make a wish placed the note against the yellow ribbon. Those note areas now fit clear of the artwork, with the poster QR panel slightly lower but still inside the bottom guide. QR sizes and the overall compositions are unchanged.
