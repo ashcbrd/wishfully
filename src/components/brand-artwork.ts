@@ -7,6 +7,7 @@ export const brandArtwork = {
   link: `${directory}/link.webp`,
   calendar: `${directory}/calendar.webp`,
   seal: `${directory}/seal.webp`,
+  ribbon: `${directory}/ribbon.webp`,
 } as const;
 
 /** The same lightly rounded sparkle is drawn in SVG and exported Stories. */

@@ -68,16 +68,35 @@ export async function createStoryRenderer(
   ).catch(() => {
     throw new Error(loadError);
   });
-  const [[qr, gift, heart, seal, envelope]] = await Promise.all([
+  const [[qr, gift, heart, seal, envelope, ribbon]] = await Promise.all([
     Promise.all([
       loadImage(`/api/wishlist-qr/${slug}`, signal),
-      ...(["gift", "heart", "seal", "envelope"] as const).map((name) =>
-        loadImage(brandArtwork[name], signal),
+      ...(["gift", "heart", "seal", "envelope", "ribbon"] as const).map(
+        (name) => loadImage(brandArtwork[name], signal),
       ),
     ]),
     fontReady,
   ]);
   signal.throwIfAborted();
+  // Remove only white backing pixels. The black modules and four-module quiet
+  // zone stay intact, with the light paper beneath supplying their contrast.
+  const qrInk = document.createElement("canvas");
+  qrInk.width = qr.naturalWidth;
+  qrInk.height = qr.naturalHeight;
+  const ink = qrInk.getContext("2d");
+  if (!ink || qrInk.width !== 512 || qrInk.height !== 512)
+    throw new Error(loadError);
+  ink.drawImage(qr, 0, 0);
+  const pixels = ink.getImageData(0, 0, 512, 512);
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    if (
+      pixels.data[i] === 255 &&
+      pixels.data[i + 1] === 255 &&
+      pixels.data[i + 2] === 255
+    )
+      pixels.data[i + 3] = 0;
+  }
+  ink.putImageData(pixels, 0, 0);
   function draw(
     design: StoryDesign,
     width: number,
@@ -95,8 +114,8 @@ export async function createStoryRenderer(
       context,
       design,
       cleanText(text, title),
-      { gift, heart, seal, envelope },
-      qr,
+      { gift, heart, seal, envelope, ribbon },
+      qrInk,
       wishlistThemes[theme],
     );
     return canvas;

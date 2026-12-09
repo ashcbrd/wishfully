@@ -33,7 +33,7 @@ export function StoryDownload({
 }: StoryProps & { className?: string }) {
   const [open, setOpen] = useState(false);
   const [settings, setSettings] = useState<StorySettings>({
-    design: "ribbon",
+    design: "unwrapped",
     text: defaultStoryText,
     theme: null,
   });

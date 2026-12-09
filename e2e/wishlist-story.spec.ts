@@ -4,11 +4,15 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import sharp from "sharp";
 import QRCode from "qrcode";
+import {
+  storyDesigns,
+  type StoryQR,
+} from "../src/components/free-wishlist/story-designs";
 
 test("Story designs export only the public wishlist QR and recover from failures", async ({
   page,
 }, testInfo) => {
-  test.setTimeout(120000);
+  test.setTimeout(240000);
   if (
     process.env.TEST_DATABASE_IS_DISPOSABLE !== "1" ||
     process.env.NEXT_PUBLIC_SUPABASE_URL !== "http://127.0.0.1:54321"
@@ -84,7 +88,7 @@ test("Story designs export only the public wishlist QR and recover from failures
       dialog
         .getByRole("group", { name: "Choose a design", exact: true })
         .getByRole("radio"),
-    ).toHaveCount(6);
+    ).toHaveCount(12);
     await expect(
       dialog
         .getByRole("group", { name: "Color palette", exact: true })
@@ -99,7 +103,7 @@ test("Story designs export only the public wishlist QR and recover from failures
       dialog.getByRole("radio", { name: /Classic|Fine frame|Formal/ }),
     ).toHaveCount(0);
 
-    // The export must retain every pixel of the server's public QR, including its margin.
+    // The endpoint must encode exactly the public URL. Exported symbols are checked below.
     const qrResponse = await page.request.get(`/api/wishlist-qr/${slug}`);
     expect(qrResponse.ok()).toBe(true);
     const qr = await qrResponse.body();
@@ -108,17 +112,66 @@ test("Story designs export only the public wishlist QR and recover from failures
       { width: 512, margin: 4, errorCorrectionLevel: "M" },
     );
     expect(qr.equals(expectedQR)).toBe(true);
-    const expectedPixels = await sharp(qr).ensureAlpha().raw().toBuffer();
-    const designs = [
-      ["Gift wrap", "ribbon", 390, 1060],
-      ["With love", "heart", 140, 1060],
-      ["Celebration", "party", 120, 1070],
-      ["Merry wishes", "merry", 284, 1050],
-      ["Essential", "essential", 284, 1080],
-      ["Color note", "color-note", 284, 1104],
-    ] as const;
+    const expectedModules = QRCode.create(
+      `${process.env.APP_ORIGIN || "http://127.0.0.1:3000"}${publicPath}`,
+      { errorCorrectionLevel: "M" },
+    ).modules;
+    // Check every module and all four quiet-zone rows after scaling/rotation.
+    // The URL above is independently constructed from the public path, never an editor link.
+    async function assertPublicQR(png: Buffer, position: StoryQR) {
+      const { data, info } = await sharp(png)
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      const { x, y, size, angle, cx, cy } = position;
+      const radians = (angle * Math.PI) / 180;
+      const count = expectedModules.size;
+      const mismatches: number[][] = [];
+      for (let row = -4; row < count + 4; row++) {
+        for (let column = -4; column < count + 4; column++) {
+          const localX = x + ((column + 4.5) * size) / (count + 8);
+          const localY = y + ((row + 4.5) * size) / (count + 8);
+          const px = Math.round(
+            cx +
+              (localX - cx) * Math.cos(radians) -
+              (localY - cy) * Math.sin(radians),
+          );
+          const py = Math.round(
+            cy +
+              (localX - cx) * Math.sin(radians) +
+              (localY - cy) * Math.cos(radians),
+          );
+          const offset = (py * info.width + px) * 4;
+          const isDark =
+            data[offset] + data[offset + 1] + data[offset + 2] < 384;
+          const expected =
+            row >= 0 && row < count && column >= 0 && column < count
+              ? !!expectedModules.get(row, column)
+              : false;
+          if (isDark !== expected) mismatches.push([row, column]);
+        }
+      }
+      expect(
+        mismatches,
+        "Every public QR module and its quiet zone must match",
+      ).toEqual([]);
+    }
+    const designs = storyDesigns;
+    // Use the approved preview copy for exported visual comparison; the actual
+    // wishlist title stays unique and reset/fallback behavior is checked below.
+    await dialog
+      .getByRole("textbox", { name: /^Story headline/ })
+      .fill("Mia’s birthday wishes");
+    await dialog
+      .getByRole("textbox", { name: /^Occasion label/ })
+      .fill("For my favourite people");
+    await dialog
+      .getByRole("textbox", { name: /^Personal note/ })
+      .fill(
+        "Only if you’re looking for ideas. Here are a few things I’d love.",
+      );
     const images = new Set<string>();
-    for (const [name, id, left, top] of designs) {
+    for (const { name, id, qr: position } of designs) {
       // Click the visible custom label. Native radios remain semantic and visually hidden.
       await dialog.getByText(name, { exact: true }).click();
       await expect(
@@ -138,12 +191,7 @@ test("Story designs export only the public wishlist QR and recover from failures
         1920,
         "png",
       ]);
-      const pixels = await sharp(png)
-        .extract({ left, top, width: 512, height: 512 })
-        .ensureAlpha()
-        .raw()
-        .toBuffer();
-      expect(pixels.equals(expectedPixels)).toBe(true);
+      await assertPublicQR(png, position);
       images.add(png.toString("base64"));
       await testInfo.attach(`${name} Story`, {
         path,
@@ -164,22 +212,14 @@ test("Story designs export only the public wishlist QR and recover from failures
         await (await themedDownload).saveAs(themedPath);
         const themed = await readFile(themedPath);
         expect(themed.equals(png)).toBe(false);
-        expect(
-          (
-            await sharp(themed)
-              .extract({ left, top, width: 512, height: 512 })
-              .ensureAlpha()
-              .raw()
-              .toBuffer()
-          ).equals(expectedPixels),
-        ).toBe(true);
+        await assertPublicQR(themed, position);
       }
       expect(qrRequests).toBe(requestsBeforeColors);
       await dialog.getByText("Wishfully", { exact: true }).click();
       await expect(download).toBeEnabled();
     }
-    expect(images.size).toBe(6);
-    await dialog.getByText("Merry wishes", { exact: true }).click();
+    expect(images.size).toBe(12);
+    await dialog.getByText("Little keepsake", { exact: true }).click();
     await expect(download).toBeEnabled();
 
     const requestsBeforeText = qrRequests;
@@ -210,40 +250,39 @@ test("Story designs export only the public wishlist QR and recover from failures
     await customFile.saveAs(customPath);
     const custom = await readFile(customPath);
     expect(images.has(custom.toString("base64"))).toBe(false);
-    expect(
-      (
-        await sharp(custom)
-          .extract({ left: 284, top: 1050, width: 512, height: 512 })
-          .ensureAlpha()
-          .raw()
-          .toBuffer()
-      ).equals(expectedPixels),
-    ).toBe(true);
+    await assertPublicQR(
+      custom,
+      designs.find((item) => item.id === "keepsake")!.qr,
+    );
     expect(qrRequests).toBe(requestsBeforeText);
 
     // One radio group moves from illustrated to minimal designs, then wraps.
     await dialog
-      .getByRole("radio", { name: "Merry wishes", exact: true })
+      .getByRole("radio", { name: "Little keepsake", exact: true })
       .focus();
     await page.keyboard.press("ArrowRight");
     await expect(
-      dialog.getByRole("radio", { name: "Essential", exact: true }),
+      dialog.getByRole("radio", { name: "The personal edit", exact: true }),
     ).toBeChecked();
     await expect(download).toBeEnabled();
     await expect(label).toHaveValue("For my favourite people 💛");
     await dialog.getByText("Ocean", { exact: true }).click();
-    await dialog.getByRole("radio", { name: "Essential", exact: true }).focus();
+    await dialog
+      .getByRole("radio", { name: "The personal edit", exact: true })
+      .focus();
+    for (const name of ["Soft fold", "Ribbon tag", "After hours"]) {
+      await page.keyboard.press("ArrowRight");
+      await expect(
+        dialog.getByRole("radio", { name, exact: true }),
+      ).toBeChecked();
+    }
     await page.keyboard.press("ArrowRight");
     await expect(
-      dialog.getByRole("radio", { name: "Color note", exact: true }),
-    ).toBeChecked();
-    await page.keyboard.press("ArrowRight");
-    await expect(
-      dialog.getByRole("radio", { name: "Gift wrap", exact: true }),
+      dialog.getByRole("radio", { name: "Unwrapped", exact: true }),
     ).toBeChecked();
     await page.keyboard.press("ArrowLeft");
     await expect(
-      dialog.getByRole("radio", { name: "Color note", exact: true }),
+      dialog.getByRole("radio", { name: "After hours", exact: true }),
     ).toBeChecked();
     await expect(label).toHaveValue("For my favourite people 💛");
     await expect(
@@ -257,7 +296,7 @@ test("Story designs export only the public wishlist QR and recover from failures
     await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
     await launcher.click();
     await expect(
-      dialog.getByRole("radio", { name: "Color note", exact: true }),
+      dialog.getByRole("radio", { name: "After hours", exact: true }),
     ).toBeChecked();
     await expect(
       dialog.getByRole("radio", { name: "Ocean", exact: true }),
@@ -272,7 +311,7 @@ test("Story designs export only the public wishlist QR and recover from failures
     await label.fill("");
     await note.fill("");
     await headline.fill("W".repeat(120));
-    for (const name of ["Gift wrap", "Essential", "Color note"]) {
+    for (const name of ["Unwrapped", "The personal edit", "After hours"]) {
       await dialog.getByText(name, { exact: true }).click();
       await expect(download).toBeEnabled();
       await expect(preview).toHaveAttribute("alt", /W{120}/);

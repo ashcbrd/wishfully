@@ -6,6 +6,14 @@ Current standalone wishlist limits are **10 items without an account and 20 with
 
 ## Code delivered
 
+### Approved Story collection, 10 December 2026
+
+Replaced the six previous download layouts with the twelve approved concepts: eight illustrated designs and four minimal designs together in the existing gallery, without style tabs. Layouts use rounded Nunito typography, softer paper framing, the approved ribbon artwork and QR areas between 480 and 620 pixels on a 1080 × 1920 image. Existing custom labels, six palettes, keyboard selection, preview/download synchronization, optional text, reset, local setting retention and public-link sharing remain supported. Paper shadows scale with thumbnails as well as full-size exports.
+
+The renderer still loads only when opened and uses the existing public QR endpoint. It draws directly to canvas with bounded, grapheme-aware text fitting. Only the QR image’s white backing is made transparent; black modules and the four-module quiet zone are retained over light paper, including rotated layouts. No HTML is generated from user labels, and no new service, database field or stored user image is added. The new static ribbon WebP is 244,314 bytes. Invitations and Premium remain hidden as before.
+
+Verification: all source checks, 150 unit tests, 3 backup tests, 4 maintenance tests and a production build passed. The first production desktop/mobile run passed all four Story and appearance scenarios, covering 144 design/palette exports, full QR module/quiet-zone comparisons against the independently constructed public URL, personalized and overlong text, keyboard navigation, state retention, failed loads/retry and expiration. Independent OpenCV scans decoded all 72 desktop combinations both at original size and after resizing to 540 × 960 with JPEG quality 80. The final source checks/build and both desktop/mobile Story scenarios passed again after the thumbnail-shadow refinement, including another 144 exports. Deployment evidence is recorded in VERIFICATION.md. Physical-device and real Facebook/Instagram upload acceptance remain untested.
+
 ### Estimated-price wording, 9 December 2026
 
 Standalone add/edit forms now say **Estimated price (₱, optional)**, with “Add a rough price, or leave it blank if you’re open to different options.” Appearance settings say **Show estimated prices**; autofill feedback and guides use the same wording. Public amounts still appear as **Around ₱…**. This is a copy change only: optional values, cash savings goals, existing data and invitation spending-budget filters retain their behavior. The earlier optional-budget entry describes the original implementation before this wording update.

@@ -265,7 +265,7 @@
   display: block;
   width: 100%;
   aspect-ratio: 9 / 16;
-  border-radius: 6px;
+  border-radius: 12px;
   overflow: hidden;
   outline: 1px solid #30282c15;
   outline-offset: 3px;
