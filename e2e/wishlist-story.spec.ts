@@ -123,7 +123,7 @@ test("Story designs export only the public wishlist QR and recover from failures
         .ensureAlpha()
         .raw()
         .toBuffer({ resolveWithObject: true });
-      const { x, y, size, angle, cx, cy } = position;
+      const { x, y, size, angle, cx, cy, offsetY } = position;
       const radians = (angle * Math.PI) / 180;
       const count = expectedModules.size;
       const mismatches: number[][] = [];
@@ -137,7 +137,8 @@ test("Story designs export only the public wishlist QR and recover from failures
               (localY - cy) * Math.sin(radians),
           );
           const py = Math.round(
-            cy +
+            offsetY +
+              cy +
               (localX - cx) * Math.sin(radians) +
               (localY - cy) * Math.cos(radians),
           );

@@ -32,7 +32,7 @@ export const minimalStoryLayouts = {
       leading: 1.35,
     });
     art("heart", 65, 1435, 220, -12);
-    text(720, 1730, "SCAN TO OPEN MY WISHLIST", {
+    text(720, 1715, "SCAN TO OPEN MY WISHLIST", {
       size: 24,
       width: 570,
       align: "middle",
@@ -56,7 +56,7 @@ export const minimalStoryLayouts = {
     shadow(
       () =>
         shape(
-          "M121 390H959Q1015 390 1015 446V1618Q1015 1637 999 1654L899 1764Q883 1785 861 1785H121Q65 1785 65 1729V446Q65 390 121 390Z",
+          "M121 390H959Q1015 390 1015 446V1558Q1015 1577 999 1594L899 1704Q883 1725 861 1725H121Q65 1725 65 1669V446Q65 390 121 390Z",
           c.p,
         ),
       "24",
@@ -83,7 +83,7 @@ export const minimalStoryLayouts = {
       max: 2,
       leading: 1.35,
     });
-    text(530, 1720, "Scan to open my wishlist", {
+    text(530, 1705, "Scan to open my wishlist", {
       size: 28,
       width: 720,
       align: "middle",
@@ -91,11 +91,11 @@ export const minimalStoryLayouts = {
       max: 1,
     });
     shape(
-      "M855 1784Q914 1750 893 1684Q877 1621 948 1624L1015 1618Q1009 1643 999 1654L899 1764Q883 1784 855 1784Z",
-      gradient(855, 1620, 1015, 1784, [c.s, c.p, c.s]),
+      "M855 1724Q914 1690 893 1624Q877 1561 948 1564L1015 1558Q1009 1583 999 1594L899 1704Q883 1724 855 1724Z",
+      gradient(855, 1560, 1015, 1724, [c.s, c.p, c.s]),
     );
     shape(
-      "M855 1784Q914 1750 893 1684Q877 1621 948 1624",
+      "M855 1724Q914 1690 893 1624Q877 1561 948 1564",
       undefined,
       c.a + "17",
       2,
@@ -113,7 +113,7 @@ export const minimalStoryLayouts = {
     );
     shadow(() =>
       shape(
-        "M278 380H802Q828 380 846 402L921 493Q945 520 945 550V1730Q945 1785 890 1785H190Q135 1785 135 1730V550Q135 520 159 493L234 402Q252 380 278 380Z",
+        "M278 380H802Q828 380 846 402L921 493Q945 520 945 550V1670Q945 1725 890 1725H190Q135 1725 135 1670V550Q135 520 159 493L234 402Q252 380 278 380Z",
         c.p,
       ),
     );
@@ -145,7 +145,7 @@ export const minimalStoryLayouts = {
       max: 3,
       leading: 1.35,
     });
-    text(540, 1740, "Scan for a few gift ideas", {
+    text(540, 1715, "Scan for a few gift ideas", {
       size: 28,
       width: 670,
       align: "middle",
@@ -192,9 +192,9 @@ export const minimalStoryLayouts = {
       leading: 1.35,
     });
     qrFrame(() => {
-      rect(365, 1090, 625, 675, c.s, 34);
-      rect(345, 1060, 625, 675, c.p, 34);
-      text(657, 1710, "OPEN MY WISHLIST", {
+      rect(365, 1090, 625, 625, c.s, 34);
+      rect(345, 1060, 625, 645, c.p, 34);
+      text(657, 1680, "OPEN MY WISHLIST", {
         size: 24,
         width: 560,
         align: "middle",

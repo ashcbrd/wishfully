@@ -75,8 +75,11 @@ export function createStoryPainter(
     });
   }
   function qrFrame(draw: () => void) {
-    const { angle, cx, cy } = qrPosition;
-    rotate(angle, cx, cy, draw);
+    const { angle, cx, cy, offsetY } = qrPosition;
+    saved(() => {
+      context.translate(0, offsetY);
+      rotate(angle, cx, cy, draw);
+    });
   }
   function shadow(draw: () => void, opacity = "2e") {
     saved(() => {

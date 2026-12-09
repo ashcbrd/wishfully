@@ -2,6 +2,14 @@
 
 This records checks executed against the delivered local source. It is not a production release approval or a claim that every feature has end-to-end coverage.
 
+## Story top and bottom margins, 10 December 2026
+
+- The illustrated wordmarks previously used alphabetic baselines at 230–235 on a 1080 × 1920 image, placing the letters inside the top guide. Header rows now use 285, matching the minimal collection’s existing spacing. Lower QR panels, captions, paper folds/tag edges and the full envelope were checked against the existing bottom guide at 1740. Background ribbons and decorative full-bleed gifts may still extend into the reserved area; titles, branding, QR codes, calls to action and the envelope stay inside it.
+- The envelope retains its 480-pixel QR, now on a visible letter insert above the seal. Every other QR also retains its original dimensions. A shared vertical offset translates each affected QR panel and its code together so rotation, modules and quiet zones stay aligned. The keepsake seal was moved away from its header label.
+- `npm run check` passed: types, zero-warning lint, boundary/custom-control/unused/duplicate guards, 159 unit tests, backup/maintenance tests and production build. Both production Story browser scenarios passed (1.8 minutes), covering 144 exports, dimensions, all QR modules/quiet zones, palettes, custom text, reset, keyboard selection, state retention and failure/expiry recovery. The existing module-coordinate assertion includes the panel translation, while the expected public URL and QR modules remain independently constructed.
+- After refining the keepsake seal and fold curve, the final production build and desktop Story scenario passed again, including all 72 design/palette exports. Formatting, secret scanning and diff checks passed. Removed only the synthetic local Story margins QA wishlist after preview review.
+- Visually inspected all twelve exported compositions with the unchanged Story guides overlaid, plus the actual app’s envelope preview. Updated all five delivered HTML preview aliases consistently. Evidence: `../../wishfully-story-margins-overview.png`. Social interfaces vary; physical-device and actual Story-post acceptance remain untested.
+
 ## Live mobile flow and management icons, 10 December 2026
 
 - Tested the deployed site in Chrome and a separate signed-out in-app browser. Created one account-owned synthetic wishlist and one anonymous synthetic wishlist. Checked creation validation/focus, name-only gifts, optional message and gift-detail retention, public gift filters, no public editing controls and account-free publication. Anonymous creation and publishing worked at 320 pixels without horizontal overflow; further editor, public and Story checks used 390 pixels.

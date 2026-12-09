@@ -5,8 +5,8 @@ export const illustratedStoryLayouts = {
   unwrapped(p: StoryPainter, { label, headline, note }: StoryText) {
     const { c, rect, brand, text, image, qrFrame, shadow, shape, circle } = p;
     rect(0, 0, 1080, 1920, c.p);
-    brand(92, 235, c.a, "start");
-    text(990, 232, "01 / A LITTLE HINT", {
+    brand(92, 285, c.a, "start");
+    text(990, 285, "01 / A LITTLE HINT", {
       size: 25,
       width: 520,
       color: c.a,
@@ -62,8 +62,8 @@ export const illustratedStoryLayouts = {
       rect(7, y, 18, 45, c.m, 9);
       rect(1055, y + 45, 18, 45, c.m, 9);
     }
-    brand(90, 230, c.p, "start");
-    text(990, 230, label, {
+    brand(90, 285, c.p, "start");
+    text(990, 285, label, {
       size: 27,
       width: 560,
       color: c.p,
@@ -94,7 +94,7 @@ export const illustratedStoryLayouts = {
         spacing: 2,
       });
     });
-    text(95, 1055, note, {
+    text(95, 1015, note, {
       size: 28,
       width: 850,
       color: c.p,
@@ -123,8 +123,8 @@ export const illustratedStoryLayouts = {
   letter(p: StoryPainter, { label, headline, note }: StoryText) {
     const { c, rect, brand, text, art, qrFrame } = p;
     rect(0, 0, 1080, 1920, c.s);
-    brand(90, 230, c.a, "start");
-    text(980, 230, "A NOTE FOR YOU", {
+    brand(90, 285, c.a, "start");
+    text(980, 285, "A NOTE FOR YOU", {
       size: 25,
       width: 500,
       color: c.a,
@@ -142,35 +142,36 @@ export const illustratedStoryLayouts = {
       leading: 1.03,
       spacing: -4,
     });
-    text(90, 700, note, {
+    text(90, 670, note, {
       size: 34,
       width: 870,
       weight: 450,
       max: 2,
       leading: 1.3,
     });
-    art("envelope", -260, 700, 1600, -2);
-    qrFrame(() =>
-      text(535, 1155, "A few wishes, just for me.", {
+    art("envelope", 30, 720, 1020, -2);
+    qrFrame(() => {
+      rect(260, 745, 550, 580, c.p, 18);
+      text(535, 790, "A few wishes, just for me.", {
         size: 28,
         width: 570,
         align: "middle",
         weight: 600,
         max: 1,
-      }),
-    );
+      });
+    });
   },
   edit(p: StoryPainter, { label, headline, note }: StoryText) {
     const { c, rect, text, art, rotate, qrFrame, line } = p;
     rect(0, 0, 1080, 1920, c.p);
-    text(90, 235, "THE WISH EDIT", {
+    text(90, 285, "THE WISH EDIT", {
       size: 30,
       width: 700,
       weight: 800,
       spacing: 5,
       max: 1,
     });
-    text(990, 235, "BY WISHFULLY", {
+    text(990, 285, "BY WISHFULLY", {
       size: 22,
       width: 430,
       weight: 650,
@@ -178,7 +179,7 @@ export const illustratedStoryLayouts = {
       max: 1,
       spacing: 3,
     });
-    line(90, 275, 990, 275, c.a, 2);
+    line(90, 325, 990, 325, c.a, 2);
     text(90, 395, label, { size: 34, width: 820, weight: 500, max: 2 });
     rotate(-4, 540, 710, () => {
       rect(130, 550, 800, 610, c.s, 32);
@@ -212,7 +213,7 @@ export const illustratedStoryLayouts = {
       max: 4,
       leading: 1.3,
     });
-    text(90, 1780, "A few good ideas, from me to you.", {
+    text(90, 1720, "A few good ideas, from me to you.", {
       size: 26,
       width: 900,
       weight: 550,
@@ -222,8 +223,8 @@ export const illustratedStoryLayouts = {
   "ribbon-note"(p: StoryPainter, { label, headline, note }: StoryText) {
     const { c, rect, brand, text, image, qrFrame } = p;
     rect(0, 0, 1080, 1920, c.a);
-    brand(90, 230, c.p, "start");
-    text(990, 230, label, {
+    brand(90, 285, c.p, "start");
+    text(990, 285, label, {
       size: 27,
       width: 560,
       color: c.p,
@@ -271,8 +272,8 @@ export const illustratedStoryLayouts = {
   "sunny-parcel"(p: StoryPainter, { label, headline, note }: StoryText) {
     const { c, rect, brand, text, art, qrFrame } = p;
     rect(0, 0, 1080, 1920, c.h);
-    brand(90, 230, c.a, "start");
-    text(990, 230, "A LITTLE POINTER", {
+    brand(90, 285, c.a, "start");
+    text(990, 285, "A LITTLE POINTER", {
       size: 25,
       width: 520,
       weight: 650,
@@ -318,7 +319,7 @@ export const illustratedStoryLayouts = {
   "heart-note"(p: StoryPainter, { label, headline, note }: StoryText) {
     const { c, rect, brand, text, art, qrFrame, shape } = p;
     rect(0, 0, 1080, 1920, c.p);
-    brand(90, 230, c.a, "start");
+    brand(90, 285, c.a, "start");
     text(90, 355, label, { size: 31, width: 830, weight: 550, max: 2 });
     text(85, 530, headline, {
       size: 115,
@@ -364,8 +365,8 @@ export const illustratedStoryLayouts = {
   keepsake(p: StoryPainter, { label, headline, note }: StoryText) {
     const { c, rect, brand, text, art, rotate } = p;
     rect(0, 0, 1080, 1920, c.s);
-    brand(90, 230, c.a, "start");
-    text(990, 230, "FOR MY PEOPLE", {
+    brand(90, 285, c.a, "start");
+    text(990, 285, "FOR MY PEOPLE", {
       size: 25,
       width: 550,
       weight: 650,
@@ -373,8 +374,8 @@ export const illustratedStoryLayouts = {
       max: 1,
       spacing: 3,
     });
-    rotate(3, 540, 1000, () => rect(115, 390, 855, 1380, c.a, 40));
-    rect(90, 360, 850, 1390, c.p, 40);
+    rotate(3, 540, 1000, () => rect(115, 390, 855, 1300, c.a, 40));
+    rect(90, 360, 850, 1360, c.p, 40);
     text(150, 490, label, { size: 29, width: 545, weight: 650, max: 2 });
     text(145, 670, headline, {
       size: 103,
@@ -398,6 +399,6 @@ export const illustratedStoryLayouts = {
       weight: 600,
       max: 1,
     });
-    art("seal", 720, 230, 390, 14);
+    art("seal", 750, 340, 310, 14);
   },
 };

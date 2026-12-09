@@ -6,6 +6,12 @@ Current standalone wishlist limits are **10 items without an account and 20 with
 
 ## Code delivered
 
+### Story margin corrections, 10 December 2026
+
+Moved the illustrated header rows below the preview’s top Story guide, raised QR panels with their codes and captions together, and shortened lower paper edges where needed. The envelope is now fully visible above the lower guide with its large QR on a separate letter insert. Bottom captions and the keepsake seal no longer overlap the reserved areas or header copy. All twelve designs retain their existing QR dimensions, artwork style, palettes and text customization. The five delivered HTML preview filenames use the same corrected compositions as the application renderer.
+
+Verification: the source pipeline and production build passed with 159 unit tests, and both production Story browser scenarios passed across desktop/mobile. They exported all 144 design/color combinations and verified the complete QR modules and quiet zones. A visual contact sheet overlays the existing 230/1740 guides on every design. These are layout guides, not a guarantee for every social app’s interface. Real Facebook/Instagram uploads remain untested.
+
 ### Consistent management icons and live mobile flow, 10 December 2026
 
 Gift, payment-method, wishlist-name and editor-footer management controls now reuse the existing custom rounded edit/delete icons. Dashboard edit/view/delete controls already used this system. Triggers retain accessible names, 44-pixel targets, focus restoration and action-specific tooltips; tooltips align to the available space on narrow gift rows. Live follow-up also corrected focus restoration after modal unmount and rightmost tooltip overflow at 320 pixels. Save, publishing, sharing and destructive confirmation actions keep explicit text. No authorization, data model or publication behavior changed.

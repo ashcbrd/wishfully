@@ -8,6 +8,7 @@ export const storyDesigns = [
     colour: "#fff9ee",
     description: "A sculptural ribbon and an oversized rounded gift tag.",
     qr: {
+      offsetY: -70,
       x: 475,
       y: 1215,
       size: 480,
@@ -23,6 +24,7 @@ export const storyDesigns = [
     colour: "#702d44",
     description: "An offbeat poster with a gift breaking the frame.",
     qr: {
+      offsetY: -70,
       x: 97,
       y: 1160,
       size: 520,
@@ -38,12 +40,13 @@ export const storyDesigns = [
     colour: "#fff9ee",
     description: "A wishlist tucked into an actual letter.",
     qr: {
+      offsetY: 0,
       x: 295,
-      y: 1190,
+      y: 820,
       size: 480,
       angle: -7,
       cx: 535,
-      cy: 1430,
+      cy: 1060,
     },
   },
   {
@@ -53,6 +56,7 @@ export const storyDesigns = [
     colour: "#fff9ee",
     description: "A ribbon heart, a small story, a stamp to scan.",
     qr: {
+      offsetY: -70,
       x: 550,
       y: 1190,
       size: 480,
@@ -68,6 +72,7 @@ export const storyDesigns = [
     colour: "#702d44",
     description: "A rich background, flowing ribbon and generous scan area.",
     qr: {
+      offsetY: -50,
       x: 260,
       y: 1090,
       size: 560,
@@ -83,6 +88,7 @@ export const storyDesigns = [
     colour: "#fff9ee",
     description: "A bright gift with a soft paper tag tucked in front.",
     qr: {
+      offsetY: -50,
       x: 465,
       y: 1090,
       size: 520,
@@ -98,6 +104,7 @@ export const storyDesigns = [
     colour: "#fff9ee",
     description: "A ribbon heart peeking from a soft paper note.",
     qr: {
+      offsetY: -70,
       x: 255,
       y: 1100,
       size: 540,
@@ -113,6 +120,7 @@ export const storyDesigns = [
     colour: "#fff9ee",
     description: "A heart seal and a keepsake card for your wishes.",
     qr: {
+      offsetY: 0,
       x: 235,
       y: 1090,
       size: 560,
@@ -128,6 +136,7 @@ export const storyDesigns = [
     colour: "#fff9ee",
     description: "Big type, a quiet margin and one small ribbon heart.",
     qr: {
+      offsetY: 0,
       x: 420,
       y: 1080,
       size: 600,
@@ -143,6 +152,7 @@ export const storyDesigns = [
     colour: "#fff9ee",
     description: "A warm paper note with a softly curled corner.",
     qr: {
+      offsetY: 0,
       x: 220,
       y: 1040,
       size: 620,
@@ -158,6 +168,7 @@ export const storyDesigns = [
     colour: "#702d44",
     description: "One oversized gift tag, threaded with a soft ribbon.",
     qr: {
+      offsetY: 0,
       x: 265,
       y: 1140,
       size: 550,
@@ -173,6 +184,7 @@ export const storyDesigns = [
     colour: "#702d44",
     description: "A tonal ribbon, open typography and a small paper note.",
     qr: {
+      offsetY: 0,
       x: 370,
       y: 1070,
       size: 575,
