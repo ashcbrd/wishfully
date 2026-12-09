@@ -29,7 +29,7 @@ export const guides: Guide[] = [
           `Add up to ${anonymousGiftLimit} items without an account, or ${accountGiftLimit} with a free account. Cash gifts count as one item.`,
         ],
         steps: [
-          "Give your list a name, such as Mia’s Christmas wishes, add a message if you’d like, then choose “Create my wishlist draft”.",
+          "Give your list a name, such as Mia’s Christmas wishes, add a message if you’d like, then choose “Continue to gifts”.",
           "Keep your private editing link somewhere safe. Anyone with it can change or delete your list, so keep it to yourself.",
           "Name a gift you’d like. Add an estimated price, photo, store link, size or colour if it helps. You can leave the price blank and let them choose a brand and price that works for them.",
           "For cash gifts, choose “A cash gift” and save it. Then add the wallet or bank details people need to send money, with a payment QR if you’d like.",

@@ -37,7 +37,7 @@ test("Story designs export only the public wishlist QR and recover from failures
     await page.goto("/wishlists/new");
     await page.getByLabel("Wishlist name", { exact: true }).fill(title);
     await page
-      .getByRole("button", { name: "Create my wishlist draft", exact: true })
+      .getByRole("button", { name: "Continue to gifts", exact: true })
       .click();
     await page
       .locator("#add-gift")

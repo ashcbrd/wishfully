@@ -32,6 +32,14 @@ export function FormSurface({
       "aria-describedby",
       [described, id].filter(Boolean).join(" "),
     );
+    // An optional section can be collapsed after entering an invalid value.
+    // Reveal it before focusing so errors never point at an invisible control.
+    let ancestor = error.target.parentElement;
+    while (ancestor) {
+      if (ancestor instanceof HTMLDetailsElement)
+        ancestor.setAttribute("open", "");
+      ancestor = ancestor.parentElement;
+    }
     error.target.focus({ preventScroll: true });
     error.container.scrollIntoView({ block: "center", behavior: "instant" });
     return () => {

@@ -2,18 +2,24 @@
 import { useState, useSyncExternalStore } from "react";
 const subscribe = () => () => {};
 const canShare = () => typeof navigator.share === "function";
+const getOrigin = () => window.location.origin;
 export function Share({
   path,
   title,
   compact = false,
+  primary = false,
+  showLink = false,
 }: {
   path: string;
   title: string;
   compact?: boolean;
+  primary?: boolean;
+  showLink?: boolean;
 }) {
   const wishlist = path.startsWith("/wishlists/");
   const [notice, setNotice] = useState("");
   const nativeShare = useSyncExternalStore(subscribe, canShare, () => false);
+  const origin = useSyncExternalStore(subscribe, getOrigin, () => "");
   async function copy() {
     try {
       await navigator.clipboard.writeText(
@@ -34,7 +40,21 @@ export function Share({
   }
   return (
     <div className={`share-actions${compact ? " share-actions-compact" : ""}`}>
-      <button className="secondary" type="button" onClick={copy}>
+      {showLink && (
+        <label className="public-share-url">
+          Public wishlist link
+          <input
+            readOnly
+            value={origin + path}
+            onFocus={(event) => event.currentTarget.select()}
+          />
+        </label>
+      )}
+      <button
+        className={primary ? undefined : "secondary"}
+        type="button"
+        onClick={copy}
+      >
         {wishlist && !compact ? "Copy wishlist link" : "Copy link"}
       </button>
       {nativeShare && (

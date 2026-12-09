@@ -1,10 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { act, createElement, useRef } from "react";
+import { act, createElement, useRef, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { FieldDetails } from "../src/components/controls/field-details";
 import { TextField } from "../src/components/controls/text-field";
 import { FormSurface } from "../src/components/controls/form-surface";
 import { useFormDraft } from "../src/components/controls/form-draft";
+import { Form } from "../src/app/forms";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 let root: Root;
 let container: HTMLDivElement;
@@ -166,3 +170,157 @@ it("retains an overlong saved draft and validates it instead of silently shorten
   expect(container.textContent).toContain("2,100 / 120 characters");
   expect(field().validity.customError).toBe(true);
 });
+
+it("reveals a collapsed optional section before focusing its invalid field", async () => {
+  await act(async () =>
+    root.render(
+      createElement(
+        FormSurface,
+        {},
+        createElement(
+          FieldDetails,
+          { label: "Add details" },
+          createElement(TextField, {
+            label: "Note",
+            name: "notes",
+            maxLength: 3,
+          }),
+        ),
+      ),
+    ),
+  );
+  await fill("Too long");
+  expect(container.querySelector("details")!.open).toBe(false);
+  await submit();
+  expect(container.querySelector("details")!.open).toBe(true);
+  expect(document.activeElement).toBe(field());
+  expect(container.querySelector('[role="alert"]')).toBeTruthy();
+});
+
+it("reveals restored optional text and keeps it when the section is collapsed", async () => {
+  await act(async () =>
+    root.render(
+      createElement(
+        "form",
+        {},
+        createElement(
+          FieldDetails,
+          { label: "Add details" },
+          createElement(TextField, {
+            label: "Note",
+            name: "notes",
+            maxLength: 100,
+          }),
+        ),
+      ),
+    ),
+  );
+  await act(async () => {
+    field().value = "My saved note";
+    form().dispatchEvent(new Event("wishfully:restore"));
+  });
+  const details = container.querySelector("details")!;
+  expect(details.open).toBe(true);
+  details.open = false;
+  expect(new FormData(form()).get("notes")).toBe("My saved note");
+});
+
+it("saves current draft fields after a gift form remount without persisting payment details", async () => {
+  function Draft({ revision }: { revision: number }) {
+    const ref = useRef<HTMLFormElement>(null);
+    useFormDraft(ref, {
+      key: "gift-draft-test",
+      fields: ["name", "url", "price", "kind"],
+    });
+    return createElement(
+      "form",
+      { ref },
+      createElement(
+        "div",
+        { key: revision },
+        createElement("input", { name: "name", type: "text" }),
+        createElement("input", { name: "url", type: "url" }),
+        createElement("input", { name: "price", type: "number" }),
+        createElement("input", {
+          name: "kind",
+          type: "hidden",
+          defaultValue: "item",
+        }),
+        createElement("input", {
+          name: "account",
+          type: "text",
+          defaultValue: "private-receiving-details",
+        }),
+      ),
+    );
+  }
+  await act(async () => root.render(createElement(Draft, { revision: 1 })));
+  await fill("First gift");
+  await act(async () => root.render(createElement(Draft, { revision: 2 })));
+  await act(async () => {
+    container.querySelector<HTMLInputElement>('[name="url"]')!.value =
+      "https://example.com/gift";
+    container.querySelector<HTMLInputElement>('[name="price"]')!.value = "200";
+  });
+  await fill("Next gift");
+  expect(JSON.parse(sessionStorage.getItem("gift-draft-test")!)).toEqual({
+    name: "Next gift",
+    url: "https://example.com/gift",
+    price: "200",
+    kind: "item",
+  });
+});
+
+it.each([false, true])(
+  "keeps completion feedback and focus after controls disappear (upload warning: %s)",
+  async (warning) => {
+    function Workflow() {
+      const [completed, setCompleted] = useState(false);
+      return createElement(
+        "div",
+        {},
+        createElement(
+          Form,
+          {
+            completed,
+            focusOnSuccess: true,
+            draft: { key: "completion-draft", fields: ["title"] },
+            action: async () => {
+              setCompleted(true);
+              return {
+                success: warning
+                  ? "Gift saved. Upload the QR again."
+                  : "Gift saved.",
+                focus: warning ? undefined : "saved-result",
+              };
+            },
+          },
+          createElement(TextField, {
+            name: "title",
+            label: "Gift name",
+            maxLength: 150,
+          }),
+        ),
+        completed &&
+          createElement(
+            "section",
+            { id: "saved-result", tabIndex: -1 },
+            "Your gifts",
+          ),
+      );
+    }
+    await act(async () => root.render(createElement(Workflow)));
+    await fill("My gift");
+    expect(sessionStorage.getItem("completion-draft")).toContain("My gift");
+    await submit();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(20);
+    });
+    expect(container.querySelector("button")).toBeNull();
+    expect(form().hidden).toBe(false);
+    expect(sessionStorage.getItem("completion-draft")).toBeNull();
+    expect(document.activeElement).toBe(
+      container.querySelector(warning ? '[role="status"]' : "#saved-result"),
+    );
+  },
+);

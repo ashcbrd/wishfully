@@ -26,7 +26,7 @@ export function WishlistUnavailable({
         </p>
       )}
       <Link className="button-link" href="/wishlists/new">
-        Create a free wishlist
+        Create wishlist
       </Link>
     </div>
   );

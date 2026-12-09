@@ -1,4 +1,5 @@
 "use server";
+import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -6,7 +7,6 @@ import { textLimits } from "@/domain/text-limits";
 import {
   freeGiftInput,
   freeWishlistInput,
-  paymentMethodInput,
   wishlistEditorPath,
   wishlistAppearanceInput,
   type WishlistAccess,
@@ -21,12 +21,12 @@ import {
 import { rememberFreeWishlist } from "@/server/free-wishlist-browser";
 import { encodeImage } from "@/server/images";
 import { storeWishlistImage } from "@/server/wishlist-image-storage";
+import { prepareWishlistPayment } from "@/server/wishlist-payment-input";
 import { decodeImportedPhoto } from "@/server/imported-photo";
 import { ActionError, attempt, field } from "@/server/result";
 import type { Result } from "../forms";
 import {
   giftValidationMessage,
-  paymentValidationMessage,
   wishlistValidationMessage,
 } from "@/domain/wishlist-feedback";
 
@@ -111,7 +111,9 @@ export async function createFreeWishlist(
     if (error) throw error;
     if (!user) await rememberFreeWishlist(credential);
     return {
-      link: user ? "/wishlists/mine/" + id : "/wishlists/edit/" + credential,
+      link:
+        (user ? "/wishlists/mine/" + id : "/wishlists/edit/" + credential) +
+        "#add-gift",
     };
   });
   return result;
@@ -161,6 +163,7 @@ export async function publishFreeWishlist(
     return {
       success:
         "Your wishlist is published. You can now share its link or QR code.",
+      focus: "wishlist-sharing",
     };
   });
 }
@@ -180,6 +183,12 @@ export async function saveFreeGift(
       return {
         error: giftValidationMessage(parsed.error.issues[0]?.path[0]),
       };
+    const payment =
+      !remove && parsed.success && parsed.data.kind === "cash"
+        ? await prepareWishlistPayment(form, true)
+        : { payment: null, qr: null };
+    if (payment.error) return { error: payment.error };
+    const method = payment.payment ? randomUUID() : null;
     // Decode the optional preview before writing. A bad image never blocks a gift.
     let importedPhoto: Buffer | null = null;
     let manualPhoto = false;
@@ -198,13 +207,22 @@ export async function saveFreeGift(
       } else
         importedPhoto = await decodeImportedPhoto(form.get("imported_image"));
     }
-    const { error } = await service().rpc("write_free_wishlist_item", {
+    const giftWrite = {
       credential: wishlist.credential,
       expected_revision: revision,
       gift: z.uuid().parse(gift),
       patch: parsed.success ? parsed.data : {},
-      remove_item: remove,
-    });
+    };
+    const { error } = method
+      ? await service().rpc("write_free_wishlist_cash_gift", {
+          ...giftWrite,
+          method,
+          payment: payment.payment,
+        })
+      : await service().rpc("write_free_wishlist_item", {
+          ...giftWrite,
+          remove_item: remove,
+        });
     if (error)
       return {
         error:
@@ -217,14 +235,15 @@ export async function saveFreeGift(
       !manualPhoto &&
       Boolean(form.get("imported_image")) &&
       !importedPhoto;
-    if (importedPhoto) {
+    const imageBytes = payment.qr ?? importedPhoto;
+    if (imageBytes) {
       try {
         const result = await storeWishlistImage(
           wishlist,
-          revision + 1,
+          revision + (method ? 2 : 1),
           gift,
-          null,
-          importedPhoto,
+          method,
+          imageBytes,
         );
         photoFailed = Boolean(result.error);
       } catch {
@@ -234,10 +253,17 @@ export async function saveFreeGift(
     refreshWishlist(access, wishlist.slug);
     return {
       success: photoFailed
-        ? "Gift saved. We couldn’t save its photo. Choose Edit gift to upload it again."
+        ? method
+          ? "Cash gift saved. We couldn’t confirm its QR was saved. Open Receiving details to check or upload it again."
+          : "Gift saved. We couldn’t save its photo. Choose Edit gift to upload it again."
         : remove
           ? "Gift removed."
           : "Gift saved.",
+      focus: photoFailed
+        ? undefined
+        : remove
+          ? "wishlist-gift-editor"
+          : `gift-${gift}`,
     };
   });
 }
@@ -322,11 +348,10 @@ export async function savePaymentMethod(
   return attempt(async () => {
     await limit("free-wishlist-payment-method", 60);
     const wishlist = await owner(access, revision);
-    const parsed = paymentMethodInput.safeParse(Object.fromEntries(form));
-    if (!remove && !parsed.success)
-      return {
-        error: paymentValidationMessage(parsed.error.issues[0]?.path[0]),
-      };
+    const prepared = remove
+      ? { payment: null, qr: null }
+      : await prepareWishlistPayment(form);
+    if (prepared.error) return { error: prepared.error };
     const { error } = await service().rpc(
       "write_free_wishlist_payment_method",
       {
@@ -334,7 +359,7 @@ export async function savePaymentMethod(
         expected_revision: revision,
         gift: z.uuid().parse(gift),
         method: z.uuid().parse(method),
-        patch: parsed.success ? parsed.data : {},
+        patch: prepared.payment ?? {},
         remove_method: remove,
       },
     );
@@ -345,11 +370,33 @@ export async function savePaymentMethod(
             ? "This cash gift has three receiving methods. Remove one before adding another."
             : "We couldn’t save these receiving details. Reload your wishlist before trying again.",
       };
+    let qrFailed = false;
+    if (prepared.qr) {
+      try {
+        qrFailed = Boolean(
+          (
+            await storeWishlistImage(
+              wishlist,
+              revision + 1,
+              gift,
+              method,
+              prepared.qr,
+            )
+          ).error,
+        );
+      } catch {
+        qrFailed = true;
+      }
+    }
     refreshWishlist(access, wishlist.slug);
     return {
       success: remove
         ? "Payment method removed."
-        : "Payment details saved. You can now add a QR code.",
+        : qrFailed
+          ? "Payment details saved. We couldn’t confirm the QR was saved. Check before uploading again."
+          : prepared.qr
+            ? "Payment details and QR saved. Check the QR in your payment app before sharing."
+            : "Payment details saved.",
     };
   });
 }

@@ -2032,3 +2032,18 @@
     bottom: 3px;
   }
 }
+
+.root :global(.hero-actions .hero-example) {
+  border-color: transparent;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 600px) {
+  .root :global(.hero-actions) {
+    flex-direction: column;
+  }
+  .root :global(.hero-actions .button) {
+    width: 100%;
+  }
+}

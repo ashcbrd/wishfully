@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { TextField } from "@/components/controls/text-field";
+import { FieldDetails } from "@/components/controls/field-details";
 import { textLimits } from "@/domain/text-limits";
 
 export function GiftFields({
@@ -10,6 +11,7 @@ export function GiftFields({
   productLink,
   nameInput,
   priceInput,
+  photo,
 }: {
   value?: {
     name: string;
@@ -24,101 +26,23 @@ export function GiftFields({
   simple?: boolean;
   cash?: boolean;
   productLink?: ReactNode;
+  photo?: ReactNode;
   nameInput?: Pick<ComponentProps<"input">, "value" | "onChange">;
   priceInput?: Pick<ComponentProps<"input">, "value" | "onChange">;
 }) {
-  return (
+  const details = (
     <>
-      {productLink}
       <TextField
-        label={simple ? (cash ? "Cash gift name" : "Gift name") : "Name"}
-        name="name"
-        maxLength={textLimits.giftName}
-        required
-        defaultValue={nameInput ? undefined : value?.name}
-        {...nameInput}
+        label={simple ? "Size, colour or model (optional)" : "Variant"}
+        hidden={cash}
+        name="variant"
+        maxLength={textLimits.giftVariant}
+        defaultValue={value?.variant}
         readOnly={locked}
-        placeholder={
-          cash
-            ? "For example, Christmas cash gifts or a travel fund"
-            : "For example, wireless headphones"
-        }
+        disabled={cash}
       />
-      <div className="field-grid">
-        <label>
-          {cash
-            ? "Savings goal (₱, optional)"
-            : simple
-              ? "Estimated price (₱, optional)"
-              : "Price (₱)"}
-          <input
-            name="price"
-            type="number"
-            step="0.01"
-            min="0"
-            required={!cash && !simple}
-            defaultValue={
-              !priceInput &&
-              value &&
-              value.price !== null &&
-              (!cash || value.price)
-                ? value.price / 100
-                : undefined
-            }
-            {...priceInput}
-            placeholder={cash ? "Any amount is appreciated" : undefined}
-          />
-        </label>
-        {simple ? (
-          <input type="hidden" name="quantity" value="1" />
-        ) : (
-          <label>
-            Quantity
-            <input
-              name="quantity"
-              type="number"
-              min="1"
-              max="100"
-              defaultValue={value?.quantity ?? 1}
-              readOnly={locked}
-            />
-          </label>
-        )}
-        <TextField
-          label={simple ? "Size, colour or model (optional)" : "Variant"}
-          hidden={cash}
-          name="variant"
-          maxLength={textLimits.giftVariant}
-          defaultValue={value?.variant}
-          readOnly={locked}
-          disabled={cash}
-        />
-        {cash && <input type="hidden" name="variant" value="" />}
-      </div>
-      {simple && !cash && (
-        <p className="subtle">
-          Add a rough price, or leave it blank if you’re open to different
-          options.
-        </p>
-      )}
-      {!productLink && (
-        <TextField
-          label={simple ? "Store link (optional)" : "Product link"}
-          hidden={cash}
-          maxLength={textLimits.productLink}
-          name="url"
-          type="url"
-          inputMode="url"
-          autoCapitalize="none"
-          spellCheck={false}
-          data-product-link
-          placeholder="shopee.ph/product/..."
-          defaultValue={value?.url}
-          readOnly={locked}
-          disabled={cash}
-        />
-      )}
-      {cash && <input type="hidden" name="url" value="" />}
+      {cash && <input type="hidden" name="variant" value="" />}
+
       <div className="field-grid">
         <TextField
           multiline
@@ -161,6 +85,104 @@ export function GiftFields({
           }
         />
       </div>
+    </>
+  );
+  return (
+    <>
+      <TextField
+        label={simple ? (cash ? "Cash gift name" : "Gift name") : "Name"}
+        name="name"
+        maxLength={textLimits.giftName}
+        required
+        defaultValue={nameInput ? undefined : value?.name}
+        {...nameInput}
+        readOnly={locked}
+        placeholder={
+          cash
+            ? "For example, Christmas cash gifts or a travel fund"
+            : "For example, wireless headphones"
+        }
+      />
+      {productLink}
+      {photo}
+      <div className="field-grid">
+        <label>
+          {cash
+            ? "Savings goal (₱, optional)"
+            : simple
+              ? "Estimated price (₱, optional)"
+              : "Price (₱)"}
+          <input
+            name="price"
+            type="number"
+            step="0.01"
+            min="0"
+            required={!cash && !simple}
+            defaultValue={
+              !priceInput &&
+              value &&
+              value.price !== null &&
+              (!cash || value.price)
+                ? value.price / 100
+                : undefined
+            }
+            {...priceInput}
+            placeholder={cash ? "Any amount is appreciated" : undefined}
+          />
+        </label>
+        {simple ? (
+          <input type="hidden" name="quantity" value="1" />
+        ) : (
+          <label>
+            Quantity
+            <input
+              name="quantity"
+              type="number"
+              min="1"
+              max="100"
+              defaultValue={value?.quantity ?? 1}
+              readOnly={locked}
+            />
+          </label>
+        )}
+      </div>
+      {simple && !cash && (
+        <p className="subtle">
+          Add a rough price, or leave it blank if you’re open to different
+          options.
+        </p>
+      )}
+      {!productLink && (
+        <TextField
+          label={simple ? "Store link (optional)" : "Product link"}
+          hidden={cash}
+          maxLength={textLimits.productLink}
+          name="url"
+          type="url"
+          inputMode="url"
+          autoCapitalize="none"
+          spellCheck={false}
+          data-product-link
+          placeholder="shopee.ph/product/..."
+          defaultValue={value?.url}
+          readOnly={locked}
+          disabled={cash}
+        />
+      )}
+      {cash && <input type="hidden" name="url" value="" />}
+      {simple ? (
+        <FieldDetails
+          label={
+            cash
+              ? "Add a note (optional)"
+              : "Add size, colour or other details (optional)"
+          }
+        >
+          {details}
+        </FieldDetails>
+      ) : (
+        details
+      )}
     </>
   );
 }

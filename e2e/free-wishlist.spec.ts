@@ -26,13 +26,22 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
     slug = "";
   try {
     await page.goto("/wishlists/new");
+    const startButton = page.getByRole("button", {
+      name: "Continue to gifts",
+      exact: true,
+    });
+    await expect(startButton).toBeInViewport();
+    await expect(
+      page.getByLabel("A message for family and friends", { exact: false }),
+    ).not.toBeVisible();
     await page
-      .getByRole("button", { name: "Create my wishlist draft", exact: true })
+      .getByRole("button", { name: "Continue to gifts", exact: true })
       .click();
     await expect(
       page.getByLabel("Wishlist name", { exact: true }),
     ).toHaveAttribute("aria-invalid", "true");
     await page.getByLabel("Wishlist name", { exact: true }).fill(title);
+    await page.getByText("Add a message (optional)", { exact: true }).click();
     await page
       .getByLabel("A message for family and friends", { exact: false })
       .fill("A saved draft note");
@@ -49,7 +58,7 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
       title,
     );
     await page
-      .getByRole("button", { name: "Create my wishlist draft", exact: true })
+      .getByRole("button", { name: "Continue to gifts", exact: true })
       .click();
     await expect(
       page.getByRole("button", {
@@ -58,6 +67,10 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
       }),
     ).toBeVisible();
     const editingURL = page.url();
+    await expect(page).toHaveURL(/#add-gift$/);
+    await expect(
+      page.getByRole("button", { name: "Add gift", exact: true }),
+    ).toBeInViewport();
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
       "content",
       "noindex, nofollow",
@@ -111,7 +124,7 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
     await expect(
       add.getByRole("button", { name: "Upload gift photo", exact: true }),
     ).toBeVisible();
-    await add.locator('input[type="file"]').setInputFiles({
+    await add.locator('input[name="image"]').setInputFiles({
       name: "gift.png",
       mimeType: "image/png",
       buffer: photo,
@@ -163,12 +176,44 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
     await add
       .getByLabel("Cash gift name", { exact: true })
       .fill("A travel fund");
+    const qrBuffer = await QRCode.toBuffer("wishfully-e2e-receiving-code", {
+      width: 450,
+      margin: 4,
+    });
+    await expect(
+      add.getByRole("button", { name: "Upload payment QR", exact: true }),
+    ).toBeVisible();
+    await add
+      .getByLabel("Wallet, bank or payment method", { exact: true })
+      .fill("Maya");
+    await add
+      .getByLabel("Recipient name", { exact: true })
+      .fill("Sample Recipient");
+    await add.locator('input[name="payment_qr"]').setInputFiles({
+      name: "receiving.png",
+      mimeType: "image/png",
+      buffer: qrBuffer,
+    });
+    // Consent remains required even when the rest of setup happens in one save.
+    await add.getByRole("button", { name: "Add gift", exact: true }).click();
+    await expect(add.locator('input[name="visibility"]')).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+    await add.locator('input[name="visibility"]').check();
     await add.getByRole("button", { name: "Add gift", exact: true }).click();
     const cash = page.locator("article.free-gift-editor").filter({
       has: page.getByRole("heading", { name: "A travel fund", exact: true }),
     });
+    await expect(cash).toBeVisible();
+    await expect(
+      cash.getByRole("heading", { name: "A travel fund", exact: true }),
+    ).toBeFocused();
+    await expect(
+      page.getByRole("link", { name: "Review and publish", exact: true }),
+    ).toBeVisible();
     await cash
-      .getByRole("button", { name: "Add receiving details", exact: true })
+      .getByRole("button", { name: "Receiving details", exact: true })
       .click();
     const receiving = page.getByRole("dialog", {
       name: "Receiving details for A travel fund",
@@ -180,35 +225,9 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
         exact: true,
       }),
     });
-    await methodForm
-      .getByLabel("Wallet, bank or payment method", { exact: true })
-      .fill("Maya");
-    await methodForm
-      .getByLabel("Recipient name", { exact: true })
-      .fill("Sample Recipient");
-    await methodForm.getByRole("checkbox").check();
-    await methodForm
-      .getByRole("button", { name: "Add payment method", exact: true })
-      .click();
     const method = receiving
       .locator(".payment-method")
       .filter({ hasText: "Maya" });
-    const qrBuffer = await QRCode.toBuffer("wishfully-e2e-receiving-code", {
-      width: 450,
-      margin: 4,
-    });
-    await method.locator('input[type="file"]').setInputFiles({
-      name: "receiving.png",
-      mimeType: "image/png",
-      buffer: qrBuffer,
-    });
-    const upload = method.locator("form").filter({
-      has: page.getByRole("button", { name: "Save payment QR", exact: true }),
-    });
-    await upload.getByRole("checkbox").check();
-    await upload
-      .getByRole("button", { name: "Save payment QR", exact: true })
-      .click();
     await expect(method.getByRole("img")).not.toHaveJSProperty(
       "naturalWidth",
       0,
@@ -242,6 +261,10 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
     await expect(
       page.getByRole("link", { name: "Open public wishlist", exact: true }),
     ).toHaveAttribute("href", publicPath);
+    await expect(page.locator("#wishlist-sharing")).toBeFocused();
+    await expect(
+      page.getByRole("button", { name: "Copy link", exact: true }),
+    ).toBeInViewport();
     expect(
       (await page.request.get("/api/wishlist-image/" + imageID)).status(),
     ).toBe(200);

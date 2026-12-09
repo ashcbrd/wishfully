@@ -168,7 +168,7 @@ export function WishlistProductFields({
         }));
         if (!manual.current.image && product.image) setImage(product.image);
         setMessage(
-          "Product details checked. Your edits are kept. Review the details and keep, change or clear the suggested price.",
+          "Details added. Check the name, photo and estimated price before saving.",
         );
       } catch {
         if (!controller.signal.aborted && version.current === requestVersion) {
@@ -207,6 +207,29 @@ export function WishlistProductFields({
             setFields((current) => ({ ...current, price: event.target.value }));
           },
         }}
+        photo={
+          !cash && (
+            <div className="wishlist-photo-field">
+              <h4>
+                {value?.image_id ? "Replace gift photo" : "Gift photo"}{" "}
+                <span className="field-optional">(optional)</span>
+              </h4>
+              <FileField
+                name="image"
+                label="Upload gift photo"
+                accept="image/jpeg,image/png,image/webp"
+                compressPhoto
+                onChange={() => {
+                  manual.current.image = true;
+                  setImage("");
+                }}
+              />
+              <p className="subtle">
+                JPEG, PNG or WebP, up to 20 MB. We resize it for you.
+              </p>
+            </div>
+          )
+        }
         productLink={
           <div hidden={cash} className={styles.importer}>
             <TextField
@@ -241,7 +264,7 @@ export function WishlistProductFields({
               We’ll try to fill in the details. You can change anything or enter
               it yourself.
             </p>
-            <label className="checkbox">
+            <label className="checkbox" hidden={!url.trim()}>
               <input
                 type="checkbox"
                 name="product_autofill"
@@ -305,34 +328,9 @@ export function WishlistProductFields({
               value={image}
               disabled={cash}
             />
-            <p className="subtle">
-              A store price is only a guide. Prices may change.
-            </p>
           </div>
         }
       />
-      {!cash && (
-        <div className="wishlist-photo-field">
-          <h4>
-            {value?.image_id ? "Replace gift photo" : "Gift photo"}{" "}
-            <span className="field-optional">(optional)</span>
-          </h4>
-          <FileField
-            name="image"
-            label="Upload gift photo"
-            accept="image/jpeg,image/png,image/webp"
-            compressPhoto
-            onChange={() => {
-              manual.current.image = true;
-              setImage("");
-            }}
-          />
-          <p className="subtle">
-            Choose a JPEG, PNG or WebP, up to 20 MB. We resize it automatically.
-            The photo saves with your gift.
-          </p>
-        </div>
-      )}
     </div>
   );
 }

@@ -56,9 +56,6 @@ export function WishlistEditor({
             do not extend this date.
           </p>
         </header>
-        {"token" in access && (
-          <PrivateWishlistLink path={wishlistEditorPath(access)} />
-        )}
         <WishlistEditorNavigation
           atLimit={atLimit}
           count={wishlist.items.length}
@@ -66,7 +63,7 @@ export function WishlistEditor({
         />
         <div className="editor-layout">
           <div className="editor-main">
-            <section id="add-gift" className="wishlist-add-gift">
+            <section id="add-gift" className="wishlist-add-gift" tabIndex={-1}>
               <h2>
                 {atLimit
                   ? `You have ${wishlist.items.length} gift ideas`
@@ -88,32 +85,42 @@ export function WishlistEditor({
                   )}
                 </>
               ) : (
-                <>
-                  <p className="subtle">
-                    Add a gift idea with an optional photo, or choose a cash
-                    gift.
-                  </p>
-                  <Form
-                    action={saveFreeGift.bind(
-                      null,
-                      access,
-                      wishlist.revision,
-                      randomUUID(),
-                      false,
-                    )}
-                    label="Add gift"
-                  >
-                    <WishlistGiftFields
-                      key={wishlist.revision}
-                      access={access}
-                    />
-                  </Form>
-                </>
+                <p className="subtle">
+                  Add a gift idea with an optional photo, or choose a cash gift.
+                </p>
               )}
+              <Form
+                action={saveFreeGift.bind(
+                  null,
+                  access,
+                  wishlist.revision,
+                  randomUUID(),
+                  false,
+                )}
+                label="Add gift"
+                className="wishlist-gift-form"
+                focusOnSuccess
+                completed={atLimit}
+                draft={{
+                  key: `wishfully:gift:${wishlist.id}`,
+                  fields: [
+                    "kind",
+                    "name",
+                    "url",
+                    "price",
+                    "variant",
+                    "description",
+                    "notes",
+                  ],
+                }}
+              >
+                <WishlistGiftFields key={wishlist.revision} access={access} />
+              </Form>
             </section>
             <section
               id="wishlist-gift-editor"
               className="wishlist-gift-collection"
+              tabIndex={-1}
             >
               <div className="collection-heading">
                 <h2>
@@ -160,6 +167,15 @@ export function WishlistEditor({
                       )}
                     </div>
                   </div>
+                  {item.kind === "cash" &&
+                    !item.payment_methods.some(
+                      (method) => method.account || method.image_id,
+                    ) && (
+                      <p className="subtle">
+                        Receiving details not added yet. Add an account number
+                        or payment QR so people can send a gift.
+                      </p>
+                    )}
                   <div className="wishlist-row-actions">
                     <WishlistActionDialog
                       label="Edit gift"
@@ -231,18 +247,36 @@ export function WishlistEditor({
                   </div>
                 </article>
               ))}
+              {wishlist.items.length > 0 && (
+                <div className="wishlist-next-actions">
+                  {!atLimit && (
+                    <a className="button-link secondary" href="#add-gift">
+                      Add another gift
+                    </a>
+                  )}
+                  <a className="button-link" href="#wishlist-sharing">
+                    {published ? "Share wishlist" : "Review and publish"}
+                  </a>
+                </div>
+              )}
             </section>
-            {!wishlist.account_linked && !atLimit && (
-              <WishlistAccountPrompt access={access} />
-            )}
+            {!wishlist.account_linked &&
+              !atLimit &&
+              (published || wishlist.items.length > 0) && (
+                <WishlistAccountPrompt access={access} />
+              )}
           </div>
           <aside className="editor-rail">
-            <section className="wishlist-sharing" id="wishlist-sharing">
+            <section
+              className="wishlist-sharing"
+              id="wishlist-sharing"
+              tabIndex={-1}
+            >
               <p className="eyebrow">
                 {published ? "READY TO SHARE" : "ONLY YOU CAN SEE THIS"}
               </p>
               <h2>
-                {published ? "Share your wishlist." : "Ready to publish?"}
+                {published ? "Your wishlist is ready." : "Ready to publish?"}
               </h2>
               {published ? (
                 <>
@@ -255,20 +289,24 @@ export function WishlistEditor({
                   />
                 </>
               ) : (
+                <p>
+                  Publishing makes your gifts and any receiving details visible
+                  to anyone with your link.
+                </p>
+              )}
+              <Form
+                action={publishFreeWishlist.bind(
+                  null,
+                  access,
+                  wishlist.revision,
+                )}
+                label="Publish wishlist"
+                focusOnSuccess
+                completed={published}
+                disabled={!wishlist.items.length}
+              />
+              {!published && (
                 <>
-                  <p>
-                    Publishing makes your gifts and any receiving details
-                    visible to anyone with your link.
-                  </p>
-                  <Form
-                    action={publishFreeWishlist.bind(
-                      null,
-                      access,
-                      wishlist.revision,
-                    )}
-                    label="Publish wishlist"
-                    disabled={!wishlist.items.length}
-                  />
                   {!wishlist.items.length && (
                     <p className="subtle">Add your first gift to publish.</p>
                   )}
@@ -317,6 +355,9 @@ export function WishlistEditor({
                 </Form>
               </WishlistActionDialog>
             </section>
+            {"token" in access && (
+              <PrivateWishlistLink path={wishlistEditorPath(access)} />
+            )}
           </aside>
         </div>
         <footer className="wishlist-editor-footer">

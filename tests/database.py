@@ -3,6 +3,7 @@ Run migrations first. TEST_DATABASE_URL and TEST_DATABASE_IS_DISPOSABLE=1 requir
 """
 from free_wishlists import verify_free_wishlists
 from cash_gifts import verify_cash_gifts
+from cash_gift_setup import verify_cash_gift_setup
 from wishlist_accounts import verify_wishlist_accounts
 from wishlist_themes import verify_wishlist_themes
 from wishlist_publication import verify_wishlist_publication
@@ -196,6 +197,7 @@ try:
     checks.append('request-time expiry, deletion restore/cancel and grace-period purge with tombstones')
     verify_free_wishlists(sql, scalar, denied, key, owner_sql, server_sql)
     verify_cash_gifts(sql, scalar, denied, key, owner_sql, server_sql)
+    verify_cash_gift_setup(sql, scalar, denied, key, server_sql)
     verify_wishlist_accounts(sql, scalar, denied, key, server_sql)
     verify_wishlist_themes(sql, scalar, denied, key, server_sql)
     verify_wishlist_publication(sql, scalar, denied, key, server_sql)

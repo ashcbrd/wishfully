@@ -7,6 +7,7 @@ export type Result = {
   error?: string;
   success?: string;
   link?: string;
+  focus?: string;
 };
 export function Form({
   action,
@@ -18,6 +19,8 @@ export function Form({
   draft,
   navigateOnSuccess = false,
   resetValues = true,
+  focusOnSuccess = false,
+  completed = false,
 }: {
   action: (state: Result, data: FormData) => Promise<Result>;
   children?: React.ReactNode;
@@ -28,12 +31,17 @@ export function Form({
   draft?: { key: string; fields: string[] };
   navigateOnSuccess?: boolean;
   resetValues?: boolean;
+  focusOnSuccess?: boolean;
+  /** Keep feedback mounted when a completed workflow removes its controls. */
+  completed?: boolean;
 }) {
   const router = useRouter();
   const form = useRef<HTMLFormElement>(null);
   const feedback = useRef<HTMLParagraphElement>(null);
+  const successFeedback = useRef<HTMLParagraphElement>(null);
   const submitted = useRef<FormData | null>(null);
   const disabledValues = useRef(new Map<HTMLInputElement, string>());
+  const clearDraft = useFormDraft(form, draft);
   const [state, submit, pending] = useActionState(
     async (previous: Result, data: FormData) => {
       submitted.current = data;
@@ -46,13 +54,25 @@ export function Form({
             : [],
         ),
       );
-      return action(previous, data);
+      const result = await action(previous, data);
+      // Clear before navigation or revalidation can replace the form's fields.
+      if (result.success || (navigateOnSuccess && result.link)) clearDraft();
+      return result;
     },
     {},
   );
-  const clearDraft = useFormDraft(form, draft);
   useEffect(() => {
-    if (state.success || (navigateOnSuccess && state.link)) clearDraft();
+    if (!focusOnSuccess || !state.success) return;
+    const frame = requestAnimationFrame(() => {
+      const target = state.focus
+        ? document.getElementById(state.focus)
+        : successFeedback.current;
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [state, focusOnSuccess]);
+  useEffect(() => {
     if (navigateOnSuccess && state.link) {
       router.push(state.link);
       return;
@@ -65,7 +85,7 @@ export function Form({
       target.scrollIntoView({ block: "center", behavior: "instant" });
     });
     return () => cancelAnimationFrame(frame);
-  }, [state, navigateOnSuccess, clearDraft, router]);
+  }, [state, navigateOnSuccess, router]);
   useEffect(() => {
     if (!state.error || !submitted.current) return;
     for (const element of Array.from(form.current?.elements ?? [])) {
@@ -95,23 +115,32 @@ export function Form({
       action={submit}
       ref={form}
       className={className}
+      hidden={completed && !state.error && !state.success}
       onReset={(event) => {
         if (!resetValues) event.preventDefault();
       }}
     >
-      {children}
-      <button
-        className={variant === "primary" ? undefined : variant}
-        disabled={pending || disabled}
-      >
-        {pending ? "Please wait…" : label}
-      </button>
+      {!completed && (
+        <>
+          {children}
+          <button
+            className={variant === "primary" ? undefined : variant}
+            disabled={pending || disabled}
+          >
+            {pending ? "Please wait…" : label}
+          </button>
+        </>
+      )}
       {state.error && (
         <p ref={feedback} tabIndex={-1} className="wf-error" role="alert">
           {state.error}
         </p>
       )}
-      {state.success && <p role="status">{state.success}</p>}
+      {state.success && (
+        <p ref={successFeedback} tabIndex={-1} role="status">
+          {state.success}
+        </p>
+      )}
       {state.link && !navigateOnSuccess && (
         <p>
           <a href={state.link}>Open your link</a>

@@ -9,14 +9,19 @@ import {
 } from "@/app/wishlists/actions";
 import { FileField } from "@/components/controls/file";
 
-export function PaymentVisibility() {
+export function PaymentVisibility({
+  disabled = false,
+}: {
+  disabled?: boolean;
+}) {
   return (
-    <label className="checkbox">
+    <label className="checkbox" hidden={disabled}>
       <input
         type="checkbox"
         name="visibility"
         data-field-label="Permission to share payment details"
-        required
+        required={!disabled}
+        disabled={disabled}
       />
       I understand these payment details and QR codes are visible to anyone with
       my wishlist link.

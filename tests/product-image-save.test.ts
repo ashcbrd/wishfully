@@ -62,7 +62,7 @@ beforeEach(() => {
 });
 it("saves the gift before attaching its revalidated image at the next revision", async () => {
   const result = await saveFreeGift(access, 3, gift, false, {}, form());
-  expect(result).toEqual({ success: "Gift saved." });
+  expect(result).toEqual({ success: "Gift saved.", focus: `gift-${gift}` });
   expect(mocks.rpc.mock.calls[0]![1].patch.url).toBe(
     "https://shopee.ph/product/1/2",
   );
@@ -119,4 +119,80 @@ it("rejects an invalid selected file before writing any gift", async () => {
   );
   expect(mocks.rpc).not.toHaveBeenCalled();
   expect(mocks.store).not.toHaveBeenCalled();
+});
+
+function cashForm(withPayment = true) {
+  const data = form();
+  data.set("kind", "cash");
+  data.set("url", "");
+  data.delete("imported_image");
+  if (withPayment) {
+    data.set("provider", "My bank");
+    data.set("recipient", "Sample Recipient");
+    data.set("visibility", "on");
+    data.set(
+      "payment_qr",
+      new File(["qr"], "receiving.png", { type: "image/png" }),
+    );
+  }
+  return data;
+}
+it("saves cash receiving details atomically and attaches its lossless QR to that method", async () => {
+  expect(
+    (await saveFreeGift(access, 3, gift, false, {}, cashForm())).success,
+  ).toBe("Gift saved.");
+  expect(mocks.rpc).toHaveBeenCalledTimes(1);
+  const [rpc, args] = mocks.rpc.mock.calls[0]!;
+  expect(rpc).toBe("write_free_wishlist_cash_gift");
+  expect(args.payment).toEqual({
+    provider: "My bank",
+    recipient: "Sample Recipient",
+    account: "",
+    visibility: "on",
+  });
+  expect(mocks.encode).toHaveBeenCalledWith(
+    expect.any(File),
+    expect.objectContaining({ paymentQr: true }),
+  );
+  expect(mocks.store).toHaveBeenCalledWith(
+    expect.anything(),
+    5,
+    gift,
+    args.method,
+    Buffer.from("uploaded-photo"),
+  );
+});
+it("keeps a name-only cash gift available without collecting payment details", async () => {
+  expect(
+    (await saveFreeGift(access, 3, gift, false, {}, cashForm(false))).success,
+  ).toBe("Gift saved.");
+  expect(mocks.rpc.mock.calls[0]![0]).toBe("write_free_wishlist_item");
+  expect(mocks.encode).not.toHaveBeenCalled();
+  expect(mocks.store).not.toHaveBeenCalled();
+});
+it("rejects missing payment consent, incomplete details and invalid QRs before writing", async () => {
+  const data = cashForm();
+  data.delete("visibility");
+  expect(
+    (await saveFreeGift(access, 3, gift, false, {}, data)).error,
+  ).toBeDefined();
+  data.set("visibility", "on");
+  data.set("recipient", "  ");
+  expect(
+    (await saveFreeGift(access, 3, gift, false, {}, data)).error,
+  ).toBeDefined();
+  data.set("recipient", "Sample Recipient");
+  mocks.encode.mockResolvedValue({ error: "Choose a valid QR image." });
+  expect((await saveFreeGift(access, 3, gift, false, {}, data)).error).toBe(
+    "Choose a valid QR image.",
+  );
+  expect(mocks.rpc).not.toHaveBeenCalled();
+});
+it("preserves a saved cash gift after a storage failure and directs recovery to its receiving details", async () => {
+  mocks.store.mockRejectedValue(new Error("Storage unavailable"));
+  const result = await saveFreeGift(access, 3, gift, false, {}, cashForm());
+  expect(result.error).toBeUndefined();
+  expect(result.focus).toBeUndefined();
+  expect(result.success).toContain("Open Receiving details");
+  expect(mocks.rpc).toHaveBeenCalledTimes(1);
 });

@@ -174,6 +174,12 @@ test("a creator upgrades 10 to 20, retains gifts and sharing, and recovers owner
       .fill("A cash gift counts as one");
     await page.getByRole("button", { name: "Add gift", exact: true }).click();
     await expect(page.locator(".collection-heading")).toContainText("10 / 10");
+    expect(
+      await page.evaluate(
+        (key) => sessionStorage.getItem(key),
+        "wishfully:gift:" + id,
+      ),
+    ).toBeNull();
     await expect(page.locator("#add-gift")).toContainText(
       "allows up to 10 items.",
     );
@@ -342,14 +348,14 @@ test("a creator upgrades 10 to 20, retains gifts and sharing, and recovers owner
       .getByLabel("Wishlist name", { exact: true })
       .fill("Account-created list");
     await page
-      .getByRole("button", { name: "Create my wishlist draft", exact: true })
+      .getByRole("button", { name: "Continue to gifts", exact: true })
       .click();
-    await expect(page).toHaveURL(/\/wishlists\/mine\/[a-f0-9-]+$/);
+    await expect(page).toHaveURL(/\/wishlists\/mine\/[a-f0-9-]+#add-gift$/);
     const extra = (
       await admin
         .from("free_wishlists")
         .select("id,slug,owner_id")
-        .eq("id", page.url().split("/").pop()!)
+        .eq("id", new URL(page.url()).pathname.split("/").pop()!)
         .single()
     ).data!;
     listIDs.push(extra.id);

@@ -102,7 +102,7 @@ export function WaysToUse({
                 helps them find the one you mean.
               </p>
               <Link className={styles.action} href="/wishlists/new">
-                Create my free wishlist <Icon name="arrow" />
+                Create wishlist <Icon name="arrow" />
               </Link>
             </div>
           </div>
@@ -248,7 +248,7 @@ export function WaysToUse({
                   friends can send a gift through their own payment app.
                 </p>
                 <Link className={styles.action} href="/wishlists/new">
-                  Create my free wishlist <Icon name="arrow" />
+                  Create wishlist <Icon name="arrow" />
                 </Link>
               </div>
             </div>

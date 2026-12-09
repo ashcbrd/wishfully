@@ -5,10 +5,9 @@ export function PrivateWishlistLink({ path }: { path: string }) {
   return (
     <div className="private-wishlist-link">
       <p>
-        <strong>Keep your editing link safe.</strong> Anyone with it can change
-        or delete this wishlist. Share the public wishlist link with friends.
-        This browser remembers your most recent list. Save it to a free account
-        to find it again if you lose this link.
+        <strong>Come back to edit.</strong> This browser remembers your list.
+        Keep a copy of your private editing link too. Anyone with it can change
+        or delete your wishlist, so never share it with guests.
       </p>
       <button
         className="secondary"

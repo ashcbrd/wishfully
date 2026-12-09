@@ -19,7 +19,7 @@ export function WishlistShareActions({
   const qr = `/api/wishlist-qr/${slug}`;
   return (
     <div className={styles.actions}>
-      <Share path={path} title={title} compact />
+      <Share path={path} title={title} compact primary showLink />
       <StoryDownload
         slug={slug}
         title={title}

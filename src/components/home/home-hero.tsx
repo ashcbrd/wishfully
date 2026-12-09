@@ -151,14 +151,17 @@ export function HomeHero() {
               </p>
               <div className="hero-actions">
                 <Link className="button accent" href="/wishlists/new">
-                  Create my free wishlist
+                  Create wishlist
                 </Link>
                 {eventsEnabled ? (
                   <Link className="button outline" href="/new">
                     Create an invitation
                   </Link>
                 ) : (
-                  <button className="button outline" onClick={explore}>
+                  <button
+                    className="button outline hero-example"
+                    onClick={explore}
+                  >
                     See a sample wishlist
                   </button>
                 )}
@@ -249,7 +252,7 @@ export function HomeHero() {
                   Sofia’s Christmas wishes
                 </span>
               </div>
-              <Link href="/wishlists/new">Create my free wishlist</Link>
+              <Link href="/wishlists/new">Create wishlist</Link>
             </article>
             <article className="step step-pink" data-reveal data-loop>
               <p className="eyebrow">
@@ -263,7 +266,7 @@ export function HomeHero() {
               <p>
                 {eventsEnabled
                   ? "Share the date, location and dress code. Guests can tell you if they’re coming without creating an account."
-                  : "Add an item and its price, or choose a cash gift. Include a photo, store link or note to help people choose."}
+                  : "Add a gift idea or a cash gift. Photos, store links and estimated prices are optional."}
               </p>
               <div className="step-art" data-motion-part aria-hidden="true">
                 <Image
@@ -547,7 +550,7 @@ export function HomeHero() {
                 when someone asks.
               </p>
               <Link className="button" href="/wishlists/new">
-                Create my free wishlist
+                Create wishlist
               </Link>
               {eventsEnabled && (
                 <Link className="closing-invite" href="/new">

@@ -250,7 +250,7 @@ export function SampleDialog({
                     reserved, so more than one person may choose the same item.
                   </p>
                   <Link className="text-button" href="/wishlists/new">
-                    Create my free wishlist
+                    Create wishlist
                   </Link>
                 </>
               ) : (

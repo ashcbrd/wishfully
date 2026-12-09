@@ -45,7 +45,7 @@ export default async function MyWishlists() {
         </div>
         {lists.length > 0 && (
           <Link className="button-link" href="/wishlists/new">
-            Create a wishlist
+            Create wishlist
           </Link>
         )}
       </header>
@@ -140,7 +140,7 @@ export default async function MyWishlists() {
               publish when it feels ready.
             </p>
             <Link className="button-link" href="/wishlists/new">
-              Create your first wishlist
+              Create wishlist
             </Link>
           </div>
         </section>

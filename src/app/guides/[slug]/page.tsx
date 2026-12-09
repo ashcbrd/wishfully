@@ -52,7 +52,7 @@ export default async function GuidePage({ params }: Props) {
           after you create it.
         </p>
         <Link className="button-link" href="/wishlists/new">
-          Create my free wishlist
+          Create wishlist
         </Link>
       </aside>
       <nav aria-label="More wishlist guides">

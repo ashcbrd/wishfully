@@ -6,6 +6,14 @@ Current standalone wishlist limits are **10 items without an account and 20 with
 
 ## Code delivered
 
+### Simpler creation and sharing, 10 December 2026
+
+Implemented the approved UX audit while retaining the rounded Wishfully design, all twelve Story layouts, free quotas, expiry, publication privacy and deferred invitation/Premium scope. Create actions use consistent labels. The first page shows the name, expandable optional message and a concise limit/expiry notice; Continue to gifts opens the composer. Optional item details stay mounted while collapsed and reveal automatically for restored values or validation errors. Photo upload remains visible, Add gift stays reachable while scrolling its form, successful saves focus the saved gift, and direct Add another gift / Review and publish actions guide the next step. Published lists expose their public URL and a primary Copy link action ahead of the Story designer.
+
+Optional cash receiving details and a payment QR can be submitted with a new cash gift. A service-only database wrapper composes the existing locked gift and payment writes transactionally, retaining consent, ownership, positive revision, quotas and expiration. Invalid QRs are decoded before mutation; storage failures preserve the saved gift and direct recovery to receiving details. Other payment methods can also attach their QR in one save. Payment data and files never enter the text-draft session storage.
+
+Verification: the final source pipeline passed with 159 unit tests, 3 backup tests, 4 maintenance tests and a production build. All 30 applicable production Chrome browser cases passed across desktop and mobile; two invitation-only cases were skipped in wishlist mode. Formatting, dependency audit, secret scan and diff checks passed. The database suite verifies the new transaction alongside existing authorization, quota and concurrency boundaries. A hosted schema snapshot preceded the additive migration; the resulting hosted function is service-only. See VERIFICATION.md for evidence and the hosted workflow. Physical devices, real social-app browsers, usability participants and independent security review remain open. This increment is not public-launch approval.
+
 ### Approved Story collection, 10 December 2026
 
 Replaced the six previous download layouts with the twelve approved concepts: eight illustrated designs and four minimal designs together in the existing gallery, without style tabs. Layouts use rounded Nunito typography, softer paper framing, the approved ribbon artwork and QR areas between 480 and 620 pixels on a 1080 × 1920 image. Existing custom labels, six palettes, keyboard selection, preview/download synchronization, optional text, reset, local setting retention and public-link sharing remain supported. Paper shadows scale with thumbnails as well as full-size exports.

@@ -57,7 +57,7 @@ export default function Guides() {
       <div className="guide-index-footer">
         <p>Have a few wishes in mind?</p>
         <Link className="button-link" href="/wishlists/new">
-          Create my free wishlist
+          Create wishlist
         </Link>
       </div>
     </div>

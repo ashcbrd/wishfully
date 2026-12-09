@@ -1,7 +1,5 @@
 .importer {
-  padding-bottom: 20px;
-  margin-bottom: 24px;
-  border-bottom: 1px solid var(--line);
+  margin-bottom: 16px;
 }
 .importer > label:first-child {
   margin-top: 0;

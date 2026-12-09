@@ -459,18 +459,6 @@ img {
 [hidden] {
   display: none !important;
 }
-.app-shell .wishlist-editor > .private-wishlist-link {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-}
-.app-shell .wishlist-editor > .private-wishlist-link > p {
-  flex: 1;
-  margin: 0;
-}
-.app-shell .wishlist-editor > .private-wishlist-link > button {
-  flex-shrink: 0;
-}
 .app-shell .editor-rail > section:first-child {
   margin-top: 0;
 }
@@ -1044,6 +1032,9 @@ img {
 .app-shell .wishlist-sharing h2 {
   font-size: 24px;
 }
+.app-shell .wishlist-sharing > form > button {
+  width: 100%;
+}
 .app-shell .collection-heading {
   display: flex;
   align-items: center;
@@ -1203,12 +1194,6 @@ img {
   }
   .app-shell .workspace-rail > p {
     display: none;
-  }
-  .app-shell .wishlist-editor > .private-wishlist-link {
-    display: block;
-  }
-  .app-shell .wishlist-editor > .private-wishlist-link > button {
-    margin-top: 16px;
   }
 }
 @media (max-width: 600px) {
@@ -1545,7 +1530,7 @@ img {
   text-wrap: initial;
 }
 .app-shell .wishlist-create-intro .page-heading {
-  margin-bottom: 30px;
+  margin-bottom: 20px;
 }
 .wishlist-setup {
   padding: 0;
@@ -1575,19 +1560,11 @@ img {
   margin: 24px 0 0 24px;
 }
 .app-shell .free-wishlist-create .creation-form {
-  padding: 28px 0 0;
-  border-top: 2px solid var(--accent);
-}
-.app-shell .free-wishlist-create .form-heading h2 {
-  font-size: 28px;
-  font-weight: var(--font-title-weight);
-}
-.app-shell .free-wishlist-create .form-heading .eyebrow {
-  font-size: 11px;
-  color: var(--accent);
+  padding: 0;
+  border: 0;
 }
 .app-shell .free-wishlist-create .creation-form > form {
-  margin-top: 32px;
+  margin-top: 0;
 }
 .app-shell .saved-wishlist {
   display: flex;
@@ -1685,13 +1662,10 @@ img {
   .app-shell .free-wishlist-create {
     grid-template-columns: 1fr;
     max-width: 600px;
-    gap: 32px;
+    gap: 20px;
     margin-top: 0;
   }
   .wishlist-create-art {
-    display: none;
-  }
-  .app-shell .free-wishlist-create .form-heading {
     display: none;
   }
   .app-shell .free-wishlist-create .creation-form > form {
@@ -1704,7 +1678,7 @@ img {
     max-width: none;
   }
   .wishlist-setup li {
-    flex-direction: column;
+    flex-direction: row;
     gap: 8px;
     font-size: 13px;
     padding: 0 0 12px;
@@ -1921,5 +1895,110 @@ img {
   }
   .wf-picker.wishlist-action-dialog {
     padding: 18px;
+  }
+}
+
+/* Task-focused forms retain the existing rounded controls and artwork. */
+.app-shell .wf-field-details {
+  border: 0;
+  border-block: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  margin: 20px 0;
+}
+.app-shell .wf-field-details > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  list-style: none;
+  min-height: 48px;
+  padding: 12px 0;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+}
+.wf-field-details > summary::-webkit-details-marker {
+  display: none;
+}
+.app-shell .wf-field-details > summary::after {
+  content: none;
+}
+.app-shell .wf-field-details[open] > summary {
+  margin-bottom: 0;
+}
+.wf-field-details[open] > summary svg {
+  transform: rotate(180deg);
+}
+.app-shell .wf-field-details > div {
+  padding: 4px 0 16px;
+}
+.app-shell .wishlist-cash-setup {
+  border: 0;
+  padding: 0;
+  margin: 24px 0;
+  min-width: 0;
+}
+.app-shell .wishlist-cash-setup legend {
+  font-size: 19px;
+  font-weight: 700;
+}
+.app-shell .wishlist-next-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+.app-shell .wishlist-next-actions a {
+  min-height: 48px;
+}
+.app-shell .wishlist-gift-form > button {
+  position: sticky;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 4;
+  width: 100%;
+  min-height: 48px;
+  box-shadow: 0 0 0 8px white;
+}
+.app-shell .wishlist-gift-form :is(input, textarea, summary) {
+  scroll-margin-block: 80px;
+}
+.app-shell .public-share-url {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+  font-size: 13px;
+}
+.app-shell .public-share-url input {
+  width: 100%;
+  margin-top: 8px;
+  text-overflow: ellipsis;
+  font-size: 14px;
+}
+.app-shell .editor-rail .private-wishlist-link {
+  padding: 24px 0 0;
+  border-top: 1px solid var(--line);
+}
+.app-shell .editor-rail .private-wishlist-link p {
+  font-size: 13px;
+}
+@media (max-width: 800px) {
+  .app-shell .wishlist-create-intro h1 {
+    font-size: clamp(30px, 8vw, 38px);
+  }
+  .app-shell .wishlist-create-intro .page-heading {
+    margin-bottom: 16px;
+  }
+  .app-shell .free-wishlist-create .creation-form {
+    padding-top: 0;
+  }
+  .app-shell .wishlist-form-note {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .app-shell .wishlist-next-actions > a {
+    flex: 1 1 170px;
+    text-align: center;
   }
 }

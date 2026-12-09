@@ -40,7 +40,12 @@ export function StoryDownload({
   const launcher = useRef<HTMLButtonElement>(null);
   return (
     <div className={[styles.launcher, className].filter(Boolean).join(" ")}>
-      <button ref={launcher} type="button" onClick={() => setOpen(true)}>
+      <button
+        className="secondary"
+        ref={launcher}
+        type="button"
+        onClick={() => setOpen(true)}
+      >
         <Icon name="download" /> Create a Story image
       </button>
       {open && (

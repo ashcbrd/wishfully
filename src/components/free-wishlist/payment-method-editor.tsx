@@ -2,50 +2,11 @@ import type { WishlistAccess } from "@/domain/free-wishlist";
 import { randomUUID } from "node:crypto";
 import { Form } from "@/app/forms";
 import { savePaymentMethod } from "@/app/wishlists/actions";
-import type { FreeGift, PaymentMethod } from "@/domain/free-wishlist";
-import { WishlistImageEditor, PaymentVisibility } from "./image-editor";
-import { TextField } from "@/components/controls/text-field";
-import { textLimits } from "@/domain/text-limits";
+import type { FreeGift } from "@/domain/free-wishlist";
+import { WishlistImageEditor } from "./image-editor";
+import { PaymentFields } from "./payment-fields";
 import { WishlistActionDialog } from "./action-dialog";
 import { WishlistImage } from "./wishlist-image";
-
-function PaymentFields({ value }: { value?: PaymentMethod }) {
-  return (
-    <>
-      <TextField
-        label="Wallet, bank or payment method"
-        name="provider"
-        required
-        maxLength={textLimits.paymentProvider}
-        placeholder="For example, GCash, Maya or your bank"
-        defaultValue={value?.provider}
-      />
-      <TextField
-        label="Recipient name"
-        name="recipient"
-        required
-        maxLength={textLimits.paymentRecipient}
-        autoComplete="off"
-        placeholder="Name shown in the payment app"
-        defaultValue={value?.recipient}
-      />
-      <TextField
-        label="Account or mobile number (optional)"
-        name="account"
-        maxLength={textLimits.paymentAccount}
-        autoComplete="off"
-        placeholder="Only details needed to receive a gift"
-        defaultValue={value?.account}
-      />
-      <p className="subtle">
-        Only add details someone needs to send you a gift. Never share a
-        password, PIN, one-time password (OTP) or card security code. You can
-        upload a payment QR after saving.
-      </p>
-      <PaymentVisibility />
-    </>
-  );
-}
 
 export function PaymentMethodEditor({
   access,
@@ -145,7 +106,7 @@ export function PaymentMethodEditor({
             )}
             label="Add payment method"
           >
-            <PaymentFields />
+            <PaymentFields includeQr />
           </Form>
         </section>
       )}

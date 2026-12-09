@@ -13,17 +13,20 @@ export function useFormDraft(
     const form = ref.current;
     if (!key || !form) return;
     const names: string[] = JSON.parse(fields);
-    const inputs = names.flatMap((name) => {
-      const element = form.elements.namedItem(name);
-      return element instanceof HTMLTextAreaElement ||
-        (element instanceof HTMLInputElement && element.type === "text")
-        ? [element]
-        : [];
-    });
+    const inputs = () =>
+      names.flatMap((name) => {
+        const element = form.elements.namedItem(name);
+        return element instanceof HTMLTextAreaElement ||
+          (element instanceof HTMLInputElement &&
+            (["text", "url", "number"].includes(element.type) ||
+              (element.type === "hidden" && element.name === "kind")))
+          ? [element]
+          : [];
+      });
     try {
       const saved = JSON.parse(sessionStorage.getItem(key) ?? "null");
       if (saved && typeof saved === "object") {
-        for (const input of inputs)
+        for (const input of inputs())
           if (typeof saved[input.name] === "string")
             input.value = input.dataset.textLimit
               ? saved[input.name]
@@ -42,7 +45,7 @@ export function useFormDraft(
           key,
           JSON.stringify(
             Object.fromEntries(
-              inputs.map((input) => [input.name, input.value]),
+              inputs().map((input) => [input.name, input.value]),
             ),
           ),
         );

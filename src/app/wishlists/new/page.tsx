@@ -41,29 +41,20 @@ export default async function NewFreeWishlist() {
       <div className="wishlist-create-intro">
         <div className="page-heading">
           <p className="eyebrow">
-            {user
-              ? "SAVED TO YOUR FREE ACCOUNT"
-              : "FREE WISHLIST. NO ACCOUNT NEEDED."}
+            {user ? "YOUR FREE ACCOUNT" : "FREE WISHLIST. NO ACCOUNT NEEDED."}
           </p>
-          <h1>
-            Let’s make
-            <br />
-            your wishlist.
-          </h1>
-          <p>
-            Start with a name and a note if you’d like. You can add gift ideas
-            and cash gifts on the next page.
-          </p>
+          <h1>Name your wishlist.</h1>
+          <p>What would you love? Start a list, then add your gifts.</p>
         </div>
         <ol className="wishlist-setup" aria-label="Creating your wishlist">
           <li aria-current="step">
-            <span aria-hidden="true">01</span> Name your list
+            <span aria-hidden="true">01</span> Name
           </li>
           <li>
-            <span aria-hidden="true">02</span> Add your gifts
+            <span aria-hidden="true">02</span> Add gifts
           </li>
           <li>
-            <span aria-hidden="true">03</span> Publish and share
+            <span aria-hidden="true">03</span> Share
           </li>
         </ol>
         <Image
@@ -77,11 +68,6 @@ export default async function NewFreeWishlist() {
         />
       </div>
       <div className="creation-form">
-        <div className="form-heading">
-          <p className="eyebrow">YOUR LIST</p>
-          <h2>Start with a name.</h2>
-          <p>Make it yours. You can change the name and message later.</p>
-        </div>
         {saved && (
           <div className="saved-wishlist">
             <div>
@@ -102,7 +88,7 @@ export default async function NewFreeWishlist() {
             token(),
             randomBytes(18).toString("hex"),
           )}
-          label="Create my wishlist draft"
+          label="Continue to gifts"
           draft={{
             key: "wishfully:new-wishlist",
             fields: ["title", "message"],
@@ -112,16 +98,15 @@ export default async function NewFreeWishlist() {
           <WishlistDetailsFields />
           <p className="subtle wishlist-form-note">
             {user
-              ? `Your free account includes up to ${accountGiftLimit} items per wishlist.`
-              : `Add up to ${anonymousGiftLimit} items without an account, or ${accountGiftLimit} with a free account.`}{" "}
-            Cash gifts count as one item. Your list expires 30 days after
-            creation, even if you add gifts or save it to an account later.
+              ? `Up to ${accountGiftLimit} gifts with your free account.`
+              : `Free for up to ${anonymousGiftLimit} gifts. No account needed.`}{" "}
+            Expires 30 days after creation. Private until you publish.
           </p>
         </Form>
         <p className="subtle">
           {user
-            ? "Your draft is saved to your account. Add your gifts, then publish to get your sharing link."
-            : "Your draft stays private until you publish. Keep your private editing link so you can come back."}
+            ? "Your list will be saved to your account."
+            : `Want more room later? A free account allows ${accountGiftLimit} gifts and access on other devices.`}
         </p>
         <p className="subtle">
           Need a hand?{" "}
