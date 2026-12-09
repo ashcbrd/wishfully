@@ -86,6 +86,8 @@ export function pageMetadata({
             images: [
               {
                 url: image,
+                secureUrl: image,
+                type: "image/png",
                 width: 1200,
                 height: 630,
                 alt: personalPreview

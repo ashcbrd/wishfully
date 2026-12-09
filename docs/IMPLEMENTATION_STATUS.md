@@ -6,6 +6,14 @@ Current standalone wishlist limits are **10 items without an account and 20 with
 
 ## Code delivered
 
+### Homepage thumbnails in Facebook and Messenger, 9 December 2026
+
+Facebook's Sharing Debugger initially reported that it had not fetched `https://wishfully.me/`. Fetching new information returned HTTP 200 and displayed the correct illustrated thumbnail. The live page already supplied its Open Graph tags in the HTML head, and crawler requests could fetch the 1200 × 630 PNG.
+
+Corrected a separate cache-policy override: GET/HEAD requests to the exact generic `/share-image` route now bypass session refresh and retain public one-day caching. Personal wishlist previews, media and application pages still use private/no-store responses, and canonical-host redirects still run first. Added explicit PNG type and secure image URL metadata. The homepage image URL and pixels are unchanged.
+
+Verification: seven focused SEO/cache tests, TypeScript, ESLint and the production build passed. Local standalone HTTP checks verified crawler head tags, GET/HEAD caching without cookies, the unchanged image hash and private 404 responses for unavailable personal images. Live deployment evidence is recorded in VERIFICATION.md. Facebook may retain previews in existing messages; refreshing its debugger does not prove delivery inside every Messenger client.
+
 ### Draft publishing, management layout and branding, 9 December 2026
 
 - New standalone wishlists start as private drafts and require at least one gift before publishing. Existing shared links remain published through a backfill. Publication is revision-checked and safe to retry; expiration remains 30 days from creation and cannot be extended by publishing.

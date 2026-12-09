@@ -38,7 +38,9 @@ export async function verifyFreeWishlistHttp(admin, base) {
     assert.equal(page.status, 200);
     const html = await page.text();
     assert(html.includes("Free wishlist headphones"));
-    assert(html.includes("Create your own free wishlist"));
+    assert(
+      html.includes('href="/wishlists/new">Make your own free wishlist</a>'),
+    );
     assert(!html.includes(credential) && !html.includes(hash));
     assert(
       !html.includes("Reserve gift") &&

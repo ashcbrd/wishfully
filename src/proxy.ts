@@ -44,6 +44,17 @@ export async function proxy(request: NextRequest) {
       },
     });
   }
+  // Only this build-time brand image is public and identical for every visitor.
+  // Do not refresh sessions or override its cache policy with private/no-store.
+  // Personal wishlist previews still pass through the normal private path.
+  if (
+    request.nextUrl.pathname === "/share-image" &&
+    (request.method === "GET" || request.method === "HEAD")
+  ) {
+    return NextResponse.next({
+      headers: { "Cache-Control": "public, max-age=86400" },
+    });
+  }
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const dev = process.env.NODE_ENV === "development";
   const csp = `default-src 'self'; script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'${dev ? " ws:" : ""}; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`;
