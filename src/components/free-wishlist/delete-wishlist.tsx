@@ -20,6 +20,7 @@ export function DeleteWishlist({
       title="Delete this wishlist?"
       danger
       icon={iconOnly ? "trash" : undefined}
+      tooltip="Delete wishlist"
     >
       <p>
         This permanently removes <strong>{title}</strong>, its gifts and its

@@ -180,6 +180,7 @@ export function WishlistEditor({
                     <WishlistActionDialog
                       label="Edit gift"
                       title={`Edit ${item.name}`}
+                      icon="edit"
                     >
                       <Form
                         action={saveFreeGift.bind(
@@ -226,6 +227,7 @@ export function WishlistEditor({
                     <WishlistActionDialog
                       label="Remove gift"
                       title={`Remove ${item.name}?`}
+                      icon="trash"
                       danger
                     >
                       <p>
@@ -342,6 +344,7 @@ export function WishlistEditor({
               <WishlistActionDialog
                 label="Edit name and message"
                 title="Wishlist name and message"
+                icon="edit"
               >
                 <Form
                   action={updateFreeWishlist.bind(
@@ -362,7 +365,7 @@ export function WishlistEditor({
         </div>
         <footer className="wishlist-editor-footer">
           <p className="subtle">No longer need this wishlist?</p>
-          <DeleteWishlist access={access} title={wishlist.title} />
+          <DeleteWishlist access={access} title={wishlist.title} iconOnly />
         </footer>
       </div>
     </WishlistMediaProvider>

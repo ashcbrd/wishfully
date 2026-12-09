@@ -1775,6 +1775,12 @@ img {
   opacity: 1;
   visibility: visible;
 }
+.app-shell
+  :is(.wishlist-row-actions, .wishlist-details-action)
+  .wishlist-icon-action::after {
+  left: 0;
+  right: auto;
+}
 @media (hover: hover) {
   .wishlist-icon-action:hover::after {
     opacity: 1;

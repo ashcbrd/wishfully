@@ -360,7 +360,7 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
     );
     await page.goto(editingURL);
     await page
-      .getByRole("button", { name: "Delete wishlist", exact: true })
+      .getByRole("button", { name: `Delete ${title}`, exact: true })
       .click();
     const deletion = page.getByRole("dialog", {
       name: "Delete this wishlist?",

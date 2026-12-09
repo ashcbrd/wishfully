@@ -6,6 +6,12 @@ Current standalone wishlist limits are **10 items without an account and 20 with
 
 ## Code delivered
 
+### Consistent management icons and live mobile flow, 10 December 2026
+
+Gift, payment-method, wishlist-name and editor-footer management controls now reuse the existing custom rounded edit/delete icons. Dashboard edit/view/delete controls already used this system. Triggers retain accessible names, 44-pixel targets, focus restoration and action-specific tooltips; left-aligned tooltips avoid clipping on narrow gift rows. Save, publishing, sharing and destructive confirmation actions keep explicit text. No authorization, data model or publication behavior changed.
+
+Live testing exercised signed-in and account-free creation, name-only gifts, photo compression/upload, optional prices, cash receiving details with a synthetic payment QR, consent validation, publishing, public browsing, copied links, native sharing and personalized Story downloads. Responsive checks included 320- and 390-pixel widths. Downloaded Story and standalone QRs decoded to their intended public links; the synthetic payment QR decoded to its non-payment test payload. Physical iPhone/Android devices and actual social-app posting remain untested. Detailed checks and deployment evidence are recorded in VERIFICATION.md.
+
 ### Simpler creation and sharing, 10 December 2026
 
 Implemented the approved UX audit while retaining the rounded Wishfully design, all twelve Story layouts, free quotas, expiry, publication privacy and deferred invitation/Premium scope. Create actions use consistent labels. The first page shows the name, expandable optional message and a concise limit/expiry notice; Continue to gifts opens the composer. Optional item details stay mounted while collapsed and reveal automatically for restored values or validation errors. Photo upload remains visible, Add gift stays reachable while scrolling its form, successful saves focus the saved gift, and direct Add another gift / Review and publish actions guide the next step. Published lists expose their public URL and a primary Copy link action ahead of the Story designer.

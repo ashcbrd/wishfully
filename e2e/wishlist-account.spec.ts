@@ -264,7 +264,9 @@ test("a creator upgrades 10 to 20, retains gifts and sharing, and recovers owner
     const twentieth = page.locator("article.free-gift-editor").filter({
       has: page.getByRole("heading", { name: "Gift twenty", exact: true }),
     });
-    await twentieth.getByText("Edit gift", { exact: true }).click();
+    await twentieth
+      .getByRole("button", { name: "Edit gift", exact: true })
+      .click();
     await page
       .getByRole("dialog")
       .getByLabel("Gift name", { exact: true })

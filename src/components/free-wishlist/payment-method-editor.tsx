@@ -46,24 +46,47 @@ export function PaymentMethodEditor({
               Add a payment QR or account number so people can use this method.
             </p>
           )}
-          <WishlistActionDialog
-            label="Edit payment details"
-            title={`Edit ${method.provider}`}
-          >
-            <Form
-              action={savePaymentMethod.bind(
-                null,
-                access,
-                revision,
-                item.id,
-                method.id,
-                false,
-              )}
-              label="Save payment details"
+          <div className="wishlist-row-actions">
+            <WishlistActionDialog
+              label="Edit payment details"
+              title={`Edit ${method.provider}`}
+              icon="edit"
             >
-              <PaymentFields value={method} />
-            </Form>
-          </WishlistActionDialog>
+              <Form
+                action={savePaymentMethod.bind(
+                  null,
+                  access,
+                  revision,
+                  item.id,
+                  method.id,
+                  false,
+                )}
+                label="Save payment details"
+              >
+                <PaymentFields value={method} />
+              </Form>
+            </WishlistActionDialog>
+            <WishlistActionDialog
+              label="Remove payment method"
+              title={`Remove ${method.provider}?`}
+              icon="trash"
+              danger
+            >
+              <p>This also removes its QR from your shared wishlist.</p>
+              <Form
+                action={savePaymentMethod.bind(
+                  null,
+                  access,
+                  revision,
+                  item.id,
+                  method.id,
+                  true,
+                )}
+                label="Remove payment method"
+                variant="danger"
+              />
+            </WishlistActionDialog>
+          </div>
           <WishlistImageEditor
             access={access}
             revision={revision}
@@ -71,25 +94,6 @@ export function PaymentMethodEditor({
             image={method.image_id}
             method={method.id}
           />
-          <WishlistActionDialog
-            label="Remove payment method"
-            title={`Remove ${method.provider}?`}
-            danger
-          >
-            <p>This also removes its QR from your shared wishlist.</p>
-            <Form
-              action={savePaymentMethod.bind(
-                null,
-                access,
-                revision,
-                item.id,
-                method.id,
-                true,
-              )}
-              label="Remove payment method"
-              variant="danger"
-            />
-          </WishlistActionDialog>
         </div>
       ))}
       {item.payment_methods.length < 3 && (
