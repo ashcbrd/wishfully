@@ -1,4 +1,23 @@
 /* Shared custom controls. OS file selection is the only system-owned surface. */
+.app-shell .wf-text-field > label {
+  margin: 0;
+}
+
+.wf-text-count {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.wf-text-count[data-over="true"] {
+  color: #8b1533;
+}
+.wf-text-field [aria-invalid="true"] {
+  border-color: #8b1533;
+}
 .wf-control {
   display: block;
   min-width: 0;
@@ -353,6 +372,12 @@
   white-space: nowrap;
   min-width: 0;
   max-width: 100%;
+}
+.wf-file-message {
+  display: block;
+  margin-top: 4px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 input[type="number"] {
   appearance: textfield;

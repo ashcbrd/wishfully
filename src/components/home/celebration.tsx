@@ -16,12 +16,10 @@ export function Celebration({
   suspended: boolean;
 }) {
   const reduced = useReducedMotion();
-  const [userPaused, setUserPaused] = useState<boolean | null>(null);
   const [visible, setVisible] = useState(true);
   const [loaded, setLoaded] = useState<Set<number>>(() => new Set());
   const [failed, setFailed] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
-  const paused = userPaused ?? reduced;
   const next = useCallback(() => {
     if (loaded.size !== scenes.length || failed) return;
     onChange((active + 1) % scenes.length);
@@ -40,7 +38,7 @@ export function Celebration({
     function schedule() {
       clearTimeout(timer);
       if (
-        !paused &&
+        !reduced &&
         !suspended &&
         visible &&
         !document.hidden &&
@@ -55,7 +53,7 @@ export function Celebration({
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", schedule);
     };
-  }, [failed, loaded.size, next, paused, suspended, visible]);
+  }, [failed, loaded.size, next, reduced, suspended, visible]);
   return (
     <>
       <div
@@ -88,15 +86,6 @@ export function Celebration({
       </div>
       <div className="scene-controls" aria-label="Celebration animation">
         <span>{scenes[active].label}</span>
-        <button
-          type="button"
-          disabled={failed}
-          onClick={() => setUserPaused(!paused)}
-          aria-pressed={paused}
-          aria-label={`${paused ? "Play" : "Pause"} celebration animation`}
-        >
-          <Icon name={paused ? "play" : "pause"} />
-        </button>
         <button
           type="button"
           disabled={loaded.size !== scenes.length || failed}

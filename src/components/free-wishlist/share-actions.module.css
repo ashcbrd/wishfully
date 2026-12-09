@@ -1,0 +1,57 @@
+.actions {
+  display: grid;
+  gap: 16px;
+  max-width: 420px;
+  margin: 24px auto 0;
+  text-align: left;
+}
+
+.actions .story {
+  margin: 0;
+}
+
+.actions .story > button {
+  width: 100%;
+  margin: 0;
+  padding-inline: 14px;
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+.actions .links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 12px;
+  line-height: 1.4;
+  text-underline-offset: 4px;
+}
+
+.note {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.note img {
+  flex: 0 0 88px;
+  width: 88px;
+  height: 88px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+}
+
+.actions .note p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}

@@ -74,14 +74,54 @@ it("gives shareable wishlists social metadata without indexing their contents", 
     title: "Mia’s wishes",
     description: "Gift ideas",
     path,
+    wishlistPreview: { title: "Mia’s wishes", theme: "ocean" },
   });
   expect(metadata.robots).toEqual({ index: false, follow: false });
   expect(metadata.openGraph).toMatchObject({
     title: "Mia’s wishes",
     url: "https://wishfully.example" + path,
-    images: [{ url: "https://wishfully.example/share-image" }],
+    images: [
+      {
+        url: expect.stringMatching(
+          new RegExp(
+            `^https://wishfully\\.example${path}/share-image\\?v=[a-f0-9]{16}$`,
+          ),
+        ),
+        alt: "Here’s my wishlist: Mia’s wishes",
+      },
+    ],
   });
   expect(metadata.alternates?.canonical).toBe(
     "https://wishfully.example" + path,
   );
+});
+
+it("versions personal images when the title or theme changes and preserves the homepage image", () => {
+  vi.stubEnv("APP_ORIGIN", "https://wishfully.example");
+  const options = {
+    title: "Wishlist",
+    description: "Gift ideas",
+    path: "/wishlists/" + "c".repeat(36),
+  };
+  const original = { title: "José’s birthday 🎁", theme: "ocean" as const };
+  const preview = (
+    wishlistPreview: typeof original | { title: string; theme: "sage" },
+  ) => JSON.stringify(pageMetadata({ ...options, wishlistPreview }).twitter);
+  expect(preview(original)).toBe(preview({ ...original }));
+  expect(preview(original)).not.toBe(
+    preview({ ...original, title: "My new wishes" }),
+  );
+  expect(preview(original)).not.toBe(preview({ ...original, theme: "sage" }));
+  expect(preview(original)).not.toContain(original.title);
+  const homepage = pageMetadata({
+    ...options,
+    path: "/",
+    wishlistPreview: original,
+  });
+  expect(homepage.openGraph).toMatchObject({
+    images: [{ url: "https://wishfully.example/share-image?v=20261209" }],
+  });
+  expect(homepage.twitter).toMatchObject({
+    images: ["https://wishfully.example/share-image?v=20261209"],
+  });
 });

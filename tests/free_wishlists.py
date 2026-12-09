@@ -72,8 +72,13 @@ def verify_free_wishlists(sql, scalar, denied, key, owner_sql, server_sql):
         assert scalar(server_sql+f"select read_owned_free_wishlist('{other_credential}') is null")=='t'
         denied(write(other_credential,3,other_gift))
         # Delete is credential-authorized and cannot leave a reusable public link.
-        denied(server_sql+f"select delete_free_wishlist('{key('invalid')}');")
-        sql(server_sql+f"select delete_free_wishlist('{credential}');")
+        denied(server_sql+f"select delete_free_wishlist('{key('invalid')}',{rev+1});")
+        denied(server_sql+f"select delete_free_wishlist('{credential}');")
+        denied(server_sql+f"select delete_free_wishlist('{credential}',null);")
+        denied(server_sql+f"select delete_free_wishlist('{credential}',{rev});")
+        for role in ['set role anon;', owner_sql]:
+            denied(role+f"select delete_free_wishlist('{credential}',{rev+1});")
+        sql(server_sql+f"select delete_free_wishlist('{credential}',{rev+1});")
         assert scalar(server_sql+f"select read_free_wishlist('{slug}') is null")=='t'
         denied(server_sql+f"select create_free_wishlist('{slug}','{credential}','Reused','');")
         sql(f"update free_wishlists set blocked_at=null,expires_at=now()-interval '1 second' where id='{other_id}';")

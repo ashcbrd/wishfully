@@ -1,0 +1,165 @@
+import { test, expect } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
+import { createHash, randomBytes } from "node:crypto";
+
+test("wishlist palettes preview locally, persist publicly and reject stale saves", async ({
+  page,
+  context,
+}, testInfo) => {
+  if (
+    process.env.TEST_DATABASE_IS_DISPOSABLE !== "1" ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL !== "http://127.0.0.1:54321"
+  )
+    throw new Error("Disposable default local backend required");
+  const service = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+  );
+  const token = randomBytes(32).toString("hex");
+  const credential = createHash("sha256").update(token).digest("hex");
+  const slug = randomBytes(18).toString("hex");
+  const { data: id, error } = await service.rpc("create_free_wishlist", {
+    public_slug: slug,
+    credential,
+    list_title: "A few birthday wishes",
+    list_message: "Thank you for thinking of me.",
+  });
+  if (error) throw error;
+  const ip = randomBytes(2);
+  await context.setExtraHTTPHeaders({
+    "x-forwarded-for": `198.19.${ip[0]}.${ip[1]}`,
+  });
+  const visitor = await context.newPage();
+  try {
+    const edit = `/wishlists/edit/${token}`;
+    const shared = `/wishlists/${slug}`;
+    await page.goto(edit);
+    await page.getByText("Customize wishlist", { exact: true }).click();
+    const save = page.getByRole("button", {
+      name: "Save appearance",
+      exact: true,
+    });
+    await expect(save).toBeDisabled();
+    const wishfully = page.getByRole("radio", {
+      name: "Wishfully",
+      exact: true,
+    });
+    await wishfully.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(
+      page.getByRole("radio", { name: "Ocean", exact: true }),
+    ).toBeChecked();
+    await expect(
+      page
+        .getByLabel("Wishlist appearance preview")
+        .getByText("A FEW THINGS I’D LOVE", { exact: true }),
+    ).toHaveCSS("color", "rgb(33, 78, 107)");
+    await visitor.goto(shared);
+    await expect(visitor.locator(".free-wishlist-public")).toHaveAttribute(
+      "data-theme",
+      "wishfully",
+    );
+    await save.click();
+    await expect(
+      page.getByText("Saved: Gift wrap · Ocean · Gallery", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("radio", { name: "Ocean", exact: true }),
+    ).toBeChecked();
+    await expect(
+      page.getByRole("radio", { name: "Wishfully", exact: true }),
+    ).not.toBeChecked();
+    await visitor.reload();
+    await expect(visitor.locator(".free-wishlist-public")).toHaveAttribute(
+      "data-theme",
+      "ocean",
+    );
+    await expect(
+      visitor.getByText("A FEW THINGS I’D LOVE", { exact: true }),
+    ).toHaveCSS("color", "rgb(33, 78, 107)");
+    await expect(
+      visitor.getByText("Customize wishlist", { exact: true }),
+    ).toHaveCount(0);
+    await visitor
+      .getByRole("button", { name: "Create a Story image", exact: true })
+      .click();
+    const dialog = visitor.getByRole("dialog");
+    await expect(
+      dialog.getByRole("radio", { name: "Ocean", exact: true }),
+    ).toBeChecked();
+    await expect(
+      dialog.getByRole("button", { name: "Download Story PNG", exact: true }),
+    ).toBeEnabled();
+    await dialog.getByText("Lilac", { exact: true }).click();
+    await expect(
+      dialog.getByRole("img", { name: /Story preview:/ }),
+    ).toHaveAttribute("alt", /Lilac colors/);
+    await visitor.keyboard.press("Escape");
+    await visitor.reload();
+    await expect(visitor.locator(".free-wishlist-public")).toHaveAttribute(
+      "data-theme",
+      "ocean",
+    );
+    await page.getByText("Sage", { exact: true }).click();
+    await page.reload();
+    await page.getByText("Customize wishlist", { exact: true }).click();
+    await expect(
+      page.getByRole("radio", { name: "Ocean", exact: true }),
+    ).toBeChecked();
+    await page.screenshot({
+      path: testInfo.outputPath("wishlist-colors.png"),
+      fullPage: true,
+    });
+
+    await visitor.goto(edit); // A second editor holds the old revision.
+    await visitor.getByText("Customize wishlist", { exact: true }).click();
+    await visitor.getByText("Clay", { exact: true }).click();
+    await page.getByText("Sage", { exact: true }).click();
+    await save.click();
+    await expect(
+      page.getByText("Saved: Gift wrap · Sage · Gallery", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("radio", { name: "Sage", exact: true }),
+    ).toBeChecked();
+    await visitor
+      .getByRole("button", { name: "Save appearance", exact: true })
+      .click();
+    await expect(visitor.getByRole("dialog").getByRole("alert")).toContainText(
+      "Reload your wishlist",
+    );
+    await expect(
+      visitor.getByRole("radio", { name: "Clay", exact: true }),
+    ).toBeChecked();
+    await visitor.goto(shared);
+    await expect(visitor.locator(".free-wishlist-public")).toHaveAttribute(
+      "data-theme",
+      "sage",
+    );
+    await page.getByText("Wishfully", { exact: true }).click();
+    await save.click();
+    await expect(
+      page.getByText("Saved: Gift wrap · Wishfully · Gallery", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("radio", { name: "Wishfully", exact: true }),
+    ).toBeChecked();
+    await visitor.reload();
+    await expect(visitor.locator(".free-wishlist-public")).toHaveAttribute(
+      "data-theme",
+      "wishfully",
+    );
+  } finally {
+    await visitor.close();
+    const { error: remove } = await service
+      .from("free_wishlists")
+      .delete()
+      .eq("id", id);
+    if (remove) throw remove;
+    const { error: tombstone } = await service
+      .from("free_wishlist_tombstones")
+      .delete()
+      .eq("slug", slug);
+    if (tombstone) throw tombstone;
+  }
+});

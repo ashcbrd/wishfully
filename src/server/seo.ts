@@ -1,6 +1,8 @@
 import "server-only";
 import type { Metadata } from "next";
+import { createHash } from "node:crypto";
 import { guides } from "@/content/guides";
+import type { WishlistTheme } from "@/domain/wishlist-theme";
 
 export const marketingPaths = [
   "/",
@@ -37,11 +39,13 @@ export function pageMetadata({
   description,
   path,
   marketing = false,
+  wishlistPreview,
 }: {
   title: string;
   description: string;
   path?: string;
   marketing?: boolean;
+  wishlistPreview?: { title: string; theme: WishlistTheme };
 }): Metadata {
   const base = publicOrigin();
   const publicPath =
@@ -50,7 +54,18 @@ export function pageMetadata({
       path === "/wishlists/new" ||
       /^\/wishlists\/[a-f0-9]{36}$/.test(path));
   const url = base && publicPath ? new URL(path!, base).href : undefined;
-  const image = base ? base + "/share-image" : undefined;
+  const personalPreview =
+    /^\/wishlists\/[a-f0-9]{36}$/.test(path ?? "") && wishlistPreview;
+  // Version only public presentation fields. Never put the title or credentials in URLs.
+  const imagePath = personalPreview
+    ? `${path}/share-image?v=${createHash("sha256")
+        .update(
+          JSON.stringify([1, personalPreview.title, personalPreview.theme]),
+        )
+        .digest("hex")
+        .slice(0, 16)}`
+    : "/share-image?v=20261209";
+  const image = base ? base + imagePath : undefined;
   const index = Boolean(
     marketing && path && marketingPaths.includes(path) && searchEnabled(),
   );
@@ -73,7 +88,9 @@ export function pageMetadata({
                 url: image,
                 width: 1200,
                 height: 630,
-                alt: "Wishfully. Make a wishlist. Help them choose a gift.",
+                alt: personalPreview
+                  ? `Here’s my wishlist: ${personalPreview.title}`
+                  : "Wishfully. Make a wishlist. Help them choose a gift.",
               },
             ],
           },

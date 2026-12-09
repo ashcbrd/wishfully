@@ -1,25 +1,33 @@
-import { BrandSymbol } from "@/components/icons/brand-symbol";
-import { PageIntro } from "@/components/page-intro";
-import { Icon } from "@/components/icons/icon";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
-import { wishlistDate } from "@/server/free-wishlists";
-import type { EditableWishlist, WishlistAccess } from "@/domain/free-wishlist";
-import { wishlistEditorPath } from "@/domain/free-wishlist";
-import { WishlistAccountPrompt } from "./account-prompt";
+import { BrandSymbol } from "@/components/icons/brand-symbol";
 import { Form } from "@/app/forms";
-import { WishlistGiftFields } from "@/components/free-wishlist/gift-fields";
-import { PaymentMethodEditor } from "@/components/free-wishlist/payment-method-editor";
-import { WishlistImageEditor } from "@/components/free-wishlist/image-editor";
-import { Share } from "@/components/share";
-import { PrivateWishlistLink } from "@/components/free-wishlist/private-link";
-import { WishlistDetailsFields } from "@/components/free-wishlist/details-fields";
+import { wishlistDate } from "@/server/free-wishlists";
+import {
+  wishlistEditorPath,
+  type EditableWishlist,
+  type WishlistAccess,
+} from "@/domain/free-wishlist";
 import { pesos } from "@/domain/validation";
 import {
   updateFreeWishlist,
   saveFreeGift,
-  deleteFreeWishlist,
+  saveWishlistAppearance,
+  publishFreeWishlist,
+  removeFreeGiftImage,
 } from "@/app/wishlists/actions";
+import { WishlistEditorNavigation } from "./editor-navigation";
+import { WishlistAccountPrompt } from "./account-prompt";
+import { WishlistGiftFields } from "./gift-fields";
+import { PaymentMethodEditor } from "./payment-method-editor";
+import { WishlistShareActions } from "./share-actions";
+import { WishlistAppearance } from "./appearance";
+import { PrivateWishlistLink } from "./private-link";
+import { WishlistDetailsFields } from "./details-fields";
+import { WishlistActionDialog } from "./action-dialog";
+import { DeleteWishlist } from "./delete-wishlist";
+import { WishlistImage, WishlistMediaProvider } from "./wishlist-image";
+
 export function WishlistEditor({
   wishlist,
   access,
@@ -27,222 +35,291 @@ export function WishlistEditor({
   wishlist: EditableWishlist;
   access: WishlistAccess;
 }) {
-  const path = "/wishlists/" + wishlist.slug;
+  const published = Boolean(wishlist.published_at);
+  const atLimit = wishlist.items.length >= wishlist.item_limit;
   return (
-    <div className="wishlist-editor">
-      <PageIntro eyebrow="YOUR FREE WISHLIST" title={wishlist.title}>
-        <p>
-          Expires {wishlistDate(wishlist.expires_at)}. Editing does not extend
-          this date.
-        </p>
-      </PageIntro>
-      {"token" in access ? (
-        <PrivateWishlistLink path={wishlistEditorPath(access)} />
-      ) : (
-        <div className="private-wishlist-link">
-          <p>
-            Saved to your free account.{" "}
-            <Link href="/wishlists/mine">Find your wishlists</Link> on any
-            device when you sign in.
+    <WishlistMediaProvider access={access}>
+      <div className="wishlist-editor">
+        <header className="wishlist-editor-heading">
+          {"id" in access && <Link href="/wishlists/mine">← My wishlists</Link>}
+          <p className="eyebrow">
+            {published ? "PUBLISHED WISHLIST" : "PRIVATE DRAFT"}
           </p>
-        </div>
-      )}
-      <div className="editor-layout">
-        <div className="editor-main">
-          <nav className="editor-mobile-nav" aria-label="Wishlist sections">
-            <a href="#add-gift">Add a gift</a>
-            <a href="#wishlist-sharing">Link and QR code</a>
-          </nav>
-          <div className="collection-heading">
-            <h2>
-              Your gift ideas{" "}
-              <span className="subtle">
-                {wishlist.items.length} / {wishlist.item_limit}
-              </span>
-            </h2>
-            <a className="button-link" href="#add-gift">
-              <Icon name="plus" /> Add a gift
-            </a>
-          </div>
-          {wishlist.items.length === 0 && (
-            <div className="empty-collection">
-              <BrandSymbol name="gift" />
-              <h3>Add your first gift idea.</h3>
-              <p>
-                What have you had your eye on? Add an item or a cash gift below.
-                It appears on your public wishlist as soon as you save it.
-              </p>
-            </div>
-          )}
-          {wishlist.items.map((item) => (
-            <article key={item.id} className="free-gift-editor">
-              <div className="free-gift-summary">
-                {item.image_id ? (
-                  <img
-                    src={"/api/wishlist-image/" + item.image_id}
-                    alt={item.name}
-                    width={96}
-                    height={96}
-                  />
-                ) : (
-                  <span className="gift-mini-placeholder">
-                    <BrandSymbol name="gift" />
-                  </span>
-                )}
-                <div>
-                  <h3>{item.name}</h3>
-                  <p>
-                    {item.kind === "cash"
-                      ? item.price
-                        ? "Savings goal: " + pesos(item.price)
-                        : "Cash gift · Any amount is appreciated"
-                      : pesos(item.price)}
-                  </p>
-                </div>
-              </div>
-              <details>
-                <summary>Edit gift</summary>
-                <Form
-                  action={saveFreeGift.bind(
-                    null,
-                    access,
-                    wishlist.revision,
-                    item.id,
-                    false,
-                  )}
-                  label="Save gift changes"
-                >
-                  <WishlistGiftFields value={item} />
-                </Form>
-              </details>
-              {item.kind === "cash" ? (
-                <PaymentMethodEditor
-                  access={access}
-                  revision={wishlist.revision}
-                  item={item}
-                />
-              ) : (
-                <WishlistImageEditor
-                  access={access}
-                  revision={wishlist.revision}
-                  gift={item.id}
-                  image={item.image_id}
-                />
-              )}
-              <details>
-                <summary>Remove this gift</summary>
-                <p>This removes the gift from your shared wishlist.</p>
-                <Form
-                  action={saveFreeGift.bind(
-                    null,
-                    access,
-                    wishlist.revision,
-                    item.id,
-                    true,
-                  )}
-                  label="Remove gift"
-                />
-              </details>
-            </article>
-          ))}
-          {wishlist.items.length < wishlist.item_limit ? (
-            <section id="add-gift">
-              <p className="eyebrow">SOMETHING YOU’D LOVE</p>
-              <h2>Add a gift</h2>
-              <Form
-                action={saveFreeGift.bind(
-                  null,
-                  access,
-                  wishlist.revision,
-                  randomUUID(),
-                  false,
-                )}
-                label="Add gift idea"
-              >
-                <WishlistGiftFields key={wishlist.revision} />
-              </Form>
-            </section>
-          ) : (
-            <section id="add-gift">
+          <h1>{wishlist.title}</h1>
+          <p>
+            {published
+              ? "Your shared link is live. Saved changes appear there immediately."
+              : "Add your gifts and make it yours. Publish when you’re ready to share."}
+          </p>
+          <p className="subtle">
+            Expires {wishlistDate(wishlist.expires_at)}. Publishing and editing
+            do not extend this date.
+          </p>
+        </header>
+        {"token" in access && (
+          <PrivateWishlistLink path={wishlistEditorPath(access)} />
+        )}
+        <WishlistEditorNavigation
+          atLimit={atLimit}
+          count={wishlist.items.length}
+          published={published}
+        />
+        <div className="editor-layout">
+          <div className="editor-main">
+            <section id="add-gift" className="wishlist-add-gift">
               <h2>
-                {wishlist.items.length > wishlist.item_limit
-                  ? "Your existing gifts are safe."
-                  : "Your list is ready to share."}
+                {atLimit
+                  ? `You have ${wishlist.items.length} gift ideas`
+                  : wishlist.items.length
+                    ? "Add another gift"
+                    : "Add your first gift"}
               </h2>
-              <p>
-                {wishlist.items.length > wishlist.item_limit
-                  ? "You can keep and edit every gift already here. New gifts follow the updated item limit."
-                  : "You can still edit, remove and share your gifts."}
-              </p>
-              {wishlist.account_linked ? (
-                <p>
-                  Your free account allows up to {wishlist.item_limit} items per
-                  wishlist. To add another gift, reduce this list to fewer than{" "}
-                  {wishlist.item_limit} items.
-                </p>
+              {atLimit ? (
+                <>
+                  <p>
+                    You can still edit or remove gifts. Your{" "}
+                    {wishlist.account_linked
+                      ? "free account"
+                      : "account-free wishlist"}{" "}
+                    allows up to {wishlist.item_limit} items.
+                  </p>
+                  {!wishlist.account_linked && (
+                    <WishlistAccountPrompt access={access} />
+                  )}
+                </>
               ) : (
-                <WishlistAccountPrompt access={access} />
+                <>
+                  <p className="subtle">
+                    Add a gift idea with an optional photo, or choose a cash
+                    gift.
+                  </p>
+                  <Form
+                    action={saveFreeGift.bind(
+                      null,
+                      access,
+                      wishlist.revision,
+                      randomUUID(),
+                      false,
+                    )}
+                    label="Add gift"
+                  >
+                    <WishlistGiftFields
+                      key={wishlist.revision}
+                      access={access}
+                    />
+                  </Form>
+                </>
               )}
-              <a href="#wishlist-sharing">Share this wishlist</a>
             </section>
-          )}
-          {!wishlist.account_linked &&
-            wishlist.items.length < wishlist.item_limit && (
+            <section
+              id="wishlist-gift-editor"
+              className="wishlist-gift-collection"
+            >
+              <div className="collection-heading">
+                <h2>
+                  Your gifts{" "}
+                  <span className="subtle">
+                    {wishlist.items.length} / {wishlist.item_limit}
+                  </span>
+                </h2>
+              </div>
+              {!wishlist.items.length && (
+                <p className="subtle">Your saved gifts will appear here.</p>
+              )}
+              {wishlist.items.map((item) => (
+                <article key={item.id} className="free-gift-editor">
+                  <div className="free-gift-summary">
+                    {item.image_id ? (
+                      <WishlistImage
+                        mediaId={item.image_id}
+                        alt={item.name}
+                        width={96}
+                        height={96}
+                      />
+                    ) : (
+                      <span className="gift-mini-placeholder">
+                        <BrandSymbol
+                          name={item.kind === "cash" ? "envelope" : "gift"}
+                        />
+                      </span>
+                    )}
+                    <div>
+                      <h3 id={`gift-${item.id}`} tabIndex={-1}>
+                        {item.name}
+                      </h3>
+                      <p>
+                        {item.kind === "cash"
+                          ? item.price
+                            ? "Savings goal: " + pesos(item.price)
+                            : "Cash gift · Any amount"
+                          : pesos(item.price)}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="wishlist-row-actions">
+                    <WishlistActionDialog
+                      label="Edit gift"
+                      title={`Edit ${item.name}`}
+                    >
+                      <Form
+                        action={saveFreeGift.bind(
+                          null,
+                          access,
+                          wishlist.revision,
+                          item.id,
+                          false,
+                        )}
+                        label="Save gift changes"
+                      >
+                        <WishlistGiftFields value={item} access={access} />
+                      </Form>
+                      {item.kind === "item" && item.image_id && (
+                        <Form
+                          action={removeFreeGiftImage.bind(
+                            null,
+                            access,
+                            wishlist.revision,
+                            item.id,
+                            null,
+                          )}
+                          label="Remove photo"
+                          variant="secondary"
+                        />
+                      )}
+                    </WishlistActionDialog>
+                    {item.kind === "cash" && (
+                      <WishlistActionDialog
+                        label={
+                          item.payment_methods.length
+                            ? "Receiving details"
+                            : "Add receiving details"
+                        }
+                        title={`Receiving details for ${item.name}`}
+                      >
+                        <PaymentMethodEditor
+                          access={access}
+                          revision={wishlist.revision}
+                          item={item}
+                        />
+                      </WishlistActionDialog>
+                    )}
+                    <WishlistActionDialog
+                      label="Remove gift"
+                      title={`Remove ${item.name}?`}
+                      danger
+                    >
+                      <p>
+                        This removes the gift and any photos or receiving
+                        details saved with it.
+                      </p>
+                      <Form
+                        action={saveFreeGift.bind(
+                          null,
+                          access,
+                          wishlist.revision,
+                          item.id,
+                          true,
+                        )}
+                        label="Remove gift"
+                        variant="danger"
+                      />
+                    </WishlistActionDialog>
+                  </div>
+                </article>
+              ))}
+            </section>
+            {!wishlist.account_linked && !atLimit && (
               <WishlistAccountPrompt access={access} />
             )}
-        </div>
-        <aside className="editor-rail">
-          <section className="wishlist-sharing" id="wishlist-sharing">
-            <div>
-              <h2>Share your wishlist.</h2>
-              <p>
-                Ready to share? Send this link or QR code in a message, Story or
-                invitation. They both open your public wishlist.
+          </div>
+          <aside className="editor-rail">
+            <section className="wishlist-sharing" id="wishlist-sharing">
+              <p className="eyebrow">
+                {published ? "READY TO SHARE" : "ONLY YOU CAN SEE THIS"}
               </p>
-              <Link href={path}>Open public wishlist</Link>
-              <Share path={path} title={wishlist.title} />
-              <a href={"/api/wishlist-qr/" + wishlist.slug + "?download=1"}>
-                Download wishlist QR
-              </a>
-              <p className="subtle">
-                Anyone with this link can see and forward your wishlist,
-                including payment details you add. The wishlist QR opens your
-                list; it does not send a payment.
-              </p>
-            </div>
-            <img
-              src={"/api/wishlist-qr/" + wishlist.slug}
-              width={180}
-              height={180}
-              alt="QR code for the public wishlist"
+              <h2>
+                {published ? "Share your wishlist." : "Ready to publish?"}
+              </h2>
+              {published ? (
+                <>
+                  <p>Send a link or create an image for your Story.</p>
+                  <WishlistShareActions
+                    slug={wishlist.slug}
+                    title={wishlist.title}
+                    theme={wishlist.theme}
+                    showPreview
+                  />
+                </>
+              ) : (
+                <>
+                  <p>
+                    Publishing makes your gifts and any receiving details
+                    visible to anyone with your link.
+                  </p>
+                  <Form
+                    action={publishFreeWishlist.bind(
+                      null,
+                      access,
+                      wishlist.revision,
+                    )}
+                    label="Publish wishlist"
+                    disabled={!wishlist.items.length}
+                  />
+                  {!wishlist.items.length && (
+                    <p className="subtle">Add your first gift to publish.</p>
+                  )}
+                  <p className="subtle">
+                    Your link and QR code will appear here after publishing.
+                  </p>
+                </>
+              )}
+            </section>
+            <WishlistAppearance
+              saved={{
+                theme: wishlist.theme,
+                cover: wishlist.cover,
+                layout: wishlist.layout,
+                show_prices: wishlist.show_prices,
+                show_goals: wishlist.show_goals,
+              }}
+              title={wishlist.title}
+              message={wishlist.message}
+              items={wishlist.items}
+              action={saveWishlistAppearance.bind(
+                null,
+                access,
+                wishlist.revision,
+              )}
+              published={published}
             />
-          </section>
-          <details>
-            <summary>Wishlist name and message</summary>
-            <Form
-              action={updateFreeWishlist.bind(null, access, wishlist.revision)}
-              label="Save wishlist details"
-            >
-              <WishlistDetailsFields value={wishlist} />
-            </Form>
-          </details>
-        </aside>
+            <section className="wishlist-details-action">
+              <h3>Wishlist details</h3>
+              <p className="subtle">
+                Update the name or your message to family and friends.
+              </p>
+              <WishlistActionDialog
+                label="Edit name and message"
+                title="Wishlist name and message"
+              >
+                <Form
+                  action={updateFreeWishlist.bind(
+                    null,
+                    access,
+                    wishlist.revision,
+                  )}
+                  label="Save wishlist details"
+                >
+                  <WishlistDetailsFields value={wishlist} />
+                </Form>
+              </WishlistActionDialog>
+            </section>
+          </aside>
+        </div>
+        <footer className="wishlist-editor-footer">
+          <p className="subtle">No longer need this wishlist?</p>
+          <DeleteWishlist access={access} title={wishlist.title} />
+        </footer>
       </div>
-      <details className="danger-zone">
-        <summary>Delete this wishlist</summary>
-        <p>
-          This permanently removes the wishlist and disables its public link.
-        </p>
-        <Form
-          action={deleteFreeWishlist.bind(null, access)}
-          label="Delete wishlist"
-        >
-          <label>
-            Type DELETE to confirm
-            <input name="confirm" autoComplete="off" required />
-          </label>
-        </Form>
-      </details>
-    </div>
+    </WishlistMediaProvider>
   );
 }

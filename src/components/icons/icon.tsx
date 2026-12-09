@@ -14,7 +14,7 @@ type IconProps = {
   className?: string;
 };
 
-/** Original paper-cut glyphs for 18–24px UI. The enclosing control supplies its label. */
+/** Original paper-cut glyphs with softly rounded joins for 18–24px UI. The enclosing control supplies its label. */
 export function Icon({ name, className }: IconProps) {
   return (
     <svg

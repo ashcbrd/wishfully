@@ -16,7 +16,8 @@ export function WishlistAccountPrompt({ access }: { access: WishlistAccess }) {
         label="Save to a free account"
       />
       <p className="subtle">
-        Already have an account? Use the same email to sign in.
+        Already have an account? Choose the Google account with the email you
+        used for Wishfully.
       </p>
     </div>
   );

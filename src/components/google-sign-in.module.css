@@ -1,0 +1,43 @@
+.root {
+  margin-block: 28px;
+}
+.root.root form {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.root.root button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 52px;
+  width: 100%;
+  max-width: 100%;
+  padding: 12px 20px;
+  border: 1px solid #747775;
+  border-radius: 999px;
+  color: #1f1f1f;
+  background: #fff;
+  box-shadow: none;
+}
+.root.root button:hover:not(:disabled) {
+  background: #f8f9fa;
+}
+.label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+}
+.root.root button img {
+  display: block;
+  flex: none;
+  width: 20px;
+  height: auto;
+}
+.root.root button:disabled {
+  cursor: not-allowed;
+}

@@ -1,12 +1,24 @@
 "use client";
 import { useState } from "react";
 import { ChoiceTabs } from "@/components/choice-tabs";
-import { GiftFields } from "@/components/gift-fields";
-import type { FreeGift } from "@/domain/free-wishlist";
+import { WishlistProductFields } from "./product-fields";
+import type { FreeGift, WishlistAccess } from "@/domain/free-wishlist";
 
-export function WishlistGiftFields({ value }: { value?: FreeGift }) {
+export function WishlistGiftFields({
+  value,
+  access,
+}: {
+  value?: FreeGift;
+  access: WishlistAccess;
+}) {
   const [kind, setKind] = useState<"item" | "cash">(value?.kind ?? "item");
-  const fields = <GiftFields value={value} simple cash={kind === "cash"} />;
+  const fields = (
+    <WishlistProductFields
+      value={value}
+      access={access}
+      cash={kind === "cash"}
+    />
+  );
   return (
     <>
       <input type="hidden" name="kind" value={kind} />

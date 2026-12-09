@@ -1,0 +1,14 @@
+# Runtime configuration is injected through Railway variables.
+**/.env*
+.git
+node_modules
+.next
+supabase/.temp
+supabase/.branches
+docs
+e2e
+tests
+test-results
+playwright-report
+*.tsbuildinfo
+.DS_Store

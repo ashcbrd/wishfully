@@ -4,41 +4,39 @@ import { Form } from "@/app/forms";
 import { savePaymentMethod } from "@/app/wishlists/actions";
 import type { FreeGift, PaymentMethod } from "@/domain/free-wishlist";
 import { WishlistImageEditor, PaymentVisibility } from "./image-editor";
+import { TextField } from "@/components/controls/text-field";
+import { textLimits } from "@/domain/text-limits";
+import { WishlistActionDialog } from "./action-dialog";
+import { WishlistImage } from "./wishlist-image";
 
 function PaymentFields({ value }: { value?: PaymentMethod }) {
   return (
     <>
-      <label>
-        Wallet, bank or payment method
-        <input
-          name="provider"
-          required
-          maxLength={60}
-          placeholder="For example, GCash, Maya or your bank"
-          defaultValue={value?.provider}
-        />
-      </label>
-      <label>
-        Recipient name
-        <input
-          name="recipient"
-          required
-          maxLength={100}
-          autoComplete="off"
-          placeholder="Name shown in the payment app"
-          defaultValue={value?.recipient}
-        />
-      </label>
-      <label>
-        Account or mobile number (optional)
-        <input
-          name="account"
-          maxLength={100}
-          autoComplete="off"
-          placeholder="Only details needed to receive a gift"
-          defaultValue={value?.account}
-        />
-      </label>
+      <TextField
+        label="Wallet, bank or payment method"
+        name="provider"
+        required
+        maxLength={textLimits.paymentProvider}
+        placeholder="For example, GCash, Maya or your bank"
+        defaultValue={value?.provider}
+      />
+      <TextField
+        label="Recipient name"
+        name="recipient"
+        required
+        maxLength={textLimits.paymentRecipient}
+        autoComplete="off"
+        placeholder="Name shown in the payment app"
+        defaultValue={value?.recipient}
+      />
+      <TextField
+        label="Account or mobile number (optional)"
+        name="account"
+        maxLength={textLimits.paymentAccount}
+        autoComplete="off"
+        placeholder="Only details needed to receive a gift"
+        defaultValue={value?.account}
+      />
       <p className="subtle">
         Only add details someone needs to send you a gift. Never share a
         password, PIN, one-time password (OTP) or card security code. You can
@@ -60,7 +58,7 @@ export function PaymentMethodEditor({
 }) {
   return (
     <div className="payment-method-editor">
-      <h4>
+      <h4 id={`payment-${item.id}`} tabIndex={-1}>
         Ways to send a cash gift{" "}
         <span className="subtle">{item.payment_methods.length} / 3</span>
       </h4>
@@ -74,9 +72,9 @@ export function PaymentMethodEditor({
             <p className="payment-account">{method.account}</p>
           )}
           {method.image_id && (
-            <img
+            <WishlistImage
               className="payment-qr"
-              src={"/api/wishlist-image/" + method.image_id}
+              mediaId={method.image_id}
               alt={method.provider + " receiving QR for " + method.recipient}
               width={220}
               height={220}
@@ -87,8 +85,10 @@ export function PaymentMethodEditor({
               Add a payment QR or account number so people can use this method.
             </p>
           )}
-          <details>
-            <summary>Edit payment details</summary>
+          <WishlistActionDialog
+            label="Edit payment details"
+            title={`Edit ${method.provider}`}
+          >
             <Form
               action={savePaymentMethod.bind(
                 null,
@@ -102,7 +102,7 @@ export function PaymentMethodEditor({
             >
               <PaymentFields value={method} />
             </Form>
-          </details>
+          </WishlistActionDialog>
           <WishlistImageEditor
             access={access}
             revision={revision}
@@ -110,8 +110,11 @@ export function PaymentMethodEditor({
             image={method.image_id}
             method={method.id}
           />
-          <details>
-            <summary>Remove payment method</summary>
+          <WishlistActionDialog
+            label="Remove payment method"
+            title={`Remove ${method.provider}?`}
+            danger
+          >
             <p>This also removes its QR from your shared wishlist.</p>
             <Form
               action={savePaymentMethod.bind(
@@ -123,13 +126,14 @@ export function PaymentMethodEditor({
                 true,
               )}
               label="Remove payment method"
+              variant="danger"
             />
-          </details>
+          </WishlistActionDialog>
         </div>
       ))}
       {item.payment_methods.length < 3 && (
-        <details open={item.payment_methods.length === 0}>
-          <summary>Add a payment method</summary>
+        <section>
+          <h4>Add a payment method</h4>
           <Form
             action={savePaymentMethod.bind(
               null,
@@ -143,7 +147,7 @@ export function PaymentMethodEditor({
           >
             <PaymentFields />
           </Form>
-        </details>
+        </section>
       )}
     </div>
   );

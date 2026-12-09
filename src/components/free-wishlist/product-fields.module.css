@@ -1,0 +1,49 @@
+.importer {
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.importer > label:first-child {
+  margin-top: 0;
+}
+.importer p {
+  font-size: 13px;
+}
+.feedback:empty {
+  display: none;
+}
+.feedback {
+  color: var(--muted);
+}
+.photo {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin: 20px 0;
+}
+.photo img {
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+  object-fit: contain;
+  border-radius: var(--control-radius);
+  background: var(--surface);
+}
+.photo figcaption {
+  font-size: 13px;
+  color: var(--muted);
+}
+.photo button {
+  display: block;
+  margin-top: 12px;
+}
+@media (max-width: 480px) {
+  .photo {
+    align-items: start;
+    gap: 12px;
+  }
+  .photo img {
+    width: 80px;
+    height: 80px;
+  }
+}

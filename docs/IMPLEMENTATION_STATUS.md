@@ -1,10 +1,45 @@
 # Implementation status
 
-The initial scaffold has been expanded into a functional local application. This document separates existing code from provider activation and release verification. **No public deployment or real payment processing was performed.**
+The application is deployed at `https://wishfully.me` on Railway trial hosting with hosted Supabase and verified Google sign-in. This document separates existing code from provider activation and release verification. **Deployment is not public-launch approval. No real payment processing is enabled.** Earlier dated entries describe the state at that time; the latest deployment entries supersede them.
 
-Current standalone wishlist limits are **10 items without an account and 20 with a free account**, including cash gifts. Optional email-code accounts and recovery of saved lists are implemented. Earlier dated entries below describe the previous 30-item model and are superseded by the account increment at the end of this document.
+Current standalone wishlist limits are **10 items without an account and 20 with a free account**, including cash gifts. Optional Google sign-in and recovery of saved lists are implemented. Local and hosted Google activation are verified, including the custom domain; remaining hosted acceptance cases are recorded in [setup](GOOGLE_SIGN_IN.md). Email-code sign-in is removed. Earlier dated entries below describe the previous 30-item model and are superseded by the account increment.
 
 ## Code delivered
+
+### Draft publishing, management layout and branding, 9 December 2026
+
+- New standalone wishlists start as private drafts and require at least one gift before publishing. Existing shared links remain published through a backfill. Publication is revision-checked and safe to retry; expiration remains 30 days from creation and cannot be extended by publishing.
+- The account dashboard separates drafts and published lists with custom rounded Edit, View and Delete icons, accessible names and focus/hover labels. The editor has direct action dialogs, a visible photo picker in both add/edit gift forms, and a clear publication panel before sharing appears. Manual photos take priority over imported product photos.
+- Draft photos and payment QRs require server-verified owner access. Public pages, media, QR downloads and social previews remain unavailable until publication. No private editing credential is put into an image URL.
+- Validation counters now update through React input events, fixing controlled text clearing after a validation error. Successful deletion redirects from the server after revalidation.
+- The website logo uses a new transparent 3D W with a gift ribbon, matched to the existing gift/envelope illustrations, with the original rounded wordmark preserved. The browser icon uses the same W. Homepage social artwork remains unchanged.
+- Local verification: 145 unit tests, 3 backup tests, 4 maintenance tests, source checks and production build passed. Database authorization, publishing concurrency, legacy compatibility and private-media tests passed. Six focused production-browser cases passed across desktop and mobile Chrome. Final deployment and wider regression results are recorded in [VERIFICATION.md](VERIFICATION.md).
+
+### Product-link autofill, 8 December 2026
+
+- Standalone item forms attempt public-metadata imports for approved Shopee PH, Lazada PH and TikTok Shop hosts and short links. Names, photos and clear PHP prices are editable; manual mode, failed imports, missing prices and unsupported links keep normal gift entry available. Price ranges and other currencies are not guessed. Cash-gift fields remain separate.
+- The authenticated preview route runs independently of save actions, with cancellation, debounce, stale-response protection, per-IP/list limits, a 10-second network deadline and bounded memory caching. Server requests use HTTPS, exact retailer host checks, public-IP validation, pinned DNS addresses and revalidated redirects. No store cookies, user login, editing credentials or arbitrary-site requests are forwarded. Metadata is parsed without executing page scripts.
+- Photos are bounded, decoded and re-encoded to WebP, then revalidated on save. Imported and manually uploaded images share the existing manifest/storage/expiry process. A failed photo attachment leaves the gift saved with actionable feedback. Failed gift submissions preserve manual values, imported previews and the automatic-details setting.
+- Follow-up live testing found Lazada's price in embedded product JSON rather than its incomplete JSON-LD offer. That format is now parsed as data without executing scripts, with matching product/SKU IDs, explicit PHP currency and unambiguous variant checks. A real LEGO listing autofilled ₱1,850.00 from only its URL, saved 185,000 centavos and displayed the same price publicly. All 103 unit tests and the production build passed.
+- Live availability remains limited: Shopee supplied no usable metadata and TikTok returned a security-check page. Missing or ambiguous prices stay manual. No challenge bypass or paid API was added. Full retailer coverage is not claimed.
+- Verification is recorded in [VERIFICATION.md](VERIFICATION.md). Production hosting/provider acceptance, physical mobile browsers and retailer-authorized data integrations remain external work.
+
+### Product links without a protocol, 8 December 2026
+
+- Gift forms now accept bare retailer addresses and add HTTPS before custom constraint validation, including Enter-key submission. The server applies the same normalization independently. The field keeps its URL keyboard and the existing visual design.
+- Paths, query strings and fragments are retained. Full HTTPS links and optional blank links continue to work; explicit insecure/executable schemes, invalid text and credential-bearing standalone links remain rejected.
+- Chrome verified Enter-key creation with a bare Shopee address, saved normalized values, inline invalid-link feedback and recovery through a button submission using a bare Lazada address. The 70-unit-test source check and production build passed. This browser check uses synthetic local data, without visiting the retailer links.
+
+### Automatic photo compression, 8 December 2026
+
+- Standalone gift photos are compressed on the device before upload with a 20 MiB source limit, 20-megapixel decoded limit, proportionate resizing, a bounded 450 KiB target and before/after size feedback. Payment QRs bypass this path. The shared custom file control aborts stale selections and resets safely; originals cannot be submitted while preparation is running.
+- Server decoding, metadata removal, authorization and storage caps remain enforced. Detailed photos get bounded adaptive resizing before a size rejection, and small photos are no longer enlarged.
+- Verification: all 69 unit tests, three backup tests, source checks and production build passed. Chrome uploaded a 16.5 MiB original as 52 KB; the stored WebP was 49,004 bytes at 1000 × 1000 with no EXIF/ICC metadata. Invalid and oversized selections were rejected, and a subsequent valid selection recovered. QR pixel preservation is covered by the server unit tests. Physical-device verification remains open.
+
+### Sticky wishlist sharing, 8 December 2026
+
+- The wishlist sidebar sticks below the editor tabs in the desktop two-column layout, with bounded scrolling for expanded settings on short viewports. The stacked phone layout remains in normal page flow. Story creation, sharing and settings keep their current design.
+- Chrome verification covered 1680 × 757, 1024 × 600 and 390 × 844 viewports. The rail stayed at 72 pixels with the tabs ending at 50 pixels across scroll positions. Both settings sections could expand, keyboard focus reached the bottom save action, the Story dialog remained within the viewport, and the phone layout had no horizontal overflow.
 
 All Free application feature groups now have working code paths: host identity, pre-signup draft/artwork persistence, both invitation modes, versioned templates and font/color presets, cover and gift images, sharing/QR/calendar, household access and RSVP, wishlist pricing/details, private reservations/recovery, exports, lifecycle/deletion, administration and operations.
 
@@ -241,3 +276,199 @@ The preserved events-enabled production build, HTTP suite and two desktop/mobile
 The homepage header now uses equal left and right grid columns so its navigation aligns with the center of the page regardless of the logo and creation-button widths. Compact tablet spacing keeps all five links and the creation button visible; the existing phone layout remains in place. A shared CSS padding variable also replaces the ineffective tablet padding override.
 
 Verified the production layout at 13 widths from 320px to 1920px: visible navigation stayed centered within one pixel, with no header overlap or clipping. The My wishlists link opened sign-in correctly. All six existing desktop/mobile launch browser checks passed, including the hero scroll handoff. The production build, custom-control policy check and formatting passed. Screenshots are under `docs/design-proof/header-centered-*`. This change affects homepage layout only; account and database behavior was not changed or retested.
+
+## UI and UX audit fixes, 7 December 2026
+
+Implemented the functional and layout findings from the UI/UX review. The lower motion in this first pass was incomplete; the correction below supersedes its animation treatment. Creation now restores the wishlist name and message within the same browser tab and clears that draft after successful creation. Switching between item and cash-gift tabs retains item-specific values. Invalid fields display associated inline feedback with stable accessible names, descriptions and focus; server failures move their feedback into view without discarding submitted values.
+
+The editor now has persistent Add/Share navigation, a collapsible addition form and compact gift rows. Cash gifts lead directly to receiving details, including when the new gift reaches the item limit. Unfinished cash gifts have a clear receiving-details action. Descriptions and buying/sender preferences have distinct labels and examples. Capacity messages state the actual limit. Signed-in alternatives describe account-owned creation accurately. Shared action variants distinguish primary, secondary and destructive operations. Account, reporting, login and wishlist fields share the same styling and 12px control radius. The first pass mistakenly added light logo backgrounds; the correction below supersedes that treatment.
+
+Public wishlists and standalone samples now use the same responsive gift-card component, including cash-gift disclosure styling. Sample photos request an appropriate image size and the sample close control stays reachable while scrolling. Native Share appears only when available; Copy remains available. The homepage has an accessible mobile menu with My wishlists and the other navigation links.
+
+The hero header fades its full-width surface before the artwork reaches it. Navigation remains readable on compact light surfaces, and the artwork leaves room for it. Lower cards now demonstrate an item, its store details, a receiving QR and sharing, using short, staged animation. Entrances use shorter travel and overlapping timing. Motion respects reduced-motion and pause states. The original palette, type, artwork and hidden invitation/Premium scope remain.
+
+Verification is recorded in the matching dated entry in VERIFICATION.md. This is a local implementation, not a public deployment or release approval. Provider setup, physical iPhone/Android and Safari testing, independent security review and the existing deployment gates remain open.
+
+## Transparent logos and complete lower motion, 7 December 2026
+
+Removed the cream logo chips from the homepage and shared application header. The homepage mark uses two coincident text layers clipped at the actual artwork edge, preserving contrast without a background or an intermediate grey colour. Footer branding remains unboxed. A decorative spark now clears the logo area on phones.
+
+Revisited the reference’s full lower sequence. The two wish cards now run twelve-second, three-part demonstrations while visible: item/photo, exact details and store link; cash wish, receiving details and sample payment QR. These repeat with overlapping transitions and progress tracks, rather than stopping after their entrance. Preview actions remain visible and operable throughout. Sample QRs remain explicitly non-payment examples.
+
+The three-step heading and inline heart have independent dimensional motion. Feature cards have staggered entrances with moving artwork and arriving notes. Fact rows combine artwork, settling labels, line reveals and the existing factual count. The four occasion photos retain their automatic transitions and manual controls. FAQ rows enter in sequence and open with their existing height transition; pointer focus no longer snaps the row during a click. The closing sculpture now uses independently timed layers, and the footer enters with the rest of the composition.
+
+A shared visibility observer suspends loops offscreen. Page controls in the desktop navigation and mobile menu pause automatic motion without covering content. Keyboard focus pauses the demos; dialogs and background tabs suspend them. Reduced motion and the server-rendered fallback show a readable static example. Layout fixes keep all demo states and the sharing card within 320px screens. No animation dependency, icon library, business-rule change or migration was introduced. Invitation and Premium scope remains preserved and hidden.
+
+Verification: the complete code check and production build passed, with 33 unit tests, three backup tests and fourteen desktop/mobile homepage browser cases. Logo/navigation layouts were checked at nine widths, and every demo phase was inspected at desktop and narrow-phone widths. Evidence and limitations are recorded in the matching entry in VERIFICATION.md. This corrects the prior completion claim; it is not a claim of identical 3D rendering or physical-device performance.
+
+## Remove play and pause controls, 7 December 2026
+
+Removed the play/pause buttons from the hero artwork, desktop navigation, mobile menu and celebration photos at the user’s request. Deleted their unused state, props and CSS. Automatic animation, occasion tabs and the next-celebration button remain. Reduced-motion preferences, offscreen suspension, focus handling and dialog/background-tab suspension are retained. This supersedes the previous entry’s visible pause controls. Verification is recorded in VERIFICATION.md.
+
+## Complete end-to-end verification, 7 December 2026
+
+All twenty applicable desktop/mobile Chrome scenarios passed against fresh production builds: eighteen for the wishlist-only launch and two for the preserved invitation flow. Coverage includes real local wishlist creation, images and cash QR uploads, account linking and recovery, the 10-to-20 allowance, public/private access, deletion, landing interactions and invitation RSVP/reservation ownership. No implementation fixes were needed. Temporary fixtures were cleaned, with unchanged before/after IDs for existing records and users. The final build and development preview remain wishlist-only, and the temporary test server was stopped. See VERIFICATION.md for exact scope and remaining platform/provider limits.
+
+## Downloadable wishlist Stories, 7 December 2026
+
+Added “Create a Story image” to the anonymous/account editor and public wishlist sharing area. Creators and visitors can choose Gift wrap, With love, Celebration or Merry wishes, preview the result, and download a 1080 × 1920 PNG for Facebook or Instagram Stories. Each design uses the current wishlist name, existing Wishfully artwork and only the public wishlist QR. Per the clarified scope, cash payment QRs stay inside the wishlist and have no separate Story designer. Existing plain wishlist/payment QR downloads remain available.
+
+The renderer loads only when opened and generates images on the device. It adds no stored media, database fields, service credentials or dependencies. The existing QR endpoint checks public availability and encodes the configured public URL; editing credentials and payment details are never passed to the renderer. Expiration and deletion still apply to the destination of downloaded QRs. The dialog offers custom visual radio choices, keyboard selection, focus restoration, retry feedback and a public-link copy option for Story link stickers. Long names wrap without truncation, and obsolete renders/object URLs are discarded on selection changes or closure.
+
+Verification: the full code check and production build passed, along with six desktop/mobile Chrome browser scenarios covering Story exports, anonymous wishlist/cash QR use and account linking/recovery. All four exported QRs preserved the server QR pixels exactly. Independent scans passed after resizing and JPEG compression; 320px, 390px and desktop layouts plus a 120-character unbroken name were inspected. Details and evidence are in VERIFICATION.md. Real Facebook/Instagram uploads and physical iPhone/Android download flows remain untested. Invitation and Premium scope remains hidden; this is a local delivery, not a public release approval.
+
+## Redesigned Stories and personal labels, 7 December 2026
+
+Replaced the initial four flat compositions with layered gift stationery, a love letter, a celebration ticket and a Christmas postcard. Each uses the established dimensional artwork, a different arrangement of paper, larger typography and an upright QR with a protected quiet zone. Shared canvas drawing helpers keep typography and QR treatment consistent across layouts.
+
+Added editable occasion labels (36 characters), a Story headline (120) and a personal note (100), plus occasion suggestions, optional-label hiding and reset. Blank headlines fall back to the original wishlist name. Text fits its reserved area without truncating long words or breaking emoji. Changes stay through design switches and dialog reopening within the current page, without modifying the underlying wishlist or adding storage. Rendering is debounced and cancels obsolete results; downloading stays disabled until the preview matches the latest settings. Label edits reuse the loaded QR instead of requesting it again.
+
+The designer now has a persistent desktop preview, a fixed download area, a mobile preview shortcut, stable accessible field names and scroll clearance around the header/footer. Six applicable desktop/mobile Chrome scenarios passed on the final implementation, including personalized downloads, presets/reset, empty/maximum-length text, unchanged wishlist data and existing anonymous/account flows. The full code check and production build passed, and all 24 independent scans of production exports decoded the public wishlist URL after full-size and compressed/resized processing. See VERIFICATION.md for evidence and remaining device/platform limits.
+
+## Clearer wishlist sharing controls, 7 December 2026
+
+Reorganized the editor and public sharing controls into one reusable component. Copy link and Share occupy equal columns, Story creation has its own full-width row, and preview/QR download are grouped as quieter links underneath. The QR thumbnail sits beside a shorter privacy note. Copy feedback is a compact text message and does not change button widths. When native sharing is unavailable, Copy fills the row. The Story designer retains its existing controls and personalization.
+
+Verified at 320px, 390px, 768px, 1024px and 1440px, including copied feedback, public URL payloads and Story focus restoration. The full code check/build and all four relevant production desktop/mobile browser scenarios passed. Evidence and scope are in VERIFICATION.md.
+
+## Saved-list prompt and launch visual audit, 7 December 2026
+
+Replaced the creation screen's cream saved-wishlist notice with a compact divided row: context label, wishlist name and Continue editing action. The editing destination and accessible link name are unchanged. No persistence, authorization or item-limit behavior changed.
+
+Reviewed 31 launch page states at desktop and mobile widths. Remaining generic-looking treatments are documented in [UI_VISUAL_AUDIT.md](UI_VISUAL_AUDIT.md), including oversized no-photo gift placeholders, the account-linking notice, pink empty/unavailable panels, the public sharing wrapper and authentication hierarchy. These are findings, not implemented redesigns. The approved landing and Story direction remains intact. The full code check/build and both relevant desktop/mobile wishlist regressions passed; see VERIFICATION.md for evidence and scope.
+
+## Wishlist and Story color customization, 7 December 2026
+
+Added six coordinated palettes: Wishfully, Ocean, Sage, Lilac, Sunshine and Clay. The anonymous and account editors expose Wishlist colors with a live preview and explicit save action. The public list's heading, accents and supporting surfaces use the saved palette. Existing lists default to Wishfully. The palette remains through account linking and is included in account data exports. Gifts, QR URLs, expiry and ownership behavior are unchanged.
+
+The Story designer now combines its four existing layouts with all six palettes. Design thumbnails, preview and downloaded PNG update together. Each Story starts with the saved list color and allows a separate local override that survives design/text edits and reopening within the current page. It cannot change the owner's list. Existing artwork and uploaded photos retain their original colors; the QR remains black on white with unchanged pixels and quiet zone.
+
+The shared custom palette control supports keyboard radio navigation, visible labels and selected/focus indicators. Theme IDs are allowlisted in server validation and PostgreSQL. The service-only write locks the parent row and checks the expected revision and lifecycle; authorization uses the existing anonymous/account editor boundary. Migration `202612070003_wishlist_themes.sql` is applied locally and is required before deploying this code. No new dependencies, provider keys, uploaded media or paid gates were introduced. Invitation and Premium scope remains hidden. See VERIFICATION.md for the local validation and device/provider exclusions.
+
+## Story style families, 7 December 2026
+
+Added Illustrated, Minimal and Formal choices to the existing Story designer. Illustrated keeps all four previous layouts. Minimal offers Essential and Color note; Formal offers Classic and Fine frame with serif headings. The eight designs combine with all six palettes for 48 options. Style changes preserve personalized text and colors, and reopening the designer in the same page preserves the chosen layout. Custom semantic radio controls support keyboard navigation.
+
+The new layouts share the existing text-fitting, rendering and public QR pipeline. They do not add database fields, media storage or network services. QR pixels, payment-QR isolation, expiry and editing authorization remain unchanged. Adjusted selector specificity so global form-label styles cannot misalign the style and palette controls. The shared transparent brand component is integrated into the landing and application headers and footers.
+
+## Updated Wishfully brand icon, 7 December 2026
+
+After completing the Story style choices, replaced the bow-topped logo symbol with a simpler dimensional lowercase w. The burgundy wordmark and blush/coral/yellow illustration palette are retained. The transparent master is saved in `../wishfully-brand/wishfully-logo-section-style-v3.png`, with the generation prompt beside it. The website uses `public/brand/wishfully-logo-v3.png` through one shared `BrandLogo` component. The previous working website image was removed; earlier design masters remain outside the application.
+
+Landing and application headers and footers now share the same logo. The homepage retains its white contrast version over the animated artwork, with no backing panel. Mobile sizing and header actions keep a gap at 320px. Next Image handles responsive delivery, while the containing home links retain their accessible names. No domain, authentication or wishlist lifecycle behavior changed.
+
+## Rounded website typography, 7 December 2026
+
+Replaced the system sans serif with self-hosted Nunito throughout the website. The family follows the rounded character of the generated wordmark, with 800-weight main headings, 700-weight section/card titles and lighter body/form text. Updated landing copy, illustration captions, the shared app shell, wishlist cards, forms, guides and designer controls. Existing colors, layouts, logo artwork and motion remain.
+
+The root layout loads one 101 KB variable WOFF2 through Next Font with a metric-adjusted fallback. The font includes the peso symbol and accented names. Full license and provenance are kept with the font assets. No font-provider calls or new package dependencies are required at runtime. The social-preview endpoint embeds local static 400/800 TTF instances; the production output traces both assets. Story rendering waits for the document font before measuring/drawing text, then uses the same resolved family for thumbnails and downloads. Formal Story designs retain their intentional serif headings. Wishlist data, authorization, pricing limits and expiry are unchanged.
+
+The code checks, production build and all 20 relevant desktop/mobile Chrome regressions passed. Visual evidence covers desktop and 390px/320px pages, forms, public lists and Stories. Exported QRs retained their pixels and remained scannable after simulated compression. See VERIFICATION.md for the exact scope and remaining device/platform gaps.
+
+## Restored artwork and unified Story gallery, 7 December 2026
+
+Restored the six original geometric artwork assets and their previous corner/shadow treatments, undoing the experimental softening. The rounded self-hosted Nunito font remains active throughout the website and Story renderer, as requested. The existing logo is unchanged.
+
+Removed the two Formal Story designs and the style-family selector. All six remaining designs are available together in one gallery with three desktop columns and two phone columns. Essential now has centered rounded typography, warm paper and a centered QR. Color note has a bold accent field, left-aligned typography and a light lower QR panel. All six palettes, custom labels, text retention, downloads and public-only QR behavior remain. The obsolete Formal rendering path, serif option and tab styling were removed. No backend rules, storage, migrations or dependencies changed.
+
+Verification passed: TypeScript, lint, boundary and custom-control guards, unused/duplicate checks, production build, and both production desktop/mobile Story browser scenarios. The tests verify all 72 layout/palette exports, exact QR pixels, dimensions, keyboard traversal across the unified gallery, removal of Formal controls, local settings retention, retries and expired-list rejection. Production visual checks covered 1440px, 768px, 390px and 320px, plus long text in both Minimal layouts. See VERIFICATION.md for evidence and remaining limits.
+
+## Rounded illustration edges, 8 December 2026
+
+Edited all six existing decorative illustrations to soften sharp corners and tips while retaining their original design: envelope, gift, open heart, links, calendar and badge. These are built-in image edits from the original assets. The website uses transparent WebPs at the previous dimensions (three 1200px assets and three 512px symbols), totaling 580,494 bytes. Before/after comparisons, PNG masters, optimized files and exact prompts are preserved in `../wishfully-artwork/soft-edges-v2`.
+
+A shared `brandArtwork` map serves every application and Story consumer from `public/artwork/soft-edges-v2`. Versioned paths refresh image caches without changing image-optimization permissions. The old deployed raster copies were replaced, with original backups retained outside the app. SVG and canvas decorative stars share a lightly rounded path. Paper props use modestly rounded corners with unchanged shadows. Nunito, logo, colors, composition, animation timings and functional controls are unchanged. No data, permission, provider, migration or dependency changes were introduced.
+
+Verification and the production image-delivery correction are recorded in the latest VERIFICATION.md entry. Existing external release gates remain open.
+
+## Rounded interface icons, 8 December 2026
+
+Applied small curved corners to all 14 original interface glyphs and the shared CSS dropdown/disclosure arrow, matching the rounded illustration edges without changing the icon family. Existing filled geometry, colors, folded-paper details, viewBox and display sizes are preserved. This is a static SVG geometry update. The renderer's accessibility attributes, control labels, interactions and hit areas are unchanged, with no runtime helper or dependency added.
+
+The shared CSS arrow now comes from `public/icons/chevron-rounded.svg`; the previous deployed file was replaced. Icon previews show the original and updated shapes and their actual UI sizes. Verification evidence and scope are recorded in VERIFICATION.md. The established external release gates remain open.
+
+## Security tests and code cleanup, 8 December 2026
+
+Reproduced and fixed two Medium security issues: the unrestricted local image optimizer could keep serving a cached upload after its list was blocked, and a deletion authorized before account linking could commit after that linking transaction. Image optimization now accepts bundled artwork only. Deletion passes the server-authorized revision into a required, row-locked SQL check. The obsolete deletion signature is removed and the existing trigger owns tombstone recording. Migration `202612080001_wishlist_delete_revision.sql` is applied locally and must accompany this app release.
+
+Added application throttling and bounded input validation to the preserved password authentication/reset/change actions. Shared email and wishlist feedback helpers remove repeated validation logic. Updated the security model for current 10/20 quotas and verified account linking. CI now builds after local configuration and tests production browser output; HTTP tests support a guarded loopback preview origin. Current design, Story options, cash gifts and hidden invitation/Premium scope are preserved.
+
+Verification passed: 40 unit tests, three backup checks, all 13 database groups, both production HTTP modes, 24 launch browser cases and four events-enabled browser cases. Two invitation-only cases were intentionally skipped in the launch run. Both production builds passed, with wishlist-only restored. Dependency/secret scans passed; no configured server secret was found in the inspected browser/public assets. Existing fixture IDs matched before/after. Details, findings and deployment requirements are recorded in `../security_best_practices_report.md`. Hosted CI, production infrastructure/provider checks, physical devices and independent review remain open.
+
+## Google sign-in and email-code removal, 8 December 2026
+
+Google is the primary sign-in on the wishlist and preserved event login pages. Removed the email-code form, `/login/code`, send/verification actions, encrypted email-challenge helper and custom OTP templates. Existing password login and recovery remain available. Anonymous creation and guest browsing remain unchanged. The Google button fills the sign-in column with centered content, keeping its official logo proportions and a 52px touch target. Only this branded control uses locally hosted Google Sans; Wishfully's rounded typography and illustrations remain unchanged.
+
+Authentication uses the installed Supabase SSR PKCE implementation, a server-side start action, a canonical callback, and an encrypted ten-minute HttpOnly/Secure/Lax attempt cookie binding the flow ID and chosen wishlist. Cancellation, expiry, callback failure and sign-out cannot silently claim a different list. A successful claim uses the existing verified-account and database ownership boundaries. Server-derived destinations are fixed; provider messages and callback `next` values do not become redirects or visible errors.
+
+Verification passed: 60 unit tests, three backup tests, type/lint/format/boundary/control/unused/duplication checks, Gitleaks and production builds in both launch and deferred-event modes. Ten distinct launch desktop/mobile cases passed across the focused runs; six event-enabled cases passed. Launch HTTP isolation and lifecycle checks passed. The full-width login layout was inspected at 320px, 390px and 1440px with no horizontal overflow. See the dated evidence in VERIFICATION.md.
+
+Google credentials have not been supplied or activated. Follow [Google sign-in setup](GOOGLE_SIGN_IN.md), configure Supabase and Google redirect allowlists, then enable `ENABLE_GOOGLE_AUTH`. Local browser tests intercept the external provider refusal and exercise real PKCE creation/callback handling; unit tests cover successful session exchange and routing. Existing account ownership is verified end to end using real local password sessions. Live Google signup, returning-user login, deployed identity linking and physical/in-app mobile browsers remain unverified. No public deployment occurred. This increment supersedes earlier email-code setup instructions and evidence; preserved Premium scope is unchanged.
+
+## Local Google provider activation, 8 December 2026
+
+The Google Cloud project and local Web OAuth client are configured. Google remains in testing mode with the owner account allowed. The local backend reads credentials from ignored `supabase/.env.local`, and the application enables its Google button. Tracked configuration keeps the provider disabled for clean checkouts and CI, with exact local application callbacks and intact nonce/email checks.
+
+Real Google sign-in in Chrome completed account selection, basic profile/email consent, Supabase authentication and the application's PKCE callback, then opened My wishlists. Local Supabase restarted without resetting data. Existing wishlist, image, tombstone and event IDs were preserved; the successful login intentionally created one Google account. No deployment, public OAuth publication or billing activation occurred. The earlier credential-pending statement applies now to production only. See GOOGLE_SIGN_IN.md for local restart instructions and the remaining hosted checks.
+
+## Visible text-length validation, 8 December 2026
+
+Added a shared text field with live character counts, accessible inline errors and retained overlong pasted text. Launch wishlist titles/messages, gift names/descriptions/preferences/store links, receiving-method details, reports and Story labels use the shared limits. Required text rejects whitespace-only values. Counters match Zod and PostgreSQL Unicode code-point counting and trim outer whitespace. Form resets, saved drafts, server-error restoration and controlled product autofill update counts and validity. Story rendering and downloads reject overlong labels instead of truncating them. Existing numeric limits, design, database schema, quotas and hidden invitation/Premium scope are preserved.
+
+Verification: the full source-check pipeline, all 123 unit tests, three backup tests, production build, repository formatting and diff checks passed. Chrome verified blocked overlong titles/descriptions, successful correction and saving, disabled Story downloads for overlong labels and successful reset. The synthetic wishlist was removed and existing wishlist/image/tombstone records were preserved. No public deployment or hosted Supabase setup occurred in this increment.
+
+## Customizable public wishlists and amount visibility, 8 December 2026
+
+Redesigned public wishlists around a compact personal introduction, existing rounded Wishfully artwork without product photos in the hero, borderless gift entries and a quieter sharing area. Gallery and List remain responsive. Mixed lists use the existing keyboard-accessible ChoiceTabs component for All wishes, Gift ideas and Cash gifts; the category bar sticks while browsing. Single-type lists avoid duplicate filters, and long descriptions expand on demand. Minimal removes decorative cover artwork. No generated assets or new dependencies were added.
+
+The editor's Customize wishlist dialog previews the exact public components and saves three cover choices, six palettes, two layouts and independent product-price/cash-goal visibility switches. Both switches default to visible. Hidden amounts remain in the owner projection and account export, while the public database projection replaces them with null. Appearance and visibility updates retain authorization, row locks, revision checks, expiry and quotas. Legacy setters cannot change amount visibility. Two additive local migrations, `202612080002_wishlist_appearance.sql` and `202612080003_wishlist_amount_visibility.sql`, are required with this release. Stories keep their separate designs and use the saved palette by default.
+
+The full check pipeline passed with 130 unit tests, three backup tests and a production build. Database checks passed all 36 cover/palette/layout combinations, independent visibility states, owner/public projection differences, unauthorized writes, stale/concurrent saves and lifecycle checks. Chrome verified saved public appearance, live preview/reset, phone layouts and independent amount hiding. Image frames now constrain the image's size directly, fixing intrinsic grid sizing that clipped square and portrait photos. Desktop Gallery/List and 390px mobile checks confirm complete images within their frames and no horizontal page overflow. Final screenshots and detailed limits are recorded in VERIFICATION.md.
+
+## Hosted Supabase foundation, 8 December 2026
+
+Created `wishfully-production` in Singapore (`ap-southeast-1`) on the existing Free organization. The user submitted the initial database credential. The CLI is linked to this project; all 27 repository migrations through `202612080003_wishlist_amount_visibility.sql` are applied. Schema snapshots were saved before and after migration. All 25 public tables have RLS enabled. Both media buckets are private and WebP-only; wishlist media has a 512 KiB stored-object limit. Hosted read-only checks confirmed service-only wishlist access, safe missing-list handling, denied anonymous table/RPC reads and an empty production wishlist table.
+
+Production keys and distinct encryption/maintenance secrets are in ignored, mode-0600 `.env.production.setup`, which Next.js does not load automatically. Local development remains on local Supabase. Hosted Auth requires email confirmation, secure email changes, recent authentication for password changes and at least 12-character passwords. Magic-link/email-OTP login is disabled. Google remains disabled in production pending the final callback/domain configuration; local Google testing continues separately.
+
+The intended `wishfully.me` domain is not registered. Hosting, HTTPS origin, Google production OAuth, scheduled cleanup, production recovery email, operator/privacy details and deployment verification remain pending. No public website was deployed and no paid plan was enabled. See OPERATIONS.md for resuming setup.
+
+## Railway trial hosting, 8–9 December 2026
+
+The application is now deployed at `https://wishfully-web-production.up.railway.app` in the private `wishfully-production` Railway project. The web service runs one Singapore replica with HTTPS, a startup health check and the hosted Supabase configuration. Runtime secrets were transferred through CLI stdin, outside image build arguments. The Docker image now includes public artwork and the launch feature flag. Nested environment files and local/test artifacts are excluded from Docker and Railway uploads.
+
+A separate Singapore maintenance service runs every five minutes, authenticates the existing cleanup endpoint, checks its heartbeat and exits. It has no public domain and only the two variables it requires. Its first scheduled run succeeded at `2026-12-08T16:00:23Z`. The new dependency-free runner rejects unsafe origins, refuses redirects, bounds execution to 90 seconds and keeps errors free of credentials. Four focused tests cover its success and failure behavior and are included in the source-check command.
+
+The deployed homepage, creation form, artwork and guest wishlist return successfully. Missing authentication is rejected by the job/health routes, invitations remain unavailable, and search indexing stays off. A live proxy test verified that forged forwarding headers do not choose the rate-limit bucket. Chrome verified anonymous creation, gift editing, client photo compression, private storage and public image rendering, plus the Story designer preview. Guest HTML did not expose the editing link or credential. The temporary wishlist and image were removed; the public page renders the unavailable state, the image and QR routes return 404, and the deletion ledger remains intact. The complete source-check command and production build passed after adding the maintenance runner.
+
+This completes trial hosting setup, not public launch approval. Production Google sign-in, registration of `wishfully.me`, operator/privacy details, production recovery email, monitoring/backup policy and physical-device acceptance remain open. No paid plan was purchased. The preview currently supports the account-free flow; account expansion still depends on activating production Google sign-in. See OPERATIONS.md and VERIFICATION.md for settings, checks and limits.
+
+## Live Google sign-in activated, 9 December 2026
+
+The user approved reusing the old default Google Cloud project `green-reporter-392023`, now **Wishfully Production**, and the required policy/access changes. Created **Wishfully Production Web** with the exact live Railway origin and hosted Supabase callback. The audience is External / In production with only OpenID, email and basic profile scopes. The local development project/client remain unchanged. No project deletion, support request or paid service was needed.
+
+Hosted Supabase has Google enabled with the generated credentials stored only in provider settings, nonce checks retained and email required. Its Site URL and two exact app callbacks use the live Railway origin. `ENABLE_GOOGLE_AUTH=true` is deployed to the web service and reflected in the private production configuration. Railway deployment `fe190e21-5666-433e-ae76-1a0cbbc4d41b` succeeded. No application source changes or database migrations were needed.
+
+Live Chrome tests passed first-time signup, sign-out, returning login and session persistence after reload. The provider endpoint confirms Google enabled and signup available; the protected application health check returned healthy. All 24 focused authentication unit tests passed. This does not establish all-account or mobile readiness: anonymous-list claiming, existing-password identity linking, other accounts, cancellation/expiry/tab cases and physical/in-app browsers still need hosted acceptance checks. Google currently displays the Supabase hostname; custom-domain/brand verification, operator details, recovery email and operational release gates remain open. See GOOGLE_SIGN_IN.md and VERIFICATION.md.
+
+## Custom domain connected, 9 December 2026
+
+The user registered `wishfully.me` at Spaceship. Railway now serves it over valid HTTPS at port 3000, using the registrar's apex CNAME flattening and Railway ownership-verification TXT record. Web and maintenance origins, Supabase Site URL and exact callbacks, and Google's existing client origin/branding links all use `https://wishfully.me`. No credentials or paid hosting plans changed.
+
+The previous Railway hostname redirects GET/HEAD navigation to the canonical origin, preserving path/query and preventing Google sign-in from starting with cookies on the wrong hostname. Old-host writes return 421 without replaying submitted bodies. The behavior is production-only and opt-in through `LEGACY_APP_HOST`; the trusted destination comes from configuration, not forwarded headers. Existing preview sessions need a new sign-in.
+
+Web deployment `923b5e10-5191-47d0-a04b-9f3133baf97f` and maintenance deployment `883b769b-92e0-41a2-bd8c-4b85ffab9a2e` succeeded. Chrome verified the new HTTPS homepage, Google login and persistent account access after reload. Live HTTP checks verified canonical metadata, privacy/creation pages, protected health, hidden invitation routes, old-link redirects and rejection of old-host writes. Scheduled cleanup completed and verified its heartbeat. All 134 unit tests, three backup checks, four maintenance checks, source checks and production build passed. Remaining public-launch gates and Google branding verification are unchanged. `www.wishfully.me` is not configured.
+
+## Illustrated social preview, 9 December 2026
+
+Replaced the generic CSS gift graphic with a new rounded wishlist-and-gift illustration, generated with the built-in image generation tool. The 1200 × 630 image uses the existing Wishfully logo, real Nunito typography, the current headline, gift-and-cash copy and `wishfully.me`. The shared image is generic and never includes personal gifts or payment information. No website layout or authentication behavior changed.
+
+The `/share-image` route is prerendered at build time. Open Graph and Twitter metadata use a dated image URL to distinguish it from the previous preview. The composed PNG was visually inspected; TypeScript, ESLint, all three SEO tests, the production build and diff checks passed. Live deployment evidence is recorded in VERIFICATION.md when completed.
+
+## Personal wishlist link previews, 9 December 2026
+
+Public wishlist metadata now points to `/wishlists/[slug]/share-image`, showing “Here’s my wishlist,” the saved title, and the same six palettes used by the page and Story designs. Palette definitions have a single shared domain source. Titles wrap within the image, including long names and emoji. The existing homepage PNG and its metadata URL are unchanged.
+
+Each request checks public availability and a bounded request rate before rendering only the title and theme with bundled artwork. Product photos, message text, payment details and private editing credentials are not passed to the renderer. Query parameters cannot replace the title or palette. Image responses prohibit shared caching and indexing, and unavailable lists return 404. A title/theme-derived version changes the metadata image URL when those saved values change; messaging platforms can still retain previews they already copied.
+
+The full check pipeline passed: 139 unit tests, three backup tests, four maintenance tests, source controls and the production build. Standalone-server HTTP verification exercised all six palettes, saved metadata changes, accented names and emoji, 120-character titles, invalid/expired/blocked/deleted links, and a byte-for-byte comparison of the unchanged homepage image. The synthetic local wishlist was removed. Live deployment evidence follows in VERIFICATION.md.

@@ -12,7 +12,9 @@ export async function GET() {
     const ids = events?.map((e) => e.id) ?? [];
     const { data: wishlists, error: wishlistError } = await c
       .from("free_wishlists")
-      .select("id,slug,title,message,created_at,expires_at")
+      .select(
+        "id,slug,title,message,theme,cover,layout,show_prices,show_goals,created_at,expires_at",
+      )
       .eq("owner_id", user.id);
     if (wishlistError) throw wishlistError;
     const { data: wishlistItems, error: itemError } = await c

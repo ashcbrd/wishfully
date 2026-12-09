@@ -1,8 +1,17 @@
 import { eventsEnabled } from "@/domain/launch";
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import { AppFrame } from "@/components/app-frame";
 import "./style.css";
 import "@/components/controls/controls.css";
+const nunito = localFont({
+  src: "./fonts/nunito-variable.woff2",
+  variable: "--font-wishfully",
+  weight: "200 1000",
+  style: "normal",
+  display: "swap",
+  fallback: ["Arial", "sans-serif"],
+});
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: eventsEnabled
@@ -15,7 +24,7 @@ export const metadata: Metadata = {
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={nunito.variable}>
       <body>
         <AppFrame>{children}</AppFrame>{" "}
       </body>

@@ -1,5 +1,21 @@
 import { z } from "zod";
 import { itemInput } from "./validation";
+import { wishlistThemeIds } from "./wishlist-theme";
+import {
+  wishlistCoverIds,
+  wishlistLayoutIds,
+  type WishlistAppearanceSettings,
+} from "./wishlist-appearance";
+import { textLength, textLimits } from "./text-limits";
+
+export const wishlistThemeInput = z.enum(wishlistThemeIds);
+export const wishlistAppearanceInput = z.object({
+  theme: wishlistThemeInput,
+  cover: z.enum(wishlistCoverIds),
+  layout: z.enum(wishlistLayoutIds),
+  show_prices: z.boolean(),
+  show_goals: z.boolean(),
+});
 
 export const anonymousGiftLimit = 10;
 export const accountGiftLimit = 20;
@@ -15,15 +31,15 @@ export function wishlistEditorPath(access: WishlistAccess) {
 }
 
 export const freeWishlistInput = z.object({
-  title: z.string().trim().min(1).max(120),
-  message: z.string().trim().max(1000).default(""),
+  title: z.string().trim().min(1).max(textLimits.wishlistTitle),
+  message: z.string().trim().max(textLimits.wishlistMessage).default(""),
 });
 export const freeGiftInput = itemInput
   .extend({
     kind: z.enum(["item", "cash"]).default("item"),
     url: itemInput.shape.url.refine(
       (url) =>
-        url.length <= 2000 &&
+        textLength(url) <= textLimits.productLink &&
         (!url ||
           (URL.canParse(url) &&
             !new URL(url).username &&
@@ -42,9 +58,9 @@ export const freeGiftInput = itemInput
       });
   });
 export const paymentMethodInput = z.object({
-  provider: z.string().trim().min(1).max(60),
-  recipient: z.string().trim().min(1).max(100),
-  account: z.string().trim().max(100).default(""),
+  provider: z.string().trim().min(1).max(textLimits.paymentProvider),
+  recipient: z.string().trim().min(1).max(textLimits.paymentRecipient),
+  account: z.string().trim().max(textLimits.paymentAccount).default(""),
   visibility: z.literal("on"),
 });
 export type PaymentMethod = Omit<
@@ -59,14 +75,20 @@ export type FreeGift = z.output<typeof freeGiftInput> & {
   image_id: string | null;
   payment_methods: PaymentMethod[];
 };
-export type FreeWishlist = z.output<typeof freeWishlistInput> & {
-  id: string;
-  slug: string;
-  revision: number;
-  expires_at: string;
-  items: FreeGift[];
-};
+type FreeWishlist = z.output<typeof freeWishlistInput> &
+  WishlistAppearanceSettings & {
+    id: string;
+    slug: string;
+    revision: number;
+    expires_at: string;
+    items: FreeGift[];
+  };
 export type EditableWishlist = FreeWishlist & {
+  published_at: string | null;
   account_linked: boolean;
   item_limit: number;
+};
+export type PublicGift = Omit<FreeGift, "price"> & { price: number | null };
+export type PublicWishlist = Omit<FreeWishlist, "items"> & {
+  items: PublicGift[];
 };

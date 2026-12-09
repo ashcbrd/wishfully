@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../icons/icon";
 import { ProductPhoto } from "./product-photo";
+import { WishlistGiftCard, WishlistGiftGrid } from "../free-wishlist/gift-card";
 import { PaymentDetails } from "../free-wishlist/cash-gift";
 import { occasions, products, peso, type Occasion } from "./samples";
 
@@ -148,67 +149,99 @@ export function SampleDialog({
                   />
                 </div>
               )}
-              {event.gifts
-                .filter(
-                  (id) =>
-                    standalone ||
-                    budget === "all" ||
-                    products[id].price < Number(budget),
-                )
-                .map((id) => {
-                  const key = `${selection.occasion}:${id}`;
-                  const claimed = reserved.has(key);
-                  return (
-                    <article className="gift-row" key={id}>
-                      <ProductPhoto product={id} />
-                      <div>
-                        <h3>{products[id].name}</h3>
-                        <p>{peso(products[id].price)}</p>
-                      </div>
-                      {!standalone && (
-                        <button
-                          className="reserve"
-                          aria-pressed={claimed}
-                          aria-label={`${claimed ? "Cancel reservation for" : "Reserve"} ${products[id].name}`}
-                          onClick={() => {
-                            setReserved((previous) => {
-                              const next = new Set(previous);
-                              if (next.has(key)) next.delete(key);
-                              else next.add(key);
-                              return next;
-                            });
-                            announce(
-                              claimed
-                                ? "Reservation cancelled. The gift is available again."
-                                : "Sample gift reserved. Nothing has been purchased.",
-                            );
+              {standalone && (
+                <WishlistGiftGrid>
+                  {event.gifts.map((id) => (
+                    <WishlistGiftCard
+                      key={id}
+                      sample
+                      item={{
+                        name: products[id].name,
+                        kind: "item",
+                        price: products[id].price * 100,
+                        description: "",
+                        notes: "",
+                        variant: "",
+                        url: "",
+                      }}
+                      image={<ProductPhoto product={id} size={400} />}
+                    />
+                  ))}
+                  {!eventsEnabled && (
+                    <WishlistGiftCard
+                      sample
+                      item={{
+                        name: "A travel fund",
+                        kind: "cash",
+                        price: 0,
+                        description:
+                          "For my next adventure. Any amount is appreciated.",
+                        notes: "",
+                        variant: "",
+                        url: "",
+                      }}
+                    >
+                      <div className="sample-cash-gift">
+                        <PaymentDetails
+                          sample
+                          method={{
+                            provider: "Example wallet or bank",
+                            recipient: "Sample recipient",
+                            account: "SAMPLE ONLY. NOT AN ACCOUNT.",
+                            qr: {
+                              image: "/samples/payment-qr-demo.png",
+                              download: "/samples/payment-qr-demo.png",
+                            },
                           }}
-                        >
-                          {claimed ? "Cancel" : "Reserve gift"}
-                        </button>
-                      )}
-                    </article>
-                  );
-                })}
-              {standalone && !eventsEnabled && (
-                <div className="sample-cash-gift">
-                  <p className="eyebrow">SAMPLE CASH GIFT</p>
-                  <h3>A travel fund</h3>
-                  <p>For my next adventure. Any amount is appreciated.</p>
-                  <PaymentDetails
-                    sample
-                    method={{
-                      provider: "Example wallet or bank",
-                      recipient: "Sample recipient",
-                      account: "SAMPLE ONLY. NOT AN ACCOUNT.",
-                      qr: {
-                        image: "/samples/payment-qr-demo.png",
-                        download: "/samples/payment-qr-demo.png",
-                      },
-                    }}
-                  />
-                </div>
+                        />
+                      </div>
+                    </WishlistGiftCard>
+                  )}
+                </WishlistGiftGrid>
               )}
+              {!standalone &&
+                event.gifts
+                  .filter(
+                    (id) =>
+                      standalone ||
+                      budget === "all" ||
+                      products[id].price < Number(budget),
+                  )
+                  .map((id) => {
+                    const key = `${selection.occasion}:${id}`;
+                    const claimed = reserved.has(key);
+                    return (
+                      <article className="gift-row" key={id}>
+                        <ProductPhoto product={id} />
+                        <div>
+                          <h3>{products[id].name}</h3>
+                          <p>{peso(products[id].price)}</p>
+                        </div>
+                        {!standalone && (
+                          <button
+                            className="reserve"
+                            aria-pressed={claimed}
+                            aria-label={`${claimed ? "Cancel reservation for" : "Reserve"} ${products[id].name}`}
+                            onClick={() => {
+                              setReserved((previous) => {
+                                const next = new Set(previous);
+                                if (next.has(key)) next.delete(key);
+                                else next.add(key);
+                                return next;
+                              });
+                              announce(
+                                claimed
+                                  ? "Reservation cancelled. The gift is available again."
+                                  : "Sample gift reserved. Nothing has been purchased.",
+                              );
+                            }}
+                          >
+                            {claimed ? "Cancel" : "Reserve gift"}
+                          </button>
+                        )}
+                      </article>
+                    );
+                  })}
               {standalone ? (
                 <>
                   <p className="demo-note">

@@ -1,0 +1,232 @@
+.launcher {
+  padding: 28px 0;
+  border-block: 1px solid var(--line);
+  margin-top: 28px;
+}
+.launcher h3 {
+  margin: 0;
+  font-size: 20px;
+}
+.launcher p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.launcher > button {
+  width: 100%;
+  margin: 8px 0 0;
+}
+.dialog[class] {
+  width: min(1240px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 20px;
+}
+.workspace[class] {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 36px;
+  background: #fff;
+  color: var(--ink);
+}
+.controls {
+  min-width: 0;
+}
+.controls > p {
+  font-size: 14px;
+}
+.controls form {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+}
+.choices {
+  border: 0;
+  padding: 0;
+  margin: 26px 0;
+  min-width: 0;
+}
+.choices legend {
+  font-size: 14px;
+  font-weight: 650;
+  margin-bottom: 14px;
+}
+.options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.choices .option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+  cursor: pointer;
+  position: relative;
+  text-align: center;
+}
+.option input,
+.layoutOption input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+}
+.coverThumb {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  background: #fff9ee;
+  outline: 1px solid #e7e4e5;
+  outline-offset: 2px;
+}
+.coverThumb img {
+  width: 90%;
+  height: auto;
+}
+.minimalThumb {
+  font-size: 16px;
+  line-height: 1.15;
+  font-weight: 750;
+  color: #702d44;
+}
+.option input:checked + .coverThumb {
+  outline: 2px solid #702d44;
+}
+.option input:focus-visible + .coverThumb {
+  outline: 3px solid #702d44;
+  outline-offset: 5px;
+}
+.layouts {
+  display: grid;
+  gap: 10px;
+}
+.choices .layoutOption {
+  display: flex;
+  align-items: center;
+  position: relative;
+  gap: 16px;
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--control-radius);
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+.layoutOption:has(input:checked) {
+  border-color: #702d44;
+  background: #fff9ee;
+}
+.layoutOption:has(input:focus-visible) {
+  outline: 3px solid #702d44;
+  outline-offset: 3px;
+}
+.layoutOption strong,
+.layoutOption small {
+  display: block;
+}
+.layoutOption strong {
+  font-size: 14px;
+}
+.layoutOption small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.layoutIcon {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  width: 44px;
+  height: 32px;
+  flex: 0 0 44px;
+}
+.layoutIcon i {
+  background: #f4cad9;
+  border: 1px solid #702d44;
+  border-radius: 3px;
+}
+.layoutIcon[data-layout="list"] {
+  grid-template-columns: 1fr;
+}
+.controls .hint,
+.controls .saved {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.controls form > button:enabled,
+.controls form > button:disabled {
+  width: 100%;
+  background: var(--ink);
+  color: #fff;
+}
+.controls form > [role="status"] {
+  background: transparent;
+  color: var(--muted);
+  padding: 0;
+  font-size: 13px;
+}
+.controls .reset {
+  border: 0;
+  margin: 0;
+  padding: 8px 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  background: transparent;
+  font-size: 13px;
+}
+.previewArea {
+  min-width: 0;
+  padding: 16px;
+  background: #f8f6f7;
+  border-radius: 16px;
+}
+.previewLabel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  margin: 0 0 16px;
+}
+.previewLabel span {
+  color: var(--muted);
+  letter-spacing: 0;
+}
+.preview {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+}
+@media (max-width: 900px) {
+  .workspace[class] {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .dialog[class] {
+    padding: 18px;
+  }
+  .controls {
+    max-width: 600px;
+    width: 100%;
+    margin-inline: auto;
+  }
+  .previewArea {
+    padding: 12px;
+  }
+  .preview {
+    padding: 12px;
+  }
+}

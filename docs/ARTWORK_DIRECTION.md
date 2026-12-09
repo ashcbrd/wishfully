@@ -1,30 +1,38 @@
 # Wishfully artwork direction
 
-Updated 6 December 2026. Generation mode: **built-in image_gen**, six separate style-transfer calls with transparent backgrounds. The user’s desktop `main.mp4` is the style reference; the frame at 3.5 seconds guided geometry and surface treatment. Wishfully’s subjects and burgundy/blush/yellow identity remain original.
+Original family created 6 December 2026. Original generation mode: **built-in image_gen**, six separate style-transfer calls with transparent backgrounds. The user’s desktop `main.mp4` is the style reference; the frame at 3.5 seconds guided geometry and surface treatment. Wishfully’s subjects and burgundy/blush/yellow identity remain original.
+
+## Edge refinement, 8 December 2026
+
+The six existing illustrations were edited with **built-in image_gen**, one precise-object edit per asset. This is a subtle corner-rounding pass: envelope/card corners, bow bends and ribbon tips, heart joins, link corners, calendar details and badge/ribbon edges. The existing subjects, framing, perspective, palette, matte grain and broad flat faces remain the visual reference. This supersedes the sharper corner treatment below, while retaining its design language.
+
+The original inputs were inspected first and compared against the edits on white and burgundy. Transparent PNG masters, optimized WebPs, exact prompts, provenance and the interactive before/after preview are in [soft-edges-v2](../../wishfully-artwork/soft-edges-v2/preview.html). See [prompts.json](../../wishfully-artwork/soft-edges-v2/prompts.json) and [assets.json](../../wishfully-artwork/soft-edges-v2/assets.json) for the exact edit instructions, source paths, dimensions and hashes. The generated alpha is preserved; no background-removal substitute was used.
+
+All consumers use `brandArtwork` from `src/components/brand-artwork.ts`, including `BrandSymbol` and Story canvas loading. A versioned directory updates the optimized-image/browser cache without query strings. There is one deployed copy of each illustration. The small decorative star now has minimally rounded joins shared by SVG and canvas; paper props have modestly softened corners. Shadows, colors, positions, dimensions, camera angles and animation timings in the code are unchanged. The logo, interface glyphs, photographic assets, Nunito font and QR pixels retain their existing treatment.
 
 ## Visual rules
 
-- Broad geometric front faces with contrasting side planes, modest bevels and matte stippled shading. Grain belongs to the illustration, not text or controls.
+- Broad geometric front faces with contrasting side planes, gently rounded corner joins, modest bevels and matte stippled shading. Grain belongs to the illustration, not text or controls.
 - Colours: wine `#702d44`, blush `#ed95b5`, butter yellow `#f8df74`, ivory `#fff9ee`, with restrained coral and berry shaded faces.
 - Use one shared envelope and gift asset in both the landing page and app symbols. Keep a flat wine backdrop, fine orbital lines and the CSS extruded disc.
 - Real gift photographs and the four celebration photographs retain their photographic treatment. This illustration direction applies to decorative artwork.
 - Small controls retain the original hand-authored filled SVG glyphs. No icon library, extra font, 3D runtime or animation dependency was added.
-- Keep all lettering as live HTML. The envelope’s “For you.” note uses the page’s system font.
+- Keep all lettering as live HTML. The envelope’s “For you.” note uses the page’s rounded Nunito font.
 
 ## Delivered assets
 
-All files have transparent alpha. The three hero assets are 1200 × 1200; the other symbols are 512 × 512. Sharp resized and encoded the generated originals to WebP with quality 90 and alpha quality 100. Next Image selects display sizes. The six assets total 620,704 bytes. Superseded hero/icon raster files were removed from the active source; Git retains their history.
+All files have transparent alpha. The three hero assets are 1200 × 1200; the other symbols are 512 × 512. Sharp resized and encoded the generated originals to WebP with quality 90 and alpha quality 100. Next Image selects display sizes. The current six assets total 580,494 bytes, compared with 620,704 bytes before the edge edit. Superseded hero/icon raster files were removed from the active source; Git retains their history.
 
-| Asset                          | Uses                                                                 |
-| ------------------------------ | -------------------------------------------------------------------- |
-| `public/artwork/envelope.webp` | Hero, invitation features, closing panel and invitation page symbols |
-| `public/artwork/gift.webp`     | Hero, wishlist features, closing panel and wishlist page symbols     |
-| `public/artwork/heart.webp`    | Hero, editorial headings and closing panel                           |
-| `public/artwork/link.webp`     | Sharing features and app symbols                                     |
-| `public/artwork/calendar.webp` | Event dates and page-duration feature                                |
-| `public/artwork/seal.webp`     | Privacy and account page symbols                                     |
+| Asset                                        | Uses                                                                 |
+| -------------------------------------------- | -------------------------------------------------------------------- |
+| `public/artwork/soft-edges-v2/envelope.webp` | Hero, invitation features, closing panel and invitation page symbols |
+| `public/artwork/soft-edges-v2/gift.webp`     | Hero, wishlist features, closing panel and wishlist page symbols     |
+| `public/artwork/soft-edges-v2/heart.webp`    | Hero, editorial headings and closing panel                           |
+| `public/artwork/soft-edges-v2/link.webp`     | Sharing features and app symbols                                     |
+| `public/artwork/soft-edges-v2/calendar.webp` | Event dates and page-duration feature                                |
+| `public/artwork/soft-edges-v2/seal.webp`     | Privacy and account page symbols                                     |
 
-## Exact prompt set
+## Original 6 December prompt set
 
 Each call used the shared prompt followed by its subject. Image 1 was the previous corresponding project asset; image 2 was the reference frame. Link, calendar and seal also used the approved new envelope as image 3 and appended the family-matching instruction below.
 
@@ -80,3 +88,15 @@ Image 3 is the approved matching Wishfully envelope illustration; use exactly th
 ## Verification
 
 See the dated artwork increment in [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for checks, browser evidence and remaining limits. This is a reference-inspired visual implementation, not a claim of pixel identity or a live 3D renderer.
+
+## Social preview illustration, 9 December 2026
+
+`public/brand/wishfully-og-art-v1.png` is a transparent illustration made with the built-in image generation tool: a softly rounded ivory wishlist with headphones, a sneaker and a heart purse beside a cream, blush and yellow gift. Burgundy lines and ribbon connect it to the existing palette. It follows the current softened artwork and rounded Nunito type, superseding the angular direction above for this new asset only.
+
+`src/app/share-image/route.tsx` composes the illustration, existing logo and live typography into a static 1200 × 630 PNG. Keeping lettering outside the generated artwork ensures sharp, accurate copy. No private wishlist content appears in this asset. [Final PNG](../../wishfully-og-v1.png) and [generation prompt](../../wishfully-og-prompt.txt) are included with the project deliverables.
+
+## Ribbon W logo, 9 December 2026
+
+Generated with the built-in image generation tool using `soft-edges-v2/gift.webp` and `envelope.webp` as style references. Prompt: a dimensional blush-pink capital W, burgundy sides and a small tied burgundy gift ribbon on the upper right arm, with a golden knot. Match the references’ soft bevels, fine grain and warm lighting. Keep the W readable at small sizes; no extra text, box, platform, border or decoration, and a transparent background.
+
+The generated alpha is preserved in the optimized 512px WebP. The existing wordmark is retained through layout cropping, rather than regenerated. The original homepage Open Graph image is unchanged.

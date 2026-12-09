@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { brandArtwork, brandSparkPath } from "@/components/brand-artwork";
 
 export function CelebrationArt({ compact = false }: { compact?: boolean }) {
   return (
@@ -9,12 +10,20 @@ export function CelebrationArt({ compact = false }: { compact?: boolean }) {
     >
       <span className="orbit orbit-one" />
       <span className="orbit orbit-two" />
-      <span className="art-spark spark-one" />
-      <span className="art-spark spark-two" />
+      {["spark-one", "spark-two"].map((position) => (
+        <svg
+          key={position}
+          className={`art-spark ${position}`}
+          viewBox="-50 -50 100 100"
+          focusable="false"
+        >
+          <path d={brandSparkPath} />
+        </svg>
+      ))}
       <span className="art-disc" />
       <div className="art-object art-gift">
         <Image
-          src="/artwork/gift.webp"
+          src={brandArtwork.gift}
           alt=""
           width={1200}
           height={1200}
@@ -25,7 +34,7 @@ export function CelebrationArt({ compact = false }: { compact?: boolean }) {
       <div className="art-object art-envelope">
         <div className="art-float">
           <Image
-            src="/artwork/envelope.webp"
+            src={brandArtwork.envelope}
             alt=""
             width={1200}
             height={1200}
@@ -41,7 +50,7 @@ export function CelebrationArt({ compact = false }: { compact?: boolean }) {
       </div>
       <div className="art-object art-heart">
         <Image
-          src="/artwork/heart.webp"
+          src={brandArtwork.heart}
           alt=""
           width={1200}
           height={1200}

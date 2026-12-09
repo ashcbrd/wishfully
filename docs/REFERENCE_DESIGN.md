@@ -10,27 +10,27 @@ The user's latest video direction supersedes the earlier photographic-hero direc
 
 Reviewed the complete 29.45-second, 1600 × 1200, 60fps desktop reference (`main.mp4`). Inspected the complete sequence plus denser frame sheets around transitions and full-size hero frames.
 
-| Reference timing | Observed design/motion                                                       | Wishfully implementation                                                                                   |
-| ---------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| 0–1s             | Spacious white hero, light oversized type, three overlapping tilted cards    | Centered promise, paired real creation links, fixed navigation and yellow/pink/burgundy stack              |
-| 1–2.5s           | Headline exits upward as panels straighten and fill the viewport             | Native scroll drives sticky hero, copy fade/translation, card rotation, scale and corner radius            |
-| 2–5.5s           | Full-bleed geometric scene with matte grain and independent floating objects | Graphic envelope, angular ribbon gift and extruded heart with subtle independent drift and scroll rotation |
-| 5.5–6.5s         | Rounded white panel rises over artwork                                       | Rounded introduction section overlaps the end of the artwork stage                                         |
-| 6.5–11.5s        | Interactive product demonstrations and animated data                         | Wishlist sample and two-mode invitation sample; RSVP, budget filter and reversible gift reservations       |
-| 12–14.5s         | Very large editorial heading with embedded dimensional objects               | “Less guessing. More joy.” composition framed by original envelope/heart artwork                           |
-| 15–17s           | Three offset colour cards with staged entrances                              | Wishlist, invitation and sharing feature cards, staggered reveal, working calls to action                  |
-| 17.5–18.5s       | Large text with inline dimensional details                                   | Large celebration statement with a sculptural heart                                                        |
-| 19–22.5s         | Giant numeric rows, small image blocks and short explanations                | Factual 1 link, 0 guest sign-ups and 30 days; 30 counts up when revealed                                   |
-| 23s              | Social-proof section                                                         | Four approved occasion photographs and interactive sample controls; no invented testimonials               |
-| 24–25.5s         | Minimal accordion FAQ                                                        | Native details/summary answers covering accounts, links, privacy, expiry and reservations                  |
-| 26–27.5s         | Coloured closing CTA with large sculpture                                    | Blush closing panel with original stationery and real wishlist/invitation actions                          |
-| 28–29s           | Video edit loops to the hero                                                 | Back-to-top navigation; no forced page loop                                                                |
+| Reference timing | Observed design/motion                                 | Current Wishfully treatment                                                                              |
+| ---------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| 0–1s             | White hero and tilted card stack                       | Existing wishlist promise and original yellow/pink/burgundy stack                                        |
+| 1–2.5s           | Copy exits; artwork expands                            | Native scroll, bounded follow-through, transparent logo with artwork-edge contrast                       |
+| 2–5.5s           | Dimensional floating objects                           | Existing rendered stationery, envelope and gift artwork                                                  |
+| 5.5–6.5s         | Rounded white section rises                            | Existing overlap with the preview action kept reachable                                                  |
+| 6.5–11.5s        | Demos change internally while the cards remain in view | Repeating three-phase gift and cash demos, reading holds, progress tracks and persistent preview actions |
+| 12–14.5s         | Oversized heading and moving inline objects            | Masked text lines and independently turning envelope/heart                                               |
+| 15–17s           | Offset cards with dimensional details                  | Staggered setup cards, moving artwork and arriving name/detail/link notes                                |
+| 17.5–18.5s       | Statement with inline object                           | Line reveals and rotating inline heart                                                                   |
+| 19–22.5s         | Numbers, image blocks, labels                          | Factual 1 link, 0 guest sign-ups and 10 anonymous gifts; count, artwork, label and separator motion      |
+| 23s              | Staged social proof                                    | Four approved occasion scenes and real sample controls, without invented testimonials                    |
+| 24–25.5s         | Minimal FAQ                                            | Staggered rows, custom-styled semantic disclosures and height transitions                                |
+| 26–27.5s         | Closing CTA and sculpture                              | Blush panel, masked heading and independently timed sculpture layers                                     |
+| 28–29s           | Video loops to hero                                    | Back-to-top link; no forced scrolling or page loop                                                       |
 
 The video supplies the composition and motion language, not its branding or analytics claims. System Apple/Helvetica fonts meet the earlier font preference. No third-party icon library, motion library or WebGL runtime was added. The objects are transparent rendered assets animated with CSS, not live 3D meshes.
 
 ## Engineering and accessibility
 
-Presentation remains in scoped CSS Modules and small React components. The native-scroll controller schedules at most one pending frame and cleans up listeners, observers and animation frames. Content remains visible without enhancement. Reduced-motion preferences remove the pinned transition, reveal effects, floating motion and automatic photographic transitions. A separate pause button controls continuous artwork motion. Hidden hero actions are removed from the focus path through visibility. Native dialog/FAQ semantics, focus restoration, Escape dismissal and existing server-side security boundaries remain intact.
+Presentation remains in scoped CSS Modules and small React components. The native-scroll controller schedules at most one pending frame and cleans up listeners, observers and animation frames. Content remains visible without enhancement. Reduced-motion preferences remove the pinned transition, reveal effects, floating motion and automatic photographic transitions. Play/pause buttons were removed at the user’s request. Automatic motion remains, with operating-system reduced-motion support. A single observer suspends offscreen lower loops; focus within a demo, dialogs, hidden tabs and reduced-motion preferences are respected. Hidden hero actions are removed from the focus path through visibility. Native dialog/FAQ semantics, focus restoration, Escape dismissal and existing server-side security boundaries remain intact.
 
 App pages share lighter typography, white surfaces, blush accents and matching action shapes. Existing invitation template IDs, local drafts, authentication, price/reservation rules, free wishlists and Premium entitlements are unchanged. No schema migration is needed.
 
@@ -143,3 +143,25 @@ Both paper previews are semantic buttons. The existing custom tabs switch invita
 Implementation lives in `WaysToUse` and its scoped CSS module. Removed superseded demo markup, style rules and the old paper-entry keyframes. No new animation controller, package, generated image or business rule was added.
 
 Production proof: [desktop compositions](design-proof/two-ways-desktop.jpg), [tablet layout](design-proof/two-ways-tablet.jpg), [320px wishlist preview](design-proof/two-ways-mobile.jpg). Browser checks also exercised free-wishlist, invitation-only and combined previews, tab keyboard navigation and Escape dismissal. See the dated status increment for checks and remaining limits.
+
+## Brand artwork, 7 December 2026
+
+The site logo uses a simpler dimensional w with the existing lowercase burgundy wordmark. Its matte pink front, coral depth and restrained yellow edge follow the heart and link illustrations in the second-section artwork. The replacement removes the earlier bow above the w. The source is a transparent 2166 × 726 PNG. `BrandLogo` shares it across the landing and application headers/footers; CSS supplies the homepage white contrast version without introducing a background. The image is delivered through Next Image.
+
+Master and complete generation prompt are in `../wishfully-brand/wishfully-logo-section-style-v3.png` and `../wishfully-brand/wishfully-logo-section-style-v3-prompt.txt`, relative to the project root. The earlier masters are preserved for reference.
+
+## Rounded typography update, 7 December 2026
+
+At the user's request, Nunito replaces the previous Apple/system font stack. Main headings use weight 800 and compact titles use 700, with lighter paragraph and input weights for reading. Tracking is relaxed slightly for the wider rounded forms. This extends the wordmark's rounded style to interface text without treating the generated wordmark as an identifiable font. Existing artwork, color and section composition remain. Formal Story headlines keep the serif treatment selected by that design family. Font source, license and delivery notes are in `src/app/fonts/README.md` relative to the project root.
+
+## Unified Story gallery, 7 December 2026
+
+The previous geometric illustrations and their original corners/shadows are restored; the experimental softening is not part of the website. Nunito remains the chosen typeface. The Story designer shows all six designs in one gallery, without style tabs: four Illustrated compositions and two Minimal compositions. The Formal family and its unused rendering branch are removed. This supersedes earlier mentions of Formal Story headings.
+
+The gallery uses three columns on desktop and two on phones, with consistent image ratios, readable labels and custom selected/focus outlines. Essential uses warm paper, centered rounded headlines and a centered QR. Color note uses a solid accent field, left-aligned type and a light lower QR panel. Both keep personal labels, the six existing palettes, readable text boxes and the unmodified public QR. The transparent logo and four illustrated Story designs are unchanged.
+
+## Subtle illustration edge rounding, 8 December 2026
+
+The user approved rounding the existing illustrations while keeping the current design. All six shared raster illustrations now have small curved corner joins and softened tips. The original subjects, composition, colored faces, matte grain and dimensional construction remain. The same assets appear in hero/lower-page art, page symbols, empty states and illustrated Story exports. The existing paper props and decorative stars have matching small corner curves; layout coordinates, transforms, motion timing and shadow treatment remain.
+
+This is a precise edit of the original set. It supersedes the previous sharp-edge restoration without reinstating the rejected broader softening or changing the rounded Nunito typography. The logo, photographs, small interface glyphs, controls, six-design Story gallery and two Minimal layouts retain their existing treatment. See [the comparison](../../wishfully-artwork/soft-edges-v2/preview.html) and [artwork notes](ARTWORK_DIRECTION.md).

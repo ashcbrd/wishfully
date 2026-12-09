@@ -44,7 +44,11 @@ def verify_wishlist_accounts(sql, scalar, denied, key, server_sql):
         assert outcomes.count(0) == 9
         assert scalar(f"select count(*) from free_wishlist_items where wishlist_id='{wid}'") == '10'
         assert scalar(server_sql + f"select read_owned_free_wishlist('{credentials[0]}')->>'item_limit'") == '10'
+        before_claim = scalar(f"select revision from free_wishlists where id='{wid}'")
         sql(claim(credentials[0], first))
+        # A deletion authorized while anonymous must lose to a completed claim.
+        denied(server_sql + f"select delete_free_wishlist('{credentials[0]}',{before_claim});")
+        assert scalar(f"select count(*) from free_wishlists where id='{wid}'") == '1'
         revision = scalar(f"select revision from free_wishlists where id='{wid}'")
         sql(claim(credentials[0], first))
         assert scalar(f"select revision from free_wishlists where id='{wid}'") == revision

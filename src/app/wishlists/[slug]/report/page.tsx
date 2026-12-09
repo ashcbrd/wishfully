@@ -4,6 +4,8 @@ import { readFreeWishlist } from "@/server/free-wishlists";
 import { WishlistUnavailable } from "@/components/free-wishlist/unavailable";
 import { Form } from "@/app/forms";
 import { reportFreeWishlist } from "../../actions";
+import { TextField } from "@/components/controls/text-field";
+import { textLimits } from "@/domain/text-limits";
 export default async function ReportWishlist({
   params,
 }: {
@@ -20,10 +22,13 @@ export default async function ReportWishlist({
       />
       <p>Let us know about harmful content, impersonation or unsafe links.</p>
       <Form action={reportFreeWishlist.bind(null, slug)} label="Submit report">
-        <label>
-          What’s wrong?
-          <textarea name="reason" maxLength={2000} required />
-        </label>
+        <TextField
+          label="What’s wrong?"
+          multiline
+          name="reason"
+          maxLength={textLimits.report}
+          required
+        />
       </Form>
       <Link href={"/wishlists/" + slug}>Back to wishlist</Link>
     </div>

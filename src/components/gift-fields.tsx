@@ -1,8 +1,15 @@
+import type { ComponentProps, ReactNode } from "react";
+import { TextField } from "@/components/controls/text-field";
+import { textLimits } from "@/domain/text-limits";
+
 export function GiftFields({
   value,
   locked = false,
   simple = false,
   cash = false,
+  productLink,
+  nameInput,
+  priceInput,
 }: {
   value?: {
     name: string;
@@ -16,24 +23,27 @@ export function GiftFields({
   locked?: boolean;
   simple?: boolean;
   cash?: boolean;
+  productLink?: ReactNode;
+  nameInput?: Pick<ComponentProps<"input">, "value" | "onChange">;
+  priceInput?: Pick<ComponentProps<"input">, "value" | "onChange">;
 }) {
   return (
     <>
-      <label>
-        {simple ? (cash ? "Cash gift name" : "Gift name") : "Name"}
-        <input
-          name="name"
-          maxLength={150}
-          required
-          defaultValue={value?.name}
-          readOnly={locked}
-          placeholder={
-            cash
-              ? "For example, Christmas cash gifts or a travel fund"
-              : "For example, wireless headphones"
-          }
-        />
-      </label>
+      {productLink}
+      <TextField
+        label={simple ? (cash ? "Cash gift name" : "Gift name") : "Name"}
+        name="name"
+        maxLength={textLimits.giftName}
+        required
+        defaultValue={nameInput ? undefined : value?.name}
+        {...nameInput}
+        readOnly={locked}
+        placeholder={
+          cash
+            ? "For example, Christmas cash gifts or a travel fund"
+            : "For example, wireless headphones"
+        }
+      />
       <div className="field-grid">
         <label>
           {cash
@@ -48,8 +58,11 @@ export function GiftFields({
             min="0"
             required={!cash}
             defaultValue={
-              value && (!cash || value.price) ? value.price / 100 : undefined
+              !priceInput && value && (!cash || value.price)
+                ? value.price / 100
+                : undefined
             }
+            {...priceInput}
             placeholder={cash ? "Any amount is appreciated" : undefined}
           />
         </label>
@@ -68,51 +81,76 @@ export function GiftFields({
             />
           </label>
         )}
-        {cash ? (
-          <input type="hidden" name="variant" value="" />
-        ) : (
-          <label>
-            {simple ? "Size, colour or model (optional)" : "Variant"}
-            <input
-              name="variant"
-              maxLength={200}
-              defaultValue={value?.variant}
-              readOnly={locked}
-            />
-          </label>
-        )}
+        <TextField
+          label={simple ? "Size, colour or model (optional)" : "Variant"}
+          hidden={cash}
+          name="variant"
+          maxLength={textLimits.giftVariant}
+          defaultValue={value?.variant}
+          readOnly={locked}
+          disabled={cash}
+        />
+        {cash && <input type="hidden" name="variant" value="" />}
       </div>
-      {cash ? (
-        <input type="hidden" name="url" value="" />
-      ) : (
-        <label>
-          {simple ? "Store link (optional)" : "Product link"}
-          <input
-            name="url"
-            type="url"
-            placeholder="https://"
-            defaultValue={value?.url}
-            readOnly={locked}
-          />
-        </label>
+      {!productLink && (
+        <TextField
+          label={simple ? "Store link (optional)" : "Product link"}
+          hidden={cash}
+          maxLength={textLimits.productLink}
+          name="url"
+          type="url"
+          inputMode="url"
+          autoCapitalize="none"
+          spellCheck={false}
+          data-product-link
+          placeholder="shopee.ph/product/..."
+          defaultValue={value?.url}
+          readOnly={locked}
+          disabled={cash}
+        />
       )}
+      {cash && <input type="hidden" name="url" value="" />}
       <div className="field-grid">
-        <label>
-          {simple
-            ? cash
-              ? "What is it for? (optional)"
-              : "About this gift (optional)"
-            : "Description"}
-          <textarea
-            name="description"
-            maxLength={1000}
-            defaultValue={value?.description}
-          />
-        </label>
-        <label>
-          {simple ? "Anything else to know? (optional)" : "Preference notes"}
-          <textarea name="notes" maxLength={500} defaultValue={value?.notes} />
-        </label>
+        <TextField
+          multiline
+          label={
+            simple
+              ? cash
+                ? "What is it for? (optional)"
+                : "Gift description (optional)"
+              : "Description"
+          }
+          name="description"
+          maxLength={textLimits.giftDescription}
+          defaultValue={value?.description}
+          placeholder={
+            simple
+              ? cash
+                ? "Tell them what you’re saving for."
+                : "Describe the item so they can find the right one."
+              : undefined
+          }
+        />
+        <TextField
+          multiline
+          label={
+            simple
+              ? cash
+                ? "A note for the sender (optional)"
+                : "Buying preferences (optional)"
+              : "Preference notes"
+          }
+          name="notes"
+          maxLength={textLimits.giftNotes}
+          defaultValue={value?.notes}
+          placeholder={
+            simple
+              ? cash
+                ? "For example, please include your name with your gift."
+                : "For example, a similar brand is welcome, or pre-loved is fine."
+              : undefined
+          }
+        />
       </div>
     </>
   );

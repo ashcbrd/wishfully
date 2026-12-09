@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { normalizeProductLink } from "./product-link";
+import { textLimits } from "./text-limits";
 const price = z.coerce
   .number()
   .finite()
@@ -21,21 +23,26 @@ export const eventInput = z
     "Minimum price must not exceed maximum",
   );
 export const itemInput = z.object({
-  name: z.string().trim().min(1).max(150),
+  name: z.string().trim().min(1).max(textLimits.giftName),
   price: price,
   quantity: z.coerce.number().int().min(1).max(100),
-  variant: z.string().trim().max(200),
-  description: z.string().trim().max(1000).default(""),
-  notes: z.string().trim().max(500).default(""),
-  url: z.union([
-    z.literal(""),
-    z
-      .url()
-      .refine(
-        (v) => URL.canParse(v) && new URL(v).protocol === "https:",
-        "Use an HTTPS product link",
-      ),
-  ]),
+  variant: z.string().trim().max(textLimits.giftVariant),
+  description: z.string().trim().max(textLimits.giftDescription).default(""),
+  notes: z.string().trim().max(textLimits.giftNotes).default(""),
+  url: z
+    .string()
+    .transform(normalizeProductLink)
+    .pipe(
+      z.union([
+        z.literal(""),
+        z
+          .url()
+          .refine(
+            (v) => URL.canParse(v) && new URL(v).protocol === "https:",
+            "Use an HTTPS product link",
+          ),
+      ]),
+    ),
 });
 export function freeExpiry(published: Date): Date {
   return new Date(published.getTime() + 30 * 86400000);

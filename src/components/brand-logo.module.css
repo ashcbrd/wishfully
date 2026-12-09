@@ -1,0 +1,41 @@
+.logo {
+  display: block;
+  position: relative;
+  width: var(--logo-width, 180px);
+  height: calc(var(--logo-width, 180px) / 4.1);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.logo .mark {
+  position: absolute;
+  width: 36%;
+  height: auto;
+  left: -4%;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.wordmark {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 70%;
+  height: 100%;
+  overflow: hidden;
+}
+.wordmark img {
+  position: absolute;
+  width: 148.46%;
+  max-width: none;
+  height: auto;
+  left: -43.52%;
+  top: 50%;
+  transform: translateY(-55%);
+}
+.light .wordmark img {
+  filter: brightness(0) invert(1);
+}
+@media (max-width: 500px) {
+  .logo {
+    --logo-width: clamp(100px, calc(100vw - 240px), 138px);
+  }
+}

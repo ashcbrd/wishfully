@@ -59,7 +59,7 @@ Backups now include `free-media/` objects and a `wishlists` array in the deletio
 
 ## Wishlist launch configuration, 7 December 2026
 
-- Apply migrations through `202612070002_wishlist_accounts.sql` before the new app build. No event records or existing gifts are removed. Account ownership is optional; insertion limits are 10 anonymous items and 20 account-owned items per list.
+- Apply migrations through `202612070003_wishlist_themes.sql` before the new app build. No event records or existing gifts are removed. Account ownership is optional; insertion limits are 10 anonymous items and 20 account-owned items per list. Existing lists receive the Wishfully palette by default.
 - Leave `NEXT_PUBLIC_ENABLE_EVENTS=false` at **build time**, and keep `ENABLE_PREMIUM_CHECKOUT=false` and affiliates off. Re-enabling requires a rebuild, event acceptance tests and the preserved provider/release gates. Existing accounts can still use security/deletion tools; event-host signup is gated.
 - No payment-provider keys are needed for cash gifts. These are uploaded receiving QRs and plain recipient details, not Wishfully checkout integrations. Do not advertise verified payments or automatic progress totals.
 - Maintain the authenticated five-minute cleanup schedule. It removes cash payment records with expired/deleted lists and retries object deletion for replaced/removed QRs. A stopped scheduler does not extend page/image access, but does allow stored data to accumulate.
@@ -69,9 +69,9 @@ Backups now include `free-media/` objects and a `wishlists` array in the deletio
 
 ## Optional wishlist accounts
 
-Deploy `202612070002_wishlist_accounts.sql` before this application version. It replaces the old four-argument creation RPC with a compatible optional owner argument, adds account ownership and enforces 10/20 item limits under the existing list-row lock. Historical lists over their new cap remain readable and editable. Do not delete gifts to enforce the new limits.
+Account linking requires `202612070002_wishlist_accounts.sql`. It replaces the old four-argument creation RPC with a compatible optional owner argument, adds account ownership and enforces 10/20 item limits under the existing list-row lock. Historical lists over their new cap remain readable and editable. Do not delete gifts to enforce the new limits. The current color-customization build also requires `202612070003_wishlist_themes.sql`, which adds the defaulted palette column, includes it in the safe view and adds a service-only revision-checked write. Apply both before deploying the current application.
 
-Configure Supabase Auth email signup, email confirmation and a real SMTP provider. Install `supabase/templates/wishlist-code.html` as both the **Magic Link** and **Confirm Signup** template, with six-digit OTPs. The app uses `signInWithOtp` and `verifyOtp`; it does not send authentication mail through the optional Resend outbox. Keep password-confirmation links available for the deferred event workflow. Set exact Site URL and `/auth/callback` redirect allowlists. The app accepts a pending email challenge for ten minutes; use an OTP expiry of ten minutes or less on the deployed Auth service. Test both first signup and returning-user email codes on the deployed origin. The local CLI configuration uses the templates automatically; restart local Supabase after template/config changes without resetting data.
+Use [Google sign-in setup](GOOGLE_SIGN_IN.md) for provider credentials, redirect allowlists and acceptance checks. Google is the primary login; email-code login and its templates have been removed. Supabase manages Google identity verification and the PKCE exchange. Keep SMTP and link-based confirmation/recovery templates configured for existing password accounts and deferred event signup. Remove previously installed code-only Confirm Signup/Magic Link templates in the hosted dashboard; use standard link-based templates. Local Supabase uses its defaults after restarting without a data reset. This configuration change does not update an already-running Auth service.
 
 `DATA_ENCRYPTION_KEY` is required for the encrypted pending-email cookie. The pending claim capability and session are HTTP-only, SameSite=Lax and Secure in production. Redact cookies and OTP request bodies from logs. Rate limits apply to sending and verifying codes by trusted client IP and keyed email digest. Configure the trusted proxy correctly before launch; the local fallback is one shared bucket. Configure provider rate limits and mail delivery monitoring for the expected volume.
 
@@ -86,3 +86,55 @@ Keep `SEARCH_INDEXING=false` on local and staging deployments. At public launch,
 `/robots.txt` allows crawling so engines can read each page's `noindex` directive. This is not access control. Private editing URLs must never be published or added to a sitemap. The social image is generic and contains no wishlist, recipient, account, QR or editing-credential data. Shared wishlist metadata uses the public title and URL only. Social-platform caching/import must be tested after the real domain is configured.
 
 Set the real `SITE_OPERATOR_NAME` and valid `PRIVACY_CONTACT_EMAIL` before launch. Until both are supplied, privacy copy clearly identifies the development state. Final terms, deployment checks and the existing release gates remain required. Confirm the production sitemap contains only the intended marketing URLs and submit that sitemap in Search Console; ranking and traffic are not verified by local tests.
+
+## Security maintenance, 8 December 2026
+
+Apply `202612080001_wishlist_delete_revision.sql` with this app release. It replaces the one-argument deletion RPC with a revision-checked signature. Drain in-flight writes during the migration/deploy window; an older app calling the removed signature fails closed. Do not restore the legacy deletion function. This migration has been applied to the local development database only.
+
+The image optimizer now accepts only bundled static artwork. Continue serving uploaded photos and payment QRs directly through their visibility-checked API routes. If an older build was deployed, purge any cached optimized `/api/*` images at the application/CDN before reopening traffic. A visitor's previously saved download cannot be revoked.
+
+Password login allows 30 requests per ten minutes per trusted IP, signup/reset five per hour each, and password changes ten per hour. Code-based wishlist sign-in retains its existing IP and keyed-email limits. Configure Supabase Auth confirmation, secure password changes, OTP expiry and provider limits for production; `supabase/config.toml` remains a disposable development configuration.
+
+CI now generates local backend configuration before building, then uses the production build for browser checks in both feature modes. `PLAYWRIGHT_PRODUCTION=1` selects this mode; supply an HTTPS `APP_ORIGIN` when testing a production build. Its synthetic forwarded-IP trust is appropriate only for the isolated loopback test server. A hosted CI run and real ingress verification remain outstanding.
+
+## Public wishlist appearance and amount visibility
+
+Deploy migrations through `202612080003_wishlist_amount_visibility.sql` before this app version. Existing lists retain their palette and default to Gift wrap, Gallery, visible product prices and visible cash goals. `set_free_wishlist_appearance` accepts only bounded style IDs and boolean visibility settings through service-only functions. The public read replaces hidden amounts with null; owner reads retain them. Do not replace the public read with the internal `free_wishlist_view`, which contains private editing values. Account exports include all appearance settings. Existing image storage and maintenance paths are unchanged.
+
+## Current hosted setup, 9 December 2026
+
+The production project is `wishfully-production`, reference `xippfqswsrnwqmyaxfiz`, in Singapore on the Free plan. All 27 migrations through the amount-visibility migration are applied. The Supabase CLI in this checkout is linked to that project. Use explicit local targets for development/test operations; never run reset or disposable fixtures against the linked project. Do not push the development `supabase/config.toml` to hosted Auth.
+
+Private `.env.production.setup` contains the hosted backend URL/keys and distinct application encryption/cron secrets. It is ignored, mode 0600 and deliberately not a Next.js automatic environment filename. Preserve its encryption key. The running development server still uses `.env.local` and the local database. These values are now configured in the Railway web service; only the publishable key and backend URL may be public.
+
+`wishfully.me` is registered at Spaceship and is the canonical HTTPS origin. Both Railway services and the private production configuration use `APP_ORIGIN=https://wishfully.me`. The web service also sets `LEGACY_APP_HOST=wishfully-web-production.up.railway.app`: GET/HEAD navigation on that exact host redirects to the new origin with its path and query, while other methods return 421 rather than replaying credentials or form submissions. Internal health checks and local development are unchanged. Login cookies are host-only; existing preview sessions require a new sign-in on the custom domain.
+
+Spaceship's nameservers remain `launch1.spaceship.net` and `launch2.spaceship.net`. The apex CNAME is `5gik0zxg.up.railway.app`; Spaceship flattens this to A responses. The `_railway-verify` TXT record contains the value displayed by this service's Railway DNS panel. Both records use 30-minute TTLs. Railway attaches `wishfully.me` to port 3000 and manages its valid TLS certificate. Only the apex is configured; `www.wishfully.me` is not configured. The trial permits one custom domain, so do not add another hostname or upgrade billing implicitly.
+
+Supabase's Site URL is `https://wishfully.me`, with exactly `/auth/google/callback` and `/auth/callback` on that origin allowlisted. Google's authorized JavaScript origin, homepage and privacy link use this domain. The production Google callback remains `https://xippfqswsrnwqmyaxfiz.supabase.co/auth/v1/callback`; it changes only if the Supabase Auth domain changes. Repeat live sign-in tests after any domain migration. Finish recovery email, operator details and the other deployment gates above. Invitation, Premium, affiliate and search-indexing flags remain off.
+
+Hosted email/password recovery is retained for compatibility. Email confirmation and secure email changes are enabled, secure password changes require recent authentication, the password minimum is 12 characters and magic-link/email-OTP login is disabled. Google is enabled in hosted Supabase and the Railway web service. The separate **Wishfully Production** Google project (`green-reporter-392023`) is External / In production with only basic identity scopes. Its client secret lives in Supabase provider settings, not Railway or application source. First-time and returning live Chrome login are verified; see GOOGLE_SIGN_IN.md for exact settings and remaining acceptance checks.
+
+## Railway trial preview, 8–9 December 2026
+
+Project `wishfully-production` (`059a1573-372f-4ffa-a2ca-f7c3c5d35e1b`) uses the existing personal workspace trial. No paid plan or payment method was added. The trial starts with $5 credit or 30 days, whichever is exhausted first; it is not permanent free hosting. The source was uploaded by the approved CLI. There is no linked GitHub repository or hosted CI run yet.
+
+The `production` environment has two services in Singapore (`asia-southeast1-eqsg3a`):
+
+- `wishfully-web` (`1d8d7bb9-746d-4de5-873a-db803ecc9613`): one replica, root Dockerfile, port 3000, startup health check `/`, restart on failure up to ten times. No volume or TCP proxy. `https://wishfully.me` is the application origin; the generated HTTPS hostname remains attached for old-link redirects. `/api/health` remains authenticated and is not Railway's startup probe.
+- `wishfully-maintenance` (`17fef725-1899-4d56-91f4-a6be07c0928b`): Dockerfile in `deploy/maintenance`, schedule `*/5 * * * *` in UTC, no public domain, no restart loop. Only `APP_ORIGIN` and `CRON_SECRET` are configured. It authenticates a POST to `/api/jobs`, checks the protected heartbeat, and exits. A shared 90-second timeout bounds both requests; redirects are refused to prevent forwarding the credential elsewhere. Failures produce a generic message without response bodies or secrets. Railway may start cron runs a few minutes late; this is not an exact clock guarantee.
+
+The runtime image includes `public` and `.next/static`, runs as `node`, and receives server secrets only at runtime. Docker build arguments contain only the public Supabase URL/key and event feature flag. `.dockerignore` and `.railwayignore` exclude environment files at every depth, local databases/config state, dependencies, test output and design evidence.
+
+`TRUST_PROXY=true` was enabled after a live test: a normal request and two requests with different forged `X-Forwarded-For` values advanced the same rate bucket by three, without creating buckets for the supplied addresses or fallback identity. This is scoped to Railway's public HTTP edge. Keep TCP proxies off and allow only trusted services in this environment; retest after changing the ingress. See Railway's [public networking specifications](https://docs.railway.com/networking/public-networking/specs-and-limits) and [proxy-header guidance](https://station.railway.com/questions/railway-https-ingress-stable-proxy-cid-a5975383).
+
+Redeploy from this repository after checks:
+
+```sh
+railway up . --path-as-root --service wishfully-web --environment production --detach
+railway up deploy/maintenance --path-as-root --service wishfully-maintenance --environment production --detach
+```
+
+Verify the CLI is linked to the project above before either upload. Configure secrets with `railway variable set KEY --stdin`; do not put secret values in shell arguments, logs or build arguments. Keep service settings in the dashboard: new services cannot adopt the deprecated `railway.toml`/`railway.json` format. For the cron semantics, see [Railway Cron Jobs](https://docs.railway.com/cron-jobs). `npm run test:maintenance` checks authentication, bounded requests, configuration rejection and failure/heartbeat handling, and is included in `npm run check`.
+
+Monitor the protected health endpoint and Railway's Cron Runs view. Alert delivery, automatic database/media backups, a spending policy for after the trial, and reverse-proxy log redaction still require an adopted operational setup. Do not share private editing links or raw HTTP logs as support evidence.

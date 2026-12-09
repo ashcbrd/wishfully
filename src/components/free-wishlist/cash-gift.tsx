@@ -2,21 +2,24 @@
 import { useState } from "react";
 import type { PaymentMethod } from "@/domain/free-wishlist";
 import { Icon } from "@/components/icons/icon";
+import { WishlistImage } from "./wishlist-image";
 
 type ReceivingDetails = Pick<
   PaymentMethod,
   "provider" | "recipient" | "account"
 > & {
-  qr: { image: string; download: string } | null;
+  qr: { image: string; download: string; mediaId?: string } | null;
 };
 
 /** The sample and live wishlist share the same controls and layout. */
 export function PaymentDetails({
   method,
   sample = false,
+  preview = false,
 }: {
   method: ReceivingDetails;
   sample?: boolean;
+  preview?: boolean;
 }) {
   const [status, setStatus] = useState("");
   return (
@@ -30,28 +33,41 @@ export function PaymentDetails({
       )}
       {method.qr && (
         <>
-          <img
-            className="payment-qr"
-            src={method.qr.image}
-            alt={
-              sample
-                ? "Sample QR code labelled not for payments"
-                : method.provider + " receiving QR for " + method.recipient
-            }
-            width={280}
-            height={280}
-            loading="lazy"
-          />
-          <a
-            className={sample ? "button-link button small" : "button-link"}
-            href={method.qr.download}
-            download={
-              sample ? "wishfully-sample-not-payment.png" : "payment-qr.png"
-            }
-          >
-            <Icon name="download" />{" "}
-            {sample ? "Download sample QR" : "Download payment QR"}
-          </a>
+          {method.qr.mediaId ? (
+            <WishlistImage
+              mediaId={method.qr.mediaId}
+              className="payment-qr"
+              alt={method.provider + " receiving QR for " + method.recipient}
+              width={280}
+              height={280}
+              loading="lazy"
+            />
+          ) : (
+            <img
+              className="payment-qr"
+              src={method.qr.image}
+              alt={
+                sample
+                  ? "Sample QR code labelled not for payments"
+                  : method.provider + " receiving QR for " + method.recipient
+              }
+              width={280}
+              height={280}
+              loading="lazy"
+            />
+          )}
+          {!preview && (
+            <a
+              className={sample ? "button-link button small" : "button-link"}
+              href={method.qr.download}
+              download={
+                sample ? "wishfully-sample-not-payment.png" : "payment-qr.png"
+              }
+            >
+              <Icon name="download" />{" "}
+              {sample ? "Download sample QR" : "Download payment QR"}
+            </a>
+          )}
         </>
       )}
       {method.account && (
@@ -94,7 +110,13 @@ export function PaymentDetails({
   );
 }
 
-export function CashGift({ methods }: { methods: PaymentMethod[] }) {
+export function CashGift({
+  methods,
+  preview = false,
+}: {
+  methods: PaymentMethod[];
+  preview?: boolean;
+}) {
   const ready = methods.filter((method) => method.image_id || method.account);
   return (
     <div className="cash-gift-methods">
@@ -103,10 +125,12 @@ export function CashGift({ methods }: { methods: PaymentMethod[] }) {
         ready.map((method) => (
           <PaymentDetails
             key={method.id}
+            preview={preview}
             method={{
               ...method,
               qr: method.image_id
                 ? {
+                    mediaId: method.image_id,
                     image: "/api/wishlist-image/" + method.image_id,
                     download:
                       "/api/wishlist-image/" + method.image_id + "?download=1",

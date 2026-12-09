@@ -2,6 +2,7 @@ import { anonymousGiftLimit, accountGiftLimit } from "@/domain/free-wishlist";
 import { ActionError } from "@/server/result";
 import { eventsEnabled } from "@/domain/launch";
 import Image from "next/image";
+import { brandArtwork } from "@/components/brand-artwork";
 import { randomBytes } from "node:crypto";
 import Link from "next/link";
 import { token } from "@/server/credentials";
@@ -11,6 +12,7 @@ import { WishlistDetailsFields } from "@/components/free-wishlist/details-fields
 import { Form } from "@/app/forms";
 import { createFreeWishlist } from "../actions";
 import { pageMetadata } from "@/server/seo";
+import { Icon } from "@/components/icons/icon";
 export function generateMetadata() {
   return pageMetadata({
     title: "Create a free wishlist | Wishfully",
@@ -61,12 +63,12 @@ export default async function NewFreeWishlist() {
             <span aria-hidden="true">02</span> Add your gifts
           </li>
           <li>
-            <span aria-hidden="true">03</span> Share your link
+            <span aria-hidden="true">03</span> Publish and share
           </li>
         </ol>
         <Image
           className="wishlist-create-art"
-          src="/artwork/envelope.webp"
+          src={brandArtwork.envelope}
           width={320}
           height={320}
           sizes="(max-width: 800px) 0px, 240px"
@@ -81,13 +83,18 @@ export default async function NewFreeWishlist() {
           <p>Make it yours. You can change the name and message later.</p>
         </div>
         {saved && (
-          <p className="notice">
-            You have a wishlist saved in this browser.{" "}
-            <Link href={"/wishlists/edit/" + previous}>
-              Continue editing {saved.title}
+          <div className="saved-wishlist">
+            <div>
+              <p>Saved in this browser</p>
+              <strong>{saved.title}</strong>
+            </div>
+            <Link
+              href={"/wishlists/edit/" + previous}
+              aria-label={`Continue editing ${saved.title}`}
+            >
+              Continue editing <Icon name="arrow" />
             </Link>
-            .
-          </p>
+          </div>
         )}
         <Form
           action={createFreeWishlist.bind(
@@ -95,7 +102,12 @@ export default async function NewFreeWishlist() {
             token(),
             randomBytes(18).toString("hex"),
           )}
-          label="Create my free wishlist"
+          label="Create my wishlist draft"
+          draft={{
+            key: "wishfully:new-wishlist",
+            fields: ["title", "message"],
+          }}
+          navigateOnSuccess
         >
           <WishlistDetailsFields />
           <p className="subtle wishlist-form-note">
@@ -108,9 +120,8 @@ export default async function NewFreeWishlist() {
         </Form>
         <p className="subtle">
           {user
-            ? "This wishlist will be saved to your account. You’ll get a public link to share."
-            : "You’ll get a public link to share and a private link for editing. Keep the editing link to yourself."}{" "}
-          Anyone with the public link can view and forward your list.
+            ? "Your draft is saved to your account. Add your gifts, then publish to get your sharing link."
+            : "Your draft stays private until you publish. Keep your private editing link so you can come back."}
         </p>
         <p className="subtle">
           Need a hand?{" "}

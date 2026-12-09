@@ -1,0 +1,69 @@
+.picker[class] {
+  border: 0;
+  padding: 0;
+  margin: 0 0 24px;
+  min-width: 0;
+}
+.picker legend {
+  font-size: 14px;
+  font-weight: 550;
+  padding: 0;
+  margin-bottom: 14px;
+}
+.options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.picker .options .option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  margin: 0;
+  padding: 6px;
+  min-height: 64px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 400;
+  color: #30282c;
+}
+.option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  padding: 0;
+  margin: 0;
+}
+.swatch {
+  display: flex;
+  width: 100%;
+  height: 30px;
+  overflow: hidden;
+  border-radius: 6px;
+  outline: 1px solid #30282c24;
+  outline-offset: 2px;
+}
+.swatch > span {
+  flex: 1;
+}
+.option input:checked + .swatch {
+  outline: 2px solid #30282c;
+  outline-offset: 3px;
+}
+.option input:checked ~ span:last-child {
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.option input:focus-visible + .swatch {
+  outline: 3px solid #30282c;
+  outline-offset: 5px;
+}
+@media (forced-colors: active) {
+  .swatch {
+    border: 1px solid CanvasText;
+  }
+}

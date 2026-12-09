@@ -8,9 +8,10 @@
   --control-height: 44px;
   --control-line: #ded8dc;
   --control-hover: #f5f2f3;
-  --control-chevron: url("/icons/chevron.svg");
-  font-family:
-    -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --control-chevron: url("/icons/chevron-rounded.svg");
+  --font-heading-weight: 800;
+  --font-title-weight: 700;
+  font-family: var(--font-wishfully, Arial, sans-serif);
   font-synthesis: none;
   color: var(--ink);
   background: #fff;
@@ -84,14 +85,10 @@ img {
   border-bottom: 1px solid var(--line);
 }
 .app-shell .wordmark {
-  font-size: 28px;
-  font-weight: 720;
-  letter-spacing: -1.1px;
-  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   text-decoration: none;
-}
-.wordmark span {
-  color: var(--accent);
 }
 .app-shell nav {
   display: flex;
@@ -128,8 +125,8 @@ img {
 }
 .app-shell h1 {
   font-size: clamp(34px, 4vw, 50px);
-  font-weight: 450;
-  letter-spacing: -1.8px;
+  font-weight: var(--font-heading-weight);
+  letter-spacing: -0.035em;
   line-height: 1.1;
   margin: 0 0 18px;
   overflow-wrap: anywhere;
@@ -137,12 +134,13 @@ img {
 }
 .app-shell h2 {
   font-size: 27px;
-  font-weight: 500;
-  letter-spacing: -0.8px;
+  font-weight: var(--font-title-weight);
+  letter-spacing: -0.025em;
   line-height: 1.2;
   margin: 36px 0 14px;
 }
 .app-shell h3 {
+  font-weight: var(--font-title-weight);
   font-size: 19px;
   letter-spacing: -0.3px;
   margin: 0 0 12px;
@@ -170,8 +168,7 @@ img {
   max-width: 620px;
   font-size: 17px;
 }
-.app-shell .page-symbol,
-.app-shell .public-wishlist-symbol {
+.app-shell .page-symbol {
   display: inline-grid;
   place-items: center;
   width: 48px;
@@ -195,7 +192,6 @@ img {
     .creation-form,
     .auth-page,
     .wishlist-auth-page,
-    .account-wishlists,
     .wishlist-account-prompt
   )
   form {
@@ -227,10 +223,10 @@ img {
 .app-shell input,
 .app-shell textarea {
   color: var(--ink);
-  background: #fff;
-  border: 1px solid #c9c5c7;
+  background: #faf9f8;
+  border: 1px solid #988a91;
   border-radius: var(--control-radius);
-  padding: 13px 14px;
+  padding: 15px 16px;
   min-height: 48px;
   font-size: 16px;
   transition:
@@ -290,7 +286,8 @@ img {
   cursor: not-allowed;
   transform: none;
 }
-.app-shell button.secondary {
+.app-shell button.secondary,
+.app-shell .button-link.secondary {
   background: white;
   color: var(--ink);
   border-color: var(--line);
@@ -398,8 +395,69 @@ img {
 .app-shell .page-heading > .eyebrow {
   color: var(--accent);
 }
-.app-shell .editor-mobile-nav {
-  display: none;
+.app-shell .editor-actions {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  display: flex;
+  gap: 24px;
+  margin-bottom: 24px;
+  background: #fff;
+  border-block: 1px solid var(--line);
+}
+.app-shell .editor-actions a {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+}
+.app-shell
+  .wishlist-editor
+  :is(#add-gift, #wishlist-sharing, [id^="gift-"], [id^="payment-"]) {
+  scroll-margin-top: 72px;
+}
+.app-shell .wishlist-editor .free-gift-summary {
+  margin-bottom: 8px;
+}
+.app-shell .account-settings > section,
+.app-shell .account-settings section > section,
+.app-shell .compact-page > form,
+.app-shell .wishlist-auth-page > section {
+  padding: 24px 0;
+  border-width: 0 0 1px;
+  border-radius: 0;
+}
+.app-shell .account-settings > section:first-of-type {
+  padding-top: 0;
+}
+.app-shell button.danger {
+  background: #fff;
+  border-color: #a83147;
+  color: #962338;
+}
+.app-shell button.danger:hover {
+  background: #fff0f2;
+}
+.app-shell button.secondary:hover,
+.app-shell .button-link.secondary:hover {
+  background: var(--control-hover);
+}
+.wf-error.field-error {
+  background: transparent;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  display: block;
+  margin-top: 8px;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.4;
+}
+[aria-invalid="true"] {
+  border-color: #a83147 !important;
+}
+[hidden] {
+  display: none !important;
 }
 .app-shell .wishlist-editor > .private-wishlist-link {
   display: flex;
@@ -461,7 +519,7 @@ img {
   line-height: 1.1;
   letter-spacing: -1.8px;
   margin: 0 0 20px;
-  font-weight: 450;
+  font-weight: var(--font-title-weight);
 }
 .app-shell .celebration-copy .page-heading {
   margin: 0;
@@ -661,6 +719,28 @@ img {
 .app-shell .share-actions {
   margin-block: 12px;
 }
+.app-shell .share-actions-compact {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.app-shell .share-actions-compact > button {
+  margin: 0;
+  padding-inline: 12px;
+}
+.app-shell .share-actions-compact > button:only-of-type {
+  grid-column: 1 / -1;
+}
+.app-shell .share-actions-compact > p {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
 .app-shell .event-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -825,7 +905,7 @@ img {
   font-family: Georgia, serif;
 }
 .app-shell .font-rounded {
-  font-family: ui-rounded, system-ui, sans-serif;
+  font-family: var(--font-wishfully, Arial, sans-serif);
 }
 .app-shell .rsvp-panel {
   border-top: 4px solid #b394a0;
@@ -914,6 +994,20 @@ img {
   border-left: 1px solid var(--line);
   padding-left: 28px;
 }
+@media (min-width: 801px) {
+  .app-shell .wishlist-editor .editor-rail {
+    position: sticky;
+    top: 72px;
+    /* Leave room below the section tabs, including on short laptop screens.
+       Expanded settings scroll inside the rail without becoming unreachable. */
+    max-height: calc(100dvh - 96px);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+    scrollbar-gutter: stable;
+    padding-right: 8px;
+  }
+}
 .app-shell .private-wishlist-link {
   border-bottom: 1px solid var(--line);
   padding-bottom: 28px;
@@ -942,42 +1036,13 @@ img {
 .app-shell .wishlist-auth-page > details {
   margin-block: 28px;
 }
-.app-shell .account-wishlist-list {
-  margin-block: 32px;
-}
-.app-shell .account-wishlist-list article {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 16px 32px;
-  padding: 24px 0;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
-}
-.app-shell .account-wishlist-list article > div {
-  min-width: 0;
-  flex: 1 1 240px;
-  overflow-wrap: anywhere;
-}
 .app-shell .wishlist-sharing {
   padding: 0;
   border: 0;
   border-radius: 0;
 }
-.app-shell .wishlist-sharing > img {
-  border: 1px solid var(--line);
-  border-radius: var(--control-radius);
-  width: 132px;
-  display: block;
-  margin: 24px auto 0;
-}
 .app-shell .wishlist-sharing h2 {
   font-size: 24px;
-}
-.app-shell .wishlist-sharing a {
-  font-size: 14px;
 }
 .app-shell .collection-heading {
   display: flex;
@@ -995,27 +1060,6 @@ img {
   font-weight: 400;
   margin-left: 12px;
   letter-spacing: 0;
-}
-.app-shell .empty-collection {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
-  column-gap: 20px;
-  align-items: center;
-  padding: 28px 0;
-  border-block: 1px solid var(--line);
-}
-.app-shell .empty-collection > img {
-  grid-row: 1 / 3;
-  margin: 0;
-}
-.app-shell .empty-collection h3 {
-  margin-bottom: 0;
-}
-.app-shell .empty-collection p {
-  grid-column: 2;
-  margin: 6px 0 0;
-  font-size: 14px;
-  color: var(--muted);
 }
 .app-shell .free-gift-editor {
   padding: 28px 0;
@@ -1051,52 +1095,6 @@ img {
   margin: 0;
   color: var(--muted);
 }
-.app-shell .free-gift-editor details:last-child {
-  margin-bottom: 0;
-}
-.app-shell .free-wishlist-heading {
-  max-width: 760px;
-  margin: 0 auto 52px;
-  text-align: center;
-  padding-top: 12px;
-}
-.app-shell .free-wishlist-heading h1 {
-  font-size: clamp(36px, 5vw, 60px);
-}
-.app-shell .public-wishlist-symbol {
-  width: 64px;
-  height: 64px;
-  margin-bottom: 28px;
-}
-.app-shell .public-wishlist-symbol img {
-  width: 64px;
-  height: 64px;
-}
-.app-shell .wishlist-message {
-  font-size: 19px;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-.app-shell .free-wishlist-grid {
-  display: grid;
-  align-items: start;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-}
-.app-shell .free-wishlist-grid .gift-card h2 {
-  margin: 0;
-  font-size: 23px;
-  overflow-wrap: anywhere;
-}
-.app-shell .free-wishlist-grid .gift-card p {
-  overflow-wrap: anywhere;
-  white-space: pre-line;
-}
-.app-shell .free-wishlist-grid .gift-card > a {
-  margin-top: auto;
-  padding-top: 20px;
-  margin-bottom: 0;
-}
 .app-shell .gift-photo-placeholder {
   height: 240px;
   display: grid;
@@ -1105,19 +1103,6 @@ img {
   background: #fbebf1;
   margin-bottom: 24px;
   color: #9c7584;
-}
-.app-shell .wishlist-public-note {
-  font-size: 14px;
-  color: var(--muted);
-  max-width: 720px;
-  margin: 40px auto;
-  text-align: center;
-}
-.app-shell .wishlist-share-footer {
-  text-align: center;
-  background: #f0e9ed;
-  border: 0;
-  padding: 48px 28px;
 }
 .app-shell .floor-plan {
   height: 500px;
@@ -1208,15 +1193,6 @@ img {
     border-top: 1px solid var(--line);
     padding: 28px 0 0;
   }
-  .app-shell .wishlist-sharing {
-    display: grid;
-    grid-template-columns: 1fr 132px;
-    gap: 16px;
-    align-items: center;
-  }
-  .app-shell .wishlist-sharing > img {
-    margin: 0;
-  }
   .app-shell .workspace-rail {
     position: static;
     padding: 0;
@@ -1227,13 +1203,6 @@ img {
   }
   .app-shell .workspace-rail > p {
     display: none;
-  }
-  .app-shell .free-wishlist-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .app-shell .editor-mobile-nav {
-    display: flex;
-    margin-bottom: 24px;
   }
   .app-shell .wishlist-editor > .private-wishlist-link {
     display: block;
@@ -1297,10 +1266,7 @@ img {
   }
   .app-shell .event-grid,
   .app-shell .gift-grid,
-  .app-shell .free-wishlist-grid,
-  .app-shell .premium-benefits {
-    grid-template-columns: 1fr;
-  }
+  .app-shell .premium-benefits,
   .app-shell .field-grid,
   .app-shell .row {
     grid-template-columns: 1fr;
@@ -1320,15 +1286,6 @@ img {
   }
   .app-shell .budget-form {
     gap: 12px;
-  }
-  .app-shell .wishlist-sharing {
-    grid-template-columns: 1fr;
-  }
-  .app-shell .wishlist-sharing > img {
-    margin: 12px auto 0;
-  }
-  .app-shell .free-wishlist-heading {
-    margin-bottom: 32px;
   }
   .app-shell .private-wishlist-link {
     padding-bottom: 24px;
@@ -1471,7 +1428,7 @@ img {
 .app-shell .guide-list h2 {
   margin: 0 0 12px;
   font-size: clamp(23px, 2.8vw, 30px);
-  font-weight: 450;
+  font-weight: var(--font-title-weight);
   line-height: 1.25;
   letter-spacing: -0.7px;
 }
@@ -1574,9 +1531,6 @@ img {
 }
 
 /* Wishlist forms use one open workspace and a consistent field treatment. */
-.app-shell :is(.free-wishlist-create, .wishlist-editor, .wishlist-auth-page) {
-  --control-radius: 6px;
-}
 .app-shell .free-wishlist-create {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
@@ -1626,7 +1580,7 @@ img {
 }
 .app-shell .free-wishlist-create .form-heading h2 {
   font-size: 28px;
-  font-weight: 450;
+  font-weight: var(--font-title-weight);
 }
 .app-shell .free-wishlist-create .form-heading .eyebrow {
   font-size: 11px;
@@ -1635,19 +1589,40 @@ img {
 .app-shell .free-wishlist-create .creation-form > form {
   margin-top: 32px;
 }
-.app-shell
-  :is(.free-wishlist-create, .wishlist-editor, .wishlist-auth-page)
-  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
-.app-shell
-  :is(.free-wishlist-create, .wishlist-editor, .wishlist-auth-page)
-  textarea {
-  background: #faf9f8;
-  border-color: #988a91;
-  padding: 15px 16px;
+.app-shell .saved-wishlist {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin: 12px 0 24px;
+  padding: 0 0 20px;
+  border-bottom: 1px solid var(--line);
 }
-.app-shell
-  :is(.free-wishlist-create, .wishlist-editor, .wishlist-auth-page)
-  :is(input, textarea):focus {
+.app-shell .saved-wishlist > div {
+  min-width: 0;
+  flex: 1 1 180px;
+}
+.app-shell .saved-wishlist p {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.app-shell .saved-wishlist strong {
+  font-size: 16px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.app-shell .saved-wishlist a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 13px;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+.app-shell :is(input, textarea):focus {
   background: #fff;
   border-color: var(--accent);
 }
@@ -1659,17 +1634,12 @@ img {
   padding-top: 8px;
   margin: 20px 0;
 }
-.app-shell .free-wishlist-create form > button {
-  background: var(--accent);
-  border-color: var(--accent);
-  min-height: 52px;
-}
 .app-shell .wishlist-editor #add-gift {
   border: 0;
-  border-top: 2px solid var(--accent);
+  border-bottom: 1px solid var(--line);
   border-radius: 0;
-  padding: 28px 0 0;
-  margin-top: 40px;
+  padding: 8px 0 24px;
+  margin: 0 0 32px;
 }
 .app-shell .wishlist-editor [role="tablist"] {
   margin-left: 0;
@@ -1775,5 +1745,181 @@ img {
 @media (prefers-reduced-motion: reduce) {
   .guide-arrow {
     transition: none;
+  }
+}
+
+/* Wishlist management: direct actions, visible photo fields and explicit publishing. */
+.app-shell :is(a, button).wishlist-icon-action {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: white;
+  color: var(--ink);
+  text-decoration: none;
+}
+.app-shell .wishlist-icon-action svg {
+  width: 22px;
+  height: 22px;
+}
+.app-shell .wishlist-icon-action:hover {
+  background: var(--control-hover);
+  border-color: #c9bbc1;
+}
+.app-shell .wishlist-icon-action.danger:hover {
+  color: #962338;
+  border-color: #962338;
+  background: #fff5f5;
+}
+.wishlist-icon-action::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  z-index: 4;
+  bottom: calc(100% + 8px);
+  right: 0;
+  max-width: 220px;
+  width: max-content;
+  padding: 7px 10px;
+  background: #282326;
+  color: white;
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 500;
+  border-radius: 7px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.wishlist-icon-action:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+}
+@media (hover: hover) {
+  .wishlist-icon-action:hover::after {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+.app-shell .wishlist-editor-heading {
+  margin-bottom: 28px;
+  max-width: 850px;
+}
+.app-shell .wishlist-editor-heading > a {
+  display: inline-block;
+  margin-bottom: 28px;
+}
+.app-shell .wishlist-editor-heading h1 {
+  font-size: clamp(32px, 4vw, 50px);
+}
+.app-shell .wishlist-editor-heading p:not(.eyebrow) {
+  max-width: 680px;
+}
+.app-shell
+  .wishlist-editor
+  :is(.wishlist-add-gift, .wishlist-gift-collection, .wishlist-details-action) {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  margin: 0 0 32px;
+}
+.app-shell .wishlist-add-gift h2 {
+  font-size: 26px;
+}
+.app-shell .wishlist-gift-collection {
+  border-top: 1px solid var(--line);
+  padding-top: 30px;
+  scroll-margin-top: 72px;
+}
+.app-shell .wishlist-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+.app-shell .wishlist-row-actions button {
+  min-height: 44px;
+}
+.app-shell .wishlist-photo-field {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 24px 0 0;
+  margin: 24px 0;
+}
+.app-shell .wishlist-photo-field h4 {
+  font-size: 17px;
+  margin: 0 0 14px;
+}
+.app-shell .wishlist-photo-field .wf-file {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.app-shell .wishlist-photo-field .wf-filename {
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
+}
+.app-shell .wishlist-editor-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.wf-picker.wishlist-action-dialog {
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(100svh - 48px);
+  padding: 24px;
+  overflow-y: auto;
+}
+.app-shell.wishlist-dialog-content {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.app-shell.wishlist-dialog-content form {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+}
+.app-shell.wishlist-dialog-content .payment-method-editor > h4 {
+  font-size: 22px;
+}
+.app-shell.wishlist-dialog-content .payment-method-editor > section {
+  padding: 24px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+@media (max-width: 520px) {
+  .app-shell .editor-actions {
+    gap: 20px;
+    justify-content: center;
+  }
+  .app-shell .editor-actions a {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .app-shell .wishlist-editor-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .wf-picker.wishlist-action-dialog {
+    padding: 18px;
   }
 }

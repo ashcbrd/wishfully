@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { brandArtwork } from "@/components/brand-artwork";
 import styles from "./icons.module.css";
 
 type BrandSymbolName = "envelope" | "gift" | "calendar" | "link" | "seal";
@@ -14,7 +15,7 @@ export function BrandSymbol({
   return (
     <Image
       className={styles.symbol}
-      src={`/artwork/${name}.webp`}
+      src={brandArtwork[name]}
       width={size}
       height={size}
       alt=""

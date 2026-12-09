@@ -2,6 +2,13 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
   poweredByHeader: false,
   output: "standalone",
+  // The optimizer caches beyond upstream no-store. Only bundled artwork may
+  // enter it; uploaded photos and payment QRs must reauthorize every request.
+  images: {
+    localPatterns: ["/artwork/**", "/brand/**", "/hero/**", "/samples/**"].map(
+      (pathname) => ({ pathname, search: "" }),
+    ),
+  },
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
   async headers() {
     return [

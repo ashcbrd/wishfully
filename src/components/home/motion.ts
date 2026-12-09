@@ -3,6 +3,7 @@
 import { useEffect, useSyncExternalStore, type RefObject } from "react";
 import { followScroll, heroTimeline } from "./motion-timeline";
 import { observeReveals } from "./reveals";
+import { observeLoops } from "./loops";
 
 const query = "(prefers-reduced-motion: reduce)";
 function subscribe(update: () => void) {
@@ -40,6 +41,10 @@ export function useLandingMotion(
     let top = 0;
     let distance = 1;
     let pinHeight = 1;
+    let stackStart = 0;
+    let headerHeight = 0;
+    let logoTop = 0;
+    let logoHeight = 0;
     let disposed = false;
     const setFlag = (name: string, value: boolean) => {
       if (element.getAttribute(name) !== String(value))
@@ -54,6 +59,30 @@ export function useLandingMotion(
       pin!.style.setProperty("--copy-exit", String(pose.copyExit));
       pin!.style.setProperty("--scene", String(pose.scene));
       pin!.style.setProperty("--caption", String(pose.caption));
+      // Blend before the artwork reaches the header, independently of caption timing.
+      const artworkTop = stackStart * (1 - pose.expand);
+      const entry = Math.max(
+        0,
+        Math.min(1, (headerHeight + 140 - artworkTop) / 120),
+      );
+      const exit = Math.max(
+        0,
+        Math.min(
+          1,
+          (top + distance + pinHeight - headerHeight - window.scrollY) / 100,
+        ),
+      );
+      element!.style.setProperty("--header-art", String(entry * exit));
+      // Two text layers meet exactly at the artwork edge, avoiding an unreadable colour blend.
+      const stageExit = Math.max(0, window.scrollY - top - distance);
+      element!.style.setProperty(
+        "--logo-clip-top",
+        `${Math.max(0, Math.min(logoHeight, artworkTop - stageExit - logoTop))}px`,
+      );
+      element!.style.setProperty(
+        "--logo-clip-bottom",
+        `${Math.max(0, Math.min(logoHeight, logoTop + logoHeight - pinHeight + stageExit))}px`,
+      );
       const copyHidden = pose.copyExit > 0.995;
       const artworkVisible =
         pose.caption > 0.01 &&
@@ -90,7 +119,15 @@ export function useLandingMotion(
       top = hero!.getBoundingClientRect().top + window.scrollY;
       pinHeight = pin!.offsetHeight;
       distance = Math.max(1, hero!.offsetHeight - pinHeight);
-      pin!.style.setProperty("--stack-start", `${stack!.offsetTop}px`);
+      stackStart = stack!.offsetTop;
+      headerHeight =
+        element!.querySelector<HTMLElement>(".site-header")?.offsetHeight ?? 0;
+      const logo = element!.querySelector<HTMLElement>(
+        ".site-header .wordmark",
+      );
+      logoTop = logo?.offsetTop ?? 0;
+      logoHeight = logo?.offsetHeight ?? 0;
+      pin!.style.setProperty("--stack-start", `${stackStart}px`);
       current = targetProgress();
       render(current);
     }
@@ -103,6 +140,7 @@ export function useLandingMotion(
       } else measure();
     }
     const stopReveals = observeReveals(element);
+    const stopLoops = observeLoops(element);
     const artObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries)
@@ -127,6 +165,7 @@ export function useLandingMotion(
     return () => {
       disposed = true;
       stopReveals();
+      stopLoops();
       artObserver.disconnect();
       resizeObserver.disconnect();
       cancelAnimationFrame(frame);
@@ -153,6 +192,9 @@ export function useLandingMotion(
         pin.style.removeProperty(name);
       copy.inert = false;
       caption.inert = false;
+      element.style.removeProperty("--header-art");
+      element.style.removeProperty("--logo-clip-top");
+      element.style.removeProperty("--logo-clip-bottom");
     };
   }, [root, stage, reduced]);
 }

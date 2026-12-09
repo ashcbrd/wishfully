@@ -2,11 +2,13 @@
 
 import { eventsEnabled } from "@/domain/launch";
 import Image from "next/image";
+import { brandArtwork } from "@/components/brand-artwork";
 import Link from "next/link";
 import { useState } from "react";
 import { ChoiceTabs } from "../choice-tabs";
 import { Icon } from "../icons/icon";
-import { occasions, products, peso } from "./samples";
+import { occasions } from "./samples";
+import { WishDemo } from "./wish-demo";
 import type { SampleView } from "./sample-dialog";
 import styles from "./ways-to-use.module.css";
 
@@ -18,7 +20,6 @@ export function WaysToUse({
   const [withWishlist, setWithWishlist] = useState(true);
   const event = occasions.birthday;
   const wishlistOccasion = eventsEnabled ? "birthday" : "christmas";
-  const gift = products.headphones;
 
   return (
     <section
@@ -49,7 +50,7 @@ export function WaysToUse({
           data-reveal
           aria-labelledby="wishlist-way-title"
         >
-          <div className={`${styles.scene} ${styles.wishlistScene}`}>
+          <div className={`${styles.scene} ${styles.wishlistScene}`} data-loop>
             <span className={styles.sampleLabel}>GIFT IDEAS</span>
             <span className={styles.sampleMark}>Sample</span>
             <div className={styles.wishlistStack} data-motion-part>
@@ -70,18 +71,7 @@ export function WaysToUse({
                   <br />
                   I’d love.
                 </strong>
-                <Image
-                  src={gift.image}
-                  width={280}
-                  height={220}
-                  sizes="(max-width: 500px) 180px, 260px"
-                  alt={gift.name}
-                  className={styles.productPhoto}
-                />
-                <span className={styles.giftCaption}>
-                  <span>{gift.name}</span>
-                  <strong>{peso(gift.price)}</strong>
-                </span>
+                <WishDemo />
                 <span className={styles.paperAction}>
                   Preview wishlist <Icon name="arrow" />
                 </span>
@@ -90,7 +80,7 @@ export function WaysToUse({
             <Image
               className={styles.linkArt}
               data-motion-part
-              src="/artwork/link.webp"
+              src={brandArtwork.link}
               width={150}
               height={150}
               alt=""
@@ -123,7 +113,10 @@ export function WaysToUse({
             data-reveal
             aria-labelledby="invitation-way-title"
           >
-            <div className={`${styles.scene} ${styles.invitationScene}`}>
+            <div
+              className={`${styles.scene} ${styles.invitationScene}`}
+              data-loop
+            >
               <span className={styles.sampleLabel}>
                 A REASON TO GET TOGETHER
               </span>
@@ -176,7 +169,7 @@ export function WaysToUse({
               <Image
                 className={styles.envelopeArt}
                 data-motion-part
-                src="/artwork/envelope.webp"
+                src={brandArtwork.envelope}
                 width={220}
                 height={220}
                 sizes="(max-width: 500px) 100px, 180px"
@@ -207,7 +200,10 @@ export function WaysToUse({
             data-reveal
             aria-labelledby="cash-way-title"
           >
-            <div className={`${styles.scene} ${styles.invitationScene}`}>
+            <div
+              className={`${styles.scene} ${styles.invitationScene}`}
+              data-loop
+            >
               <span className={styles.sampleLabel}>A CASH GIFT</span>
               <span className={styles.sampleMark}>Sample</span>
               <div className={styles.invitationStack} data-motion-part>
@@ -224,12 +220,7 @@ export function WaysToUse({
                     <br />
                     fund<span className={styles.invitationDot}>.</span>
                   </strong>
-                  <span className={styles.eventDetails}>
-                    Any amount is appreciated.
-                  </span>
-                  <span className={styles.inviteContents}>
-                    A little help with my next adventure.
-                  </span>
+                  <WishDemo cash />
                   <span className={styles.paperAction}>
                     Preview wishlist <Icon name="arrow" />
                   </span>
@@ -238,7 +229,7 @@ export function WaysToUse({
               <Image
                 className={styles.envelopeArt}
                 data-motion-part
-                src="/artwork/envelope.webp"
+                src={brandArtwork.envelope}
                 width={220}
                 height={220}
                 sizes="(max-width: 500px) 100px, 180px"

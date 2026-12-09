@@ -172,3 +172,71 @@ test("the hero preview stays clickable as the next section scrolls into view", a
   await preview.click();
   await expect(page.getByRole("dialog")).toBeVisible();
 });
+
+test("navigation and card motion stay usable through the artwork transition", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/");
+  if (isMobile) {
+    await page.locator(".mobile-menu summary").click();
+    await expect(
+      page
+        .getByRole("navigation", { name: "Mobile navigation" })
+        .getByRole("link", { name: "My wishlists", exact: true }),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".mobile-menu")).not.toHaveAttribute("open", "");
+  }
+  await page.waitForFunction(() =>
+    document
+      .querySelector<HTMLElement>(".hero-pin")
+      ?.style.getPropertyValue("--stack-start"),
+  );
+  const distance = await page
+    .locator(".hero-scroll")
+    .evaluate(
+      (el) =>
+        (el as HTMLElement).offsetHeight -
+        el.querySelector<HTMLElement>(".hero-pin")!.offsetHeight,
+    );
+  for (const progress of [0.5, 0.65, 0.5, 0.8]) {
+    await page.evaluate(
+      (y) => scrollTo({ top: y, behavior: "instant" }),
+      distance * progress,
+    );
+    await expect
+      .poll(() =>
+        page
+          .locator(".site-header")
+          .evaluate((el) =>
+            Number(getComputedStyle(el).getPropertyValue("--header-art")),
+          ),
+      )
+      .toBeGreaterThan(0.9);
+    await expect(
+      page
+        .locator(".site-header")
+        .getByRole("link", { name: "Create wishlist", exact: true }),
+    ).toBeVisible();
+  }
+  const card = page.locator('[aria-labelledby="wishlist-way-title"]');
+  await card.scrollIntoViewIfNeeded();
+  await expect(card).toHaveAttribute("data-visible", "true");
+  const demo = card.locator('[data-demo="item"]');
+  await expect(demo.locator('[data-demo-phase="1"]').first()).toHaveCSS(
+    "animation-play-state",
+    "running",
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(demo.locator('[data-demo-phase="0"]').first()).toHaveCSS(
+    "opacity",
+    "1",
+  );
+  await expect(demo.locator('[data-demo-phase="1"]').first()).toHaveCSS(
+    "animation-name",
+    "none",
+  );
+  await card.getByRole("button").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+});

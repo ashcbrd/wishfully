@@ -47,7 +47,7 @@ export default async function Account() {
       client.auth.mfa.listFactors(),
     ]);
   return (
-    <>
+    <div className="account-settings">
       <PageIntro eyebrow="YOUR ACCOUNT" title="Account and privacy" icon="seal">
         <p>{user.email}</p>
         <Link href="/wishlists/mine">My wishlists</Link>
@@ -93,6 +93,7 @@ export default async function Account() {
               <Form
                 action={removeMfa.bind(null, f.id)}
                 label="Remove authenticator"
+                variant="danger"
               />
             </section>
           ))}
@@ -127,7 +128,11 @@ export default async function Account() {
             <Form action={cancelDeletion} label="Cancel account deletion" />
           </>
         ) : (
-          <Form action={requestDeletion} label="Request account deletion">
+          <Form
+            action={requestDeletion}
+            label="Request account deletion"
+            variant="danger"
+          >
             <p>
               Saved wishlists and events disappear immediately. The account and
               its data are deleted after 30 days. Wishlist expiry still applies
@@ -141,6 +146,6 @@ export default async function Account() {
           </Form>
         )}
       </section>
-    </>
+    </div>
   );
 }

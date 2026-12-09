@@ -4,13 +4,16 @@ import { anonymousGiftLimit, accountGiftLimit } from "@/domain/free-wishlist";
 import { eventsEnabled } from "@/domain/launch";
 import Link from "next/link";
 import Image from "next/image";
+import { brandArtwork } from "@/components/brand-artwork";
 import { useRef, useState } from "react";
 import { BrandSymbol } from "../icons/brand-symbol";
+import { BrandLogo } from "../brand-logo";
 import { Icon } from "../icons/icon";
 import { ChoiceTabs } from "../choice-tabs";
 import { Celebration } from "./celebration";
 import { CelebrationArt } from "./celebration-art";
 import { WaysToUse } from "./ways-to-use";
+import { HomeNavigation } from "./navigation";
 import { RevealLines } from "./reveal-lines";
 import { ProductPhoto } from "./product-photo";
 import { SampleDialog, type SampleView } from "./sample-dialog";
@@ -88,7 +91,6 @@ export function HomeHero() {
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
-  const [paused, setPaused] = useState(false);
   const [active, setActive] = useState(0);
   const [celebrationFocused, setCelebrationFocused] = useState(false);
   const [sample, setSample] = useState<SampleView | null>(null);
@@ -104,27 +106,25 @@ export function HomeHero() {
       ref={root}
       className={styles.root}
       data-reduced={reduced}
-      data-paused={paused || sample !== null}
+      data-paused={sample !== null}
     >
       <a className="skip-link" href="#main">
         Skip to content
       </a>
       <header className="site-header">
         <Link className="wordmark" href="/" aria-label="Wishfully home">
-          wishfully<span>.</span>
+          <BrandLogo />
+          <span className="wordmark-art" aria-hidden="true">
+            <BrandLogo light />
+          </span>
         </Link>
-        <nav className="center-nav" aria-label="Main navigation">
-          <a href="#how-it-works">How it works</a>
-          <a href="#occasions">Occasions</a>
-          <Link href="/guides">Guides</Link>
-          <Link href="/wishlists/mine">My wishlists</Link>
-          <a href="#questions">FAQs</a>
-        </nav>
+        <HomeNavigation />
         <div className="header-actions">
           {eventsEnabled && <Link href="/login">Sign in</Link>}
           <Link className="button small" href="/wishlists/new">
-            Create a wishlist
+            Create wishlist
           </Link>
+          <HomeNavigation mobile />
         </div>
       </header>
       <main id="main">
@@ -186,19 +186,6 @@ export function HomeHero() {
                       : "Preview a wishlist"}
                   </button>
                 </div>
-                <button
-                  className="motion-control"
-                  onClick={() => setPaused(!paused)}
-                  aria-label={
-                    paused
-                      ? "Play floating animation"
-                      : "Pause floating animation"
-                  }
-                  aria-pressed={paused}
-                  disabled={reduced}
-                >
-                  <Icon name={paused || reduced ? "play" : "pause"} />
-                </button>
                 <span className="art-panel-label">
                   {eventsEnabled
                     ? "INVITATIONS, GIFT IDEAS AND GUEST REPLIES"
@@ -215,11 +202,11 @@ export function HomeHero() {
           id="how-it-works"
           aria-labelledby="joy-title"
         >
-          <div className="joy-heading" data-reveal>
+          <div className="joy-heading" data-reveal data-loop>
             <Image
               className="joy-envelope"
               data-motion-part
-              src="/artwork/envelope.webp"
+              src={brandArtwork.envelope}
               alt=""
               width={140}
               height={140}
@@ -233,14 +220,14 @@ export function HomeHero() {
             <Image
               className="joy-heart"
               data-motion-part
-              src="/artwork/heart.webp"
+              src={brandArtwork.heart}
               alt=""
               width={150}
               height={150}
             />
           </div>
           <div className="steps">
-            <article className="step step-yellow" data-reveal>
+            <article className="step step-yellow" data-reveal data-loop>
               <p className="eyebrow">01 · MAKE IT YOURS</p>
               <h3>
                 Name your
@@ -251,17 +238,20 @@ export function HomeHero() {
                 Give your list a name. Add a note if you’d like. Keep your
                 private editing link so you can come back later.
               </p>
-              <div className="step-art" data-motion-part>
+              <div className="step-art" data-motion-part aria-hidden="true">
                 <Image
-                  src="/artwork/gift.webp"
+                  src={brandArtwork.gift}
                   alt=""
                   width={260}
                   height={260}
                 />
+                <span className="step-note name-note">
+                  Sofia’s Christmas wishes
+                </span>
               </div>
               <Link href="/wishlists/new">Create my free wishlist</Link>
             </article>
-            <article className="step step-pink" data-reveal>
+            <article className="step step-pink" data-reveal data-loop>
               <p className="eyebrow">
                 {eventsEnabled ? "PLANNING AN EVENT?" : "02 · ADD YOUR WISHES"}
               </p>
@@ -275,13 +265,16 @@ export function HomeHero() {
                   ? "Share the date, location and dress code. Guests can tell you if they’re coming without creating an account."
                   : "Add an item and its price, or choose a cash gift. Include a photo, store link or note to help people choose."}
               </p>
-              <div className="step-art" data-motion-part>
+              <div className="step-art" data-motion-part aria-hidden="true">
                 <Image
-                  src="/artwork/envelope.webp"
+                  src={brandArtwork.envelope}
                   alt=""
                   width={260}
                   height={260}
                 />
+                <span className="step-note detail-note">
+                  A photo. A link. A little hint.
+                </span>
               </div>
               <Link href={eventsEnabled ? "/new" : "/wishlists/new"}>
                 {eventsEnabled
@@ -289,7 +282,7 @@ export function HomeHero() {
                   : "Create a wishlist with cash gifts"}
               </Link>
             </article>
-            <article className="step step-wine" data-reveal>
+            <article className="step step-wine" data-reveal data-loop>
               <p className="eyebrow">03 · SHARE YOUR LIST</p>
               <h3>
                 Share a link.
@@ -306,7 +299,9 @@ export function HomeHero() {
                 aria-hidden="true"
               >
                 <BrandSymbol name="link" size={160} />
-                <span>One link to your gift ideas.</span>
+                <span className="share-demo-link">
+                  One link to your gift ideas.
+                </span>
               </div>
               <button
                 onClick={() =>
@@ -326,14 +321,14 @@ export function HomeHero() {
           className="facts-section section-wrap"
           aria-label="Simple by design"
         >
-          <p className="big-statement" data-reveal>
+          <p className="big-statement" data-reveal data-loop>
             <RevealLines>
               <span>Help them choose</span>
               <span>
                 something{" "}
                 <span className="inline-heart">
                   <Image
-                    src="/artwork/heart.webp"
+                    src={brandArtwork.heart}
                     alt=""
                     width={80}
                     height={80}
@@ -343,7 +338,7 @@ export function HomeHero() {
               </span>
             </RevealLines>
           </p>
-          <div className="fact" data-reveal>
+          <div className="fact" data-reveal data-loop>
             <div className="fact-art pink" data-motion-part>
               <BrandSymbol name="link" size={112} />
             </div>
@@ -360,7 +355,7 @@ export function HomeHero() {
               </p>
             </div>
           </div>
-          <div className="fact" data-reveal>
+          <div className="fact" data-reveal data-loop>
             <div className="fact-art yellow" data-motion-part>
               <BrandSymbol name="envelope" size={112} />
             </div>
@@ -381,7 +376,7 @@ export function HomeHero() {
               </p>
             </div>
           </div>
-          <div className="fact" data-reveal>
+          <div className="fact" data-reveal data-loop>
             <div className="fact-art wine" data-motion-part>
               <BrandSymbol name="calendar" size={112} />
             </div>
@@ -453,7 +448,7 @@ export function HomeHero() {
               <Celebration
                 active={active}
                 onChange={setActive}
-                suspended={sample !== null || paused || celebrationFocused}
+                suspended={sample !== null || celebrationFocused}
               />
               <button
                 className="photo-caption"
@@ -518,8 +513,12 @@ export function HomeHero() {
           </div>
           <div className="faq-list">
             {(eventsEnabled ? questions : launchQuestions).map(
-              ([question, answer]) => (
-                <details key={question} data-reveal>
+              ([question, answer], index) => (
+                <details
+                  key={question}
+                  data-reveal
+                  style={{ transitionDelay: `${Math.min(index, 4) * 45}ms` }}
+                >
                   <summary>
                     {question}
                     <Icon name="plus" />
@@ -560,9 +559,9 @@ export function HomeHero() {
           </div>
         </section>
       </main>
-      <footer className="site-footer section-wrap">
-        <Link className="wordmark" href="/">
-          wishfully<span>.</span>
+      <footer className="site-footer section-wrap" data-reveal>
+        <Link className="wordmark" href="/" aria-label="Wishfully home">
+          <BrandLogo />
         </Link>
         <p>
           {eventsEnabled

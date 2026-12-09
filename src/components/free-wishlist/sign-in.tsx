@@ -7,11 +7,12 @@ import { db } from "@/lib/supabase";
 import { pendingWishlistClaim } from "@/server/free-wishlist-browser";
 import {
   cancelWishlistSignIn,
-  requestWishlistCode,
   saveWishlistToAccount,
 } from "@/app/wishlists/account-actions";
 
-export async function WishlistSignIn() {
+import { GoogleSignIn, SignInFeedback } from "@/components/google-sign-in";
+
+export async function WishlistSignIn({ error }: { error?: string | string[] }) {
   const pending = await pendingWishlistClaim();
   const client = await db();
   const {
@@ -21,10 +22,12 @@ export async function WishlistSignIn() {
     <div className="wishlist-auth-page">
       <PageIntro eyebrow="YOUR FREE ACCOUNT" title="Keep your wishes together.">
         <p>
-          Save up to 20 items per wishlist and edit on any device. Enter your
-          email to sign in or create a free account. No password needed.
+          {user
+            ? "Your wishlists are saved to your account, ready to edit on any device."
+            : "Save up to 20 items per wishlist and edit on any device. Sign in with Google to keep your list in a free account."}
         </p>
       </PageIntro>
+      <SignInFeedback error={error} />
       {pending && (
         <p className="notice">
           Your wishlist is ready to save to your account. Its gifts, public link
@@ -44,25 +47,17 @@ export async function WishlistSignIn() {
               Open my wishlists
             </Link>
           )}
-          <Form action={logout} label="Sign out" />
+          <p>
+            <Link href="/account">Account settings</Link>
+          </p>
+          <Form action={logout} label="Sign out" variant="secondary" />
         </section>
       ) : (
         <>
-          <Form action={requestWishlistCode} label="Email me a code">
-            <label>
-              Email address
-              <input
-                name="email"
-                type="email"
-                autoComplete="email"
-                maxLength={254}
-                required
-              />
-            </label>
-          </Form>
+          <GoogleSignIn />
           <p className="subtle">
-            We’ll email a sign-in code. This does not subscribe you to marketing
-            emails. <Link href="/privacy">Privacy and retention</Link>
+            Signing in does not subscribe you to marketing emails.{" "}
+            <Link href="/privacy">Privacy and retention</Link>
           </p>
           <details>
             <summary>Sign in with an existing password</summary>
@@ -102,10 +97,13 @@ export async function WishlistSignIn() {
       )}
       <Form
         action={cancelWishlistSignIn}
+        variant="secondary"
         label={
           pending
             ? "Keep my wishlist without an account"
-            : "Create a wishlist without an account"
+            : user
+              ? "Create another wishlist"
+              : "Create a wishlist without an account"
         }
       />
     </div>

@@ -1,13 +1,14 @@
 "use server";
-import { randomUUID } from "node:crypto";
-import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
+import { textLimits } from "@/domain/text-limits";
 import {
   freeGiftInput,
   freeWishlistInput,
   paymentMethodInput,
   wishlistEditorPath,
+  wishlistAppearanceInput,
   type WishlistAccess,
 } from "@/domain/free-wishlist";
 import { digest, validToken } from "@/server/credentials";
@@ -19,11 +20,14 @@ import {
 } from "@/server/free-wishlists";
 import { rememberFreeWishlist } from "@/server/free-wishlist-browser";
 import { encodeImage } from "@/server/images";
+import { storeWishlistImage } from "@/server/wishlist-image-storage";
+import { decodeImportedPhoto } from "@/server/imported-photo";
 import { ActionError, attempt, field } from "@/server/result";
 import type { Result } from "../forms";
 import {
   giftValidationMessage,
   paymentValidationMessage,
+  wishlistValidationMessage,
 } from "@/domain/wishlist-feedback";
 
 const stale = {
@@ -44,6 +48,42 @@ function refreshWishlist(access: WishlistAccess, slug: string) {
   revalidatePath("/wishlists/mine", "layout");
   revalidatePath("/wishlists/" + slug);
 }
+export async function saveWishlistAppearance(
+  access: WishlistAccess,
+  revision: number,
+  _: Result,
+  form: FormData,
+) {
+  return attempt(async () => {
+    await limit("free-wishlist-edit", 100);
+    const wishlist = await owner(access, revision);
+    const parsed = wishlistAppearanceInput.safeParse({
+      ...Object.fromEntries(form),
+      show_prices: form.get("show_prices") === "on",
+      show_goals: form.get("show_goals") === "on",
+    });
+    if (!parsed.success)
+      return {
+        error: "Choose an available cover, color palette and gift layout.",
+      };
+    const { error } = await service().rpc("set_free_wishlist_appearance", {
+      credential: wishlist.credential,
+      expected_revision: revision,
+      palette: parsed.data.theme,
+      cover_style: parsed.data.cover,
+      gift_layout: parsed.data.layout,
+      display_prices: parsed.data.show_prices,
+      display_goals: parsed.data.show_goals,
+    });
+    if (error) return stale;
+    refreshWishlist(access, wishlist.slug);
+    return {
+      success: wishlist.published_at
+        ? "Appearance saved. Your public wishlist now uses this design."
+        : "Appearance saved to your draft.",
+    };
+  });
+}
 export async function createFreeWishlist(
   credential: string,
   slug: string,
@@ -56,10 +96,7 @@ export async function createFreeWishlist(
     const parsed = freeWishlistInput.safeParse(Object.fromEntries(form));
     if (!parsed.success)
       return {
-        error:
-          parsed.error.issues[0]?.path[0] === "message"
-            ? "Shorten your message to 1,000 characters or fewer."
-            : "Enter a wishlist name between 1 and 120 characters.",
+        error: wishlistValidationMessage(parsed.error.issues[0]?.path[0]),
       };
     await limit("free-wishlist-create", 5);
     const user = await wishlistAccount();
@@ -69,6 +106,7 @@ export async function createFreeWishlist(
       list_title: parsed.data.title,
       list_message: parsed.data.message,
       account_owner: user?.id ?? null,
+      start_as_draft: true,
     });
     if (error) throw error;
     if (!user) await rememberFreeWishlist(credential);
@@ -76,7 +114,6 @@ export async function createFreeWishlist(
       link: user ? "/wishlists/mine/" + id : "/wishlists/edit/" + credential,
     };
   });
-  if (result.link) redirect(result.link);
   return result;
 }
 export async function updateFreeWishlist(
@@ -91,10 +128,7 @@ export async function updateFreeWishlist(
     const parsed = freeWishlistInput.safeParse(Object.fromEntries(form));
     if (!parsed.success)
       return {
-        error:
-          parsed.error.issues[0]?.path[0] === "message"
-            ? "Shorten your message to 1,000 characters or fewer."
-            : "Enter a wishlist name between 1 and 120 characters.",
+        error: wishlistValidationMessage(parsed.error.issues[0]?.path[0]),
       };
     const { error } = await service().rpc("edit_free_wishlist", {
       credential: wishlist.credential,
@@ -105,6 +139,29 @@ export async function updateFreeWishlist(
     if (error) return stale;
     refreshWishlist(access, wishlist.slug);
     return { success: "Wishlist details saved." };
+  });
+}
+export async function publishFreeWishlist(
+  access: WishlistAccess,
+  revision: number,
+) {
+  return attempt(async () => {
+    await limit("free-wishlist-publish", 30);
+    const wishlist = await owner(access, revision);
+    if (!wishlist.items.length)
+      return {
+        error: "Add at least one gift before publishing your wishlist.",
+      };
+    const { error } = await service().rpc("publish_free_wishlist", {
+      credential: wishlist.credential,
+      expected_revision: revision,
+    });
+    if (error) return stale;
+    refreshWishlist(access, wishlist.slug);
+    return {
+      success:
+        "Your wishlist is published. You can now share its link or QR code.",
+    };
   });
 }
 export async function saveFreeGift(
@@ -123,6 +180,24 @@ export async function saveFreeGift(
       return {
         error: giftValidationMessage(parsed.error.issues[0]?.path[0]),
       };
+    // Decode the optional preview before writing. A bad image never blocks a gift.
+    let importedPhoto: Buffer | null = null;
+    let manualPhoto = false;
+    if (!remove && parsed.success && parsed.data.kind === "item") {
+      const upload = form.get("image");
+      manualPhoto = upload instanceof File && upload.size > 0;
+      if (manualPhoto) {
+        await limit("free-wishlist-upload", 20);
+        const encoded = await encodeImage(upload, {
+          position: "centre",
+          fit: "inside",
+          maxBytes: 524288,
+        });
+        if (encoded.error) return { error: encoded.error };
+        importedPhoto = encoded.bytes;
+      } else
+        importedPhoto = await decodeImportedPhoto(form.get("imported_image"));
+    }
     const { error } = await service().rpc("write_free_wishlist_item", {
       credential: wishlist.credential,
       expected_revision: revision,
@@ -137,8 +212,33 @@ export async function saveFreeGift(
             ? `Your wishlist has reached its ${wishlist.item_limit}-item limit. ${wishlist.account_linked ? "Remove a gift before adding another." : "Create a free account for up to 20 items, or remove a gift."}`
             : "We couldn’t save this gift. Reload your wishlist and check the gift details before trying again.",
       };
+    let photoFailed =
+      !remove &&
+      !manualPhoto &&
+      Boolean(form.get("imported_image")) &&
+      !importedPhoto;
+    if (importedPhoto) {
+      try {
+        const result = await storeWishlistImage(
+          wishlist,
+          revision + 1,
+          gift,
+          null,
+          importedPhoto,
+        );
+        photoFailed = Boolean(result.error);
+      } catch {
+        photoFailed = true;
+      }
+    }
     refreshWishlist(access, wishlist.slug);
-    return { success: remove ? "Gift removed." : "Gift saved." };
+    return {
+      success: photoFailed
+        ? "Gift saved. We couldn’t save its photo. Choose Edit gift to upload it again."
+        : remove
+          ? "Gift removed."
+          : "Gift saved.",
+    };
   });
 }
 export async function uploadFreeGiftImage(
@@ -173,58 +273,14 @@ export async function uploadFreeGiftImage(
       paymentQr: Boolean(method),
     });
     if (encoded.error) return { error: encoded.error };
-    const c = service();
-    const path = wishlist.id + "/" + randomUUID() + ".webp";
-    const { data: mid, error: reserveError } = await c.rpc(
-      "reserve_free_wishlist_image",
-      {
-        credential: wishlist.credential,
-        expected_revision: revision,
-        gift,
-        media_path: path,
-        payment_method: method,
-      },
+    const result = await storeWishlistImage(
+      wishlist,
+      revision,
+      gift,
+      method,
+      encoded.bytes,
     );
-    if (reserveError || !mid) return stale;
-    const { error: uploadError } = await c.storage
-      .from("free-wishlist-media")
-      .upload(path, encoded.bytes, {
-        contentType: "image/webp",
-        upsert: false,
-      });
-    const { error: finishError } = uploadError
-      ? { error: uploadError }
-      : await c.rpc("finish_free_wishlist_image", {
-          credential: wishlist.credential,
-          expected_revision: revision,
-          gift,
-          media_id: mid,
-          payment_method: method,
-        });
-    if (finishError) {
-      // A lost RPC response can follow a committed write. Leave its manifest intact:
-      // maintenance removes only unfinished uploads, never the active ready photo.
-      if (!uploadError)
-        return {
-          error:
-            "We couldn't confirm the image was saved. Refresh to check before trying again.",
-        };
-      // Retain the manifest row until storage removal succeeds, so maintenance can retry.
-      const { error: removeError } = await c.storage
-        .from("free-wishlist-media")
-        .remove([path]);
-      if (!removeError)
-        await c.from("free_wishlist_images").delete().eq("id", mid);
-      else
-        await c
-          .from("free_wishlist_images")
-          .update({ item_id: null })
-          .eq("id", mid);
-      return {
-        error:
-          "Image not saved. Refresh and try again. Your previous image is unchanged.",
-      };
-    }
+    if (result.error) return result;
     refreshWishlist(access, wishlist.slug);
     return {
       success: method
@@ -302,20 +358,26 @@ export async function deleteFreeWishlist(
   _: Result,
   form: FormData,
 ) {
-  return attempt(async () => {
+  const result = await attempt(async () => {
     if (field(form, "confirm") !== "DELETE")
       return { error: "Type DELETE to permanently delete this wishlist." };
     await limit("free-wishlist-delete", 20);
     const wishlist = await owner(access);
     const { error } = await service().rpc("delete_free_wishlist", {
       credential: wishlist.credential,
+      expected_revision: wishlist.revision,
     });
     if (error) return stale;
     refreshWishlist(access, wishlist.slug);
     return {
       success: "Wishlist deleted. Its public link is no longer available.",
+      link: "id" in access ? "/wishlists/mine" : "/wishlists/new",
     };
   });
+  // Revalidation removes the editor and its form. Redirect on the server so
+  // navigation does not depend on an effect in that now-unmounted form.
+  if (result.link) redirect(result.link);
+  return result;
 }
 export async function reportFreeWishlist(
   slug: string,
@@ -330,11 +392,15 @@ export async function reportFreeWishlist(
       .string()
       .trim()
       .min(1)
-      .max(2000)
-      .parse(field(form, "reason"));
+      .max(textLimits.report)
+      .safeParse(field(form, "reason"));
+    if (!reason.success)
+      return {
+        error: `Enter a report between 1 and ${textLimits.report.toLocaleString("en-US")} characters.`,
+      };
     const { error } = await service()
       .from("reports")
-      .insert({ free_wishlist_id: wishlist.id, reason });
+      .insert({ free_wishlist_id: wishlist.id, reason: reason.data });
     if (error) throw error;
     return { success: "Report submitted for review." };
   });

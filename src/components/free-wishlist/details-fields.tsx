@@ -1,3 +1,6 @@
+import { TextField } from "@/components/controls/text-field";
+import { textLimits } from "@/domain/text-limits";
+
 export function WishlistDetailsFields({
   value,
 }: {
@@ -5,27 +8,28 @@ export function WishlistDetailsFields({
 }) {
   return (
     <>
-      <label>
-        Wishlist name
-        <input
-          name="title"
-          required
-          maxLength={120}
-          defaultValue={value?.title}
-          placeholder="For example, Mia’s Christmas wishes"
-        />
-      </label>
-      <label>
-        A message for family and friends{" "}
-        <span className="field-optional">(optional)</span>
-        <textarea
-          name="message"
-          maxLength={1000}
-          rows={3}
-          defaultValue={value?.message}
-          placeholder="A few ideas for anyone who asks. Thank you for thinking of me."
-        />
-      </label>
+      <TextField
+        label="Wishlist name"
+        name="title"
+        required
+        maxLength={textLimits.wishlistTitle}
+        defaultValue={value?.title}
+        placeholder="For example, Mia’s Christmas wishes"
+      />
+      <TextField
+        multiline
+        label={
+          <>
+            A message for family and friends{" "}
+            <span className="field-optional">(optional)</span>
+          </>
+        }
+        name="message"
+        maxLength={textLimits.wishlistMessage}
+        rows={3}
+        defaultValue={value?.message}
+        placeholder="A few ideas for anyone who asks. Thank you for thinking of me."
+      />
     </>
   );
 }

@@ -1,17 +1,30 @@
 "use client";
-import { useState } from "react";
-export function Share({ path, title }: { path: string; title: string }) {
+import { useState, useSyncExternalStore } from "react";
+const subscribe = () => () => {};
+const canShare = () => typeof navigator.share === "function";
+export function Share({
+  path,
+  title,
+  compact = false,
+}: {
+  path: string;
+  title: string;
+  compact?: boolean;
+}) {
   const wishlist = path.startsWith("/wishlists/");
   const [notice, setNotice] = useState("");
+  const nativeShare = useSyncExternalStore(subscribe, canShare, () => false);
   async function copy() {
     try {
       await navigator.clipboard.writeText(
         new URL(path, window.location.origin).href,
       );
       setNotice(
-        wishlist
-          ? "Wishlist link copied. It’s ready to share."
-          : "Link copied.",
+        compact
+          ? "Link copied."
+          : wishlist
+            ? "Wishlist link copied. It’s ready to share."
+            : "Link copied.",
       );
     } catch {
       setNotice(
@@ -20,32 +33,32 @@ export function Share({ path, title }: { path: string; title: string }) {
     }
   }
   return (
-    <div className="share-actions">
+    <div className={`share-actions${compact ? " share-actions-compact" : ""}`}>
       <button className="secondary" type="button" onClick={copy}>
-        {wishlist ? "Copy wishlist link" : "Copy link"}
+        {wishlist && !compact ? "Copy wishlist link" : "Copy link"}
       </button>
-      <button
-        className="secondary"
-        type="button"
-        onClick={async () => {
-          try {
-            if (navigator.share)
+      {nativeShare && (
+        <button
+          className="secondary"
+          type="button"
+          onClick={async () => {
+            try {
               await navigator.share({
                 title,
                 url: new URL(path, window.location.origin).href,
               });
-            else await copy();
-          } catch (error) {
-            if (error instanceof DOMException && error.name === "AbortError")
-              return;
-            setNotice(
-              "Sharing is unavailable. Use the copy link button instead.",
-            );
-          }
-        }}
-      >
-        {wishlist ? "Share wishlist" : "Share"}
-      </button>
+            } catch (error) {
+              if (error instanceof DOMException && error.name === "AbortError")
+                return;
+              setNotice(
+                "Sharing is unavailable. Use the copy link button instead.",
+              );
+            }
+          }}
+        >
+          {wishlist && !compact ? "Share wishlist" : "Share"}
+        </button>
+      )}
       {notice && <p role="status">{notice}</p>}
     </div>
   );

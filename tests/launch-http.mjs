@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { createClient } from "@supabase/supabase-js";
 import { verifyFreeWishlistHttp } from "./free-wishlists-http.mjs";
+import { httpOrigin as base } from "./http-origin.mjs";
 if (
   process.env.TEST_DATABASE_IS_DISPOSABLE !== "1" ||
   process.env.NEXT_PUBLIC_SUPABASE_URL !== "http://127.0.0.1:54321"
 )
   throw new Error("Disposable default local backend required");
-const base = "http://127.0.0.1:3000";
 for (const path of [
   "/new",
   "/dashboard",

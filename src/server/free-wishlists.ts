@@ -4,7 +4,7 @@ import { service } from "./service";
 import { digest, validToken } from "./credentials";
 import {
   wishlistAccess,
-  type FreeWishlist,
+  type PublicWishlist,
   type EditableWishlist,
   type WishlistAccess,
 } from "@/domain/free-wishlist";
@@ -12,7 +12,7 @@ import { db } from "@/lib/supabase";
 import { ActionError } from "./result";
 
 export const readFreeWishlist = cache(
-  async (slug: string): Promise<FreeWishlist | null> => {
+  async (slug: string): Promise<PublicWishlist | null> => {
     if (!/^[a-f0-9]{36}$/.test(slug)) return null;
     const { data, error } = await service().rpc("read_free_wishlist", {
       public_slug: slug,
@@ -93,7 +93,9 @@ export async function editableWishlist(input: WishlistAccess) {
 export async function accountWishlists(userId: string) {
   const { data, error } = await service()
     .from("free_wishlists")
-    .select("id,title,slug,expires_at")
+    .select(
+      "id,title,slug,theme,published_at,expires_at,free_wishlist_items(count)",
+    )
     .eq("owner_id", userId)
     .is("blocked_at", null)
     .gt("expires_at", new Date().toISOString())

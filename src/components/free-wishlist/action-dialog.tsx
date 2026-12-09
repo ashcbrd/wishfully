@@ -1,0 +1,51 @@
+"use client";
+import { useRef, useState, type ReactNode, type ComponentProps } from "react";
+import { PickerDialog } from "@/components/controls/picker-dialog";
+import { Icon } from "@/components/icons/icon";
+
+/** A direct action with an explicit modal, rather than nested disclosure controls. */
+export function WishlistActionDialog({
+  label,
+  title,
+  children,
+  danger = false,
+  icon,
+}: {
+  label: string;
+  title: string;
+  children: ReactNode;
+  danger?: boolean;
+  icon?: ComponentProps<typeof Icon>["name"];
+}) {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <button
+        type="button"
+        className={[
+          danger ? "danger" : "secondary",
+          icon ? "wishlist-icon-action" : "",
+        ].join(" ")}
+        aria-label={icon ? label : undefined}
+        data-tooltip={icon ? (danger ? "Delete wishlist" : label) : undefined}
+        ref={trigger}
+        onClick={() => setOpen(true)}
+      >
+        {icon ? <Icon name={icon} /> : label}
+      </button>
+      {open && (
+        <PickerDialog
+          title={title}
+          className="wishlist-action-dialog"
+          onClose={() => {
+            setOpen(false);
+            trigger.current?.focus();
+          }}
+        >
+          <div className="app-shell wishlist-dialog-content">{children}</div>
+        </PickerDialog>
+      )}
+    </>
+  );
+}

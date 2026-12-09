@@ -18,6 +18,6 @@ export function heroTimeline(progress: number) {
 /** Time-based damping behaves consistently on 60 Hz and high-refresh screens. */
 export function followScroll(current: number, target: number, elapsed: number) {
   const next =
-    current + (target - current) * (1 - Math.exp(-Math.max(0, elapsed) / 90));
+    current + (target - current) * (1 - Math.exp(-Math.max(0, elapsed) / 70));
   return Math.abs(target - next) < 0.0001 ? target : next;
 }

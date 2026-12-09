@@ -84,6 +84,11 @@ it("accepts arbitrary payment provider names, bounds details and requires sharin
 it("rejects active-content, insecure and credential-bearing product links", () => {
   for (const url of [
     "not a URL",
+    "not-a-link",
+    "user@example.test/product",
+    "user:secret@example.test/product",
+    "shopee.ph\\@example.test/product",
+    "ftp://example.test/product",
     "https://",
     "javascript:alert(1)",
     "data:text/html,test",
@@ -92,4 +97,22 @@ it("rejects active-content, insecure and credential-bearing product links", () =
     "https://example.test/" + "x".repeat(2000),
   ])
     expect(freeGiftInput.safeParse({ ...gift, url }).success).toBe(false);
+});
+it("adds HTTPS to bare product links while preserving product paths and tracking parameters", () => {
+  for (const [input, expected] of [
+    ["shopee.ph/product/123/456", "https://shopee.ph/product/123/456"],
+    [
+      "www.lazada.com.ph/products/gift.html",
+      "https://www.lazada.com.ph/products/gift.html",
+    ],
+    [
+      "  s.shopee.ph/abc?variant=1&ref=gift#details  ",
+      "https://s.shopee.ph/abc?variant=1&ref=gift#details",
+    ],
+    ["//s.lazada.com.ph/s.abc", "https://s.lazada.com.ph/s.abc"],
+    ["HTTPS://example.test/Gift?x=%2F", "https://example.test/Gift?x=%2F"],
+    ["https://example.test/Gift?x=%2F", "https://example.test/Gift?x=%2F"],
+    ["   ", ""],
+  ])
+    expect(freeGiftInput.parse({ ...gift, url: input }).url).toBe(expected);
 });

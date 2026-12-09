@@ -6,9 +6,16 @@ import { requestReset } from "../auth/actions";
 import { Form } from "../forms";
 import { login, signup, logout } from "../actions";
 import { WishlistSignIn } from "@/components/free-wishlist/sign-in";
-export default async function Login() {
+import { GoogleSignIn, SignInFeedback } from "@/components/google-sign-in";
+
+export default async function Login({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string | string[] }>;
+}) {
+  const { error } = await searchParams;
   if (!eventsEnabled || (await pendingWishlistClaim()))
-    return <WishlistSignIn />;
+    return <WishlistSignIn error={error} />;
   return (
     <div className="onboarding-layout auth-layout">
       <CelebrationPanel>
@@ -41,6 +48,8 @@ export default async function Login() {
           </Link>
           .
         </p>
+        <SignInFeedback error={error} />
+        <GoogleSignIn />
         <Form action={login} label="Sign in">
           <label>
             Email

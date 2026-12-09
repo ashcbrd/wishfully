@@ -20,7 +20,7 @@ export const guides: Guide[] = [
         heading: "Start with things you’d love to use",
         paragraphs: [
           "Think about things you’ll use, something you’ve had your eye on or a cash gift towards a bigger plan. You don’t need a long list. A few ideas give people somewhere to start.",
-          "Include different prices so people can choose what works for them. Add your size and favourite colour for clothes, or the model and store link for a gadget. Enter the price you see at the store. Wishfully doesn’t look up product details or update prices automatically.",
+          "Include different prices so people can choose what works for them. Add your size and favourite colour for clothes, or the model and store link for a gadget. Shopee, Lazada and TikTok Shop links can fill in product details when available. Check the name, photo and price before saving. Prices don’t update after saving.",
         ],
       },
       {
@@ -29,10 +29,11 @@ export const guides: Guide[] = [
           `Add up to ${anonymousGiftLimit} items without an account, or ${accountGiftLimit} with a free account. Cash gifts count as one item.`,
         ],
         steps: [
-          "Choose “Create my free wishlist” and give your list a name, such as Mia’s Christmas wishes. Add a message if you’d like.",
+          "Give your list a name, such as Mia’s Christmas wishes, add a message if you’d like, then choose “Create my wishlist draft”.",
           "Keep your private editing link somewhere safe. Anyone with it can change or delete your list, so keep it to yourself.",
           "Add an item and its price. Include a photo, store link, size or colour if it helps someone find the right one.",
           "For cash gifts, choose “A cash gift” and save it. Then add the wallet or bank details people need to send money, with a payment QR if you’d like.",
+          "When your list is ready, choose “Publish wishlist”. You can then share its public link or QR code. Saved changes to a published wishlist appear immediately.",
         ],
       },
       {
@@ -88,7 +89,7 @@ export const guides: Guide[] = [
       {
         heading: "Know which QR code you’re sharing",
         paragraphs: [
-          "Your wishlist QR opens the whole gift list. A payment QR comes from your wallet or bank and is used to send money. Choose “Download wishlist QR” when you want to share all your gift ideas in a post or on a card.",
+          "Your wishlist QR opens the whole gift list. A payment QR comes from your wallet or bank and is used to send money. Choose “Download QR” when you want to share all your gift ideas in a post or on a card.",
           "Only share receiving details you have permission to publish. Never upload a login or approval QR, password, PIN, one-time password (OTP) or card security code. Anyone with your public link can save and forward the details. Deleting them from Wishfully won’t remove copies someone has already saved.",
         ],
       },
@@ -106,20 +107,20 @@ export const guides: Guide[] = [
         paragraphs: [
           "Your public wishlist link is for family and friends. It shows your gifts, store links and any payment details you’ve added. People can browse, but they can’t change the list through that link.",
           "Your private editing link is for you. Anyone with it can edit or delete the list, so keep it somewhere only you can access.",
-          "Under “Share your wishlist”, choose “Open public wishlist” to check what people will see. Review gift names, prices and payment details. Changes appear there as soon as you save them. There’s no separate publish step.",
+          "Start with a private draft. Add your gifts, photos and any receiving details, then choose “Publish wishlist”. Your sharing link and QR code appear after publishing. Use “Open public wishlist” to check the live page. Later saved changes appear there immediately.",
         ],
       },
       {
         heading: "Send a link in a message or Story",
         paragraphs: [
-          "Choose “Copy wishlist link” to paste your link into a message. You can also use “Share wishlist” to open your device’s sharing options. If that option isn’t available, use the copy button.",
+          "Choose “Copy link” to paste your link into a message. You can also use “Share” to open your device’s sharing options. If that option isn’t available, use the copy button.",
           "For a Story, add a clickable link if your social app supports one. A short note is enough: “My Christmas wishlist, for anyone asking.” A link is easy to open when someone is already looking at your post on their phone.",
         ],
       },
       {
         heading: "Add a QR code to a post or card",
         paragraphs: [
-          "Choose “Download wishlist QR” to save your code as an image. Put it on a Story, invitation or printed card with a label like “Open my wishlist”.",
+          "Choose “Download QR” to save your code as an image. Put it on a Story, invitation or printed card with a label like “Open my wishlist”.",
           "Keep the whole code and its border visible. Don’t stretch it or cover it with text. Test your finished image or printout before sharing, and include the public link too. It helps people who can’t easily scan a code on the screen they’re using.",
         ],
       },

@@ -13,14 +13,21 @@ import { eventInput, itemInput, appearanceInput } from "@/domain/validation";
 import type { Result } from "./forms";
 import { field as text, attempt as run } from "@/server/result";
 import { service, limit } from "@/server/service";
+import { cancelGoogleSignIn } from "@/server/google-auth";
 import { finishWishlistSignIn } from "@/server/wishlist-auth";
 import { pendingWishlistClaim } from "@/server/free-wishlist-browser";
+import { authEmail, loginPassword, newPassword } from "@/domain/auth";
 export async function login(_: Result, f: FormData) {
   const result = await run(async () => {
+    const email = authEmail.safeParse(text(f, "email"));
+    const password = loginPassword.safeParse(text(f, "password"));
+    if (!email.success || !password.success)
+      return { error: "Unable to sign in with those credentials." };
+    await limit("auth-password-login", 30, 600);
     const c = await db();
     const { error } = await c.auth.signInWithPassword({
-      email: text(f, "email"),
-      password: text(f, "password"),
+      email: email.data,
+      password: password.data,
     });
     if (error) return { error: "Unable to sign in with those credentials." };
     const wishlistSignIn =
@@ -39,12 +46,16 @@ export async function login(_: Result, f: FormData) {
 export async function signup(_: Result, f: FormData) {
   requireEvents();
   return run(async () => {
-    if (text(f, "password").length < 12)
-      return { error: "Use at least 12 characters." };
+    const email = authEmail.safeParse(text(f, "email"));
+    const password = newPassword.safeParse(text(f, "password"));
+    if (!email.success) return { error: "Enter a valid email address." };
+    if (!password.success)
+      return { error: "Use a password between 12 and 1,024 characters." };
+    await limit("auth-signup", 5);
     const c = await db();
     const { error } = await c.auth.signUp({
-      email: text(f, "email"),
-      password: text(f, "password"),
+      email: email.data,
+      password: password.data,
       options: { emailRedirectTo: origin() + "/auth/callback" },
     });
     return error
@@ -57,6 +68,7 @@ export async function signup(_: Result, f: FormData) {
 }
 export async function logout() {
   return run(async () => {
+    await cancelGoogleSignIn();
     const c = await db();
     const { error } = await c.auth.signOut();
     if (error) throw error;

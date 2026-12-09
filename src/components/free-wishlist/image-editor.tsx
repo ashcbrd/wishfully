@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import type { WishlistAccess } from "@/domain/free-wishlist";
 import { Form } from "@/app/forms";
 import {
@@ -34,12 +37,13 @@ export function WishlistImageEditor({
   image: string | null;
   method?: string | null;
 }) {
+  const [photoReady, setPhotoReady] = useState(false);
   const label = method
     ? "Payment QR (JPEG, PNG or WebP, up to 5 MB)"
-    : "Gift photo (JPEG, PNG or WebP, up to 5 MB)";
+    : "Gift photo (JPEG, PNG or WebP, up to 20 MB)";
   return (
-    <details>
-      <summary>
+    <section className="wishlist-photo-field">
+      <h4>
         {method
           ? image
             ? "Change payment QR"
@@ -47,10 +51,11 @@ export function WishlistImageEditor({
           : image
             ? "Change gift photo"
             : "Add a gift photo"}
-      </summary>
+      </h4>
       <Form
         action={uploadFreeGiftImage.bind(null, access, revision, gift, method)}
         label={method ? "Save payment QR" : "Save gift photo"}
+        disabled={!method && !photoReady}
       >
         <div className="wf-field">
           {label}
@@ -59,8 +64,16 @@ export function WishlistImageEditor({
             accept="image/jpeg,image/png,image/webp"
             required
             label={label}
+            compressPhoto={!method}
+            onReadyChange={setPhotoReady}
           />
         </div>
+        {!method && (
+          <p className="subtle">
+            Photos are automatically resized before upload to use less data.
+            Your original stays on your device.
+          </p>
+        )}
         {method && (
           <>
             <p className="subtle">
@@ -82,8 +95,9 @@ export function WishlistImageEditor({
             method,
           )}
           label={method ? "Remove payment QR" : "Remove photo"}
+          variant="danger"
         />
       )}
-    </details>
+    </section>
   );
 }

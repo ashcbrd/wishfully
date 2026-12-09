@@ -1,4 +1,5 @@
 import { verifyFreeWishlistHttp } from "./free-wishlists-http.mjs";
+import { httpOrigin as base } from "./http-origin.mjs";
 import assert from "node:assert/strict";
 import { randomUUID, randomBytes, createHash, createHmac } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
@@ -8,7 +9,6 @@ if (
   !process.env.NEXT_PUBLIC_SUPABASE_URL?.startsWith("http://127.0.0.1:")
 )
   throw new Error("Disposable local backend required");
-const base = "http://127.0.0.1:3000";
 const admin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY,

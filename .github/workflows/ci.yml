@@ -14,6 +14,7 @@ jobs:
     env:
       NEXT_PUBLIC_ENABLE_EVENTS: ${{ matrix.events }}
       TEST_DATABASE_IS_DISPOSABLE: "1"
+      ENABLE_GOOGLE_AUTH: "true"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -22,12 +23,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run format:check
-      - run: npm run check
       - run: npm audit --audit-level=high
       - run: go install github.com/zricethezav/gitleaks/v8@v8.30.1
       - run: $(go env GOPATH)/bin/gitleaks dir . --redact --no-banner --config .gitleaks.toml
       - run: npx --yes supabase@2.75.0 start --exclude studio,imgproxy,realtime,logflare,vector,supavisor,edge-runtime
       - run: node scripts/local-env.mjs
+      - run: npm run check
       - run: TEST_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres TEST_DATABASE_IS_DISPOSABLE=1 npm run test:db
       - name: Verify production HTTP boundaries
         run: |
@@ -44,7 +45,8 @@ jobs:
             npm run test:launch:http
           fi
       - run: npx playwright install --with-deps chromium
-      - run: node --env-file=.env.local node_modules/@playwright/test/cli.js test
+      - name: Verify browsers against the production build
+        run: npm run test:e2e:production
       - if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

@@ -6,13 +6,13 @@ export function observeReveals(root: HTMLElement) {
       for (const entry of entries)
         if (entry.isIntersecting) reveal(entry.target as HTMLElement);
     },
-    { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+    { threshold: 0.08, rootMargin: "0px 0px 4% 0px" },
   );
 
   function reveal(target: HTMLElement, instant = false) {
     const shown = target.dataset.visible === "true";
     target.dataset.visible = "true";
-    if (instant) target.dataset.revealInstant = "true";
+    if (instant && !shown) target.dataset.revealInstant = "true";
     observer.unobserve(target);
     if (shown || instant) return;
     const number = target.querySelector<HTMLElement>("[data-count]");
@@ -40,7 +40,11 @@ export function observeReveals(root: HTMLElement) {
     else observer.observe(item);
   }
   const focus = (event: FocusEvent) => {
-    if (!(event.target instanceof HTMLElement)) return;
+    if (
+      !(event.target instanceof HTMLElement) ||
+      !event.target.matches(":focus-visible")
+    )
+      return;
     let target = event.target.closest<HTMLElement>("[data-reveal]");
     while (target && root.contains(target)) {
       reveal(target, true);

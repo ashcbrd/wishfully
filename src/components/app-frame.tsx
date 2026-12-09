@@ -3,6 +3,7 @@
 import { eventsEnabled } from "@/domain/launch";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BrandLogo } from "./brand-logo";
 
 /** Navigation is presentation only. Server and database boundaries authorize every action. */
 export function AppFrame({ children }: { children: React.ReactNode }) {
@@ -45,7 +46,7 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
       </a>
       <header className="app-header">
         <Link className="wordmark" href="/" aria-label="Wishfully home">
-          wishfully<span aria-hidden="true">.</span>
+          <BrandLogo />
         </Link>
         <nav
           aria-label={
@@ -71,11 +72,16 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       <footer className="app-footer">
-        <p>
-          {eventsEnabled
-            ? "Wishlists and invitations, made easy to share."
-            : "A little help choosing a gift you’ll love."}
-        </p>
+        <div>
+          <Link className="wordmark" href="/" aria-label="Wishfully home">
+            <BrandLogo />
+          </Link>
+          <p>
+            {eventsEnabled
+              ? "Wishlists and invitations, made easy to share."
+              : "A little help choosing a gift you’ll love."}
+          </p>
+        </div>
         <nav aria-label="Footer navigation">
           <Link href="/privacy">Privacy and retention</Link>
           <Link href="/guides">Wishlist guides</Link>

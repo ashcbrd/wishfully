@@ -9,10 +9,12 @@ export function PickerDialog({
   title,
   onClose,
   children,
+  className,
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  className?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -24,7 +26,7 @@ export function PickerDialog({
   return createPortal(
     <dialog
       ref={dialog}
-      className="wf-picker wf-popup"
+      className={["wf-picker wf-popup", className].filter(Boolean).join(" ")}
       aria-label={title}
       onCancel={(event) => {
         event.preventDefault();

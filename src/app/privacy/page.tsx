@@ -43,19 +43,21 @@ export default function Privacy() {
       <h2>Optional free accounts</h2>
       <p>
         Without an account, a wishlist holds up to 10 items. A free account
-        supports 20 items per list. We use your email to send sign-in codes and
-        link saved wishlists to your account. Saving a list requires its private
-        editing link. Its public link is not proof of ownership. Once saved, you
-        can sign in to find and edit the list on another device. Guests never
-        need an account. Signing in does not subscribe you to marketing emails.
+        supports 20 items per list. Google sign-in provides your basic profile
+        and email address so we can identify your account and link saved
+        wishlists. Saving a list requires its private editing link. Its public
+        link is not proof of ownership. Once saved, you can sign in to find and
+        edit the list on another device. Guests never need an account. Signing
+        in does not subscribe you to marketing emails.
       </p>
       <p>
         A browser cookie remembers your most recently created wishlist for up to
         30 days. Clearing browser data removes that shortcut. We do not use
         device fingerprinting to identify anonymous creators. Signing in uses a
-        short-lived encrypted cookie for your email and a temporary cookie for
-        the list you choose to save. After verification, a session cookie keeps
-        you signed in until you sign out or the session expires.
+        short-lived encrypted cookie and a verification cookie for the sign-in
+        attempt, plus a temporary cookie for the list you choose to save. After
+        signing in, a session cookie keeps you signed in until you sign out or
+        the session expires.
       </p>
       <h2>Cash gifts and payment QR codes</h2>
       <p>
@@ -71,6 +73,15 @@ export default function Privacy() {
         or track contributions. Check the recipient and amount in your payment
         app before sending. Store links lead to retailers with their own privacy
         policies.
+      </p>
+      <h2>Automatic product details</h2>
+      <p>
+        When automatic product details are enabled, Wishfully requests the store
+        link and its product photo from the retailer’s public website. Your
+        store login and Wishfully editing link are not sent to the retailer.
+        Public previews may be cached for up to 10 minutes. An imported photo is
+        stored with your wishlist only when you save the gift. You can turn off
+        automatic details and enter everything yourself.
       </p>
       <h2>Expiry and deletion</h2>
       <p>

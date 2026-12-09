@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { guides } from "@/content/guides";
 import Image from "next/image";
+import { brandArtwork } from "@/components/brand-artwork";
 import { Icon } from "@/components/icons/icon";
 import { pageMetadata } from "@/server/seo";
 export function generateMetadata() {
@@ -28,7 +29,7 @@ export default function Guides() {
           </p>
         </div>
         <Image
-          src="/artwork/gift.webp"
+          src={brandArtwork.gift}
           width={260}
           height={260}
           sizes="(max-width: 600px) 0px, 220px"

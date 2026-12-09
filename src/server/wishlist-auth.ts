@@ -1,7 +1,5 @@
 import "server-only";
-import { cookies } from "next/headers";
-import { z } from "zod";
-import { encrypt, decrypt, digest } from "./credentials";
+import { digest } from "./credentials";
 import {
   pendingWishlistClaim,
   setWishlistClaim,
@@ -9,37 +7,6 @@ import {
 import { wishlistAccount } from "./free-wishlists";
 import { service } from "./service";
 import { ActionError } from "./result";
-
-const cookieName =
-  process.env.NODE_ENV === "production"
-    ? "__Host-wishlist_auth"
-    : "wishlist_auth";
-const challenge = z.object({ email: z.email(), expires: z.number() });
-export async function saveWishlistEmail(email: string | null) {
-  (await cookies()).set(
-    cookieName,
-    email
-      ? encrypt(JSON.stringify({ email, expires: Date.now() + 600000 }))
-      : "",
-    {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: email ? 600 : 0,
-    },
-  );
-}
-export async function wishlistEmail() {
-  const value = (await cookies()).get(cookieName)?.value;
-  if (!value) return null;
-  try {
-    const parsed = challenge.parse(JSON.parse(decrypt(value)));
-    return parsed.expires > Date.now() ? parsed.email : null;
-  } catch {
-    return null;
-  }
-}
 
 /** Only the private edit capability can link a list. Public URLs never prove ownership. */
 export async function claimWishlist(credential: string) {

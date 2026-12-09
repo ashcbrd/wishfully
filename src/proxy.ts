@@ -1,7 +1,39 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { eventsEnabled, isEventPath } from "@/domain/launch";
+import { origin } from "@/server/config";
 export async function proxy(request: NextRequest) {
+  const legacyHost = process.env.LEGACY_APP_HOST?.toLowerCase();
+  if (
+    process.env.NODE_ENV === "production" &&
+    legacyHost &&
+    request.headers.get("host")?.toLowerCase() === legacyHost
+  ) {
+    const destination = new URL(origin());
+    if (destination.host !== legacyHost) {
+      const headers = {
+        "Cache-Control": "private, no-store",
+        "Referrer-Policy": "no-referrer",
+        "X-Robots-Tag": "noindex",
+      };
+      // Start authentication on the canonical host so its cookies survive the
+      // callback. Never replay an old form submission across origins.
+      if (request.method !== "GET" && request.method !== "HEAD")
+        return new NextResponse(
+          "This address has changed. Reload the page and try again.",
+          {
+            status: 421,
+            headers: {
+              ...headers,
+              "Content-Type": "text/plain; charset=utf-8",
+            },
+          },
+        );
+      destination.pathname = request.nextUrl.pathname;
+      destination.search = request.nextUrl.search;
+      return NextResponse.redirect(destination, { status: 307, headers });
+    }
+  }
   if (!eventsEnabled && isEventPath(request.nextUrl.pathname)) {
     return new NextResponse("This page is not available.", {
       status: 404,
