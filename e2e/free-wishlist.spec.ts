@@ -212,6 +212,17 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
     await expect(
       page.getByRole("link", { name: "Review and publish", exact: true }),
     ).toBeVisible();
+    const originalViewport = page.viewportSize()!;
+    await page.setViewportSize({ width: 320, height: 740 });
+    await cash
+      .getByRole("button", { name: "Remove gift", exact: true })
+      .focus();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.setViewportSize(originalViewport);
     await cash
       .getByRole("button", { name: "Receiving details", exact: true })
       .click();
@@ -232,6 +243,17 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
       "naturalWidth",
       0,
     );
+    const editMethod = method.getByRole("button", {
+      name: "Edit payment details",
+      exact: true,
+    });
+    await editMethod.click();
+    const methodDialog = page.getByRole("dialog", {
+      name: "Edit Maya",
+      exact: true,
+    });
+    await methodDialog.getByRole("button", { name: "Close edit maya" }).click();
+    await expect(editMethod).toBeFocused();
     await methodForm
       .getByLabel("Wallet, bank or payment method", { exact: true })
       .fill("My community bank");
@@ -254,6 +276,9 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
         exact: true,
       })
       .click();
+    await expect(
+      cash.getByRole("button", { name: "Receiving details", exact: true }),
+    ).toBeFocused();
     await expect(page.locator(".collection-heading")).toContainText("2 / 10");
     await page
       .getByRole("button", { name: "Publish wishlist", exact: true })
@@ -307,6 +332,14 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
         exact: true,
       })
       .click();
+    const editGift = first.getByRole("button", {
+      name: "Edit gift",
+      exact: true,
+    });
+    await expect(editGift).toBeFocused();
+    await editGift.press("Enter");
+    await page.getByRole("dialog").press("Escape");
+    await expect(editGift).toBeFocused();
     await page.goto("/wishlists/new");
     await expect(
       page.getByRole("link", {

@@ -1,5 +1,11 @@
 "use client";
-import { useRef, useState, type ReactNode, type ComponentProps } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type ComponentProps,
+} from "react";
 import { PickerDialog } from "@/components/controls/picker-dialog";
 import { Icon } from "@/components/icons/icon";
 
@@ -21,6 +27,12 @@ export function WishlistActionDialog({
 }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    // The modal must unmount before its trigger can receive focus again.
+    if (wasOpen.current && !open) trigger.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
   return (
     <>
       <button
@@ -40,10 +52,7 @@ export function WishlistActionDialog({
         <PickerDialog
           title={title}
           className="wishlist-action-dialog"
-          onClose={() => {
-            setOpen(false);
-            trigger.current?.focus();
-          }}
+          onClose={() => setOpen(false)}
         >
           <div className="app-shell wishlist-dialog-content">{children}</div>
         </PickerDialog>

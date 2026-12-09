@@ -1781,6 +1781,10 @@ img {
   left: 0;
   right: auto;
 }
+.app-shell .free-gift-editor .wishlist-icon-action:last-child::after {
+  left: auto;
+  right: 0;
+}
 @media (hover: hover) {
   .wishlist-icon-action:hover::after {
     opacity: 1;
