@@ -60,11 +60,11 @@ export function pageMetadata({
   const imagePath = personalPreview
     ? `${path}/share-image?v=${createHash("sha256")
         .update(
-          JSON.stringify([1, personalPreview.title, personalPreview.theme]),
+          JSON.stringify([3, personalPreview.title, personalPreview.theme]),
         )
         .digest("hex")
         .slice(0, 16)}`
-    : "/share-image?v=20261209";
+    : "/share-image?v=20261210-unwrapped-v3";
   const image = base ? base + imagePath : undefined;
   const index = Boolean(
     marketing && path && marketingPaths.includes(path) && searchEnabled(),

@@ -1,5 +1,13 @@
 # Wishfully artwork direction
 
+## Social previews, 10 December 2026
+
+The approved updated **Unwrapped** composition is the homepage preview; **Tied with a bow** is the personal wishlist preview. These supersede the earlier social-preview composition below. Both use matte ivory paper, colored thickness, softened corners and stippled shadows drawn in SVG, together with the existing W mark and wordmark. Personal paper/background colors come from the six existing wishlist palettes. The ribbon retains its pink and burgundy brand colors, as in the approved drafts.
+
+`public/brand/og-v3/ribbon.png` is the approved transparent artwork generated with the built-in image tool from the second-section gift, envelope and ribbon references. The master, exact prompt and selected prototypes are preserved in [artwork v3](../../wishfully-og-artwork-v3/). The final renderer is `src/server/social-preview.tsx`: Nunito lettering is rendered separately with Next ImageResponse, measured to fit and composited with the artwork using Sharp. User text never becomes SVG markup. The fixed illustration cache is bounded by the seven possible design/palette combinations; personal titles are not cached there.
+
+The homepage uses fixed copy. Shared previews show only the saved public title, a fixed subtitle and saved palette. Neither image includes a scannable QR, product images, private messages or receiving details. The image URL versions change for this artwork release and for subsequent saved title/palette changes.
+
 Original family created 6 December 2026. Original generation mode: **built-in image_gen**, six separate style-transfer calls with transparent backgrounds. The user’s desktop `main.mp4` is the style reference; the frame at 3.5 seconds guided geometry and surface treatment. Wishfully’s subjects and burgundy/blush/yellow identity remain original.
 
 ## Edge refinement, 8 December 2026

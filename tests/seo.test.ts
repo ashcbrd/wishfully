@@ -121,8 +121,9 @@ it("versions personal images when the title or theme changes and preserves the h
   expect(homepage.openGraph).toMatchObject({
     images: [
       {
-        url: "https://wishfully.example/share-image?v=20261209",
-        secureUrl: "https://wishfully.example/share-image?v=20261209",
+        url: "https://wishfully.example/share-image?v=20261210-unwrapped-v3",
+        secureUrl:
+          "https://wishfully.example/share-image?v=20261210-unwrapped-v3",
         type: "image/png",
         width: 1200,
         height: 630,
@@ -130,6 +131,6 @@ it("versions personal images when the title or theme changes and preserves the h
     ],
   });
   expect(homepage.twitter).toMatchObject({
-    images: ["https://wishfully.example/share-image?v=20261209"],
+    images: ["https://wishfully.example/share-image?v=20261210-unwrapped-v3"],
   });
 });
