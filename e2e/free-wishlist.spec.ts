@@ -42,7 +42,9 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
         exact: true,
       })
       .click();
+    await expect(page).toHaveURL(/\/guides\/christmas-wishlist$/);
     await page.goBack();
+    await expect(page).toHaveURL(/\/wishlists\/new$/);
     await expect(page.getByLabel("Wishlist name", { exact: true })).toHaveValue(
       title,
     );

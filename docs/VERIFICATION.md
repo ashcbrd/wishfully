@@ -2,6 +2,14 @@
 
 This records checks executed against the delivered local source. It is not a production release approval or a claim that every feature has end-to-end coverage.
 
+## CI browser regression repair, 9 December 2026
+
+The failing GitHub Actions traces showed successful font/image/QR HTTP responses but an unavailable Story preview. Next's generated fallback face uses `local(Arial)`, which the Linux runner lacks. A browser test with a deliberately nonexistent local fallback reproduced the error on macOS before the production fix. Waiting only for the primary bundled face resolves it while retaining the fallback family list for canvas drawing. Tests still verify all six designs and six palettes, PNG size and QR pixels, editable labels and failure recovery.
+
+Two test defects were also corrected: guide navigation now completes before testing Back/draft restoration, and the landing animation test exercises the invitation card when events are enabled instead of looking for a deliberately absent cash-gift card. Both invitation variants and their wishlist visibility are verified. `fail-fast: false` lets both CI configurations report complete results. No production authorization, origin, media or rate-limit checks were relaxed.
+
+The full source pipeline passed with 150 unit tests, 3 backup tests, 4 maintenance tests, type/lint/boundary/control/unused/duplication checks and a production build. Complete desktop/mobile browser runs passed in both configurations: 20 cases with events enabled (10 launch-only cases inapplicable), and 28 cases in wishlist-only mode (2 event-only cases inapplicable). Both production builds passed. Formatting, secret scanning and diff checks passed. Current hosted results are available in the [Verify workflow](https://github.com/ashcbrd/wishfully/actions/workflows/ci.yml); earlier failure records below describe the pre-fix commits.
+
 ## Live price-autofill verification, 8 December 2026
 
 - Tested [Lazada LEGO item 4974514928](https://www.lazada.com.ph/products/pdp-i4974514928.html). The retailer's browser page showed ₱1,850.00. Its public HTML contained the same PHP amount and product/SKU identity in `__moduleData__`, while its JSON-LD `AggregateOffer` omitted all monetary fields. The existing parser missed this format.

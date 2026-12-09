@@ -58,6 +58,18 @@ test("Story designs export only the public wishlist QR and recover from failures
       name: "Create a Story image",
       exact: true,
     });
+    // Linux runners may not have Arial, used by Next's fallback font face.
+    // Reproduce that missing local fallback on every platform, with Nunito intact.
+    await page.evaluate(() => {
+      const primary = getComputedStyle(document.body).fontFamily.split(",")[0];
+      document.fonts.add(
+        new FontFace(
+          "MissingStoryFallback",
+          'local("WishfullyFontThatDoesNotExist")',
+        ),
+      );
+      document.body.style.fontFamily = `${primary}, MissingStoryFallback, sans-serif`;
+    });
     await launcher.click();
     const dialog = page.getByRole("dialog", {
       name: "Your wishlist, ready for Stories.",

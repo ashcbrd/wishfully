@@ -6,6 +6,12 @@ Current standalone wishlist limits are **10 items without an account and 20 with
 
 ## Code delivered
 
+### CI browser regressions, 9 December 2026
+
+Fixed Story rendering on systems without Arial. The renderer now waits only for the bundled primary UI font, retaining the full fallback stack when drawing. Previously, loading Next's local Arial fallback could reject the entire render even when Nunito and every image were available. A browser regression deliberately installs an unavailable local fallback; it reproduced the failure before the fix and now checks all Story designs, palettes, QR pixels and recovery behavior.
+
+The draft-restoration browser test now waits for guide navigation to commit before going back. The landing test follows the configured product mode: it checks the animated cash-gift demo in wishlist mode and both invitation previews plus envelope animation in event mode. No assertions, security checks or applicable scenarios were removed. CI's matrix runs both modes independently instead of cancelling a sibling job after a failure. Detailed results are in VERIFICATION.md and the repository's latest Verify workflow.
+
 ### Optional wishlist budgets, 9 December 2026
 
 Standalone gift forms now use **Budget (₱, optional)**. A blank or cleared amount is stored as null, distinct from an explicitly entered zero, and produces no amount on the public gift card. Provided budgets display **Around ₱…**. Product autofill can suggest an amount, but clearing it prevents a later response from restoring it. Add/edit fields, editor summaries, appearance controls and guides use the same budget language. Cash goals remain optional; previous zero-goal records keep their existing behavior. Invitation/event price requirements are unchanged.

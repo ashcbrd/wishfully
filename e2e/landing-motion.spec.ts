@@ -39,6 +39,36 @@ test("wish demos cycle, suspend offscreen and keep their preview actions usable"
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).not.toBeVisible();
 
+  if (process.env.NEXT_PUBLIC_ENABLE_EVENTS === "true") {
+    const invitation = page.locator('[aria-labelledby="invitation-way-title"]');
+    await invitation.scrollIntoViewIfNeeded();
+    const envelope = invitation.locator("img");
+    await expect(envelope).toHaveCSS("animation-play-state", "running");
+    const before = await envelope.evaluate(
+      (el) => getComputedStyle(el).transform,
+    );
+    await expect
+      .poll(() => envelope.evaluate((el) => getComputedStyle(el).transform))
+      .not.toBe(before);
+    for (const kind of ["Invitation only", "With a wishlist"]) {
+      await invitation.getByRole("tab", { name: kind, exact: true }).click();
+      await expect(
+        invitation.getByText("Preview invitation", { exact: true }),
+      ).toBeInViewport({ ratio: 0.99 });
+      await invitation
+        .getByRole("button", { name: "Preview this invitation", exact: true })
+        .click();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog).toBeVisible();
+      await expect(dialog.locator(".wishlist-content")).toHaveCount(
+        kind === "With a wishlist" ? 1 : 0,
+      );
+      await page.keyboard.press("Escape");
+      await expect(dialog).not.toBeVisible();
+    }
+    return;
+  }
+
   const cash = page.locator('[aria-labelledby="cash-way-title"]');
   await cash.scrollIntoViewIfNeeded();
   await page.locator(".site-header .wordmark").focus();

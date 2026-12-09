@@ -57,10 +57,13 @@ export async function createStoryRenderer(
 ) {
   if (!/^[a-f0-9]{36}$/.test(slug)) throw new Error("Wishlist unavailable.");
   const font = getComputedStyle(document.body).fontFamily;
-  // Canvas does not inherit CSS fonts. Wait for the same local face used by the UI.
+  // Canvas does not inherit CSS fonts. Load the UI's bundled face only: Next's
+  // fallback face depends on local Arial, which is absent on some devices.
+  // Keep the full family stack for drawing characters outside the primary face.
+  const primaryFont = font.split(",")[0]!.trim();
   const fontReady = Promise.all(
     [400, 500, 600, 700, 800].map((weight) =>
-      document.fonts.load(`${weight} 32px ${font}`),
+      document.fonts.load(`${weight} 32px ${primaryFont}`),
     ),
   ).catch(() => {
     throw new Error(loadError);
