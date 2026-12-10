@@ -25,7 +25,8 @@ test("gift order persists with pointer, keyboard and tap controls and dialogs fi
     const grip = page.getByRole("button", { name: "Reorder Mug", exact: true });
     await grip.scrollIntoViewIfNeeded();
     await grip.focus();
-    await page.keyboard.press("Space");
+    // Match a physical key press: the sensor attaches after the activation keydown.
+    await page.keyboard.press("Space", { delay: 80 });
     await expect(page.locator('[data-dragging="true"]')).toBeVisible();
     await expect(
       page.getByRole("status").filter({ hasText: "Mug, position 1 of 3." }),
@@ -34,7 +35,7 @@ test("gift order persists with pointer, keyboard and tap controls and dialogs fi
     await expect(
       page.getByRole("status").filter({ hasText: "Mug, position 2 of 3." }),
     ).toBeAttached();
-    await page.keyboard.press("Space");
+    await page.keyboard.press("Space", { delay: 80 });
     await expect(rows).toHaveText(["Book", "Mug", "Headphones"]);
     await expect(
       page.getByRole("status").filter({ hasText: "Gift order saved." }),
@@ -43,7 +44,7 @@ test("gift order persists with pointer, keyboard and tap controls and dialogs fi
     await grip.scrollIntoViewIfNeeded();
     await expect(grip).toBeEnabled();
     await grip.focus();
-    await page.keyboard.press("Space");
+    await page.keyboard.press("Space", { delay: 80 });
     await expect(page.locator('[data-dragging="true"]')).toBeVisible();
     await expect(
       page.getByRole("status").filter({ hasText: "Mug, position 2 of 3." }),
