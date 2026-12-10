@@ -51,6 +51,11 @@ test("profile navigation shows the first name, fits all screens and signs out", 
         await expect(trigger.locator("img")).toHaveCount(0);
         await trigger.click();
         await expect(trigger).toHaveAttribute("aria-expanded", "true");
+        await expect(trigger).toHaveCSS(
+          "background-color",
+          "rgb(248, 244, 245)",
+        );
+        await expect(trigger).toHaveCSS("color", "rgb(112, 45, 68)");
         const panel = page.locator(
           `#${await trigger.getAttribute("aria-controls")}`,
         );
@@ -60,6 +65,17 @@ test("profile navigation shows the first name, fits all screens and signs out", 
         await expect(
           panel.getByRole("link", { name: "Account settings", exact: true }),
         ).toBeVisible();
+        const labelPositions = await panel.evaluate((element) => {
+          const left = (selector: string) => {
+            const range = document.createRange();
+            range.selectNodeContents(element.querySelector(selector)!);
+            return range.getBoundingClientRect().left;
+          };
+          return { link: left("a"), signOut: left("button") };
+        });
+        expect(
+          Math.abs(labelPositions.link - labelPositions.signOut),
+        ).toBeLessThan(1);
         const bounds = (await panel.boundingBox())!;
         expect(bounds.x).toBeGreaterThanOrEqual(0);
         expect(bounds.x + bounds.width).toBeLessThanOrEqual(width!);

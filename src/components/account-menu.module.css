@@ -18,6 +18,12 @@
   font-weight: 700;
   line-height: 1.2;
 }
+.root .trigger:hover,
+.root .trigger[aria-expanded="true"] {
+  background: #f8f4f5;
+  border-color: #ddd5d9;
+  color: #702d44;
+}
 .avatar {
   display: grid;
   place-items: center;
@@ -70,6 +76,7 @@
 .root .panel form button {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   width: 100%;
   min-height: 46px;
   margin: 0;
