@@ -4,6 +4,14 @@ The application is deployed at `https://wishfully.me` on Railway trial hosting w
 
 Current standalone wishlist limits are **10 items without an account and 20 with a free account**, including cash gifts. Optional Google sign-in and recovery of saved lists are implemented. Local and hosted Google activation are verified, including the custom domain; remaining hosted acceptance cases are recorded in [setup](GOOGLE_SIGN_IN.md). Email-code sign-in is removed. Earlier dated entries below describe the previous 30-item model and are superseded by the account increment.
 
+## Signed-in live journey and edit completion, 11 December 2026
+
+Real Google sign-in, account profile navigation, wishlist creation, cropped gift photos, optional prices, cash receiving details, synthetic payment QR upload, reordering, account designs/colors, publishing, public viewing, link copying and QR/Story downloads were exercised on the production site in desktop and phone-sized Chrome. Published pages were also checked at 320, 390, 768, 1280 and 1440 pixels without horizontal overflow or broken images. Downloaded wishlist and Story QR codes independently decoded to the correct public destinations. No real payment details or messages to other people were used.
+
+Live testing caught an edit form resetting to its previous gift name after a successful save. Gift, wishlist-details and payment-details edit dialogs now close only on confirmed complete success, restore focus to their trigger and reopen with the saved values. Errors and partial photo/QR failures keep their recovery feedback visible. The change preserves existing server authorization and publication behavior.
+
+Verification: the complete source pipeline and production build passed with 227 unit tests, plus backup and maintenance tests. All six selected production-build browser scenarios passed across desktop/mobile, covering creator, account recovery and stale deletion flows. These automated scenarios use the disposable local backend. Production deployment and follow-up checks are recorded in VERIFICATION.md. Physical devices, actual social-app posting and Google branding verification remain separate acceptance gaps.
+
 ## Supabase plus R2 and guest sign-in action, 11 December 2026
 
 Implemented a provider-selected media adapter and private Cloudflare R2 Worker. Supabase remains responsible for authentication and all business data/authorization. Gift uploads, imported photos, payment QRs, hidden event media, cleanup, backup and restore use the same provider. Public wishlist pixels move to Cloudflare while private previews and lossless PNG downloads retain app-side checks. R2 errors fail closed; deleted or expired attachments cannot remain available through a public bucket or CDN cache. No schema migration or feature entitlement change is required.

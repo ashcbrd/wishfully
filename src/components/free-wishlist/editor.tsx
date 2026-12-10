@@ -193,6 +193,7 @@ export function WishlistEditor({
                         label="Edit gift"
                         title={`Edit ${item.name}`}
                         icon="edit"
+                        closeOnSuccess
                       >
                         <Form
                           action={saveFreeGift.bind(
@@ -366,6 +367,7 @@ export function WishlistEditor({
                 label="Edit name and message"
                 title="Wishlist name and message"
                 icon="edit"
+                closeOnSuccess
               >
                 <Form
                   action={updateFreeWishlist.bind(

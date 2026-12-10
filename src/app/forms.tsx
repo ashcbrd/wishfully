@@ -1,14 +1,17 @@
 "use client";
-import { useActionState, useRef, useEffect } from "react";
+import { useActionState, useRef, useEffect, useContext } from "react";
 import { useRouter, unstable_isUnrecognizedActionError } from "next/navigation";
 import { FormSurface } from "@/components/controls/form-surface";
 import { useFormDraft } from "@/components/controls/form-draft";
+import { FormSuccessContext } from "@/components/controls/form-success";
 export type Result = {
   error?: string;
   success?: string;
   link?: string;
   focus?: string;
   reload?: boolean;
+  /** A partial save needs its recovery feedback to stay visible. */
+  keepOpen?: boolean;
 };
 export function Form({
   action,
@@ -37,6 +40,7 @@ export function Form({
   completed?: boolean;
 }) {
   const router = useRouter();
+  const onSuccess = useContext(FormSuccessContext);
   const form = useRef<HTMLFormElement>(null);
   const feedback = useRef<HTMLParagraphElement>(null);
   const successFeedback = useRef<HTMLParagraphElement>(null);
@@ -73,6 +77,9 @@ export function Form({
     },
     {},
   );
+  useEffect(() => {
+    if (state.success && !state.error && !state.keepOpen) onSuccess?.();
+  }, [state, onSuccess]);
   useEffect(() => {
     if (!focusOnSuccess || !state.success) return;
     const frame = requestAnimationFrame(() => {

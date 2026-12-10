@@ -279,6 +279,20 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
       name: "Edit Maya",
       exact: true,
     });
+    await methodDialog
+      .getByLabel("Recipient name", { exact: true })
+      .fill("Updated Recipient");
+    await methodDialog.getByRole("checkbox").check();
+    await methodDialog
+      .getByRole("button", { name: "Save payment details", exact: true })
+      .click();
+    await expect(methodDialog).toHaveCount(0);
+    await expect(receiving).toBeVisible();
+    await expect(editMethod).toBeFocused();
+    await editMethod.click();
+    await expect(
+      methodDialog.getByLabel("Recipient name", { exact: true }),
+    ).toHaveValue("Updated Recipient");
     await methodDialog.getByRole("button", { name: "Close edit maya" }).click();
     await expect(editMethod).toBeFocused();
     await methodForm
@@ -338,17 +352,26 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
       .getByRole("button", { name: "Save gift changes", exact: true })
       .click();
     await expect(first).toContainText("Around ₱1,299.50");
+    await expect(edit).toHaveCount(0);
+    await expect(
+      first.getByRole("button", { name: "Edit gift", exact: true }),
+    ).toBeFocused();
     expect(await (await page.request.get(publicPath)).text()).toContain(
       "Around ",
     );
     expect(await (await page.request.get(publicPath)).text()).toContain(
       "₱1,299.50",
     );
+    await first.getByRole("button", { name: "Edit gift", exact: true }).click();
+    await expect(price).toHaveValue("1299.5");
     await price.fill("");
     await edit
       .getByRole("button", { name: "Save gift changes", exact: true })
       .click();
     await expect(first).not.toContainText("₱");
+    await expect(edit).toHaveCount(0);
+    await first.getByRole("button", { name: "Edit gift", exact: true }).click();
+    await expect(price).toHaveValue("");
     await expect(
       edit.getByRole("button", { name: "Upload gift photo", exact: true }),
     ).toBeVisible();

@@ -62,7 +62,11 @@ beforeEach(() => {
 });
 it("saves the gift before attaching its revalidated image at the next revision", async () => {
   const result = await saveFreeGift(access, 3, gift, false, {}, form());
-  expect(result).toEqual({ success: "Gift saved.", focus: `gift-${gift}` });
+  expect(result).toEqual({
+    success: "Gift saved.",
+    focus: `gift-${gift}`,
+    keepOpen: false,
+  });
   expect(mocks.rpc.mock.calls[0]![1].patch.url).toBe(
     "https://shopee.ph/product/1/2",
   );
@@ -79,6 +83,7 @@ it("preserves the saved gift and reports a photo failure without inviting duplic
   const result = await saveFreeGift(access, 3, gift, false, {}, form());
   expect(result.error).toBeUndefined();
   expect(result.success).toContain("Gift saved. We couldn’t save its photo.");
+  expect(result.keepOpen).toBe(true);
 });
 it("does not store a photo after a stale gift write or failed authorization", async () => {
   mocks.rpc.mockResolvedValue({ error: { message: "Stale revision" } });

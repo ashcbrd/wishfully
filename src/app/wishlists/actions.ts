@@ -285,6 +285,7 @@ export async function saveFreeGift(
         : remove
           ? "Gift removed."
           : "Gift saved.",
+      keepOpen: photoFailed,
       focus: photoFailed
         ? undefined
         : remove
@@ -423,6 +424,7 @@ export async function savePaymentMethod(
           : prepared.qr
             ? "Payment details and QR saved. Check the QR in your payment app before sharing."
             : "Payment details saved.",
+      keepOpen: qrFailed,
     };
   });
 }

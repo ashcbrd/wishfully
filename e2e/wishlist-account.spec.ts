@@ -272,22 +272,23 @@ test("a creator upgrades 10 to 20, retains gifts and sharing, and recovers owner
       .getByRole("dialog")
       .getByRole("button", { name: "Save gift changes", exact: true })
       .click();
-    await expect(
-      page
-        .getByRole("dialog")
-        .getByRole("status")
-        .filter({ hasText: "Gift saved." }),
-    ).toContainText("Gift saved.");
-    await page
-      .getByRole("dialog")
-      .getByRole("button", { name: /^Close edit/ })
-      .click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     const updated = page.locator("article.free-gift-editor").filter({
       has: page.getByRole("heading", {
         name: "Gift twenty edited",
         exact: true,
       }),
     });
+    await expect(
+      updated.getByRole("button", { name: "Edit gift", exact: true }),
+    ).toBeFocused();
+    await updated
+      .getByRole("button", { name: "Edit gift", exact: true })
+      .click();
+    await expect(
+      page.getByRole("dialog").getByLabel("Gift name", { exact: true }),
+    ).toHaveValue("Gift twenty edited");
+    await page.getByRole("dialog").press("Escape");
     await updated
       .getByRole("button", { name: "Remove gift", exact: true })
       .click();

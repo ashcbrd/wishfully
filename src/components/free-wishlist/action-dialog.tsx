@@ -3,11 +3,13 @@ import {
   useEffect,
   useRef,
   useState,
+  useCallback,
   type ReactNode,
   type ComponentProps,
 } from "react";
 import { PickerDialog } from "@/components/controls/picker-dialog";
 import { Icon } from "@/components/icons/icon";
+import { FormSuccessContext } from "@/components/controls/form-success";
 
 /** A direct action with an explicit modal, rather than nested disclosure controls. */
 export function WishlistActionDialog({
@@ -17,6 +19,7 @@ export function WishlistActionDialog({
   danger = false,
   icon,
   tooltip = label,
+  closeOnSuccess = false,
 }: {
   label: string;
   title: string;
@@ -24,10 +27,12 @@ export function WishlistActionDialog({
   danger?: boolean;
   icon?: ComponentProps<typeof Icon>["name"];
   tooltip?: string;
+  closeOnSuccess?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
+  const finish = useCallback(() => setOpen(false), []);
   useEffect(() => {
     // The modal must unmount before its trigger can receive focus again.
     if (wasOpen.current && !open) trigger.current?.focus();
@@ -55,7 +60,9 @@ export function WishlistActionDialog({
           onClose={() => setOpen(false)}
         >
           <div className="app-shell wishlist-dialog-content">
-            {children}
+            <FormSuccessContext value={closeOnSuccess ? finish : null}>
+              {children}
+            </FormSuccessContext>
             {danger && (
               <button
                 type="button"

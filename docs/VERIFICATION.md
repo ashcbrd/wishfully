@@ -2,6 +2,16 @@
 
 This records checks executed against the delivered local source. It is not a production release approval or a claim that every feature has end-to-end coverage.
 
+## Live signed-in journey, 11 December 2026
+
+- Signed in with the existing Google account through the real production OAuth flow at desktop and 390-pixel phone widths. Checked first-name/profile menu, sign-out and recovery of the first wishlist after signing in again. Google still displays the Supabase hostname on its account chooser; branding verification remains pending.
+- Created two explicitly labeled QA wishlists through the UI. Added product photos using the native file picker and square crop controls, optional price/store-link fields, cash gifts with synthetic receiving details, and a synthetic non-payment QR. Missing sharing consent correctly blocked submission. Reordering persisted into public display. Account-only design/color selection saved successfully.
+- Published both lists, checked public browsing and image delivery, copied their exact URLs, downloaded standalone wishlist QRs and personalized 1080 × 1920 Story images. Independent OpenCV decoding verified every tested wishlist/Story QR destination and the payment QR's non-payment payload. The public cash-details copy returned the expected synthetic account string. The mobile Share control's copy fallback worked; physical iOS/Android share sheets and actual Facebook/Instagram posting were not tested.
+- Checked public layout at 320, 390, 768, 1280 and 1440 pixels: no horizontal overflow or broken images. Product and cash filters and the single-item list divider behaved correctly. No public-page console errors were captured.
+- Found a genuine stale edit-form reset after saving a renamed gift. Added an opt-in success lifecycle for edit dialogs, including nested payment editing and wishlist details. Complete success dismisses the dialog and returns focus; reopening mounts current saved values. Server errors and partial upload results stay visible. The first new payment-edit test correctly hit required consent; the test now grants consent before asserting successful completion.
+- `npm run check` passed with 227 unit tests, 3 backup tests, 4 maintenance tests and the production build. All six selected production HTTPS browser scenarios passed on desktop/mobile against the disposable local backend. They verify edit persistence/focus, nested payment edits, account linking/recovery, stale edit rejection and stale/last-gift deletion. Production follow-up is pending deployment at this entry's creation.
+- Evidence is in `../../wishfully-live-signed-in/`, including desktop/mobile public pages, Story exports, decoded QR files and the stale-edit screenshot before repair. Browser viewport tests do not replace physical-device acceptance or independent security review.
+
 ## Supabase plus private R2 media, 11 December 2026
 
 - Added 14 unit cases covering provider validation, separate Worker secret roles, bounded requests/downloads, private access, conflict refusal, public reauthorization and failures. All 224 unit tests passed.

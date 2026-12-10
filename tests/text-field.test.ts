@@ -7,6 +7,7 @@ import { TextField } from "../src/components/controls/text-field";
 import { FormSurface } from "../src/components/controls/form-surface";
 import { useFormDraft } from "../src/components/controls/form-draft";
 import { Form } from "../src/app/forms";
+import { FormSuccessContext } from "../src/components/controls/form-success";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
@@ -97,6 +98,30 @@ it("rejects whitespace-only required values and preserves optional whitespace", 
   expect(saved).toHaveBeenCalledOnce();
   expect(container.textContent).toContain("9 / 120 characters");
 });
+
+it.each([
+  [{ success: "Saved." }, true],
+  [{ error: "Please try again." }, false],
+  [{ success: "Saved, but the photo needs attention.", keepOpen: true }, false],
+] as const)(
+  "only finishes an edit after a complete successful save: %j",
+  async (result, finishes) => {
+    const finish = vi.fn();
+    await act(async () =>
+      root.render(
+        createElement(
+          FormSuccessContext,
+          { value: finish },
+          createElement(Form, { action: async () => result }),
+        ),
+      ),
+    );
+    await submit();
+    expect(finish).toHaveBeenCalledTimes(finishes ? 1 : 0);
+    if (!finishes)
+      expect(container.textContent).toContain(Object.values(result)[0]);
+  },
+);
 
 it("refreshes counts and validity after reset and server-error restoration", async () => {
   await fill("a".repeat(121));

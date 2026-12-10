@@ -51,6 +51,7 @@ export function PaymentMethodEditor({
               label="Edit payment details"
               title={`Edit ${method.provider}`}
               icon="edit"
+              closeOnSuccess
             >
               <Form
                 action={savePaymentMethod.bind(
