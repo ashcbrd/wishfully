@@ -45,6 +45,9 @@ test("gift order persists with pointer, keyboard and tap controls and dialogs fi
     await grip.focus();
     await page.keyboard.press("Space");
     await expect(page.locator('[data-dragging="true"]')).toBeVisible();
+    await expect(
+      page.getByRole("status").filter({ hasText: "Mug, position 2 of 3." }),
+    ).toBeAttached();
     await page.keyboard.press("Escape");
     await expect(page.locator('[data-dragging="true"]')).toHaveCount(0);
     await expect(rows).toHaveText(["Book", "Mug", "Headphones"]);
