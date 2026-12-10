@@ -85,6 +85,9 @@ test("wishlist palettes preview locally, persist publicly and reject stale saves
     });
     await expect(save).toBeDisabled();
     await expect(
+      appearanceDialog.getByText("Free with an account", { exact: true }),
+    ).toHaveCount(5);
+    await expect(
       page.getByRole("radio", { name: "The wish edit", exact: true }),
     ).toBeChecked();
     for (const name of [

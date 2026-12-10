@@ -76,6 +76,15 @@ test("Story designs export only the public wishlist QR and recover from failures
     await expect(
       initialDialog.getByRole("radio", { name: "Soft fold", exact: true }),
     ).toBeChecked();
+    await expect(
+      initialDialog.getByText("Free with an account", { exact: true }),
+    ).toHaveCount(11);
+    await initialDialog
+      .getByRole("textbox", { name: /^Occasion label/ })
+      .fill("For my favourite people");
+    await initialDialog
+      .getByRole("textbox", { name: /^Personal note/ })
+      .fill("A few ideas for my birthday.");
     for (const design of storyDesigns.filter(
       (option) => option.id !== "soft-arch",
     )) {
@@ -93,9 +102,81 @@ test("Story designs export only the public wishlist QR and recover from failures
         }),
       ).toBeVisible();
       await expect(
-        initialDialog.getByRole("img", { name: /sample design\. Sign in/ }),
-      ).not.toHaveJSProperty("naturalWidth", 0);
+        initialDialog.getByRole("img", {
+          name: `${design.name} Story preview:`,
+          exact: false,
+        }),
+      ).toHaveJSProperty("naturalWidth", 432);
+      await expect(
+        initialDialog.getByRole("img", { name: /Story preview:/ }),
+      ).toHaveAttribute(
+        "alt",
+        /For my favourite people.*Christmas wishes for family and friends.*A few ideas for my birthday.*Preview QR only/,
+      );
     }
+    await initialDialog
+      .getByRole("textbox", { name: /^Story headline/ })
+      .fill("Mia’s birthday wishes");
+    await initialDialog.getByText("Ocean", { exact: true }).click();
+    const guestPreview = initialDialog.getByRole("img", {
+      name: /Story preview:/,
+    });
+    await expect(guestPreview).toHaveAttribute(
+      "alt",
+      /Mia’s birthday wishes.*Ocean colors/,
+    );
+    const previousImage = await guestPreview.getAttribute("src");
+    // Failed personalized requests expose a retry, never a full-size download.
+    await page.route(`**/api/wishlist-story/${slug}?preview=1`, (route) =>
+      route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: JSON.stringify({ message: "Preview temporarily unavailable." }),
+      }),
+    );
+    await initialDialog
+      .getByRole("textbox", { name: /^Personal note/ })
+      .fill("A birthday hint, just for you.");
+    await expect(initialDialog.getByRole("alert")).toContainText(
+      "Preview temporarily unavailable",
+    );
+    await page.unroute(`**/api/wishlist-story/${slug}?preview=1`);
+    await initialDialog
+      .getByRole("button", { name: "Try again", exact: true })
+      .click();
+    await expect(guestPreview).toHaveAttribute(
+      "alt",
+      /A birthday hint, just for you/,
+    );
+    await expect(guestPreview).not.toHaveAttribute("src", previousImage!);
+    await expect(guestPreview).toHaveJSProperty("naturalWidth", 432);
+    if (testInfo.project.name === "chromium") {
+      for (const width of [1440, 1280, 820, 768, 390, 320]) {
+        await page.setViewportSize({ width, height: 1000 });
+        expect(
+          await initialDialog.evaluate(
+            (element) => element.scrollWidth <= element.clientWidth,
+          ),
+        ).toBe(true);
+        await initialDialog
+          .getByRole("button", {
+            name: "Unlock with a free account",
+            exact: true,
+          })
+          .scrollIntoViewIfNeeded();
+        await expect(
+          initialDialog.getByRole("button", {
+            name: "Unlock with a free account",
+            exact: true,
+          }),
+        ).toBeInViewport();
+      }
+      await page.setViewportSize({ width: 1440, height: 1000 });
+    }
+    await initialDialog.evaluate((element) => element.scrollTo(0, 0));
+    await page.screenshot({
+      path: testInfo.outputPath("personalized-guest-story.png"),
+    });
     await initialDialog.getByText("Unwrapped", { exact: true }).click();
     await expect(
       initialDialog.getByRole("button", {
@@ -119,6 +200,18 @@ test("Story designs export only the public wishlist QR and recover from failures
     await account.signIn(page);
     await page.waitForURL("**/wishlists/" + slug + "**");
     await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(
+      page.getByRole("textbox", { name: /^Story headline/ }),
+    ).toHaveValue("Mia’s birthday wishes");
+    await expect(
+      page.getByRole("textbox", { name: /^Personal note/ }),
+    ).toHaveValue("A birthday hint, just for you.");
+    await expect(
+      page.getByRole("radio", { name: "Ocean", exact: true }),
+    ).toBeChecked();
+    await expect(
+      page.getByRole("button", { name: "Download Story PNG", exact: true }),
+    ).toBeEnabled();
     await page
       .getByRole("button", { name: "Close Story designer", exact: true })
       .click();
@@ -231,6 +324,9 @@ test("Story designs export only the public wishlist QR and recover from failures
       .fill(
         "Only if you’re looking for ideas. Here are a few things I’d love.",
       );
+    // The guest's Ocean choice was restored above. Start the export comparison
+    // from Wishfully so each alternate palette is compared against its baseline.
+    await dialog.getByText("Wishfully", { exact: true }).click();
     const images = new Set<string>();
     for (const { name, id, qr: position } of designs) {
       // Click the visible custom label. Native radios remain semantic and visually hidden.

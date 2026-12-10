@@ -3,10 +3,50 @@ import sharp from "sharp";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 vi.mock("server-only", () => ({}));
-import { renderStoryExport } from "../src/graphics/story-export";
+import {
+  renderStoryExport,
+  renderStoryPreview,
+} from "../src/graphics/story-export";
 import { storyDesigns } from "../src/domain/story-designs";
 import { wishlistThemeIds } from "../src/domain/wishlist-theme";
 import { isFreeStoryDesign } from "../src/domain/design-access";
+
+it("renders personalized, reduced-size previews distinct from downloadable Stories", async () => {
+  const text = {
+    label: "Birthday wishes",
+    headline: "Ana’s wishlist",
+    note: "A few ideas for my birthday",
+  };
+  for (const { id } of storyDesigns.filter(
+    (design) => !isFreeStoryDesign(design.id),
+  )) {
+    const preview = await renderStoryPreview(id, text, "ocean");
+    const metadata = await sharp(preview).metadata();
+    expect([metadata.width, metadata.height]).toEqual([432, 768]);
+    // Even with identical dimensions and QR text, the proof has a baked-in mark.
+    const unmarked = await renderStoryExport(
+      id,
+      text,
+      "ocean",
+      "Wishfully design preview. Sign in to download your Story.",
+      432,
+    );
+    expect(preview.equals(unmarked)).toBe(false);
+  }
+  const original = await renderStoryPreview("letter", text, "ocean");
+  expect(
+    original.equals(
+      await renderStoryPreview(
+        "letter",
+        { ...text, headline: "Ben’s graduation" },
+        "ocean",
+      ),
+    ),
+  ).toBe(false);
+  expect(
+    original.equals(await renderStoryPreview("letter", text, "lilac")),
+  ).toBe(false);
+}, 60000);
 
 it("renders the account compositions at full Story dimensions using bundled fonts and assets", async () => {
   for (const design of storyDesigns.filter(

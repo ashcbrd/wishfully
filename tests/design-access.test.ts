@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   account: vi.fn(),
   read: vi.fn(),
   render: vi.fn(),
+  preview: vi.fn(),
   limit: vi.fn(),
   consume: vi.fn(),
 }));
@@ -24,7 +25,10 @@ vi.mock("@/server/service", () => ({
   limit: mocks.limit,
   consumeLimit: mocks.consume,
 }));
-vi.mock("@/graphics/story-export", () => ({ renderStoryExport: mocks.render }));
+vi.mock("@/graphics/story-export", () => ({
+  renderStoryExport: mocks.render,
+  renderStoryPreview: mocks.preview,
+}));
 import { ActionError } from "../src/server/result";
 import { POST } from "../src/app/api/wishlist-story/[slug]/route";
 const slug = "a".repeat(36);
@@ -33,13 +37,22 @@ const valid = {
   theme: "ocean",
   text: { label: "For you", headline: "", note: "A little hint" },
 };
-const invoke = (body: unknown = valid, origin = "https://example.test") =>
+const invoke = (
+  body: unknown = valid,
+  origin = "https://example.test",
+  preview = false,
+) =>
   POST(
-    new Request("https://example.test/api/wishlist-story/" + slug, {
-      method: "POST",
-      headers: { origin, "content-type": "application/json" },
-      body: JSON.stringify(body),
-    }),
+    new Request(
+      "https://example.test/api/wishlist-story/" +
+        slug +
+        (preview ? "?preview=1" : ""),
+      {
+        method: "POST",
+        headers: { origin, "content-type": "application/json" },
+        body: JSON.stringify(body),
+      },
+    ),
     { params: Promise.resolve({ slug }) },
   );
 beforeEach(() => {
@@ -47,6 +60,72 @@ beforeEach(() => {
   mocks.account.mockResolvedValue({ id: "verified-user" });
   mocks.read.mockResolvedValue({ slug, title: "Saved wishlist title" });
   mocks.render.mockResolvedValue(Buffer.from("png"));
+  mocks.preview.mockResolvedValue(Buffer.from("preview"));
+});
+
+describe("personalized guest Story previews", () => {
+  it("renders the guest's text and colors without granting a full export", async () => {
+    mocks.account.mockResolvedValue(null);
+    const response = await invoke(
+      { ...valid, text: { ...valid.text, headline: " My birthday wishes " } },
+      undefined,
+      true,
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(response.headers.get("content-disposition")).toContain(
+      "preview.png",
+    );
+    expect(mocks.preview).toHaveBeenCalledWith(
+      "letter",
+      { ...valid.text, headline: "My birthday wishes" },
+      "ocean",
+    );
+    expect(mocks.limit).toHaveBeenCalledWith("story-preview", 120, 300);
+    expect(mocks.account).not.toHaveBeenCalled();
+    expect(mocks.render).not.toHaveBeenCalled();
+    expect((await invoke()).status).toBe(401);
+  });
+  it("uses the saved title when the guest leaves the headline blank", async () => {
+    expect((await invoke(valid, undefined, true)).status).toBe(200);
+    expect(mocks.preview).toHaveBeenCalledWith(
+      "letter",
+      { ...valid.text, headline: "Saved wishlist title" },
+      "ocean",
+    );
+  });
+  it.each([
+    { ...valid, width: 1080 },
+    { ...valid, watermark: false },
+    { ...valid, qr: "https://attacker.test" },
+    { ...valid, text: { ...valid.text, headline: "W".repeat(121) } },
+  ])("rejects preview settings that could bypass its limits", async (body) => {
+    expect((await invoke(body, undefined, true)).status).toBe(400);
+    expect(mocks.preview).not.toHaveBeenCalled();
+    expect(mocks.render).not.toHaveBeenCalled();
+  });
+  it("rejects cross-origin, oversized and unavailable previews before rendering", async () => {
+    expect((await invoke(valid, "https://attacker.test", true)).status).toBe(
+      403,
+    );
+    expect(
+      (
+        await invoke(
+          { ...valid, text: { ...valid.text, note: "W".repeat(6000) } },
+          undefined,
+          true,
+        )
+      ).status,
+    ).toBe(413);
+    mocks.read.mockResolvedValue(null);
+    expect((await invoke(valid, undefined, true)).status).toBe(404);
+    expect(mocks.preview).not.toHaveBeenCalled();
+  });
+  it("does not render when the preview rate limit is reached", async () => {
+    mocks.limit.mockRejectedValueOnce(new ActionError("Please wait"));
+    expect((await invoke(valid, undefined, true)).status).toBe(429);
+    expect(mocks.preview).not.toHaveBeenCalled();
+  });
 });
 describe("free-account design policy", () => {
   it("offers exactly one minimal design per surface without an account", () => {

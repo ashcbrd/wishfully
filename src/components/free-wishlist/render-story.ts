@@ -130,15 +130,21 @@ export async function createStoryRenderer(
       design: StoryDesign,
       text: StoryText,
       theme: WishlistTheme,
+      options: { preview?: boolean; signal?: AbortSignal } = {},
     ): Promise<Blob> => {
       if (!isFreeStoryDesign(design)) {
-        const response = await fetch(`/api/wishlist-story/${slug}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ design, text, theme }),
-          signal,
-          cache: "no-store",
-        });
+        const response = await fetch(
+          `/api/wishlist-story/${slug}${options.preview ? "?preview=1" : ""}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ design, text, theme }),
+            signal: options.signal
+              ? AbortSignal.any([signal, options.signal])
+              : signal,
+            cache: "no-store",
+          },
+        );
         if (!response.ok) {
           const body = (await response.json().catch(() => null)) as {
             message?: string;

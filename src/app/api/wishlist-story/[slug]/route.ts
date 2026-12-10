@@ -7,7 +7,7 @@ import { origin } from "@/server/config";
 import { readFreeWishlist, wishlistAccount } from "@/server/free-wishlists";
 import { limit, consumeLimit } from "@/server/service";
 import { ActionError } from "@/server/result";
-import { renderStoryExport } from "@/graphics/story-export";
+import { renderStoryExport, renderStoryPreview } from "@/graphics/story-export";
 
 export const runtime = "nodejs";
 const bounded = (max: number) =>
@@ -42,18 +42,25 @@ export async function POST(
     request.headers.get("content-type")?.split(";")[0] !== "application/json"
   )
     return failure("This request could not be verified.", 403);
+  const preview = new URL(request.url).searchParams.get("preview") === "1";
   try {
-    await limit("story-export", 240, 300);
-    let account;
-    try {
-      account = await wishlistAccount();
-    } catch (error) {
-      if (error instanceof ActionError) return failure(error.message, 403);
-      throw error;
+    await limit(
+      preview ? "story-preview" : "story-export",
+      preview ? 120 : 240,
+      300,
+    );
+    if (!preview) {
+      let account;
+      try {
+        account = await wishlistAccount();
+      } catch (error) {
+        if (error instanceof ActionError) return failure(error.message, 403);
+        throw error;
+      }
+      if (!account)
+        return failure("Sign in to use free-account Story designs.", 401);
+      await consumeLimit("story-export-account:" + account.id, 180, 300);
     }
-    if (!account)
-      return failure("Sign in to use free-account Story designs.", 401);
-    await consumeLimit("story-export-account:" + account.id, 180, 300);
     const reader = request.body?.getReader();
     if (!reader) return failure("Choose a valid Story design.", 400);
     const signal = AbortSignal.any([
@@ -94,26 +101,30 @@ export async function POST(
     const { slug } = await params;
     const wishlist = await readFreeWishlist(slug);
     if (!wishlist) return failure("This wishlist is no longer available.", 404);
+    request.signal.throwIfAborted();
     if (rendering >= 3)
       return failure("Story images are busy. Try again in a moment.", 429);
     rendering++;
     try {
       const { design, theme, text } = parsed.data;
-      const png = await renderStoryExport(
-        design,
-        {
-          label: text.label.trim(),
-          headline: text.headline.trim() || wishlist.title,
-          note: text.note.trim(),
-        },
-        theme,
-        origin() + "/wishlists/" + wishlist.slug,
-      );
+      const content = {
+        label: text.label.trim(),
+        headline: text.headline.trim() || wishlist.title,
+        note: text.note.trim(),
+      };
+      const png = preview
+        ? await renderStoryPreview(design, content, theme)
+        : await renderStoryExport(
+            design,
+            content,
+            theme,
+            origin() + "/wishlists/" + wishlist.slug,
+          );
       return new Response(new Uint8Array(png), {
         headers: {
           ...privateHeaders,
           "Content-Type": "image/png",
-          "Content-Disposition": `inline; filename="wishfully-${design}-story.png"`,
+          "Content-Disposition": `inline; filename="wishfully-${design}-${preview ? "preview" : "story"}.png"`,
         },
       });
     } finally {

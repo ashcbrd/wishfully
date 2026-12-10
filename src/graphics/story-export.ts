@@ -10,7 +10,11 @@ import QRCode from "qrcode";
 import { brandArtwork } from "@/components/brand-artwork";
 import { drawStory } from "@/components/free-wishlist/story-layouts";
 import type { StoryArtwork } from "@/components/free-wishlist/story-canvas";
-import type { StoryDesign, StoryText } from "@/domain/story-designs";
+import {
+  storyDesigns,
+  type StoryDesign,
+  type StoryText,
+} from "@/domain/story-designs";
 import { wishlistThemes } from "@/components/free-wishlist/wishlist-theme";
 import type { WishlistTheme } from "@/domain/wishlist-theme";
 
@@ -56,9 +60,36 @@ export async function renderStoryExport(
   publicUrl: string,
   width = 1080,
 ) {
+  return renderStory(design, text, theme, publicUrl, width, false);
+}
+
+/** A personalized proof, never a downloadable public-wishlist QR. */
+export async function renderStoryPreview(
+  design: StoryDesign,
+  text: StoryText,
+  theme: WishlistTheme,
+) {
+  return renderStory(
+    design,
+    text,
+    theme,
+    "Wishfully design preview. Sign in to download your Story.",
+    432,
+    true,
+  );
+}
+
+async function renderStory(
+  design: StoryDesign,
+  text: StoryText,
+  theme: WishlistTheme,
+  qrContent: string,
+  width: number,
+  preview: boolean,
+) {
   const artwork = await assets();
   const qr = await loadImage(
-    await QRCode.toBuffer(publicUrl, {
+    await QRCode.toBuffer(qrContent, {
       width: 512,
       margin: 4,
       errorCorrectionLevel: "M",
@@ -80,5 +111,23 @@ export async function renderStoryExport(
       path: (value) => new NativePath(value) as unknown as Path2D,
     },
   );
+  if (preview) {
+    const { x, y, size, angle, cx, cy, offsetY } = storyDesigns.find(
+      (option) => option.id === design,
+    )!.qr;
+    context.save();
+    context.translate(cx, cy + offsetY);
+    context.rotate((angle * Math.PI) / 180);
+    context.translate(-cx, -cy);
+    context.font = `800 ${Math.round(size * 0.12)}px "Wishfully Story"`;
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.lineWidth = 12;
+    context.strokeStyle = "rgba(255, 255, 255, 0.85)";
+    context.fillStyle = "rgba(80, 51, 63, 0.65)";
+    context.strokeText("PREVIEW", x + size / 2, y + size / 2);
+    context.fillText("PREVIEW", x + size / 2, y + size / 2);
+    context.restore();
+  }
   return canvas.encode("png");
 }

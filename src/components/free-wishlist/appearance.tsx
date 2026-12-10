@@ -152,7 +152,7 @@ export function WishlistAppearance({
                           <span>{cover.name}</span>
                           {!isFreeWishlistDesign(cover.id) && (
                             <span className={styles.accountBadge}>
-                              Free account
+                              Free with an account
                             </span>
                           )}
                         </label>

@@ -155,17 +155,19 @@ function StoryDialog({
     settings: StorySettings;
     theme: WishlistTheme;
     url: string;
+    preview: boolean;
   } | null>(null);
   const [error, setError] = useState("");
   const textValid = isStoryTextValid(text);
   const locked = !member && !isFreeStoryDesign(design);
   const ready =
-    !locked &&
     textValid &&
     result?.settings === settings &&
-    result.theme === theme
+    result.theme === theme &&
+    result.preview === locked
       ? result
       : null;
+  const displayed = result?.preview === locked ? result : null;
 
   function changeText(key: keyof StoryText, value: string) {
     onChange({ ...settings, text: { ...text, [key]: value } });
@@ -204,22 +206,28 @@ function StoryDialog({
   }, [slug, title, attempt]);
 
   useEffect(() => {
-    if (!assets || !textValid || locked) return;
+    if (!assets || !textValid) return;
     let active = true;
     let url: string | undefined;
+    const controller = new AbortController();
     const timer = window.setTimeout(
       () => {
         void assets
-          .render(settings.design, settings.text, theme)
+          .render(settings.design, settings.text, theme, {
+            preview: locked,
+            signal: controller.signal,
+          })
           .then((blob) => {
             if (!active) return;
             url = URL.createObjectURL(blob);
-            setResult({ settings, theme, url });
+            setResult({ settings, theme, url, preview: locked });
           })
-          .catch(() => {
+          .catch((cause: unknown) => {
             if (active)
               setError(
-                "The Story image could not be created. Please try again.",
+                cause instanceof Error
+                  ? cause.message
+                  : "The Story image could not be created. Please try again.",
               );
           });
       },
@@ -227,6 +235,7 @@ function StoryDialog({
     );
     return () => {
       active = false;
+      controller.abort();
       window.clearTimeout(timer);
       if (url) URL.revokeObjectURL(url);
     };
@@ -279,21 +288,14 @@ function StoryDialog({
             <p className={styles.previewLabel}>YOUR STORY</p>
             <div
               className={styles.preview}
-              aria-busy={!locked && textValid && !ready && !error}
+              aria-busy={textValid && !ready && !error}
             >
-              {locked ? (
+              {displayed && !error ? (
                 <img
-                  src={`/brand/story-thumbnails/${theme}/${design}.webp`}
-                  width={216}
-                  height={384}
-                  alt={`${storyDesigns.find((item) => item.id === design)!.name} sample design. Sign in to personalize and download.`}
-                />
-              ) : result && !error ? (
-                <img
-                  src={result.url}
-                  width={1080}
-                  height={1920}
-                  alt={`${storyDesigns.find((item) => item.id === result.settings.design)!.name} Story preview: ${result.settings.text.label}. ${result.settings.text.headline || title}. ${result.settings.text.note}. ${wishlistThemes[result.theme].name} colors. QR opens the public wishlist.`}
+                  src={displayed.url}
+                  width={displayed.preview ? 432 : 1080}
+                  height={displayed.preview ? 768 : 1920}
+                  alt={`${storyDesigns.find((item) => item.id === displayed.settings.design)!.name} Story preview: ${displayed.settings.text.label}. ${displayed.settings.text.headline || title}. ${displayed.settings.text.note}. ${wishlistThemes[displayed.theme].name} colors. ${displayed.preview ? "Preview QR only. Sign in to download your Story." : "QR opens the public wishlist."}`}
                 />
               ) : (
                 <p role="status">
@@ -306,20 +308,21 @@ function StoryDialog({
               )}
             </div>
             <p className={styles.dimensions}>
-              {locked
-                ? "Sample preview · Included with a free account"
-                : !textValid
-                  ? "Shorten the highlighted text to update your Story."
-                  : result && !ready && !error
-                    ? "Updating your preview…"
+              {!textValid
+                ? "Shorten the highlighted text to update your Story."
+                : displayed && !ready && !error
+                  ? "Updating your preview…"
+                  : locked
+                    ? "Preview QR only · Free with an account"
                     : "1080 × 1920 PNG · Ready for Stories"}
             </p>
           </div>
         </div>
         <div className={styles.controls}>
           <p id={`${id}-description`} className={styles.description}>
-            Choose a look, add your words, and make it yours. The QR opens your
-            wishlist.
+            {locked
+              ? "Try a design with your own words and colors. Sign in for free to download it with your wishlist QR."
+              : "Choose a look, add your words, and make it yours. The QR opens your wishlist."}
           </p>
           <fieldset className={styles.choices}>
             <legend>Choose a design</legend>
@@ -361,7 +364,9 @@ function StoryDialog({
                     </span>
                     <span className={styles.optionName}>{option.name}</span>
                     {!isFreeStoryDesign(option.id) && (
-                      <span className={styles.accountBadge}>Free account</span>
+                      <span className={styles.accountBadge}>
+                        Free with an account
+                      </span>
                     )}
                     <span className={styles.optionStyle} aria-hidden="true">
                       {option.style === "illustrated"
@@ -508,7 +513,11 @@ function StoryDialog({
         <p className={styles.footerNote}>
           Made for your Story.
           <br />
-          <span>Free to download. Yours to share.</span>
+          <span>
+            {locked
+              ? "Sign in for free to download."
+              : "Free to download. Yours to share."}
+          </span>
         </p>
         {locked ? (
           <DesignGate
@@ -533,7 +542,7 @@ function StoryDialog({
             type="button"
             disabled={!ready || !!error}
             onClick={() => {
-              if (!ready) return;
+              if (!ready || ready.preview) return;
               const link = document.createElement("a");
               link.href = ready.url;
               link.download = `wishfully-${design}-story.png`;
