@@ -3,6 +3,7 @@ import { ActionError } from "@/server/result";
 import { unlockWishlistDesign } from "@/app/wishlists/account-actions";
 import type { WishlistAccess } from "@/domain/free-wishlist";
 import Link from "next/link";
+import { wishlistPublicPath } from "@/domain/wishlist-link";
 import { Share } from "@/components/share";
 import { StoryDownload } from "./story-download";
 import styles from "./share-actions.module.css";
@@ -10,12 +11,14 @@ import type { WishlistTheme } from "@/domain/wishlist-theme";
 
 export async function WishlistShareActions({
   slug,
+  customSlug,
   title,
   theme = "wishfully",
   showPreview = false,
   access = null,
 }: {
   slug: string;
+  customSlug?: string | null;
   title: string;
   theme?: WishlistTheme;
   showPreview?: boolean;
@@ -27,7 +30,7 @@ export async function WishlistShareActions({
   } catch (error) {
     if (!(error instanceof ActionError)) throw error;
   }
-  const path = `/wishlists/${slug}`;
+  const path = wishlistPublicPath({ slug, custom_slug: customSlug });
   const qr = `/api/wishlist-qr/${slug}`;
   return (
     <div className={styles.actions}>

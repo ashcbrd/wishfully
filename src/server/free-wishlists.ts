@@ -10,6 +10,7 @@ import {
 } from "@/domain/free-wishlist";
 import { db } from "@/lib/supabase";
 import { ActionError } from "./result";
+import { wishlistLinkInput } from "@/domain/wishlist-link";
 
 export const readFreeWishlist = cache(
   async (slug: string): Promise<PublicWishlist | null> => {
@@ -109,3 +110,15 @@ export const wishlistDate = (date: string) =>
     dateStyle: "long",
     timeStyle: "short",
   }) + " (Philippine time)";
+
+export const readCustomWishlist = cache(
+  async (slug: string): Promise<PublicWishlist | null> => {
+    const parsed = wishlistLinkInput.safeParse(slug);
+    if (!parsed.success || parsed.data !== slug) return null;
+    const { data, error } = await service().rpc("read_free_wishlist_link", {
+      link_slug: slug,
+    });
+    if (error) throw new Error("Wishlist unavailable");
+    return data;
+  },
+);

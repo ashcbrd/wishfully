@@ -91,6 +91,7 @@ type FreeWishlist = z.output<typeof freeWishlistInput> &
   WishlistAppearanceSettings & {
     id: string;
     slug: string;
+    custom_slug?: string | null;
     revision: number;
     expires_at: string;
     items: FreeGift[];

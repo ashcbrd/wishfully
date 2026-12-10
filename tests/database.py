@@ -1,4 +1,5 @@
 from wishlist_order import verify_wishlist_order
+from wishlist_links import verify_wishlist_links
 """Real PostgreSQL authorization/concurrency tests. Disposable LOCAL database only.
 Run migrations first. TEST_DATABASE_URL and TEST_DATABASE_IS_DISPOSABLE=1 required.
 """
@@ -202,6 +203,7 @@ try:
     verify_wishlist_accounts(sql, scalar, denied, key, server_sql)
     verify_wishlist_themes(sql, scalar, denied, key, server_sql)
     verify_wishlist_order(sql, scalar, denied, key, server_sql)
+    verify_wishlist_links(sql, scalar, denied, key, server_sql)
     verify_wishlist_publication(sql, scalar, denied, key, server_sql)
     verify_wishlist_budgets(sql, scalar, denied, key, server_sql)
     for check in checks: print('PASS:',check)

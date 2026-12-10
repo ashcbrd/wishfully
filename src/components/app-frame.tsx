@@ -1,5 +1,6 @@
 "use client";
 
+import { isCustomWishlistPath } from "@/domain/wishlist-link";
 import { eventsEnabled } from "@/domain/launch";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -32,8 +33,10 @@ function Frame({
 }) {
   const pathname = usePathname();
   if (pathname === "/") return children;
-  const publicWishlist = /^\/wishlists\/[a-f0-9]{36}$/.test(pathname);
-  const freeWishlist = pathname.startsWith("/wishlists/");
+  const publicWishlist =
+    /^\/wishlists\/[a-f0-9]{36}$/.test(pathname) ||
+    isCustomWishlistPath(pathname);
+  const freeWishlist = publicWishlist || pathname.startsWith("/wishlists/");
   const guest =
     /^\/(w|wishlist|i|manage|respond|reservations|recover)(\/|$)/.test(
       pathname,

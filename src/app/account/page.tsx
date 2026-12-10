@@ -57,7 +57,9 @@ export default async function Account() {
         <p className="subtle">
           Your data, payment records and account preferences.
         </p>
-        <a href="/api/account/export">Download my account data</a>
+        <Link href="/api/account/export" download prefetch={false}>
+          Download my account data
+        </Link>
         {eventsEnabled && (
           <p>
             <Link href="/payments/result">Payment history</Link>

@@ -134,3 +134,46 @@ it("versions personal images when the title or theme changes and preserves the h
     images: ["https://wishfully.example/share-image?v=20261210-unwrapped-v3"],
   });
 });
+
+it("keeps custom links noindex with their own canonical URL and stable personalized image", () => {
+  vi.stubEnv("APP_ORIGIN", "https://wishfully.example");
+  const preview = {
+    title: "Asther’s wishes",
+    theme: "ocean" as const,
+    slug: "a".repeat(36),
+  };
+  const meta = pageMetadata({
+    title: preview.title,
+    description: "Gift ideas",
+    path: "/asther",
+    wishlistPreview: preview,
+  });
+  expect(meta.alternates?.canonical).toBe("https://wishfully.example/asther");
+  expect(meta.robots).toEqual({ index: false, follow: false });
+  expect(meta.openGraph).toMatchObject({
+    url: "https://wishfully.example/asther",
+    images: [
+      {
+        url: expect.stringMatching(
+          /^https:\/\/wishfully.example\/wishlists\/a{36}\/share-image\?v=/,
+        ),
+      },
+    ],
+  });
+  for (const path of [
+    "//evil.test",
+    "/login",
+    "/ast/her",
+    "/Asther",
+    "/asther ",
+  ]) {
+    expect(
+      pageMetadata({
+        title: "X",
+        description: "X",
+        path,
+        wishlistPreview: preview,
+      }).alternates,
+    ).toBeUndefined();
+  }
+});

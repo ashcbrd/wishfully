@@ -25,7 +25,7 @@ test("the launch homepage offers wishlists and cash gifts without invitation con
   await expect(dialog).toBeVisible();
   await expect(
     dialog.getByRole("heading", {
-      name: "Sofia’s Christmas wishlist",
+      name: "Sofia’s birthday wishlist",
       exact: true,
     }),
   ).toBeVisible();

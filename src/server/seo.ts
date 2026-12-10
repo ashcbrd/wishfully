@@ -1,6 +1,7 @@
 import "server-only";
 import type { Metadata } from "next";
 import { createHash } from "node:crypto";
+import { isCustomWishlistPath } from "@/domain/wishlist-link";
 import { guides } from "@/content/guides";
 import type { WishlistTheme } from "@/domain/wishlist-theme";
 
@@ -45,20 +46,29 @@ export function pageMetadata({
   description: string;
   path?: string;
   marketing?: boolean;
-  wishlistPreview?: { title: string; theme: WishlistTheme };
+  wishlistPreview?: { title: string; theme: WishlistTheme; slug?: string };
 }): Metadata {
   const base = publicOrigin();
+  const customPath =
+    path?.startsWith("/") &&
+    wishlistPreview?.slug &&
+    /^[a-f0-9]{36}$/.test(wishlistPreview.slug) &&
+    isCustomWishlistPath(path);
   const publicPath =
     path &&
     (marketingPaths.includes(path) ||
       path === "/wishlists/new" ||
+      customPath ||
       /^\/wishlists\/[a-f0-9]{36}$/.test(path));
   const url = base && publicPath ? new URL(path!, base).href : undefined;
   const personalPreview =
-    /^\/wishlists\/[a-f0-9]{36}$/.test(path ?? "") && wishlistPreview;
+    (/^\/wishlists\/[a-f0-9]{36}$/.test(path ?? "") || customPath) &&
+    wishlistPreview;
   // Version only public presentation fields. Never put the title or credentials in URLs.
   const imagePath = personalPreview
-    ? `${path}/share-image?v=${createHash("sha256")
+    ? `${customPath ? "/wishlists/" + wishlistPreview!.slug : path}/share-image?v=${createHash(
+        "sha256",
+      )
         .update(
           JSON.stringify([3, personalPreview.title, personalPreview.theme]),
         )

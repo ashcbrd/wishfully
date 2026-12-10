@@ -23,6 +23,7 @@ import { WishlistAccountPrompt } from "./account-prompt";
 import { WishlistGiftFields } from "./gift-fields";
 import { PaymentMethodEditor } from "./payment-method-editor";
 import { WishlistShareActions } from "./share-actions";
+import { WishlistCustomLink } from "./custom-link";
 import { WishlistAppearance } from "./appearance";
 import { PrivateWishlistLink } from "./private-link";
 import { WishlistDetailsFields } from "./details-fields";
@@ -298,6 +299,7 @@ export function WishlistEditor({
                   <WishlistShareActions
                     access={access}
                     slug={wishlist.slug}
+                    customSlug={wishlist.custom_slug}
                     title={wishlist.title}
                     theme={wishlist.theme}
                     showPreview
@@ -331,6 +333,7 @@ export function WishlistEditor({
                 </>
               )}
             </section>
+            <WishlistCustomLink wishlist={wishlist} />
             <WishlistAppearance
               member={wishlist.account_linked}
               wishlistId={wishlist.id}

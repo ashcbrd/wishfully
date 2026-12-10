@@ -9,8 +9,8 @@ export function WishlistAccountPrompt({ access }: { access: WishlistAccess }) {
       <h3>More designs. More room for wishes.</h3>
       <p>
         Unlock every wishlist and Story design, add up to {accountGiftLimit}{" "}
-        items, and find your list on any device. Your gifts, sharing link and QR
-        code stay the same.
+        items, choose a custom link and find your list on any device. Your
+        gifts, existing sharing link and QR code keep working.
       </p>
       <Form
         action={saveWishlistToAccount.bind(null, access.token)}

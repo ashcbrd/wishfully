@@ -1,0 +1,62 @@
+.section {
+  min-width: 0;
+  padding-block: 24px;
+  border-top: 1px solid #e5dfe2;
+}
+.section h3 {
+  margin: 0 0 12px;
+}
+.section .form {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  margin: 20px 0 0;
+}
+.section .form > p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.section .form > button {
+  width: 100%;
+}
+.input {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+  border: 1px solid #988793;
+  border-radius: var(--control-radius);
+  background: #faf8f9;
+  overflow: hidden;
+}
+.input > span {
+  padding-left: 12px;
+  color: #70666d;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.section .input input {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  padding: 14px 12px 14px 2px;
+  background: transparent;
+}
+.input:focus-within {
+  outline: 2px solid #702d44;
+  outline-offset: 3px;
+}
+.section .input input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.saved {
+  overflow-wrap: anywhere;
+  font-weight: 700;
+  color: #702d44;
+}

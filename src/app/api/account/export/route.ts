@@ -17,6 +17,14 @@ export async function GET() {
       )
       .eq("owner_id", user.id);
     if (wishlistError) throw wishlistError;
+    const { data: wishlistLinks, error: linkError } = await c
+      .from("free_wishlist_links")
+      .select("slug,wishlist_id,created_at")
+      .in(
+        "wishlist_id",
+        (wishlists ?? []).map((w) => w.id),
+      );
+    if (linkError) throw linkError;
     const { data: wishlistItems, error: itemError } = await c
       .from("free_wishlist_items")
       .select("*")
@@ -54,6 +62,7 @@ export async function GET() {
         payments,
         wishlists,
         wishlistItems,
+        wishlistLinks,
         wishlistPaymentMethods,
       },
       {

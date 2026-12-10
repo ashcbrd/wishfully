@@ -96,6 +96,13 @@ export default function Privacy() {
         colors and public wishlist QR to create an image. Generated Story
         downloads are not stored as a personal image gallery on our servers.
       </p>
+      <p>
+        A custom wishlist link is optional and available to signed-in owners.
+        Short, memorable links can be easier for others to guess. They follow
+        the same publishing and expiry rules as other wishlist links. We retain
+        claimed link names after a wishlist is removed so old links cannot be
+        assigned to someone else. The retired name no longer opens a wishlist.
+      </p>
       <h2>Service providers and security</h2>
       <p>
         Railway hosts Wishfully, and Supabase provides account authentication,
