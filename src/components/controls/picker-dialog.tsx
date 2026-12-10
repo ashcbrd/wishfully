@@ -30,6 +30,8 @@ export function PickerDialog({
       aria-label={title}
       onCancel={(event) => {
         event.preventDefault();
+        // React events cross portal boundaries; Escape must close only this modal.
+        event.stopPropagation();
         onClose();
       }}
       onClick={(event) => {

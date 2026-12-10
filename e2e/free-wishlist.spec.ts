@@ -293,6 +293,11 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
     await expect(
       methodDialog.getByLabel("Recipient name", { exact: true }),
     ).toHaveValue("Updated Recipient");
+    await methodDialog.press("Escape");
+    await expect(methodDialog).toHaveCount(0);
+    await expect(receiving).toBeVisible();
+    await expect(editMethod).toBeFocused();
+    await editMethod.click();
     await methodDialog.getByRole("button", { name: "Close edit maya" }).click();
     await expect(editMethod).toBeFocused();
     await methodForm
