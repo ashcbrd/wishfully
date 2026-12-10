@@ -4,6 +4,10 @@ The application is deployed at `https://wishfully.me` on Railway trial hosting w
 
 Current standalone wishlist limits are **10 items without an account and 20 with a free account**, including cash gifts. Optional Google sign-in and recovery of saved lists are implemented. Local and hosted Google activation are verified, including the custom domain; remaining hosted acceptance cases are recorded in [setup](GOOGLE_SIGN_IN.md). Email-code sign-in is removed. Earlier dated entries below describe the previous 30-item model and are superseded by the account increment.
 
+## Mobile upload alignment, 11 December 2026
+
+Photo upload selectors no longer inherit a 180-pixel row basis as empty height inside the vertical gift form. The upload status and help text follow the button compactly on every screen size. Shared image-upload buttons span the field at phone widths up to 600 pixels, retaining the existing custom icon, rounded styling, square crop, preview and validation behavior. The complete source/build check passed with 227 unit tests; both desktop and phone creator browser flows passed after the CSS change. Hosted verification is recorded in VERIFICATION.md.
+
 ## Signed-in live journey and edit completion, 11 December 2026
 
 Real Google sign-in, account profile navigation, wishlist creation, cropped gift photos, optional prices, cash receiving details, synthetic payment QR upload, reordering, account designs/colors, publishing, public viewing, link copying and QR/Story downloads were exercised on the production site in desktop and phone-sized Chrome. Published pages were also checked at 320, 390, 768, 1280 and 1440 pixels without horizontal overflow or broken images. Downloaded wishlist and Story QR codes independently decoded to the correct public destinations. No real payment details or messages to other people were used.

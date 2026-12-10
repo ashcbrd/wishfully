@@ -2,6 +2,12 @@
 
 This records checks executed against the delivered local source. It is not a production release approval or a claim that every feature has end-to-end coverage.
 
+## Mobile upload alignment, 11 December 2026
+
+- The reported mobile modal used a 164-pixel upload button in a 320-pixel field, with a 180-pixel selector height and approximately 65 pixels between the button and filename. The shared selector's horizontal flex basis became a height in the gift field's column layout.
+- Scoped the vertical gift selector to its content height, and made shared file buttons fill their available width at phone sizes. Kept the existing desktop button style, image preview, crop and input behavior.
+- The full source pipeline and production build passed with 227 unit tests. Both desktop/mobile production-build creator flows passed, including photo crop/upload, payment QR, editing, publishing and deletion. Inspected both modal screenshots from that run. Live follow-up is recorded after deployment.
+
 ## Live signed-in journey, 11 December 2026
 
 - Signed in with the existing Google account through the real production OAuth flow at desktop and 390-pixel phone widths. Checked first-name/profile menu, sign-out and recovery of the first wishlist after signing in again. Google still displays the Supabase hostname on its account chooser; branding verification remains pending.
@@ -10,7 +16,10 @@ This records checks executed against the delivered local source. It is not a pro
 - Checked public layout at 320, 390, 768, 1280 and 1440 pixels: no horizontal overflow or broken images. Product and cash filters and the single-item list divider behaved correctly. No public-page console errors were captured.
 - Found a genuine stale edit-form reset after saving a renamed gift. Added an opt-in success lifecycle for edit dialogs, including nested payment editing and wishlist details. Complete success dismisses the dialog and returns focus; reopening mounts current saved values. Server errors and partial upload results stay visible. The first new payment-edit test correctly hit required consent; the test now grants consent before asserting successful completion.
 - `npm run check` passed with 227 unit tests, 3 backup tests, 4 maintenance tests and the production build. All six selected production HTTPS browser scenarios passed on desktop/mobile against the disposable local backend. They verify edit persistence/focus, nested payment edits, account linking/recovery, stale edit rejection and stale/last-gift deletion.
-- Application commit `4ece58b` deployed through Railway `7b8214a5-0632-4b92-909a-2e637e9eb4e1`. Live gift edits at 390 and 1440 pixels, wishlist-name editing, nested payment editing, validation feedback and public updates passed. Screenshots confirmed the reopened saved values. The subsequent Escape check found cancellation bubbling through React portals to the parent dialog. The shared dialog now stops cancellation propagation, with an added nested Escape regression assertion. Final deployment verification follows below when complete.
+- Application commit `4ece58b` deployed through Railway `7b8214a5-0632-4b92-909a-2e637e9eb4e1`. Live gift edits at 390 and 1440 pixels, wishlist-name editing, nested payment editing, validation feedback and public updates passed. Screenshots confirmed the reopened saved values. The subsequent Escape check found cancellation bubbling through React portals to the parent dialog. The shared dialog now stops cancellation propagation, with an added nested Escape regression assertion.
+- Final application commit `6f73928` deployed successfully through Railway `fde7d476-a2ce-4c4f-8734-67a9ddad3155`. Nested Escape dismissal passed on the live site at both 1440 and 390 pixels: the parent stays open and focus returns to its edit button. The complete source/build check and all six selected local production-browser cases passed again after this change.
+- Removed only the two QA wishlists and their three uploaded R2 objects. Verified public pages show the unavailable state without gift data, app and direct Worker image URLs deny access, physical R2 objects are absent and the signed-in dashboard is empty. Google accounts and configuration were retained. Reset the browser viewport after testing.
+- Hosted CI runs `48653502290` and `48654980207` passed with invitations both disabled and enabled, including source, dependency, secrets, database, media, HTTP and full production-browser checks.
 - Evidence is in `../../wishfully-live-signed-in/`, including desktop/mobile public pages, Story exports, decoded QR files and the stale-edit screenshot before repair. Browser viewport tests do not replace physical-device acceptance or independent security review.
 
 ## Supabase plus private R2 media, 11 December 2026

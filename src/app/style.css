@@ -1881,6 +1881,11 @@ img {
   align-items: flex-start;
   gap: 12px;
 }
+.app-shell .wishlist-photo-field .wf-file-selection {
+  /* The shared row basis must not become a fixed height in this column. */
+  flex: none;
+  width: 100%;
+}
 .app-shell .wishlist-photo-field .wf-filename {
   margin: 0;
   padding: 0;

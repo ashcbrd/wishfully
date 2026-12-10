@@ -479,6 +479,14 @@ input[type="number"]::-webkit-outer-spin-button {
 .wf-file-selection .wf-filename {
   flex-basis: 100%;
 }
+@media (max-width: 600px) {
+  .wf-file-selection {
+    flex-basis: 100%;
+  }
+  .wf-control .wf-file-button {
+    width: 100%;
+  }
+}
 .wf-control.wf-file[data-photo-preview="true"] {
   align-items: flex-start;
   gap: 20px;
