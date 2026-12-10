@@ -383,6 +383,24 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
     await expect(
       publicCash.getByText("0011223344", { exact: true }),
     ).toBeVisible();
+    // Both QR-only and account-only methods use the same full-width receiving
+    // section on the real public page, including List view on phones.
+    for (const layout of ["Gallery view", "List view"]) {
+      await page.getByRole("button", { name: layout, exact: true }).click();
+      const bounds = await publicCash.evaluate((el) => ({
+        card: el.getBoundingClientRect().width,
+        collection: el.parentElement!.getBoundingClientRect().width,
+        overflow: el.scrollWidth > el.clientWidth,
+      }));
+      expect(Math.abs(bounds.card - bounds.collection)).toBeLessThan(2);
+      expect(bounds.overflow).toBe(false);
+      for (const action of await publicCash
+        .locator("a[download], button")
+        .all()) {
+        await expect(action).toBeVisible();
+        expect((await action.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      }
+    }
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

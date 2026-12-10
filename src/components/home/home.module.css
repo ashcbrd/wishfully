@@ -1812,57 +1812,6 @@
   }
 }
 
-.root :global(.sample-cash-gift) {
-  margin-top: 16px;
-}
-.root :global(.sample-cash-gift .payment-method) {
-  margin-top: 20px;
-  overflow-wrap: anywhere;
-}
-.root :global(.sample-cash-gift summary) {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 44px;
-  cursor: pointer;
-  list-style: none;
-  font-weight: 550;
-}
-.root :global(.sample-cash-gift summary::-webkit-details-marker) {
-  display: none;
-}
-.root :global(.sample-cash-gift summary::after) {
-  content: "";
-  width: 8px;
-  height: 8px;
-  flex-shrink: 0;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(45deg);
-}
-.root :global(.sample-cash-gift details[open] > summary::after) {
-  transform: rotate(225deg);
-}
-.root :global(.sample-cash-gift .payment-method > :not(summary)) {
-  margin-top: 16px;
-}
-.root :global(.sample-cash-gift .payment-qr) {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  margin-inline: auto;
-}
-.root :global(.sample-cash-gift .payment-account) {
-  user-select: all;
-}
-.root :global(.sample-cash-gift .subtle) {
-  font-size: 0.875rem;
-}
-.root :global(.sample-cash-gift .button) {
-  white-space: normal;
-}
-
 @media (max-width: 350px) {
   .root :global(.header-actions) {
     gap: 6px;

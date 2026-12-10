@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { PaymentMethod } from "@/domain/free-wishlist";
 import { Icon } from "@/components/icons/icon";
 import { WishlistImage } from "./wishlist-image";
+import styles from "./cash-gift.module.css";
 
 type ReceivingDetails = Pick<
   PaymentMethod,
@@ -23,89 +24,95 @@ export function PaymentDetails({
 }) {
   const [status, setStatus] = useState("");
   return (
-    <details className="payment-method">
+    <details className={`payment-method ${styles.method}`}>
       <summary>{method.provider}</summary>
-      <p>
-        Recipient: <strong>{method.recipient}</strong>
-      </p>
-      {sample && (
-        <p className="subtle">Sample only. No real payment details.</p>
-      )}
-      {method.qr && (
-        <>
-          {method.qr.mediaId ? (
-            <WishlistImage
-              mediaId={method.qr.mediaId}
-              className="payment-qr"
-              alt={method.provider + " receiving QR for " + method.recipient}
-              width={280}
-              height={280}
-              loading="lazy"
-            />
-          ) : (
-            <img
-              className="payment-qr"
-              src={method.qr.image}
-              alt={
-                sample
-                  ? "Sample QR code labelled not for payments"
-                  : method.provider + " receiving QR for " + method.recipient
-              }
-              width={280}
-              height={280}
-              loading="lazy"
-            />
-          )}
-          {!preview && (
-            <a
-              className={sample ? "button-link button small" : "button-link"}
-              href={method.qr.download}
-              download={
-                sample ? "wishfully-sample-not-payment.png" : "payment-qr.png"
-              }
-            >
-              <Icon name="download" />{" "}
-              {sample ? "Download sample QR" : "Download payment QR"}
-            </a>
-          )}
-        </>
-      )}
-      {method.account && (
-        <>
-          <p className="payment-account">{method.account}</p>
-          <button
-            type="button"
-            className={sample ? "secondary button small outline" : "secondary"}
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(method.account);
-                setStatus(
+      <div className={styles.content}>
+        {method.qr && (
+          <div className={styles.qr}>
+            {method.qr.mediaId ? (
+              <WishlistImage
+                mediaId={method.qr.mediaId}
+                className="payment-qr"
+                alt={method.provider + " receiving QR for " + method.recipient}
+                width={280}
+                height={280}
+                loading="lazy"
+              />
+            ) : (
+              <img
+                className="payment-qr"
+                src={method.qr.image}
+                alt={
                   sample
-                    ? "Sample details copied. These cannot receive money."
-                    : "Account details copied.",
-                );
-              } catch {
-                setStatus(
-                  "Copy is unavailable. Select and copy the account details above.",
-                );
-              }
-            }}
-          >
-            <Icon name="copy" />{" "}
-            {sample ? "Copy sample details" : "Copy account details"}
-          </button>
+                    ? "Sample QR code labelled not for payments"
+                    : method.provider + " receiving QR for " + method.recipient
+                }
+                width={280}
+                height={280}
+                loading="lazy"
+              />
+            )}
+          </div>
+        )}
+        <div className={styles.information}>
+          <p>
+            Recipient: <strong>{method.recipient}</strong>
+          </p>
+          {sample && (
+            <p className="subtle">Sample only. No real payment details.</p>
+          )}
+          {method.account && (
+            <p className="payment-account">{method.account}</p>
+          )}
+          <div className={styles.actions}>
+            {method.qr && !preview && (
+              <a
+                className={`button-link secondary ${styles.action}`}
+                href={method.qr.download}
+                download={
+                  sample ? "wishfully-sample-not-payment.png" : "payment-qr.png"
+                }
+              >
+                <Icon name="download" />{" "}
+                {sample ? "Download sample QR" : "Download payment QR"}
+              </a>
+            )}
+            {method.account && (
+              <button
+                type="button"
+                className={`secondary ${styles.action}`}
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(method.account);
+                    setStatus(
+                      sample
+                        ? "Sample details copied. These cannot receive money."
+                        : "Account details copied.",
+                    );
+                  } catch {
+                    setStatus(
+                      "Copy is unavailable. Select and copy the account details above.",
+                    );
+                  }
+                }}
+              >
+                <Icon name="copy" />{" "}
+                {sample ? "Copy sample details" : "Copy account details"}
+              </button>
+            )}
+          </div>
           {status && (
             <p className="subtle" role="status">
               {status}
             </p>
           )}
-        </>
-      )}
-      <p className="subtle">
-        {sample
-          ? "Try the download or copy buttons. This example QR contains a sample message and cannot send or receive money."
-          : "Use a compatible wallet or banking app to scan this payment QR or enter the account details. Check the recipient and amount before sending. Wishfully does not verify recipients or confirm transfers."}
-      </p>
+          <p className="subtle">
+            {sample
+              ? "Try the download or copy buttons. This example QR contains a sample message and cannot send or receive money."
+              : "Use a compatible wallet or banking app to scan this payment QR or enter the account details. Check the recipient and amount before sending. Wishfully does not verify recipients or confirm transfers."}
+          </p>
+        </div>
+      </div>
     </details>
   );
 }

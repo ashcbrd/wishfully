@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { BrandSymbol } from "@/components/icons/brand-symbol";
 import { Icon } from "@/components/icons/icon";
 import { pesos } from "@/domain/validation";
@@ -13,13 +13,22 @@ export function WishlistGiftGrid({
   children,
   layout = "gallery",
   design,
+  giftCount,
 }: {
   children: ReactNode;
   layout?: WishlistLayout;
   design?: WishlistCover;
+  giftCount: number;
 }) {
   return (
-    <div className={styles.grid} data-layout={layout} data-design={design}>
+    <div
+      className={styles.grid}
+      data-layout={layout}
+      data-design={design}
+      style={
+        { "--wishlist-gift-count": Math.max(1, giftCount) } as CSSProperties
+      }
+    >
       {children}
     </div>
   );
@@ -42,7 +51,7 @@ export function WishlistGiftCard({
 }) {
   return (
     <article
-      className={`${styles.card} gift-card${item.kind === "cash" ? " cash-gift-card" : ""}`}
+      className={`${styles.card} gift-card${item.kind === "cash" ? ` ${styles.cash} cash-gift-card` : ""}`}
     >
       <div className={styles.photo}>
         {image ?? (
@@ -74,13 +83,16 @@ export function WishlistGiftCard({
             {item.notes && <p>{item.notes}</p>}
           </details>
         )}
-        {children}
+        {item.kind !== "cash" && children}
         {item.url && (
           <a href={item.url} target="_blank" rel="noreferrer noopener ugc">
             View gift at store <Icon name="arrow" />
           </a>
         )}
       </div>
+      {item.kind === "cash" && (
+        <div className={styles.receiving}>{children}</div>
+      )}
     </article>
   );
 }

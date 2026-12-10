@@ -1,0 +1,84 @@
+.method {
+  container: receiving / inline-size;
+}
+.method .content {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+  margin-top: 16px;
+}
+.qr {
+  min-width: 0;
+}
+.method .qr > img {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  margin: 0 auto;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #fff;
+}
+.information {
+  min-width: 0;
+}
+.method[class] .information > p {
+  margin: 0 0 12px;
+  color: var(--wishlist-ink, var(--ink));
+}
+.method[class] .information > :global(.subtle) {
+  color: var(--wishlist-muted, var(--muted));
+  font-size: 13px;
+  line-height: 1.6;
+}
+.method[class] .information > p:last-child {
+  margin-bottom: 0;
+}
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 10px;
+  margin: 18px 0;
+}
+.actions:empty {
+  display: none;
+}
+.method .actions > .action[class] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--wishlist-line, var(--border));
+  border-radius: var(--control-radius);
+  background: var(--wishlist-card-surface, transparent);
+  color: var(--wishlist-ink, var(--ink));
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  text-align: center;
+  white-space: normal;
+}
+.method .actions > .action:hover {
+  background: var(--wishlist-soft, #f4cad9);
+  color: var(--accent);
+  border-color: var(--accent);
+  transform: none;
+}
+.method .actions > .action svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+@container receiving (min-width: 560px) {
+  .content:has(.qr) {
+    grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+    gap: 28px;
+  }
+}

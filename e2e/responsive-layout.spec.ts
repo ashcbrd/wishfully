@@ -186,6 +186,66 @@ test("sample uses the public wishlist and hamburger navigation works across widt
       dialog.locator('[data-cover="gifts"][data-layout="gallery"]'),
     ).toBeVisible();
     await expect(dialog.locator(".gift-card")).toHaveCount(3);
+    // Reproduce the mixed Gallery case: opening the last cash gift must not
+    // leave its QR and controls in a narrow right-hand gallery column.
+    await dialog.getByText("Example wallet or bank", { exact: true }).click();
+    const cash = dialog.locator(".cash-gift-card");
+    await expect(cash.locator(".payment-qr")).toBeVisible();
+    const geometry = await cash.evaluate((el) => {
+      const card = el.getBoundingClientRect();
+      const grid = el.parentElement!.getBoundingClientRect();
+      const method = el
+        .querySelector(".payment-method")!
+        .getBoundingClientRect();
+      const qr = el.querySelector(".payment-qr")!.getBoundingClientRect();
+      const recipient = el
+        .querySelector(".payment-account")!
+        .getBoundingClientRect();
+      const actions = [...el.querySelectorAll("a[download], button")].map(
+        (action) => {
+          const rect = action.getBoundingClientRect();
+          const css = getComputedStyle(action);
+          return {
+            width: rect.width,
+            height: rect.height,
+            x: rect.x,
+            right: rect.right,
+            background: css.backgroundColor,
+            radius: css.borderRadius,
+          };
+        },
+      );
+      return {
+        card: card.width,
+        grid: grid.width,
+        qr: { x: qr.x, y: qr.y, right: qr.right, bottom: qr.bottom },
+        recipient: { x: recipient.x, y: recipient.y },
+        method: { width: method.width, x: method.x, right: method.right },
+        actions,
+      };
+    });
+    expect(Math.abs(geometry.card - geometry.grid)).toBeLessThan(2);
+    expect(geometry.qr.x).toBeGreaterThanOrEqual(geometry.method.x);
+    expect(geometry.qr.right).toBeLessThanOrEqual(geometry.method.right + 1);
+    if (geometry.method.width >= 560) {
+      expect(geometry.recipient.x).toBeGreaterThan(geometry.qr.right);
+      expect(geometry.recipient.y).toBeLessThan(geometry.qr.bottom);
+    } else
+      expect(geometry.recipient.y).toBeGreaterThanOrEqual(geometry.qr.bottom);
+    const [download, copy] = geometry.actions;
+    expect(Math.abs(download.width - copy.width)).toBeLessThan(2);
+    expect(Math.abs(download.height - copy.height)).toBeLessThan(2);
+    expect(download.height).toBeGreaterThanOrEqual(44);
+    expect(download.background).toBe(copy.background);
+    expect(download.radius).toBe(copy.radius);
+    for (const action of geometry.actions) {
+      expect(action.x).toBeGreaterThanOrEqual(geometry.method.x);
+      expect(action.right).toBeLessThanOrEqual(geometry.method.right + 1);
+    }
+    await cash.screenshot({
+      path: test.info().outputPath(`sample-cash-${screen.width}.png`),
+    });
+    await dialog.getByText("Example wallet or bank", { exact: true }).click();
     await dialog
       .getByRole("button", { name: "List view", exact: true })
       .click();

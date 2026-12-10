@@ -204,7 +204,7 @@
 /* Public designs share content and controls; only presentation tokens vary. */
 .grid[data-design] {
   grid-template-columns: repeat(
-    var(--wishlist-card-columns, 3),
+    min(var(--wishlist-card-columns, 3), var(--wishlist-gift-count, 3)),
     minmax(0, 1fr)
   );
   gap: 32px var(--wishlist-columns-gap, 26px);
@@ -263,14 +263,6 @@
   border: 0;
   border-radius: 16px;
 }
-.grid[data-design] :global(.cash-gift-methods) button,
-.grid[data-design] :global(.cash-gift-methods) :global(.button-link) {
-  font-size: 13px;
-  gap: 7px;
-  max-width: 100%;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
 @container (max-width:800px) {
   .grid[data-design] {
     gap: 28px 18px;
@@ -281,7 +273,10 @@
 }
 @container (max-width:600px) {
   .grid[data-design][data-layout="gallery"] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(
+      min(2, var(--wishlist-gift-count, 2)),
+      minmax(0, 1fr)
+    );
     gap: 26px 14px;
   }
   .grid[data-design] .title {
@@ -305,26 +300,9 @@
   .grid[data-design] .details summary {
     font-size: 12px;
   }
-  .grid[data-design][data-layout="gallery"] > .card:global(.cash-gift-card) {
-    grid-column: 1/-1;
-  }
-  .grid[data-design][data-layout="gallery"]
-    > .card:global(.cash-gift-card)
-    .photo {
-    aspect-ratio: 2.2;
-  }
   .grid[data-design][data-layout="list"] > .card {
     grid-template-columns: 85px minmax(0, 1fr);
     gap: 14px;
-  }
-  .grid[data-design][data-layout="list"]
-    > .card:has(:global(.payment-method[open])) {
-    grid-template-columns: 1fr;
-  }
-  .grid[data-design][data-layout="list"]
-    > .card:has(:global(.payment-method[open]))
-    .photo {
-    max-width: 120px;
   }
 }
 @container (max-width:350px) {
@@ -340,5 +318,40 @@
   .grid[data-design] .photo > img[aria-hidden] {
     width: 90px;
     height: 90px;
+  }
+}
+
+/* Cash receiving details need the full collection width, including in Gallery.
+   Keeping this footprint when closed avoids moving the summary on expansion. */
+.grid[data-layout] > .cash[class] {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  align-items: center;
+  gap: 0 24px;
+}
+.grid[data-layout] > .cash .photo {
+  aspect-ratio: 1;
+}
+.grid[data-layout] > .cash .photo > img[aria-hidden] {
+  width: 88px;
+  height: 88px;
+}
+.grid[data-layout] > .cash[class] .body {
+  padding: 0;
+  border: 0;
+}
+.receiving {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+@container (max-width: 430px) {
+  .grid[data-layout] > .cash[class] {
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 0 14px;
+  }
+  .grid[data-layout] > .cash .photo > img[aria-hidden] {
+    width: 64px;
+    height: 64px;
   }
 }

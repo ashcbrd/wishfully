@@ -47,7 +47,11 @@ export function WishlistCollection({
       ? items.filter((item) => item.kind === filter)
       : items;
   const gifts = (
-    <WishlistGiftGrid layout={view} design={design}>
+    <WishlistGiftGrid
+      layout={view}
+      design={design}
+      giftCount={visible.filter((item) => item.kind === "item").length}
+    >
       {visible.map((item) => (
         <WishlistGiftCard
           key={item.id}
