@@ -1,3 +1,4 @@
+import { accountSession } from "./account-session";
 import type { Page } from "@playwright/test";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { randomUUID, randomBytes } from "node:crypto";
@@ -18,16 +19,7 @@ export async function designTestAccount(admin: SupabaseClient) {
   return {
     id: data.user.id,
     async signIn(page: Page) {
-      const expander = page.getByText("Sign in with an existing password", {
-        exact: true,
-      });
-      if (await expander.isVisible()) await expander.click();
-      const form = page.locator("form").filter({
-        has: page.getByRole("button", { name: "Sign in", exact: true }),
-      });
-      await form.getByLabel("Email", { exact: true }).fill(email);
-      await form.getByLabel("Password", { exact: true }).fill(password);
-      await form.getByRole("button", { name: "Sign in", exact: true }).click();
+      await accountSession(page, email, password);
     },
     async remove() {
       const { error } = await admin.auth.admin.deleteUser(data.user.id);

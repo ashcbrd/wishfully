@@ -1,74 +1,16 @@
 "use server";
-import { eventsEnabled } from "@/domain/launch";
 import { requireEvents } from "@/server/launch";
 import { randomBytes } from "node:crypto";
 import { digest } from "@/server/credentials";
 import { guestSession, guestCookieName } from "@/server/guest-session";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { origin } from "@/server/config";
 import { db, host } from "@/lib/supabase";
 import { eventInput, itemInput, appearanceInput } from "@/domain/validation";
 import type { Result } from "./forms";
 import { field as text, attempt as run } from "@/server/result";
 import { service, limit } from "@/server/service";
 import { cancelGoogleSignIn } from "@/server/google-auth";
-import { finishWishlistSignIn } from "@/server/wishlist-auth";
-import { pendingDesignReturn } from "@/server/design-return";
-import { pendingWishlistClaim } from "@/server/free-wishlist-browser";
-import { authEmail, loginPassword, newPassword } from "@/domain/auth";
-export async function login(_: Result, f: FormData) {
-  const result = await run(async () => {
-    const email = authEmail.safeParse(text(f, "email"));
-    const password = loginPassword.safeParse(text(f, "password"));
-    if (!email.success || !password.success)
-      return { error: "Unable to sign in with those credentials." };
-    await limit("auth-password-login", 30, 600);
-    const c = await db();
-    const { error } = await c.auth.signInWithPassword({
-      email: email.data,
-      password: password.data,
-    });
-    if (error) return { error: "Unable to sign in with those credentials." };
-    const wishlistSignIn =
-      !eventsEnabled ||
-      Boolean(await pendingWishlistClaim()) ||
-      Boolean(await pendingDesignReturn());
-    revalidatePath("/", "layout");
-    return {
-      success: wishlistSignIn
-        ? "Signed in. Open your wishlist to continue."
-        : "Signed in. Open My events to continue.",
-      ...(wishlistSignIn ? { link: await finishWishlistSignIn() } : {}),
-    };
-  });
-  if (result.link) redirect(result.link);
-  return result;
-}
-export async function signup(_: Result, f: FormData) {
-  requireEvents();
-  return run(async () => {
-    const email = authEmail.safeParse(text(f, "email"));
-    const password = newPassword.safeParse(text(f, "password"));
-    if (!email.success) return { error: "Enter a valid email address." };
-    if (!password.success)
-      return { error: "Use a password between 12 and 1,024 characters." };
-    await limit("auth-signup", 5);
-    const c = await db();
-    const { error } = await c.auth.signUp({
-      email: email.data,
-      password: password.data,
-      options: { emailRedirectTo: origin() + "/auth/callback" },
-    });
-    return error
-      ? {
-          error:
-            "Unable to create an account. Check your details or try again later.",
-        }
-      : { success: "Check your email to confirm your account, then sign in." };
-  });
-}
 export async function logout() {
   return run(async () => {
     await cancelGoogleSignIn();

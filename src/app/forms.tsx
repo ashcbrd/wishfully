@@ -1,6 +1,6 @@
 "use client";
 import { useActionState, useRef, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, unstable_isUnrecognizedActionError } from "next/navigation";
 import { FormSurface } from "@/components/controls/form-surface";
 import { useFormDraft } from "@/components/controls/form-draft";
 export type Result = {
@@ -8,6 +8,7 @@ export type Result = {
   success?: string;
   link?: string;
   focus?: string;
+  reload?: boolean;
 };
 export function Form({
   action,
@@ -54,7 +55,18 @@ export function Form({
             : [],
         ),
       );
-      const result = await action(previous, data);
+      let result: Result;
+      try {
+        result = await action(previous, data);
+      } catch (error) {
+        if (!unstable_isUnrecognizedActionError(error)) throw error;
+        // Never retry a mutation automatically after a deployment changes its action.
+        return {
+          error:
+            "Wishfully was updated while this page was open. Reload the page, then try your change again.",
+          reload: true,
+        };
+      }
       // Clear before navigation or revalidation can replace the form's fields.
       if (result.success || (navigateOnSuccess && result.link)) clearDraft();
       return result;
@@ -135,6 +147,15 @@ export function Form({
         <p ref={feedback} tabIndex={-1} className="wf-error" role="alert">
           {state.error}
         </p>
+      )}
+      {state.reload && (
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => window.location.reload()}
+        >
+          Reload page
+        </button>
       )}
       {state.success && (
         <p ref={successFeedback} tabIndex={-1} role="status">

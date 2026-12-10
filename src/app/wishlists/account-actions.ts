@@ -11,7 +11,7 @@ import {
   pendingWishlistClaim,
   setWishlistClaim,
 } from "@/server/free-wishlist-browser";
-import { claimWishlist } from "@/server/wishlist-auth";
+import { claimWishlist, finishWishlistSignIn } from "@/server/wishlist-auth";
 import { cancelGoogleSignIn } from "@/server/google-auth";
 import { limit } from "@/server/service";
 import { validToken } from "@/server/credentials";
@@ -37,6 +37,20 @@ export async function saveWishlistToAccount(credential: string) {
   if (result.link) redirect(result.link);
   return result;
 }
+/** Resume a pending claim or design only after the server verifies the session. */
+export async function continueWishlistSignIn(): Promise<Result> {
+  const result = await attempt(async () => {
+    await limit("wishlist-claim", 20);
+    if (!(await wishlistAccount()))
+      throw new ActionError("Sign in with Google to continue.");
+    const path = await finishWishlistSignIn();
+    revalidatePath("/", "layout");
+    return { link: path };
+  });
+  if (result.link) redirect(result.link);
+  return result;
+}
+
 export async function cancelWishlistSignIn(): Promise<Result> {
   const pending = await pendingWishlistClaim();
   const designReturn = await pendingDesignReturn();

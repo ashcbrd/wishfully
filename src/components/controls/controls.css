@@ -466,3 +466,127 @@ input[type="number"]::-webkit-outer-spin-button {
     background: Highlight;
   }
 }
+
+/* Gift photos are cropped locally; payment QRs retain the separate full-image path. */
+.wf-file-selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 180px;
+}
+.wf-file-selection .wf-filename {
+  flex-basis: 100%;
+}
+.wf-control.wf-file[data-photo-preview="true"] {
+  align-items: flex-start;
+  gap: 20px;
+}
+.wf-file-preview {
+  flex: 0 0 auto;
+  width: 160px;
+  height: 160px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 16px;
+  background: #f8f5f6;
+  border: 1px solid var(--line);
+}
+.wf-picker.wf-photo-crop {
+  width: min(100% - 32px, 520px);
+  padding: 24px;
+}
+.wf-photo-crop > p {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 16px 0;
+}
+.wf-crop-stage {
+  position: relative;
+  width: min(100%, 360px, 44dvh);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #f6f3f4;
+  border-radius: 12px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.wf-crop-stage:active {
+  cursor: grabbing;
+}
+.wf-crop-stage:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+.wf-crop-stage img {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+  object-fit: fill;
+}
+.wf-crop-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px #ffffff80;
+  background:
+    linear-gradient(
+      to right,
+      transparent 33.1%,
+      #ffffff90 33.1%,
+      #ffffff90 33.4%,
+      transparent 33.4%,
+      transparent 66.5%,
+      #ffffff90 66.5%,
+      #ffffff90 66.8%,
+      transparent 66.8%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 33.1%,
+      #ffffff90 33.1%,
+      #ffffff90 33.4%,
+      transparent 33.4%,
+      transparent 66.5%,
+      #ffffff90 66.5%,
+      #ffffff90 66.8%,
+      transparent 66.8%
+    );
+}
+.wf-crop-zoom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 20px 0 0;
+}
+.wf-crop-zoom output {
+  min-width: 4ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.wf-photo-crop .wf-crop-keyboard {
+  font-size: 12px;
+  text-align: center;
+}
+.wf-photo-crop .wf-picker-actions {
+  flex-wrap: wrap;
+}
+@media (max-width: 400px) {
+  .wf-picker.wf-photo-crop {
+    padding: 16px;
+  }
+  .wf-crop-zoom {
+    gap: 8px;
+  }
+}
+.wf-crop-zoom button {
+  min-width: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+}

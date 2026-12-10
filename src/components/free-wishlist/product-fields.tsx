@@ -225,7 +225,8 @@ export function WishlistProductFields({
                 }}
               />
               <p className="subtle">
-                JPEG, PNG or WebP, up to 20 MB. We resize it for you.
+                JPEG, PNG or WebP, up to 20 MB. Choose a square crop before
+                saving.
               </p>
             </div>
           )

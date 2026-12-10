@@ -1,19 +1,19 @@
 import Link from "next/link";
+import { pendingDesignReturn } from "@/server/design-return";
 import { Form } from "@/app/forms";
-import { login } from "@/app/actions";
-import { requestReset } from "@/app/auth/actions";
 import { PageIntro } from "@/components/page-intro";
 import { db } from "@/lib/supabase";
 import { pendingWishlistClaim } from "@/server/free-wishlist-browser";
 import {
   cancelWishlistSignIn,
-  saveWishlistToAccount,
+  continueWishlistSignIn,
 } from "@/app/wishlists/account-actions";
 
 import { GoogleSignIn, SignInFeedback } from "@/components/google-sign-in";
 
 export async function WishlistSignIn({ error }: { error?: string | string[] }) {
   const pending = await pendingWishlistClaim();
+  const design = await pendingDesignReturn();
   const client = await db();
   const {
     data: { user },
@@ -37,10 +37,14 @@ export async function WishlistSignIn({ error }: { error?: string | string[] }) {
       {user ? (
         <section>
           <p>Signed in as {user.email}.</p>
-          {pending ? (
+          {pending || design ? (
             <Form
-              action={saveWishlistToAccount.bind(null, pending)}
-              label="Save wishlist to this account"
+              action={continueWishlistSignIn}
+              label={
+                pending
+                  ? "Save wishlist to this account"
+                  : "Continue to your design"
+              }
             />
           ) : (
             <Link className="button-link" href="/wishlists/mine">
@@ -58,40 +62,6 @@ export async function WishlistSignIn({ error }: { error?: string | string[] }) {
             Signing in does not subscribe you to marketing emails.{" "}
             <Link href="/privacy">Privacy and retention</Link>
           </p>
-          <details>
-            <summary>Sign in with an existing password</summary>
-            <Form action={login} label="Sign in">
-              <label>
-                Email
-                <input
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                />
-              </label>
-              <label>
-                Password
-                <input
-                  name="password"
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                />
-              </label>
-            </Form>
-            <Form action={requestReset} label="Send password reset">
-              <label>
-                Recovery email
-                <input
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                />
-              </label>
-            </Form>
-          </details>
         </>
       )}
       <Form

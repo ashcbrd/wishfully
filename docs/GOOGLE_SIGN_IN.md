@@ -1,13 +1,13 @@
 # Google sign-in
 
-Google is the primary account sign-in. Anonymous wishlist creation and browsing remain available. Email-code login, its verification route and custom code templates are removed. Existing password accounts can still sign in or request a password reset.
+Google is the only account sign-in and signup method. Anonymous wishlist creation and browsing remain available. Email/password forms, actions, recovery and the legacy callback are removed. The production Supabase Email provider is disabled.
 
 ## Provider setup
 
 1. In Google Cloud, configure the consent screen and a **Web application** OAuth client. Use only the basic OpenID, email and profile scopes. Supply real app, support, homepage and privacy details.
 2. Add your Supabase project's `/auth/v1/callback` URL as Google's authorized redirect URI. For local Supabase, use `http://127.0.0.1:54321/auth/v1/callback`.
-3. Enable Google in Supabase Auth and enter the Google client ID and secret there. Keep signup enabled if new users should be able to create accounts. Do not add the Google secret to browser code or a `NEXT_PUBLIC_` variable.
-4. Set Supabase's Site URL to your canonical app origin. Add the exact app URL ending in `/auth/google/callback` to Supabase's redirect allowlist. Preserve `/auth/callback` for password confirmation and recovery. Avoid production wildcard redirects.
+3. Enable Google in Supabase Auth and enter the Google client ID and secret there. Disable the Email provider and leave magic links/email OTP disabled. Keep signup enabled so new Google users can create accounts. Do not add the Google secret to browser code or a `NEXT_PUBLIC_` variable.
+4. Set Supabase's Site URL to your canonical app origin. Add the exact app URL ending in `/auth/google/callback` to Supabase's redirect allowlist. The obsolete `/auth/callback` and `/auth/reset` routes now return 404. Avoid production wildcard redirects.
 5. In the app, configure `APP_ORIGIN`, the existing Supabase variables, a persistent `DATA_ENCRYPTION_KEY` containing 32 random bytes in Base64, and `ENABLE_GOOGLE_AUTH=true`. Restart/redeploy. Production requires HTTPS.
 
 These are two different callbacks: **Google → Supabase `/auth/v1/callback` → Wishfully `/auth/google/callback`**. See [Supabase's Google provider documentation](https://supabase.com/docs/guides/auth/social-sign-in/auth-google).
@@ -16,7 +16,7 @@ For the local CLI, the checked-in `[auth.external.google]` section stays disable
 
 The local app's exact Google callback is already allowlisted in `supabase/config.toml`. For other environments, use their actual callback URLs and separate provider credentials. Do not copy the local callback into production.
 
-Keep `ENABLE_GOOGLE_AUTH=false` until provider setup is complete. The disabled button offers anonymous creation and existing password sign-in instead of sending people into a broken provider flow. This app flag does not enable Google's provider in Supabase automatically.
+Keep `ENABLE_GOOGLE_AUTH=false` until provider setup is complete. The disabled button offers anonymous wishlist creation instead of sending people into a broken provider flow. This app flag does not enable Google's provider in Supabase automatically.
 
 ## Behavior and existing accounts
 
@@ -24,9 +24,9 @@ The server creates a PKCE attempt. A short-lived encrypted cookie binds its SDK 
 
 Canceled or expired attempts keep the pending list available for retry or continuing without an account. A second attempt in the same browser replaces the first. Different tabs cannot silently substitute a different pending wishlist. Signing out or choosing to continue without an account invalidates the attempt.
 
-For an existing account, select Google with the same verified email. Confirm identity linking behavior in the deployed Supabase project. Do not implement custom email-based account merging. A different Google account does not gain access to another owner's lists. The existing password option remains available for account access and recovery.
+For an existing account, select Google with the same verified email. Confirm identity linking behavior in the deployed Supabase project. Do not implement custom email-based account merging. A different Google account does not gain access to another owner's lists. There is no password fallback. Existing sessions and account data are not deleted by disabling the Email provider.
 
-Remove any previously installed code-only confirmation/magic-link templates from the hosted Auth dashboard. Use standard link-based confirmation and recovery templates for existing password accounts and deferred event signup. Keep production SMTP configured for password recovery; it is not used to send Google login codes.
+Google account access does not use application-generated email codes or password-recovery emails. Supabase Auth verifies the Google identity. Local disposable browser tests provision sessions directly through the local SDK; they do not add a test-auth route or a password form to the application. Successful Google provider exchange is tested separately from these account-session fixtures.
 
 ## Required hosted acceptance checks
 
@@ -81,3 +81,7 @@ The user approved publishing Asther Louie Cabardo as operator and astherlouie.ca
 Google Cloud's branding check remains unverified. Its initial automated result could not confirm ownership, homepage access/purpose and policy content. Independent live requests returned HTTP 200 without sign-in for the homepage and privacy page, including a Googlebot user agent, and confirmed the purpose, privacy link and published contact. After the successful ownership verification, Google's UI instructs waiting 24 hours before retrying its branding check. Do not describe the consent-screen name as fixed until Google approves the brand and the live chooser displays it. Basic sign-in works while branding is pending. No custom Supabase domain or paid plan was enabled, and no credentials, redirect allowlists or scopes changed in this increment.
 
 Evidence: `../../wishfully-profile-release/google-ownership-verified.jpg` and `../../wishfully-profile-release/public-page-checks.json`. This is provider configuration evidence, not a legal review of the policy or completion of the remaining hosted/physical-device acceptance cases.
+
+## Google-only account access, 11 December 2026
+
+Disabled the production Email provider in Supabase; the provider list confirmed Email DISABLED and Google ENABLED. No credentials, scopes, existing users or sessions were deleted. Anonymous wishlist creation uses the existing private editing capability, not anonymous Supabase sign-in. The legacy callback remains in the historical allowlist but has no application route and returns 404. Brand verification remains pending separately.

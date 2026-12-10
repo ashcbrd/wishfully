@@ -20,7 +20,7 @@ npm run dev
 
 Open `http://127.0.0.1:3000`. The environment generator creates `.env.local` using your local Supabase keys and random development encryption/cron keys. It refuses to overwrite an existing file. If `.env.local` already exists, retain it and compare it with `.env.example`; do not regenerate the encryption key casually.
 
-Start a wishlist at `/wishlists/new`. Creators can optionally use Google at `/login`, then find saved lists at `/wishlists/mine`. Follow [Google sign-in setup](docs/GOOGLE_SIGN_IN.md) to configure the provider and enable `ENABLE_GOOGLE_AUTH`. Email-code sign-in has been removed. Existing password accounts retain sign-in and password recovery. New event-host signup and `/new` remain disabled in the launch configuration. Configure SMTP for existing-account password recovery before production. Never reuse the local authentication configuration in production unchanged.
+Start a wishlist at `/wishlists/new`. Creators can optionally use Google at `/login`, then find saved lists at `/wishlists/mine`. Follow [Google sign-in setup](docs/GOOGLE_SIGN_IN.md) to configure the provider and enable `ENABLE_GOOGLE_AUTH`. Google is the only account sign-in and signup method. Email/password, email codes and password recovery are removed from the app; disable the Email provider in production Supabase Auth. `/new` remains disabled in the launch configuration. Never reuse the local authentication configuration in production unchanged.
 
 The already-created local `.env.local` is ignored and is **not** part of the source archive. No live payment or email credentials were added.
 

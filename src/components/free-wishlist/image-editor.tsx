@@ -75,8 +75,8 @@ export function WishlistImageEditor({
         </div>
         {!method && (
           <p className="subtle">
-            Photos are automatically resized before upload to use less data.
-            Your original stays on your device.
+            Choose a square crop, then preview it before saving. We resize it to
+            use less data. Your original stays on your device.
           </p>
         )}
         {method && (

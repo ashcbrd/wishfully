@@ -1997,8 +1997,10 @@ img {
   font-size: 14px;
 }
 .app-shell .editor-rail .private-wishlist-link {
-  padding: 24px 0 0;
+  padding: 28px 0;
   border-top: 1px solid var(--line);
+  border-bottom: 0;
+  margin-bottom: 0;
 }
 .app-shell .editor-rail .private-wishlist-link p {
   font-size: 13px;
@@ -2107,11 +2109,13 @@ img {
   }
 }
 
-.app-shell .wishlist-details-action {
+.app-shell .wishlist-editor .wishlist-details-action {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
   gap: 12px;
+  padding: 28px 0;
+  margin: 0;
 }
 .app-shell .wishlist-details-copy h3 {
   margin: 0;

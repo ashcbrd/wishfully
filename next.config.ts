@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { profileImageHosts } from "./src/domain/profile";
 const config: NextConfig = {
   poweredByHeader: false,
+  deploymentId: process.env.NEXT_DEPLOYMENT_ID,
   output: "standalone",
   serverExternalPackages: ["@napi-rs/canvas"],
   outputFileTracingIncludes: {

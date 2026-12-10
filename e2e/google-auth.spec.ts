@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { createHash, randomBytes } from "node:crypto";
 
-test("Google is the primary login and email-code login is removed", async ({
+test("Google is the only login and legacy email/password routes are removed", async ({
   page,
   request,
 }) => {
@@ -19,7 +19,21 @@ test("Google is the primary login and email-code login is removed", async ({
     page.getByRole("button", { name: /email me a code|verify and continue/i }),
   ).toHaveCount(0);
   await expect(page.getByLabel("Email code", { exact: true })).toHaveCount(0);
-  expect((await request.get("/login/code")).status()).toBe(404);
+  await expect(
+    page.locator('input[type="email"], input[type="password"]'),
+  ).toHaveCount(0);
+  await expect(
+    page.getByText(
+      /existing password|forgot your password|send password reset/i,
+    ),
+  ).toHaveCount(0);
+  for (const path of [
+    "/login/code",
+    "/auth/reset",
+    "/auth/callback?code=obsolete",
+  ]) {
+    expect((await request.get(path)).status()).toBe(404);
+  }
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

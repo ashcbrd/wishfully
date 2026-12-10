@@ -1,3 +1,4 @@
+import { validCrop, type SquareCrop } from "@/domain/photo-crop";
 import {
   IMAGE_MAX_PIXELS,
   PHOTO_SOURCE_MAX_BYTES,
@@ -34,15 +35,14 @@ function encode(canvas: HTMLCanvasElement, quality: number) {
   });
 }
 
-/** Runs entirely on the device. Payment QRs must never enter this photo path. */
-export async function preparePhoto(file: File, signal: AbortSignal) {
-  let bitmap: ImageBitmap | undefined;
-  let canvas: HTMLCanvasElement | undefined;
+async function decodePhoto(file: File, signal: AbortSignal) {
+  signal.throwIfAborted();
+  await validatePhoto(file);
+  signal.throwIfAborted();
+  const bitmap = await createImageBitmap(file, {
+    imageOrientation: "from-image",
+  });
   try {
-    signal.throwIfAborted();
-    await validatePhoto(file);
-    signal.throwIfAborted();
-    bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
     signal.throwIfAborted();
     if (
       !bitmap.width ||
@@ -52,6 +52,45 @@ export async function preparePhoto(file: File, signal: AbortSignal) {
       throw new PhotoPreparationError(
         "Choose a photo up to 20 megapixels. Export a smaller copy and try again.",
       );
+    return bitmap;
+  } catch (error) {
+    bitmap.close();
+    throw error;
+  }
+}
+
+/** A bounded local preview releases the full-resolution bitmap before editing. */
+export async function photoPreview(file: File, signal: AbortSignal) {
+  const bitmap = await decodePhoto(file, signal);
+  const canvas = document.createElement("canvas");
+  try {
+    const size = fitPhoto(bitmap.width, bitmap.height);
+    canvas.width = size.width;
+    canvas.height = size.height;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas unavailable");
+    context.drawImage(bitmap, 0, 0, size.width, size.height);
+    const blob = await encode(canvas, 0.9);
+    signal.throwIfAborted();
+    return { blob, width: bitmap.width, height: bitmap.height };
+  } finally {
+    bitmap.close();
+    canvas.width = canvas.height = 0;
+  }
+}
+
+/** Runs entirely on the device. Payment QRs must never enter this photo path. */
+export async function preparePhoto(
+  file: File,
+  signal: AbortSignal,
+  crop?: SquareCrop,
+) {
+  let bitmap: ImageBitmap | undefined;
+  let canvas: HTMLCanvasElement | undefined;
+  try {
+    bitmap = await decodePhoto(file, signal);
+    if (crop && !validCrop(crop, bitmap.width, bitmap.height))
+      throw new PhotoPreparationError("Choose a crop inside the photo.");
     canvas = document.createElement("canvas");
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Canvas unavailable");
@@ -59,15 +98,35 @@ export async function preparePhoto(file: File, signal: AbortSignal) {
     // Bounded resizing also keeps that fallback within the upload budget.
     for (const scale of [1, 0.85, 0.7, 0.55]) {
       signal.throwIfAborted();
-      const size = fitPhoto(bitmap.width, bitmap.height, scale);
+      const size = fitPhoto(
+        crop?.size ?? bitmap.width,
+        crop?.size ?? bitmap.height,
+        scale,
+      );
       canvas.width = size.width;
       canvas.height = size.height;
       context.imageSmoothingEnabled = true;
       context.imageSmoothingQuality = "high";
-      context.drawImage(bitmap, 0, 0, size.width, size.height);
+      if (crop)
+        context.drawImage(
+          bitmap,
+          crop.x,
+          crop.y,
+          crop.size,
+          crop.size,
+          0,
+          0,
+          size.width,
+          size.height,
+        );
+      else context.drawImage(bitmap, 0, 0, size.width, size.height);
       const blob = await encode(canvas, scale === 1 ? 0.82 : 0.76);
       signal.throwIfAborted();
-      if (file.size <= PHOTO_UPLOAD_TARGET_BYTES && file.size <= blob.size)
+      if (
+        !crop &&
+        file.size <= PHOTO_UPLOAD_TARGET_BYTES &&
+        file.size <= blob.size
+      )
         return file;
       if (blob.size <= PHOTO_UPLOAD_TARGET_BYTES) {
         const extension = blob.type === "image/webp" ? "webp" : "png";

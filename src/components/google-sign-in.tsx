@@ -44,8 +44,6 @@ const messages = {
   google_expired: "That sign-in attempt expired. Start again in this browser.",
   google_save:
     "You’re signed in, but we couldn’t save that wishlist to your account. Use its private editing link to try again, or open your account settings.",
-  confirmation:
-    "That sign-in or recovery link is unavailable. Please try again.",
 };
 export function SignInFeedback({ error }: { error?: string | string[] }) {
   const message =

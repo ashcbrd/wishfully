@@ -8,11 +8,8 @@ import {
   type ChangeEventHandler,
 } from "react";
 import { Icon } from "../icons/icon";
-import {
-  PhotoPreparationError,
-  photoSize,
-  preparePhoto,
-} from "./prepare-photo";
+import { photoSize } from "./prepare-photo";
+import { PhotoCropDialog } from "./photo-crop-dialog";
 
 export function FileField({
   label,
@@ -34,29 +31,58 @@ export function FileField({
   onReadyChange?: (ready: boolean) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const id = useId();
   const [filename, setFilename] = useState("");
   const [message, setMessage] = useState("");
-  const [failed, setFailed] = useState(false);
-  const preparation = useRef<AbortController | null>(null);
+  const [preview, setPreview] = useState("");
+  const previewUrl = useRef("");
+  const accepted = useRef<{ original: File; prepared: File } | null>(null);
+  const [pending, setPending] = useState<File | null>(null);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !pending) trigger.current?.focus();
+    wasOpen.current = Boolean(pending);
+  }, [pending]);
   useEffect(() => {
     const form = input.current?.form;
     const reset = () => {
-      preparation.current?.abort();
       input.current?.setCustomValidity("");
+      accepted.current = null;
+      URL.revokeObjectURL(previewUrl.current);
+      previewUrl.current = "";
+      setPending(null);
+      setPreview("");
       setFilename("");
       setMessage("");
-      setFailed(false);
       onReadyChange?.(false);
     };
     form?.addEventListener("reset", reset);
     return () => {
-      preparation.current?.abort();
+      URL.revokeObjectURL(previewUrl.current);
       form?.removeEventListener("reset", reset);
     };
   }, [onReadyChange]);
+  function setFile(file: File | null) {
+    if (!input.current) return;
+    const selection = new DataTransfer();
+    if (file) selection.items.add(file);
+    input.current.files = selection.files;
+    input.current.setCustomValidity("");
+    onReadyChange?.(Boolean(file));
+  }
+  function startCrop(file: File) {
+    if (!input.current) return;
+    // An original must never submit while the crop is being chosen or encoded.
+    input.current.value = "";
+    input.current.setCustomValidity(
+      "Choose your photo crop or cancel before saving.",
+    );
+    onReadyChange?.(false);
+    setPending(file);
+  }
   return (
-    <span className="wf-control wf-file">
+    <span className="wf-control wf-file" data-photo-preview={Boolean(preview)}>
       <input
         ref={input}
         className="wf-proxy"
@@ -69,102 +95,105 @@ export function FileField({
         aria-hidden="true"
         data-field-label={label}
         data-validation-target={id}
-        onChange={async (event) => {
-          const field = event.currentTarget;
-          const file = field.files?.[0];
-          preparation.current?.abort();
-          setFilename(file?.name ?? "");
-          setMessage("");
-          setFailed(false);
-          field.setCustomValidity("");
-          onReadyChange?.(false);
-          onChange?.(event);
-          if (!compressPhoto || !file) {
-            onReadyChange?.(Boolean(file));
+        onChange={(event) => {
+          const file = event.currentTarget.files?.[0];
+          // A cancelled OS chooser leaves the existing selection intact.
+          if (!file) {
+            setFile(accepted.current?.prepared ?? null);
             return;
           }
-          // Clear the original immediately so it cannot be submitted while
-          // preparation is running, including by Enter or a fast second click.
-          field.value = "";
-          field.setCustomValidity(
-            "Please wait for your photo to finish preparing.",
-          );
-          const controller = new AbortController();
-          preparation.current = controller;
-          setMessage("Preparing your photo…");
-          try {
-            const prepared = await preparePhoto(file, controller.signal);
-            if (controller.signal.aborted) return;
-            const selection = new DataTransfer();
-            selection.items.add(prepared);
-            field.files = selection.files;
-            field.setCustomValidity("");
-            setMessage(
-              prepared.size < file.size
-                ? `${photoSize(file.size)} → ${photoSize(prepared.size)}. Ready to save.`
-                : `${photoSize(prepared.size)}. Ready to save.`,
-            );
+          onChange?.(event);
+          if (compressPhoto) startCrop(file);
+          else {
+            setFilename(file.name);
+            setMessage("");
+            event.currentTarget.setCustomValidity("");
             onReadyChange?.(true);
-          } catch (error) {
-            if (controller.signal.aborted) return;
-            field.value = "";
-            setFailed(true);
-            field.setCustomValidity(
-              "Choose another image or remove this selection.",
-            );
-            setMessage(
-              error instanceof PhotoPreparationError
-                ? error.message
-                : "We couldn’t prepare this photo. Choose another image and try again.",
-            );
           }
         }}
       />
-      <button
-        type="button"
-        id={id}
-        className="wf-file-button"
-        disabled={disabled}
-        aria-label={label}
-        aria-describedby={id + "-status"}
-        onClick={() => input.current?.click()}
-      >
-        <Icon name="plus" />
-        {filename ? "Change image" : "Choose an image"}
-      </button>
-      <span
-        id={id + "-status"}
-        className="wf-filename"
-        role="status"
-        title={filename}
-      >
-        {filename || "No image selected"}
-        {message && (
-          <span
-            className={failed ? "wf-file-message wf-error" : "wf-file-message"}
+      {preview && (
+        <img
+          className="wf-file-preview"
+          src={preview}
+          width={160}
+          height={160}
+          alt="Selected gift photo preview"
+        />
+      )}
+      <span className="wf-file-selection">
+        <button
+          ref={trigger}
+          type="button"
+          id={id}
+          className="wf-file-button"
+          disabled={disabled}
+          aria-label={label}
+          aria-describedby={id + "-status"}
+          onClick={() => input.current?.click()}
+        >
+          <Icon name="plus" />
+          {filename ? "Change image" : "Choose an image"}
+        </button>
+        <span
+          id={id + "-status"}
+          className="wf-filename"
+          role="status"
+          title={filename}
+        >
+          {filename || "No image selected"}
+          {message && <span className="wf-file-message">{message}</span>}
+        </span>
+        {preview && (
+          <button
+            type="button"
+            className="secondary"
+            disabled={disabled}
+            onClick={() => {
+              if (accepted.current) startCrop(accepted.current.original);
+            }}
           >
-            {message}
-          </span>
+            Adjust crop
+          </button>
+        )}
+        {!required && filename && (
+          <button
+            type="button"
+            className="secondary"
+            disabled={disabled}
+            onClick={() => {
+              setFile(null);
+              accepted.current = null;
+              URL.revokeObjectURL(previewUrl.current);
+              previewUrl.current = "";
+              setPreview("");
+              setFilename("");
+              setMessage("");
+            }}
+          >
+            Remove selected image
+          </button>
         )}
       </span>
-      {!required && filename && (
-        <button
-          type="button"
-          className="secondary"
-          onClick={() => {
-            preparation.current?.abort();
-            if (input.current) {
-              input.current.value = "";
-              input.current.setCustomValidity("");
-            }
-            setFilename("");
-            setMessage("");
-            setFailed(false);
-            onReadyChange?.(false);
+      {pending && (
+        <PhotoCropDialog
+          key={pending.name + pending.lastModified}
+          file={pending}
+          onClose={() => {
+            setPending(null);
+            setFile(accepted.current?.prepared ?? null);
           }}
-        >
-          Remove selected image
-        </button>
+          onSave={(prepared) => {
+            setFile(prepared);
+            accepted.current = { original: pending, prepared };
+            URL.revokeObjectURL(previewUrl.current);
+            previewUrl.current = URL.createObjectURL(prepared);
+            setPreview(previewUrl.current);
+            setFilename(prepared.name);
+            setMessage(`${photoSize(prepared.size)}. Ready to save.`);
+            setPending(null);
+          }}
+        />
       )}
     </span>
   );

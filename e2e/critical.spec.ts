@@ -1,3 +1,4 @@
+import { accountSession } from "./account-session";
 import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
@@ -90,15 +91,10 @@ test("draft survives login; the last gift keeps its management link; other guest
       page.getByRole("heading", { name: "Browser regression", exact: true }),
     ).toBeVisible();
     await page.goto("/login");
-    const login = page.locator("form").filter({
-      has: page.getByRole("button", { name: "Sign in", exact: true }),
-    });
-    await login.getByLabel("Email", { exact: true }).fill(email);
-    await login.getByLabel("Password", { exact: true }).fill(password);
-    await login.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(
-      page.getByText("Signed in. Open My events to continue.", { exact: true }),
+      page.getByRole("button", { name: "Sign in with Google", exact: true }),
     ).toBeVisible();
+    await accountSession(page, email, password);
     await page.goto("/new");
     await expect(page.getByLabel("Title", { exact: true })).toHaveValue(
       "Browser regression",

@@ -1,4 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
+import { accountSession } from "./account-session";
+import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import sharp from "sharp";
@@ -48,18 +49,6 @@ test("a creator upgrades 10 to 20, retains gifts and sharing, and recovers owner
     const { data, error } = await admin.rpc(name, args);
     if (error) throw error;
     return data;
-  }
-  async function passwordSignIn(target: Page, value = password) {
-    const details = target.locator("details").filter({
-      has: target.getByText("Sign in with an existing password", {
-        exact: true,
-      }),
-    });
-    if (!(await details.evaluate((node) => (node as HTMLDetailsElement).open)))
-      await details.locator("summary").click();
-    await details.getByLabel("Email", { exact: true }).fill(email);
-    await details.getByLabel("Password", { exact: true }).fill(value);
-    await details.getByRole("button", { name: "Sign in", exact: true }).click();
   }
   async function addGift(name: string) {
     await page
@@ -149,7 +138,12 @@ test("a creator upgrades 10 to 20, retains gifts and sharing, and recovers owner
     await staleEditPage.goto(privatePath);
     await staleEditPage
       .locator("article.free-gift-editor")
-      .first()
+      .filter({
+        has: staleEditPage.getByRole("heading", {
+          name: "Original gift with photo",
+          exact: true,
+        }),
+      })
       .getByRole("button", { name: "Edit gift", exact: true })
       .click();
     const staleGift = staleEditPage.getByRole("dialog", {
@@ -219,11 +213,14 @@ test("a creator upgrades 10 to 20, retains gifts and sharing, and recovers owner
     await page
       .getByRole("button", { name: "Save to a free account", exact: true })
       .click();
-    await passwordSignIn(page, "incorrect-password");
-    await expect(page.locator("main").getByRole("alert")).toContainText(
-      "Unable to sign in with those credentials.",
-    );
-    await passwordSignIn(page);
+    await expect(
+      page.locator('input[type="email"], input[type="password"]'),
+    ).toHaveCount(0);
+    expect(
+      (await rpc("read_owned_free_wishlist", { credential: hash }))
+        .account_linked,
+    ).toBe(false);
+    await accountSession(page, email, password);
     await expect(page).toHaveURL(new RegExp("/wishlists/mine/" + id + "$"));
     await expect(page.locator(".collection-heading")).toContainText("10 / 20");
     const after = await rpc("read_owned_free_wishlist", { credential: hash });
@@ -389,7 +386,7 @@ test("a creator upgrades 10 to 20, retains gifts and sharing, and recovers owner
     await page.getByRole("button", { name: "Sign out", exact: true }).click();
     await expect(page).toHaveURL(/\/login$/);
     await visitor.goto("/login");
-    await passwordSignIn(visitor);
+    await accountSession(visitor, email, password);
     await expect(visitor).toHaveURL(/\/wishlists\/mine$/);
     await visitor.getByRole("link", { name: title, exact: true }).click();
     await expect(visitor.locator(".collection-heading")).toContainText(

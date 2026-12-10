@@ -129,7 +129,33 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
       mimeType: "image/png",
       buffer: photo,
     });
+    const crop = page.getByRole("dialog", { name: "Crop your gift photo" });
+    await expect(
+      crop.getByRole("img", { name: "Your square crop" }),
+    ).toBeVisible();
+    await crop.getByRole("button", { name: "Zoom in", exact: true }).click();
+    await crop
+      .getByRole("group", { name: "Photo crop position", exact: true })
+      .press("ArrowRight");
+    await crop
+      .getByRole("button", { name: "Use this photo", exact: true })
+      .click();
+    await expect(crop).toHaveCount(0);
     await expect(add).toContainText("Ready to save.");
+    const selected = add.getByRole("img", {
+      name: "Selected gift photo preview",
+    });
+    await expect(selected).toBeVisible();
+    const dimensions = await selected.evaluate((node) => ({
+      width: (node as HTMLImageElement).naturalWidth,
+      height: (node as HTMLImageElement).naturalHeight,
+    }));
+    expect(dimensions.width).toBeGreaterThan(0);
+    expect(dimensions.width).toBe(dimensions.height);
+    const selectedUrl = await selected.getAttribute("src");
+    await add.getByRole("button", { name: "Adjust crop", exact: true }).click();
+    await crop.getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect(selected).toHaveAttribute("src", selectedUrl!);
     await expect(add.getByLabel("Gift name", { exact: true })).toHaveValue(
       "A thoughtful gift",
     );

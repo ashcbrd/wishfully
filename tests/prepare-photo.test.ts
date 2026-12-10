@@ -119,3 +119,43 @@ it("fails safely when encoding fails or cannot meet the size budget", async () =
   ).rejects.toThrow("too detailed");
   expect(bitmap.close).toHaveBeenCalledTimes(2);
 });
+
+it("saves the chosen square pixels even when the original file is smaller", async () => {
+  const drawImage = vi.fn();
+  canvas.getContext.mockReturnValue({ drawImage });
+  const original = photo(100);
+  const crop = { x: 1000, y: 500, size: 2000 };
+  const result = await preparePhoto(
+    original,
+    new AbortController().signal,
+    crop,
+  );
+  expect(result).not.toBe(original);
+  expect(drawImage).toHaveBeenCalledWith(
+    bitmap,
+    1000,
+    500,
+    2000,
+    2000,
+    0,
+    0,
+    1000,
+    1000,
+  );
+  expect(bitmap.close).toHaveBeenCalledOnce();
+});
+
+it("rejects invalid crops instead of silently clipping outside the photo", async () => {
+  for (const crop of [
+    { x: -1, y: 0, size: 20 },
+    { x: 0, y: 0, size: 4000 },
+    { x: NaN, y: 0, size: 100 },
+    { x: 0, y: 0, size: 0 },
+  ]) {
+    await expect(
+      preparePhoto(photo(), new AbortController().signal, crop),
+    ).rejects.toThrow("inside the photo");
+  }
+  expect(canvas.toBlob).not.toHaveBeenCalled();
+  expect(bitmap.close).toHaveBeenCalledTimes(4);
+});
