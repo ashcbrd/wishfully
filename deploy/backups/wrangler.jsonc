@@ -1,0 +1,13 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "wishfully-backups",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "r2_buckets": [
+    { "binding": "BACKUPS", "bucket_name": "wishfully-backups" },
+    { "binding": "MEDIA", "bucket_name": "wishfully-media" },
+  ],
+  "observability": { "enabled": false },
+}

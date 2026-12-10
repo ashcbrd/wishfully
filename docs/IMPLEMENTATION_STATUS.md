@@ -6,6 +6,8 @@ Current standalone wishlist limits are **10 items without an account and 20 with
 
 ## Mobile upload alignment, 11 December 2026
 
+The subsequent infrastructure increment adds scheduled encrypted database and media backups, private R2 retention and GitHub failure alerts. Configuration and live verification evidence are maintained in [automated backups](AUTOMATED_BACKUPS.md). This does not remove the remaining launch gates above.
+
 Photo upload selectors no longer inherit a 180-pixel row basis as empty height inside the vertical gift form. The upload status and help text follow the button compactly on every screen size. Shared image-upload buttons span the field at phone widths up to 600 pixels, retaining the existing custom icon, rounded styling, square crop, preview and validation behavior. The complete source/build check passed with 227 unit tests; both desktop and phone creator browser flows passed after the CSS change. Hosted verification is recorded in VERIFICATION.md.
 
 ## Signed-in live journey and edit completion, 11 December 2026

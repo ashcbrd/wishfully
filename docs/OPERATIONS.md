@@ -143,7 +143,7 @@ railway up deploy/maintenance --path-as-root --service wishfully-maintenance --e
 
 Verify the CLI is linked to the project above before either upload. Configure secrets with `railway variable set KEY --stdin`; do not put secret values in shell arguments, logs or build arguments. Keep service settings in the dashboard: new services cannot adopt the deprecated `railway.toml`/`railway.json` format. For the cron semantics, see [Railway Cron Jobs](https://docs.railway.com/cron-jobs). `npm run test:maintenance` checks authentication, bounded requests, configuration rejection and failure/heartbeat handling, and is included in `npm run check`.
 
-Monitor the protected health endpoint and Railway's Cron Runs view. Alert delivery, automatic database/media backups, a spending policy for after the trial, and reverse-proxy log redaction still require an adopted operational setup. Do not share private editing links or raw HTTP logs as support evidence.
+Monitor the protected health endpoint and Railway's Cron Runs view. Automated encrypted database/media backups and GitHub failure alerts are documented in [automated backups](AUTOMATED_BACKUPS.md), including retention, recovery keys and verification evidence. A spending policy for after the trial and reverse-proxy log redaction still require an adopted operational setup. Do not share private editing links or raw HTTP logs as support evidence.
 
 ## Six public wishlist designs, 10 December 2026
 
