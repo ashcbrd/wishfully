@@ -702,3 +702,15 @@ Supabase's production provider UI confirmed Email DISABLED and Google ENABLED. A
 ## Gift deletion and stale deployment recovery, 11 December 2026
 
 Live server logs showed a request for an action absent from the current deployment. Tests intercept that exact missing-action response: the confirmation stays open with reload guidance, the database still contains all three gifts, reload restores the editor, and subsequent removals of all gifts including the final one complete without browser errors. Both desktop and mobile passed. The app never retries a destructive mutation automatically. Docker now assigns a unique deployment ID for version-skew protection.
+
+A separate production-build check first published a disposable local wishlist, then removed every gift, including the last one, and loaded the resulting empty public wishlist without browser errors. Both desktop and mobile cases passed. No production user wishlist was modified for deletion testing.
+
+## Deployed crop, authentication and recovery checks, 11 December 2026
+
+Application commit `4cff0de` is live in Railway web deployment `fe7a895e-1c6a-4833-9b22-9d1be415c9ee`. Live HTTP checks confirmed `/login` returns 200 with Google sign-in and no email/password inputs, `/auth/reset`, `/auth/callback?code=obsolete` and `/login/code` return 404, and the homepage returns 200. The rendered page contains the new deployment ID. Results and representative crop/preview screenshots are retained in `../../wishfully-crop-auth/`.
+
+[Hosted CI run 48625389676](https://github.com/ashcbrd/wishfully/actions/runs/48625389676) passed both configurations. Each passed source/build, formatting, dependency audit, secret scanning, database and production HTTP checks. The launch browser suite passed 44 cases with six inapplicable or duplicate matrix cases skipped. The events-enabled browser suite passed 35 cases with 15 inapplicable or duplicate matrix cases skipped. No failing checks remain for this increment.
+
+The earlier broad local run passed 42 cases and exposed two verification issues: an account fixture expected false instead of the documented null optional price, and concurrent Playwright commands collided in the shared artifact directory during teardown. The fixture assertion was corrected and independent reruns used separate artifact directories. Account cases, the affected Story flow and crop checks passed independently before the clean hosted suites above. No application access control or test assertion was weakened.
+
+The final documentation commit records results only and is not a separate application deployment. Browser viewport/emulation evidence covers phone, tablet, laptop and desktop sizes; physical-device certification and the previously documented Google branding verification remain separate work.
