@@ -3,6 +3,7 @@
 import { eventsEnabled } from "@/domain/launch";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { MobileNavigation } from "./mobile-navigation";
 import { BrandLogo } from "./brand-logo";
 
 /** Navigation is presentation only. Server and database boundaries authorize every action. */
@@ -54,6 +55,7 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
           <BrandLogo />
         </Link>
         <nav
+          className="app-desktop-nav"
           aria-label={
             !eventsEnabled || freeWishlist
               ? "Wishlist navigation"
@@ -72,6 +74,7 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
             </Link>
           ))}
         </nav>
+        <MobileNavigation key={pathname} links={links} currentPath={pathname} />
       </header>
       <main id="main" className={utility ? "utility-page" : undefined}>
         {children}

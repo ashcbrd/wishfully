@@ -3,7 +3,7 @@ import { brandArtwork } from "@/components/brand-artwork";
 import { Icon } from "@/components/icons/icon";
 import type { PublicWishlist } from "@/domain/free-wishlist";
 import { textLength } from "@/domain/text-limits";
-import { WishlistCollection } from "./collection";
+import { WishlistCollection, type SampleGiftContent } from "./collection";
 import { wishlistDesigns } from "./designs";
 import { wishlistThemeStyle } from "./wishlist-theme";
 import styles from "./presentation.module.css";
@@ -24,9 +24,13 @@ export type WishlistPresentationData = Pick<
 export function WishlistPresentation({
   wishlist,
   preview = false,
+  sampleContent,
+  headingId,
 }: {
   wishlist: WishlistPresentationData;
   preview?: boolean;
+  sampleContent?: SampleGiftContent;
+  headingId?: string;
 }) {
   const Heading = preview ? "h2" : "h1";
   const design = wishlistDesigns[wishlist.cover];
@@ -44,6 +48,7 @@ export function WishlistPresentation({
           <div className={styles.words}>
             <p className={styles.eyebrow}>A FEW THINGS I’D LOVE</p>
             <Heading
+              id={headingId}
               className={styles.title}
               data-length={
                 titleLength > 65
@@ -101,6 +106,7 @@ export function WishlistPresentation({
         <div className={styles.collectionSurface}>
           <WishlistCollection
             key={wishlist.layout}
+            sampleContent={sampleContent}
             items={wishlist.items}
             layout={wishlist.layout}
             showPrices={wishlist.show_prices}

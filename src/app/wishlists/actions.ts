@@ -10,6 +10,7 @@ import {
   freeWishlistInput,
   wishlistEditorPath,
   wishlistAppearanceInput,
+  wishlistGiftOrder,
   type WishlistAccess,
 } from "@/domain/free-wishlist";
 import { digest, validToken } from "@/server/credentials";
@@ -48,6 +49,26 @@ function refreshWishlist(access: WishlistAccess, slug: string) {
   revalidatePath(wishlistEditorPath(access));
   revalidatePath("/wishlists/mine", "layout");
   revalidatePath("/wishlists/" + slug);
+}
+export async function reorderWishlistGifts(
+  access: WishlistAccess,
+  revision: number,
+  ids: string[],
+): Promise<Result> {
+  return attempt(async () => {
+    await limit("free-wishlist-edit", 100);
+    const wishlist = await owner(access, revision);
+    const parsed = wishlistGiftOrder.safeParse(ids);
+    if (!parsed.success) return { error: "Choose a valid gift order." };
+    const { error } = await service().rpc("reorder_free_wishlist_items", {
+      credential: wishlist.credential,
+      expected_revision: revision,
+      gift_ids: parsed.data,
+    });
+    if (error) return stale;
+    refreshWishlist(access, wishlist.slug);
+    return { success: "Gift order saved." };
+  });
 }
 export async function saveWishlistAppearance(
   access: WishlistAccess,

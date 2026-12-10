@@ -1,0 +1,134 @@
+.root {
+  min-width: 0;
+}
+.root .hint,
+.root .notice {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 12px;
+  line-height: 1.6;
+}
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+  background: white;
+}
+.row[data-dragging="true"] {
+  z-index: 5;
+  border-radius: 16px;
+  box-shadow: 0 12px 36px #30282c24;
+  outline: 2px solid #ed95b5;
+}
+.grip {
+  position: relative;
+  padding-top: 20px;
+}
+.root .grip .handle {
+  width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px;
+  border: 0;
+  background: transparent;
+  color: #8b727d;
+  cursor: grab;
+  touch-action: none;
+}
+.root .grip .handle:hover {
+  background: #fff4f7;
+}
+.root .grip .handle:active {
+  cursor: grabbing;
+}
+.root .grip .handle:disabled {
+  cursor: default;
+}
+.content {
+  min-width: 0;
+}
+.root .content :global(.free-gift-editor) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.root .content :global(.free-gift-summary) {
+  min-width: 0;
+}
+.root .content :global(.free-gift-summary h3) {
+  overflow-wrap: anywhere;
+}
+.root .content :global(.wishlist-row-actions) {
+  grid-column: 2;
+  grid-row: 1;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin: 0;
+  gap: 8px;
+  max-width: 180px;
+}
+.root .content :global(.wishlist-row-actions button) {
+  margin: 0;
+}
+.root .content :global(.free-gift-editor > p) {
+  grid-column: 1 / -1;
+}
+.moves {
+  position: absolute;
+  z-index: 6;
+  top: 68px;
+  left: 0;
+  width: 140px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 8px 24px #30282c20;
+}
+.root .moves button {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px;
+  border: 0;
+  font-size: 13px;
+  background: white;
+  color: var(--ink);
+}
+.root .moves button:hover {
+  background: #fff4f7;
+}
+@media (max-width: 660px) {
+  .row {
+    gap: 8px;
+  }
+  .root .content :global(.free-gift-editor) {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .root .content :global(.wishlist-row-actions) {
+    grid-column: 1;
+    grid-row: auto;
+    max-width: none;
+  }
+  .root .content :global(.free-gift-summary) {
+    gap: 14px;
+  }
+  .root .content :global(.free-gift-summary > img),
+  .root .content :global(.gift-mini-placeholder) {
+    width: 64px;
+    height: 64px;
+    flex-basis: 64px;
+  }
+  .grip {
+    padding-top: 10px;
+  }
+}

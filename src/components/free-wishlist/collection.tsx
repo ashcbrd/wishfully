@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { ChoiceTabs } from "@/components/choice-tabs";
 import { Icon } from "@/components/icons/icon";
 import { BrandSymbol } from "@/components/icons/brand-symbol";
@@ -14,6 +14,11 @@ import { WishlistGiftCard, WishlistGiftGrid } from "./gift-card";
 import styles from "./collection.module.css";
 import { WishlistImage } from "./wishlist-image";
 
+export type SampleGiftContent = Record<
+  string,
+  { image?: ReactNode; receivingDetails?: ReactNode }
+>;
+
 type Filter = "all" | "item" | "cash";
 export function WishlistCollection({
   items,
@@ -22,6 +27,7 @@ export function WishlistCollection({
   showGoals,
   preview,
   design = "gifts",
+  sampleContent,
 }: {
   items: PublicGift[];
   layout: WishlistLayout;
@@ -29,6 +35,7 @@ export function WishlistCollection({
   showGoals: boolean;
   preview: boolean;
   design?: WishlistCover;
+  sampleContent?: SampleGiftContent;
 }) {
   const [view, setView] = useState(layout);
   const [filter, setFilter] = useState<Filter>("all");
@@ -47,7 +54,8 @@ export function WishlistCollection({
           item={item}
           showAmount={item.kind === "cash" ? showGoals : showPrices}
           image={
-            item.image_id ? (
+            sampleContent?.[item.id]?.image ??
+            (item.image_id ? (
               <WishlistImage
                 mediaId={item.image_id}
                 alt={item.name}
@@ -55,12 +63,13 @@ export function WishlistCollection({
                 height={300}
                 loading="lazy"
               />
-            ) : undefined
+            ) : undefined)
           }
         >
-          {item.kind === "cash" && (
-            <CashGift methods={item.payment_methods} preview={preview} />
-          )}
+          {item.kind === "cash" &&
+            (sampleContent?.[item.id]?.receivingDetails ?? (
+              <CashGift methods={item.payment_methods} preview={preview} />
+            ))}
         </WishlistGiftCard>
       ))}
     </WishlistGiftGrid>

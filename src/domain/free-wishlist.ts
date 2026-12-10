@@ -19,6 +19,11 @@ export const wishlistAppearanceInput = z.object({
 
 export const anonymousGiftLimit = 10;
 export const accountGiftLimit = 20;
+export const wishlistGiftOrder = z
+  .array(z.uuid())
+  .min(1)
+  .max(accountGiftLimit)
+  .refine((ids) => new Set(ids).size === ids.length);
 export const wishlistAccess = z.union([
   z.object({ token: z.string().regex(/^[a-f0-9]{64}$/) }).strict(),
   z.object({ id: z.uuid() }).strict(),

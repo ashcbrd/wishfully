@@ -16,6 +16,7 @@ import {
   saveWishlistAppearance,
   publishFreeWishlist,
   removeFreeGiftImage,
+  reorderWishlistGifts,
 } from "@/app/wishlists/actions";
 import { WishlistEditorNavigation } from "./editor-navigation";
 import { WishlistAccountPrompt } from "./account-prompt";
@@ -25,6 +26,7 @@ import { WishlistShareActions } from "./share-actions";
 import { WishlistAppearance } from "./appearance";
 import { PrivateWishlistLink } from "./private-link";
 import { WishlistDetailsFields } from "./details-fields";
+import { WishlistGiftOrder } from "./gift-order";
 import { WishlistActionDialog } from "./action-dialog";
 import { DeleteWishlist } from "./delete-wishlist";
 import { WishlistImage, WishlistMediaProvider } from "./wishlist-image";
@@ -134,122 +136,131 @@ export function WishlistEditor({
               {!wishlist.items.length && (
                 <p className="subtle">Your saved gifts will appear here.</p>
               )}
-              {wishlist.items.map((item) => (
-                <article key={item.id} className="free-gift-editor">
-                  <div className="free-gift-summary">
-                    {item.image_id ? (
-                      <WishlistImage
-                        mediaId={item.image_id}
-                        alt={item.name}
-                        width={96}
-                        height={96}
-                      />
-                    ) : (
-                      <span className="gift-mini-placeholder">
-                        <BrandSymbol
-                          name={item.kind === "cash" ? "envelope" : "gift"}
+              <WishlistGiftOrder
+                items={wishlist.items.map(({ id, name }) => ({ id, name }))}
+                save={reorderWishlistGifts.bind(
+                  null,
+                  access,
+                  wishlist.revision,
+                )}
+              >
+                {wishlist.items.map((item) => (
+                  <article key={item.id} className="free-gift-editor">
+                    <div className="free-gift-summary">
+                      {item.image_id ? (
+                        <WishlistImage
+                          mediaId={item.image_id}
+                          alt={item.name}
+                          width={96}
+                          height={96}
                         />
-                      </span>
-                    )}
-                    <div>
-                      <h3 id={`gift-${item.id}`} tabIndex={-1}>
-                        {item.name}
-                      </h3>
-                      {(item.kind === "cash" || item.price !== null) && (
-                        <p>
-                          {item.kind === "cash"
-                            ? item.price
-                              ? "Savings goal: " + pesos(item.price)
-                              : "Cash gift · Any amount"
-                            : item.price !== null
-                              ? "Around " + pesos(item.price)
-                              : null}
+                      ) : (
+                        <span className="gift-mini-placeholder">
+                          <BrandSymbol
+                            name={item.kind === "cash" ? "envelope" : "gift"}
+                          />
+                        </span>
+                      )}
+                      <div>
+                        <h3 id={`gift-${item.id}`} tabIndex={-1}>
+                          {item.name}
+                        </h3>
+                        {(item.kind === "cash" || item.price !== null) && (
+                          <p>
+                            {item.kind === "cash"
+                              ? item.price
+                                ? "Savings goal: " + pesos(item.price)
+                                : "Cash gift · Any amount"
+                              : item.price !== null
+                                ? "Around " + pesos(item.price)
+                                : null}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    {item.kind === "cash" &&
+                      !item.payment_methods.some(
+                        (method) => method.account || method.image_id,
+                      ) && (
+                        <p className="subtle">
+                          Receiving details not added yet. Add an account number
+                          or payment QR so people can send a gift.
                         </p>
                       )}
-                    </div>
-                  </div>
-                  {item.kind === "cash" &&
-                    !item.payment_methods.some(
-                      (method) => method.account || method.image_id,
-                    ) && (
-                      <p className="subtle">
-                        Receiving details not added yet. Add an account number
-                        or payment QR so people can send a gift.
-                      </p>
-                    )}
-                  <div className="wishlist-row-actions">
-                    <WishlistActionDialog
-                      label="Edit gift"
-                      title={`Edit ${item.name}`}
-                      icon="edit"
-                    >
-                      <Form
-                        action={saveFreeGift.bind(
-                          null,
-                          access,
-                          wishlist.revision,
-                          item.id,
-                          false,
-                        )}
-                        label="Save gift changes"
+                    <div className="wishlist-row-actions">
+                      <WishlistActionDialog
+                        label="Edit gift"
+                        title={`Edit ${item.name}`}
+                        icon="edit"
                       >
-                        <WishlistGiftFields value={item} access={access} />
-                      </Form>
-                      {item.kind === "item" && item.image_id && (
                         <Form
-                          action={removeFreeGiftImage.bind(
+                          action={saveFreeGift.bind(
                             null,
                             access,
                             wishlist.revision,
                             item.id,
-                            null,
+                            false,
                           )}
-                          label="Remove photo"
-                          variant="secondary"
-                        />
+                          label="Save gift changes"
+                        >
+                          <WishlistGiftFields value={item} access={access} />
+                        </Form>
+                        {item.kind === "item" && item.image_id && (
+                          <Form
+                            action={removeFreeGiftImage.bind(
+                              null,
+                              access,
+                              wishlist.revision,
+                              item.id,
+                              null,
+                            )}
+                            label="Remove photo"
+                            variant="secondary"
+                          />
+                        )}
+                      </WishlistActionDialog>
+                      {item.kind === "cash" && (
+                        <WishlistActionDialog
+                          label={
+                            item.payment_methods.length
+                              ? "Receiving details"
+                              : "Add receiving details"
+                          }
+                          title={`Receiving details for ${item.name}`}
+                        >
+                          <PaymentMethodEditor
+                            access={access}
+                            revision={wishlist.revision}
+                            item={item}
+                          />
+                        </WishlistActionDialog>
                       )}
-                    </WishlistActionDialog>
-                    {item.kind === "cash" && (
                       <WishlistActionDialog
-                        label={
-                          item.payment_methods.length
-                            ? "Receiving details"
-                            : "Add receiving details"
-                        }
-                        title={`Receiving details for ${item.name}`}
+                        label="Remove gift"
+                        title={`Remove ${item.name}?`}
+                        icon="trash"
+                        danger
                       >
-                        <PaymentMethodEditor
-                          access={access}
-                          revision={wishlist.revision}
-                          item={item}
+                        <p>
+                          This removes the gift and any photos or receiving
+                          details saved with it.
+                        </p>
+                        <Form
+                          action={saveFreeGift.bind(
+                            null,
+                            access,
+                            wishlist.revision,
+                            item.id,
+                            true,
+                          )}
+                          label="Remove gift"
+                          variant="danger"
                         />
                       </WishlistActionDialog>
-                    )}
-                    <WishlistActionDialog
-                      label="Remove gift"
-                      title={`Remove ${item.name}?`}
-                      icon="trash"
-                      danger
-                    >
-                      <p>
-                        This removes the gift and any photos or receiving
-                        details saved with it.
-                      </p>
-                      <Form
-                        action={saveFreeGift.bind(
-                          null,
-                          access,
-                          wishlist.revision,
-                          item.id,
-                          true,
-                        )}
-                        label="Remove gift"
-                        variant="danger"
-                      />
-                    </WishlistActionDialog>
-                  </div>
-                </article>
-              ))}
+                    </div>
+                  </article>
+                ))}
+              </WishlistGiftOrder>
               {wishlist.items.length > 0 && (
                 <div className="wishlist-next-actions">
                   {!atLimit && (
@@ -342,10 +353,12 @@ export function WishlistEditor({
               published={published}
             />
             <section className="wishlist-details-action">
-              <h3>Wishlist details</h3>
-              <p className="subtle">
-                Update the name or your message to family and friends.
-              </p>
+              <div className="wishlist-details-copy">
+                <h3>Wishlist details</h3>
+                <p className="subtle">
+                  Update the name or your message to family and friends.
+                </p>
+              </div>
               <WishlistActionDialog
                 label="Edit name and message"
                 title="Wishlist name and message"

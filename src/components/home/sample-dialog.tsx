@@ -7,8 +7,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../icons/icon";
 import { ProductPhoto } from "./product-photo";
-import { WishlistGiftCard, WishlistGiftGrid } from "../free-wishlist/gift-card";
-import { PaymentDetails } from "../free-wishlist/cash-gift";
+import { SampleWishlist } from "./sample-wishlist";
 import { occasions, products, peso, type Occasion } from "./samples";
 
 export type SampleView = {
@@ -72,11 +71,13 @@ export function SampleDialog({
       <button className="close" aria-label="Close sample" onClick={onClose}>
         <Icon name="close" />
       </button>
-      {selection && (
-        <div
-          className={`modal-inner${standalone ? " wishlist-only" : selection.view === "invitation" ? " invitation-only" : ""}`}
-        >
-          {!standalone && (
+      {selection &&
+        (standalone ? (
+          <SampleWishlist occasion={selection.occasion} />
+        ) : (
+          <div
+            className={`modal-inner${selection.view === "invitation" ? " invitation-only" : ""}`}
+          >
             <aside className="modal-invite">
               <p className="eyebrow">SAMPLE INVITATION</p>
               <span className="large-monogram">{event.monogram}</span>
@@ -120,23 +121,14 @@ export function SampleDialog({
                 </>
               )}
             </aside>
-          )}
-          {(standalone || selection.view !== "invitation") && (
-            <section className="wishlist-content">
-              <p className="eyebrow">
-                {standalone ? "FREE WISHLIST SAMPLE" : "EVENT WISHLIST"}
-              </p>
-              <h2 id={standalone ? "sample-heading" : undefined}>
-                {standalone ? event.wishlistTitle : "Choose a gift."}
-              </h2>
-              <p>
-                {standalone
-                  ? selection.occasion === "christmas"
-                    ? "For anyone asking what I’d like this Christmas, here are a few ideas. No pressure, and thank you for thinking of me."
-                    : "A few gift ideas for anyone who asks. Thank you for thinking of me."
-                  : "If you’d like to bring a gift, reserve one to let other guests know you plan to buy it."}
-              </p>
-              {!standalone && (
+            {selection.view !== "invitation" && (
+              <section className="wishlist-content">
+                <p className="eyebrow">EVENT WISHLIST</p>
+                <h2>Choose a gift.</h2>
+                <p>
+                  If you’d like to bring a gift, reserve one to let other guests
+                  know you plan to buy it.
+                </p>
                 <div className="budget-label wf-field">
                   Gift budget
                   <Select
@@ -149,62 +141,10 @@ export function SampleDialog({
                     ]}
                   />
                 </div>
-              )}
-              {standalone && (
-                <WishlistGiftGrid>
-                  {event.gifts.map((id) => (
-                    <WishlistGiftCard
-                      key={id}
-                      item={{
-                        name: products[id].name,
-                        kind: "item",
-                        price: products[id].price * 100,
-                        description: "",
-                        notes: "",
-                        variant: "",
-                        url: "",
-                      }}
-                      image={<ProductPhoto product={id} size={400} />}
-                    />
-                  ))}
-                  {!eventsEnabled && (
-                    <WishlistGiftCard
-                      item={{
-                        name: "A travel fund",
-                        kind: "cash",
-                        price: 0,
-                        description:
-                          "For my next adventure. Any amount is appreciated.",
-                        notes: "",
-                        variant: "",
-                        url: "",
-                      }}
-                    >
-                      <div className="sample-cash-gift">
-                        <PaymentDetails
-                          sample
-                          method={{
-                            provider: "Example wallet or bank",
-                            recipient: "Sample recipient",
-                            account: "SAMPLE ONLY. NOT AN ACCOUNT.",
-                            qr: {
-                              image: "/samples/payment-qr-demo.png",
-                              download: "/samples/payment-qr-demo.png",
-                            },
-                          }}
-                        />
-                      </div>
-                    </WishlistGiftCard>
-                  )}
-                </WishlistGiftGrid>
-              )}
-              {!standalone &&
-                event.gifts
+                {event.gifts
                   .filter(
                     (id) =>
-                      standalone ||
-                      budget === "all" ||
-                      products[id].price < Number(budget),
+                      budget === "all" || products[id].price < Number(budget),
                   )
                   .map((id) => {
                     const key = `${selection.occasion}:${id}`;
@@ -216,61 +156,45 @@ export function SampleDialog({
                           <h3>{products[id].name}</h3>
                           <p>{peso(products[id].price)}</p>
                         </div>
-                        {!standalone && (
-                          <button
-                            className="reserve"
-                            aria-pressed={claimed}
-                            aria-label={`${claimed ? "Cancel reservation for" : "Reserve"} ${products[id].name}`}
-                            onClick={() => {
-                              setReserved((previous) => {
-                                const next = new Set(previous);
-                                if (next.has(key)) next.delete(key);
-                                else next.add(key);
-                                return next;
-                              });
-                              announce(
-                                claimed
-                                  ? "Reservation cancelled. The gift is available again."
-                                  : "Sample gift reserved. Nothing has been purchased.",
-                              );
-                            }}
-                          >
-                            {claimed ? "Cancel" : "Reserve gift"}
-                          </button>
-                        )}
+                        <button
+                          className="reserve"
+                          aria-pressed={claimed}
+                          aria-label={`${claimed ? "Cancel reservation for" : "Reserve"} ${products[id].name}`}
+                          onClick={() => {
+                            setReserved((previous) => {
+                              const next = new Set(previous);
+                              if (next.has(key)) next.delete(key);
+                              else next.add(key);
+                              return next;
+                            });
+                            announce(
+                              claimed
+                                ? "Reservation cancelled. The gift is available again."
+                                : "Sample gift reserved. Nothing has been purchased.",
+                            );
+                          }}
+                        >
+                          {claimed ? "Cancel" : "Reserve gift"}
+                        </button>
                       </article>
                     );
                   })}
-              {standalone ? (
-                <>
-                  <p className="demo-note">
-                    Sample wishlist with example prices. Gifts cannot be
-                    reserved, so more than one person may choose the same item.
-                  </p>
-                  <Link className="text-button" href="/wishlists/new">
-                    Create wishlist
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <p className="privacy-note">
-                    The host’s dashboard does not show who reserved a gift.
-                  </p>
-                  <p>
-                    A reservation does not buy the gift. You still purchase it
-                    from the store and can cancel your reservation if plans
-                    change.
-                  </p>
-                  <p className="demo-note">
-                    Sample only. Reservations and RSVP responses reset when you
-                    reload.
-                  </p>
-                </>
-              )}
-            </section>
-          )}
-        </div>
-      )}
+                <p className="privacy-note">
+                  The host’s dashboard does not show who reserved a gift.
+                </p>
+                <p>
+                  A reservation does not buy the gift. You still purchase it
+                  from the store and can cancel your reservation if plans
+                  change.
+                </p>
+                <p className="demo-note">
+                  Sample only. Reservations and RSVP responses reset when you
+                  reload.
+                </p>
+              </section>
+            )}
+          </div>
+        ))}
       <p className="sample-feedback" role="status">
         {feedback?.selection === selection ? feedback.message : ""}
       </p>

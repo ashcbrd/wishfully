@@ -1,0 +1,58 @@
+.root {
+  position: relative;
+  display: none;
+}
+.root .toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid #ddd5d9;
+  border-radius: var(--control-radius);
+  color: var(--ink);
+  background: #fff8ef;
+  cursor: pointer;
+}
+.root .toggle svg {
+  width: 22px;
+  height: 22px;
+}
+.root .panel {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 12px);
+  right: 0;
+  display: grid;
+  gap: 2px;
+  width: min(260px, calc(100vw - 36px));
+  padding: 8px;
+  border: 1px solid #ddd5d9;
+  border-radius: var(--control-radius);
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 12px 32px #25212612;
+}
+.root .panel a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 15px;
+  text-decoration: none;
+  color: inherit;
+}
+.root .panel a:hover,
+.root .panel a[aria-current="page"] {
+  background: #f8f4f5;
+  color: var(--accent);
+}
+@media (max-width: 860px) {
+  .root {
+    display: block;
+  }
+}

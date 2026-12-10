@@ -179,14 +179,16 @@ test("navigation and card motion stay usable through the artwork transition", as
 }) => {
   await page.goto("/");
   if (isMobile) {
-    await page.locator(".mobile-menu summary").click();
+    await page.getByRole("button", { name: "Open menu", exact: true }).click();
     await expect(
       page
         .getByRole("navigation", { name: "Mobile navigation" })
         .getByRole("link", { name: "My wishlists", exact: true }),
     ).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(page.locator(".mobile-menu")).not.toHaveAttribute("open", "");
+    await expect(
+      page.getByRole("button", { name: "Open menu", exact: true }),
+    ).toHaveAttribute("aria-expanded", "false");
   }
   await page.waitForFunction(() =>
     document

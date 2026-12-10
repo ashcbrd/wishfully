@@ -87,24 +87,8 @@ export function GiftFields({
       </div>
     </>
   );
-  return (
+  const pricing = (
     <>
-      <TextField
-        label={simple ? (cash ? "Cash gift name" : "Gift name") : "Name"}
-        name="name"
-        maxLength={textLimits.giftName}
-        required
-        defaultValue={nameInput ? undefined : value?.name}
-        {...nameInput}
-        readOnly={locked}
-        placeholder={
-          cash
-            ? "For example, Christmas cash gifts or a travel fund"
-            : "For example, wireless headphones"
-        }
-      />
-      {productLink}
-      {photo}
       <div className="field-grid">
         <label>
           {cash
@@ -151,6 +135,33 @@ export function GiftFields({
           Add a rough price, or leave it blank if you’re open to different
           options.
         </p>
+      )}
+    </>
+  );
+  return (
+    <>
+      <TextField
+        label={simple ? (cash ? "Cash gift name" : "Gift name") : "Name"}
+        name="name"
+        maxLength={textLimits.giftName}
+        required
+        defaultValue={nameInput ? undefined : value?.name}
+        {...nameInput}
+        readOnly={locked}
+        placeholder={
+          cash
+            ? "For example, Christmas cash gifts or a travel fund"
+            : "For example, wireless headphones"
+        }
+      />
+      {productLink}
+      {photo ? (
+        <div className="wishlist-photo-price">
+          {photo}
+          <div className="wishlist-price-field">{pricing}</div>
+        </div>
+      ) : (
+        pricing
       )}
       {!productLink && (
         <TextField

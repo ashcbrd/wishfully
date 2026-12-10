@@ -51,10 +51,22 @@ export function WishlistActionDialog({
       {open && (
         <PickerDialog
           title={title}
-          className="wishlist-action-dialog"
+          className={`wishlist-action-dialog ${danger ? "wishlist-confirm-dialog" : ""}`}
           onClose={() => setOpen(false)}
         >
-          <div className="app-shell wishlist-dialog-content">{children}</div>
+          <div className="app-shell wishlist-dialog-content">
+            {children}
+            {danger && (
+              <button
+                type="button"
+                className="secondary wishlist-dialog-cancel"
+                data-initial-focus
+                onClick={() => setOpen(false)}
+              >
+                Cancel
+              </button>
+            )}
+          </div>
         </PickerDialog>
       )}
     </>

@@ -1,0 +1,96 @@
+import Link from "next/link";
+import { WishlistPresentation } from "../free-wishlist/presentation";
+import { PaymentDetails } from "../free-wishlist/cash-gift";
+import { BrandLogo } from "../brand-logo";
+import { ProductPhoto } from "./product-photo";
+import { occasions, products, type Occasion } from "./samples";
+import styles from "./sample-wishlist.module.css";
+
+/** Fixture content only. The header, collection and controls are the public renderer. */
+export function SampleWishlist({ occasion }: { occasion: Occasion }) {
+  const event = occasions[occasion];
+  const defaults = {
+    price: null,
+    quantity: 1,
+    url: "",
+    variant: "",
+    notes: "",
+    description: "",
+    image_id: null,
+    payment_methods: [],
+  };
+  return (
+    <div className={`app-shell wishlist-only ${styles.page}`}>
+      <div className={styles.topbar}>
+        <BrandLogo />
+        <span>Sample wishlist</span>
+      </div>
+      <WishlistPresentation
+        headingId="sample-heading"
+        wishlist={{
+          title: event.wishlistTitle,
+          message:
+            occasion === "christmas"
+              ? "For anyone asking what I’d like this Christmas, here are a few ideas. No pressure, and thank you for thinking of me."
+              : "A few gift ideas for anyone who asks. Thank you for thinking of me.",
+          theme: "wishfully",
+          cover: "gifts",
+          layout: "gallery",
+          show_prices: true,
+          show_goals: true,
+          items: [
+            ...event.gifts.map((id) => ({
+              ...defaults,
+              id,
+              name: products[id].name,
+              kind: "item" as const,
+              price: products[id].price * 100,
+            })),
+            {
+              ...defaults,
+              id: "sample-cash",
+              name: "A travel fund",
+              kind: "cash",
+              description: "For my next adventure. Any amount is appreciated.",
+            },
+          ],
+        }}
+        sampleContent={{
+          ...Object.fromEntries(
+            event.gifts.map((id) => [
+              id,
+              { image: <ProductPhoto product={id} size={400} /> },
+            ]),
+          ),
+          "sample-cash": {
+            receivingDetails: (
+              <div className="sample-cash-gift">
+                <PaymentDetails
+                  sample
+                  method={{
+                    provider: "Example wallet or bank",
+                    recipient: "Sample recipient",
+                    account: "SAMPLE ONLY. NOT AN ACCOUNT.",
+                    qr: {
+                      image: "/samples/payment-qr-demo.png",
+                      download: "/samples/payment-qr-demo.png",
+                    },
+                  }}
+                />
+              </div>
+            ),
+          },
+        }}
+      />
+      <div className={styles.footer}>
+        <p>
+          This is a sample with example prices. Gifts aren’t reserved here, and
+          the sample QR cannot receive money.
+        </p>
+        <Link className="button-link" href="/wishlists/new">
+          Create your own wishlist
+        </Link>
+      </div>
+    </div>
+  );
+}

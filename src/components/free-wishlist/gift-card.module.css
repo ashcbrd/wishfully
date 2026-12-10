@@ -254,6 +254,10 @@
   padding-bottom: 24px;
   border-radius: 0;
 }
+.grid[data-design][data-layout="list"] > .card:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
 .grid[data-design="keepsake"][data-layout="list"] > .card {
   padding: 14px;
   border: 0;
