@@ -1031,9 +1031,21 @@ img {
 .app-shell .wishlist-auth-page {
   max-width: 520px;
   margin: 36px auto 72px;
+  text-align: center;
 }
-.app-shell .wishlist-auth-page > details {
-  margin-block: 28px;
+.app-shell .wishlist-auth-page .intro-kicker {
+  justify-content: center;
+}
+.app-shell .wishlist-auth-page .page-heading h1 {
+  text-wrap: balance;
+}
+.app-shell .wishlist-auth-page .page-heading > p {
+  margin-inline: auto;
+  text-wrap: pretty;
+}
+.app-shell .wishlist-auth-page > form > button {
+  width: 100%;
+  margin-inline: 0;
 }
 .app-shell .wishlist-sharing {
   padding: 0;
