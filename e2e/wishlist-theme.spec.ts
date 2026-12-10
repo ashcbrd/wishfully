@@ -84,6 +84,26 @@ test("wishlist palettes preview locally, persist publicly and reject stale saves
       exact: true,
     });
     await expect(save).toBeDisabled();
+    await expect(
+      page.getByRole("radio", { name: "The wish edit", exact: true }),
+    ).toBeChecked();
+    for (const name of [
+      "Unwrapped",
+      "With love",
+      "Little keepsake",
+      "Wish journal",
+      "After hours",
+    ]) {
+      await appearanceDialog.getByText(name, { exact: true }).click();
+      await expect(save).toBeDisabled();
+      await expect(
+        appearanceDialog.getByRole("button", {
+          name: "Unlock with a free account",
+          exact: true,
+        }),
+      ).toBeVisible();
+    }
+    await appearanceDialog.getByText("The wish edit", { exact: true }).click();
     const wishfully = page.getByRole("radio", {
       name: "Wishfully",
       exact: true,
@@ -112,7 +132,7 @@ test("wishlist palettes preview locally, persist publicly and reject stale saves
     );
     await save.click();
     await expect(
-      page.getByText("Saved: Unwrapped · Ocean · Gallery", { exact: true }),
+      page.getByText("Saved: The wish edit · Ocean · Gallery", { exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole("radio", { name: "Ocean", exact: true }),
@@ -168,7 +188,7 @@ test("wishlist palettes preview locally, persist publicly and reject stale saves
     await page.getByText("Sage", { exact: true }).click();
     await save.click();
     await expect(
-      page.getByText("Saved: Unwrapped · Sage · Gallery", { exact: true }),
+      page.getByText("Saved: The wish edit · Sage · Gallery", { exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole("radio", { name: "Sage", exact: true }),
@@ -190,7 +210,9 @@ test("wishlist palettes preview locally, persist publicly and reject stale saves
     await page.getByText("Wishfully", { exact: true }).click();
     await save.click();
     await expect(
-      page.getByText("Saved: Unwrapped · Wishfully · Gallery", { exact: true }),
+      page.getByText("Saved: The wish edit · Wishfully · Gallery", {
+        exact: true,
+      }),
     ).toBeVisible();
     await expect(
       page.getByRole("radio", { name: "Wishfully", exact: true }),
@@ -209,7 +231,7 @@ test("wishlist palettes preview locally, persist publicly and reject stale saves
       ["After hours", "evening", "Wishfully", "wishfully"],
     ]) {
       await page.getByText(name, { exact: true }).click();
-      if (cover === "keepsake") {
+      if (cover === "gifts") {
         await expect(save).toBeDisabled();
         await page
           .getByRole("button", {

@@ -28,11 +28,11 @@ def verify_wishlist_budgets(sql, scalar, denied, key, server_sql):
         sql(server_sql + write(3, 129950))
         assert read() == 129950
         denied(server_sql + write(3, None))
-        sql(server_sql + f"select set_free_wishlist_appearance('{credential}',4,'wishfully','gifts','gallery',false,true)")
+        sql(server_sql + f"select set_free_wishlist_appearance('{credential}',4,'wishfully','minimal','gallery',false,true)")
         assert read() is None
         assert json.loads(scalar(server_sql + f"select read_owned_free_wishlist('{credential}')"))['items'][0]['price'] == 129950
         sql(server_sql + write(5, None))
-        sql(server_sql + f"select set_free_wishlist_appearance('{credential}',6,'wishfully','gifts','gallery',true,true)")
+        sql(server_sql + f"select set_free_wishlist_appearance('{credential}',6,'wishfully','minimal','gallery',true,true)")
         assert read() is None
         sql(server_sql + write(7, 0))
         assert read() == 0

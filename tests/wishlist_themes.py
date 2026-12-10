@@ -13,17 +13,22 @@ def verify_wishlist_themes(sql, scalar, denied, key, server_sql):
         wid = scalar(server_sql + f"select create_free_wishlist('{slug}','{credential}','Theme fixture','');")
         expiry = scalar(f"select expires_at from free_wishlists where id='{wid}'")
         revision = lambda: scalar(f"select revision from free_wishlists where id='{wid}'")
-        def write(theme, rev=None, secret=credential, cover="gifts", layout="gallery", prices="true", goals="true"):
+        def write(theme, rev=None, secret=credential, cover="minimal", layout="gallery", prices="true", goals="true"):
             return f"select set_free_wishlist_appearance('{secret}',{rev or revision()},'{theme}','{cover}','{layout}',{prices},{goals});"
         assert scalar(server_sql + f"select read_free_wishlist('{slug}')->>'theme'") == 'wishfully'
-        # Anonymous creators keep three choices. Existing saved account designs
-        # remain visible and can retain their appearance without a forced reset.
-        for cover in ['keepsake', 'journal', 'evening']:
+        assert scalar(server_sql + f"select read_owned_free_wishlist('{credential}')->>'cover'") == 'minimal'
+        # Exactly one account-free design. Both setter overloads enforce it,
+        # including attempts to re-save an older exclusive appearance.
+        for cover in ['gifts', 'hearts', 'keepsake', 'journal', 'evening']:
             denied(server_sql + write('sage', cover=cover))
+            denied(server_sql + f"select set_free_wishlist_appearance('{credential}',{revision()},'sage','{cover}','list');")
+        before = revision()
         sql(f"update free_wishlists set cover='keepsake' where id='{wid}'")
-        sql(server_sql + write('sage', cover='keepsake'))
         assert json.loads(scalar(server_sql + f"select read_free_wishlist('{slug}')"))['cover'] == 'keepsake'
-        sql(server_sql + write('sage', cover='gifts'))
+        denied(server_sql + write('sage', cover='keepsake'))
+        assert revision() == before
+        for theme in ['wishfully', 'ocean', 'sage', 'lilac', 'sunshine', 'clay']:
+            sql(server_sql + write(theme, cover='minimal'))
         denied(server_sql + write('sage', cover='keepsake'))
         sql(f"insert into auth.users(id,email,email_confirmed_at) values('{account}','{account}@example.test',now());")
         sql(server_sql + f"select claim_free_wishlist('{credential}','{account}');")

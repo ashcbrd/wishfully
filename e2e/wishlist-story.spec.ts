@@ -73,6 +73,29 @@ test("Story designs export only the public wishlist QR and recover from failures
         exact: true,
       }),
     ).toBeEnabled();
+    await expect(
+      initialDialog.getByRole("radio", { name: "Soft fold", exact: true }),
+    ).toBeChecked();
+    for (const design of storyDesigns.filter(
+      (option) => option.id !== "soft-arch",
+    )) {
+      await initialDialog.getByText(design.name, { exact: true }).click();
+      await expect(
+        initialDialog.getByRole("button", {
+          name: "Download Story PNG",
+          exact: true,
+        }),
+      ).toHaveCount(0);
+      await expect(
+        initialDialog.getByRole("button", {
+          name: "Unlock with a free account",
+          exact: true,
+        }),
+      ).toBeVisible();
+      await expect(
+        initialDialog.getByRole("img", { name: /sample design\. Sign in/ }),
+      ).not.toHaveJSProperty("naturalWidth", 0);
+    }
     await initialDialog.getByText("Unwrapped", { exact: true }).click();
     await expect(
       initialDialog.getByRole("button", {

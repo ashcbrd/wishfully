@@ -46,10 +46,7 @@ export function WishlistAppearance({
   const [selection, setSelection] = useState(saved);
   const launcher = useRef<HTMLButtonElement>(null);
   const draftKey = "wishfully:appearance:" + wishlistId;
-  const locked =
-    !member &&
-    !isFreeWishlistDesign(selection.cover) &&
-    selection.cover !== saved.cover;
+  const locked = !member && !isFreeWishlistDesign(selection.cover);
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       const requested = new URL(window.location.href).searchParams.get(

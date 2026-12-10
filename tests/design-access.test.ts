@@ -5,6 +5,7 @@ import {
   isFreeWishlistDesign,
 } from "../src/domain/design-access";
 import { storyDesigns } from "../src/domain/story-designs";
+import { freeStoryLayouts } from "../src/components/free-wishlist/story-free-layouts";
 import { wishlistCoverIds } from "../src/domain/wishlist-appearance";
 const mocks = vi.hoisted(() => ({
   account: vi.fn(),
@@ -48,17 +49,12 @@ beforeEach(() => {
   mocks.render.mockResolvedValue(Buffer.from("png"));
 });
 describe("free-account design policy", () => {
-  it("retains three useful free options for each surface", () => {
-    expect(wishlistCoverIds.filter(isFreeWishlistDesign)).toEqual([
-      "gifts",
-      "hearts",
-      "minimal",
-    ]);
+  it("offers exactly one minimal design per surface without an account", () => {
+    expect(wishlistCoverIds.filter(isFreeWishlistDesign)).toEqual(["minimal"]);
     expect(storyDesigns.map((d) => d.id).filter(isFreeStoryDesign)).toEqual([
-      "poster",
-      "edit",
       "soft-arch",
     ]);
+    expect(Object.keys(freeStoryLayouts)).toEqual(["soft-arch"]);
   });
   it.each([
     "https://attacker.test",

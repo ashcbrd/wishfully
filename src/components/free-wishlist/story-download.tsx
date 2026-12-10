@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { isFreeStoryDesign, storyDesignIds } from "@/domain/design-access";
+import {
+  accountFreeStoryDesign,
+  isFreeStoryDesign,
+  storyDesignIds,
+} from "@/domain/design-access";
 import { wishlistThemeIds } from "@/domain/wishlist-theme";
 import { DesignGate, type UnlockDesign } from "./design-gate";
 import type { WishlistTheme } from "@/domain/wishlist-theme";
@@ -42,7 +46,7 @@ export function StoryDownload({
 }: StoryProps & { className?: string }) {
   const [open, setOpen] = useState(false);
   const [settings, setSettings] = useState<StorySettings>({
-    design: props.member ? "unwrapped" : "poster",
+    design: props.member ? "unwrapped" : accountFreeStoryDesign,
     text: defaultStoryText,
     theme: null,
   });
@@ -320,7 +324,14 @@ function StoryDialog({
           <fieldset className={styles.choices}>
             <legend>Choose a design</legend>
             <div className={styles.options}>
-              {storyDesigns.map((option) => (
+              {(member
+                ? storyDesigns
+                : [...storyDesigns].sort(
+                    (a, b) =>
+                      Number(isFreeStoryDesign(b.id)) -
+                      Number(isFreeStoryDesign(a.id)),
+                  )
+              ).map((option) => (
                 <div key={option.id}>
                   <label className={styles.option}>
                     <input

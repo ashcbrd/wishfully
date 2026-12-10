@@ -88,11 +88,7 @@ export async function saveWishlistAppearance(
       return {
         error: "Choose an available cover, color palette and gift layout.",
       };
-    if (
-      !wishlist.account_linked &&
-      !isFreeWishlistDesign(parsed.data.cover) &&
-      parsed.data.cover !== wishlist.cover
-    )
+    if (!wishlist.account_linked && !isFreeWishlistDesign(parsed.data.cover))
       return {
         error: "Save your wishlist to a free account to use this design.",
       };

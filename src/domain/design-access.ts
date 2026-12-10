@@ -3,12 +3,12 @@ export { storyDesignIds } from "./story-designs";
 import { z } from "zod";
 import { wishlistCoverIds } from "./wishlist-appearance";
 
-const freeWishlistDesigns = ["gifts", "hearts", "minimal"] as const;
-const freeStoryDesigns = ["poster", "edit", "soft-arch"] as const;
+const freeWishlistDesigns = ["minimal"] as const;
+export const accountFreeStoryDesign = "soft-arch";
 export const isFreeWishlistDesign = (design: string) =>
   freeWishlistDesigns.some((id) => id === design);
 export const isFreeStoryDesign = (design: string) =>
-  freeStoryDesigns.some((id) => id === design);
+  design === accountFreeStoryDesign;
 
 export const designIntent = z.discriminatedUnion("kind", [
   z
