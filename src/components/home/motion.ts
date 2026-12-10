@@ -32,8 +32,23 @@ export function useLandingMotion(
     const copy = hero?.querySelector<HTMLElement>(".hero-copy");
     const stack = hero?.querySelector<HTMLElement>(".card-stack");
     const caption = hero?.querySelector<HTMLElement>(".art-caption");
-    if (!element || !hero || !pin || !copy || !stack || !caption || reduced)
-      return;
+    if (!element || !hero || !pin || !copy || !stack || !caption) return;
+    if (reduced) {
+      // The mobile action bar follows the static hero when motion is disabled.
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          element.dataset.copyHidden = String(
+            entry.boundingClientRect.bottom <= 80,
+          );
+        },
+        { rootMargin: "-80px 0px 0px" },
+      );
+      observer.observe(copy);
+      return () => {
+        observer.disconnect();
+        element.removeAttribute("data-copy-hidden");
+      };
+    }
 
     let frame = 0;
     let previousTime = 0;

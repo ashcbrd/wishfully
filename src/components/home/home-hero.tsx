@@ -59,7 +59,7 @@ const launchQuestions = [
   ],
   [
     "Does anyone need an account?",
-    `You can add up to ${anonymousGiftLimit} items without signing up. A free account gives you ${accountGiftLimit} items per list and lets you find your saved lists on another device. Family and friends never need an account to view your wishlist.`,
+    `You can add up to ${anonymousGiftLimit} items without signing up. A free account unlocks every wishlist and Story design, gives you ${accountGiftLimit} items per list, and keeps your lists in My wishlists. Family and friends never need an account to view your wishlist.`,
   ],
   [
     "Are cash gifts only for GCash?",
@@ -583,6 +583,11 @@ export function HomeHero() {
           Back to top
         </a>
       </footer>
+      <aside className={styles.mobileCreateBar} aria-label="Start a wishlist">
+        <Link className="button accent" href="/wishlists/new">
+          Create wishlist
+        </Link>
+      </aside>
       <SampleDialog selection={sample} onClose={() => setSample(null)} />
     </div>
   );

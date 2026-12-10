@@ -18,6 +18,46 @@
   font-synthesis: none;
   overflow: clip;
 }
+.mobileCreateBar {
+  display: none;
+}
+@media (max-width: 660px) {
+  .root {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+  .root .mobileCreateBar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 45;
+    display: flex;
+    padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid #e9e3e4;
+    background: white;
+    box-shadow: 0 -4px 20px #30282c08;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 160ms ease,
+      transform 160ms ease,
+      visibility 160ms;
+  }
+  .root .mobileCreateBar :global(.button) {
+    width: 100%;
+    min-height: 48px;
+    margin: 0;
+    padding: 13px 20px;
+    font-size: 16px;
+  }
+  .root[data-copy-hidden="true"][data-paused="false"] .mobileCreateBar {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+  .root[data-reduced="true"] .mobileCreateBar {
+    transition: none;
+  }
+}
 .root :global(h1),
 .root :global(h2),
 .root :global(h3),
