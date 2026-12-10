@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { randomBytes, randomUUID } from "node:crypto";
 import sharp from "sharp";
 import QRCode from "qrcode";
+import { createMediaStorage } from "../src/server/media-store";
 
 test("a creator builds a private draft with photos and cash gifts, publishes, edits and deletes it", async ({
   page,
@@ -485,7 +486,10 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
       await service.from("free_wishlists").delete().eq("id", listID);
       if (images?.length) {
         const paths = images.map((image) => image.path);
-        await service.storage.from("free-wishlist-media").remove(paths);
+        const { error } = await createMediaStorage(service, process.env)
+          .from("free-wishlist-media")
+          .remove(paths);
+        if (error) throw error;
         await service.from("free_wishlist_images").delete().in("path", paths);
       }
       await service

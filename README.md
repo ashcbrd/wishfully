@@ -6,6 +6,12 @@ Invitation, RSVP, reservation and Premium implementations remain in the reposito
 
 Read [implementation status](docs/IMPLEMENTATION_STATUS.md) and [verification evidence](docs/VERIFICATION.md). The app is available at <https://wishfully.me> on Railway trial hosting, with Google sign-in verified in Chrome on the custom domain. The former Railway address redirects safe navigation to the new origin. This is not an approved public launch. The approved operator/privacy contact is published. Google branding verification, remaining hosted authentication cases, physical-device testing and independent security review remain release gates. Hosting and maintenance instructions are in [operations](docs/OPERATIONS.md).
 
+## Media storage
+
+Supabase remains the database and Google authentication provider. Uploaded gift photos and payment QR images can use a private Cloudflare R2 bucket through the media Worker in `deploy/media`. Set `MEDIA_STORAGE_PROVIDER=r2` and the three server-only R2 variables documented in `.env.example`. Local development defaults to Supabase Storage. Do not change providers on a populated deployment without copying and verifying every current media object first. See [R2 operations](docs/OPERATIONS.md#cloudflare-r2-media-storage).
+
+Public wishlist images are delivered by Cloudflare after checking current publication, moderation and expiry in Wishfully. Private previews and lossless PNG QR downloads retain their existing app-side authorization. Backups, restoration and scheduled cleanup use the selected provider. `npm run test:media` verifies the actual local Worker/R2 binding without cloud credentials.
+
 ## Run locally
 
 Use Node 24 LTS, npm, Docker, Supabase CLI, and PostgreSQL client tools. Direct npm dependencies and the lockfile are pinned. TypeScript 6.0.3 is intentional: the installed ESLint integration does not support TypeScript 7 yet.

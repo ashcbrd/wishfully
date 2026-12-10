@@ -4,6 +4,14 @@ The application is deployed at `https://wishfully.me` on Railway trial hosting w
 
 Current standalone wishlist limits are **10 items without an account and 20 with a free account**, including cash gifts. Optional Google sign-in and recovery of saved lists are implemented. Local and hosted Google activation are verified, including the custom domain; remaining hosted acceptance cases are recorded in [setup](GOOGLE_SIGN_IN.md). Email-code sign-in is removed. Earlier dated entries below describe the previous 30-item model and are superseded by the account increment.
 
+## Supabase plus R2 and guest sign-in action, 11 December 2026
+
+Implemented a provider-selected media adapter and private Cloudflare R2 Worker. Supabase remains responsible for authentication and all business data/authorization. Gift uploads, imported photos, payment QRs, hidden event media, cleanup, backup and restore use the same provider. Public wishlist pixels move to Cloudflare while private previews and lossless PNG downloads retain app-side checks. R2 errors fail closed; deleted or expired attachments cannot remain available through a public bucket or CDN cache. No schema migration or feature entitlement change is required.
+
+The alternative action on the Google sign-in page is now a centered, underlined text button, retaining its cancellation/return behavior and accessible touch target.
+
+Verification: 224 unit tests and the production build passed before the final presentation edit. Real local Worker/R2 integration, desktop/phone production-HTTPS creator flows, and the database/media recovery drill passed. Provider activation, final checks and production verification are tracked in the verification log. This increment does not constitute full launch approval.
+
 ## Code delivered
 
 ### Inserted envelope Story card, 10 December 2026

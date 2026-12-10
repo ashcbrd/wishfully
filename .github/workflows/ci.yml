@@ -31,6 +31,7 @@ jobs:
       - run: npx --yes supabase@2.75.0 start --exclude studio,imgproxy,realtime,logflare,vector,supavisor,edge-runtime
       - run: node scripts/local-env.mjs
       - run: npm run check
+      - run: npm run test:media
       - run: TEST_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres TEST_DATABASE_IS_DISPOSABLE=1 npm run test:db
       - name: Verify production HTTP boundaries
         run: |

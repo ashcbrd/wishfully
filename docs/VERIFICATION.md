@@ -2,6 +2,18 @@
 
 This records checks executed against the delivered local source. It is not a production release approval or a claim that every feature has end-to-end coverage.
 
+## Supabase plus private R2 media, 11 December 2026
+
+- Added 14 unit cases covering provider validation, separate Worker secret roles, bounded requests/downloads, private access, conflict refusal, public reauthorization and failures. All 224 unit tests passed.
+- `npm run test:media` passed against actual local workerd/R2 bindings: authenticated writes, duplicate-write refusal, anonymous private-object denial, draft/expired image denial, current public bytes, lossless backup/restore, both namespaces and retryable deletion.
+- Existing full creator browser flow passed on desktop Chrome and Pixel 7 emulation against the production build over HTTPS with R2 selected. Includes cropped gift preview/upload, private drafts, publication, public photos, multi-method cash gifts, pixel-exact PNG QR downloads and deletion.
+- R2-backed recovery drill passed: database archive restoration into an isolated local database, database regression checks, deletion-ledger replay, exact media bytes, retry behavior and differing-object refusal. Stale fixtures from older disposable-local runs were cleaned before the drill; production data was not touched.
+- Cloudflare's callback redirect mode was corrected to `manual` after the actual runtime rejected Node's `error` mode. Callback redirects fail closed without forwarding the authorization credential.
+- Production Supabase inventory before cutover: zero wishlists, zero media manifests and zero entries in either media bucket. No existing production images needed copying at this checkpoint.
+- The previous login-centering CI run `48633036939` completed successfully for both feature modes.
+
+Final provider rollout and live evidence will be appended after deployment.
+
 ## Envelope letter layering, 10 December 2026
 
 - Reused the original envelope artwork in two layers: the full illustration behind a continuous inserted letter, then a clipped foreground tracing the pocket lip and heart seal. The lower paper edge is hidden inside the pocket. Removed the redundant extra caption and retained the 480-pixel QR.

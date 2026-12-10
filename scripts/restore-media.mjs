@@ -1,3 +1,4 @@
+import { createMediaStorage } from "../src/server/media-store.ts";
 import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { createHash } from "node:crypto";
@@ -37,7 +38,7 @@ for (const entry of manifest.files) {
     skipped++;
     continue;
   }
-  const bucket = client.storage.from(source.bucket);
+  const bucket = createMediaStorage(client, process.env).from(source.bucket);
   const { data: current, error: downloadError } = await bucket.download(path);
   if (current) {
     const bytes = Buffer.from(await current.arrayBuffer());

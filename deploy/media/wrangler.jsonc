@@ -1,0 +1,11 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "wishfully-media",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": { "APP_ORIGIN": "https://wishfully.me" },
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "wishfully-media" }],
+  "observability": { "enabled": false },
+}

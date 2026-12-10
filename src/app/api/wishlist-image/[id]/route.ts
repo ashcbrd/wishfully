@@ -1,3 +1,5 @@
+import { mediaStorage } from "@/server/media";
+import { mediaConfiguration } from "@/server/media-store";
 import { z } from "zod";
 import { service } from "@/server/service";
 import sharp from "sharp";
@@ -11,6 +13,19 @@ export async function GET(
   const { id } = await params;
   if (!z.uuid().safeParse(id).success)
     return new Response(null, { status: 404 });
+  const config = mediaConfiguration(process.env);
+  if (
+    config.provider === "r2" &&
+    new URL(request.url).searchParams.get("download") !== "1"
+  ) {
+    return new Response(null, {
+      status: 307,
+      headers: {
+        Location: config.origin + "/wishlists/" + id,
+        "Cache-Control": "private, no-store",
+      },
+    });
+  }
   const c = service();
   // One database projection verifies live-list, item and current photo/QR ownership.
   const { data: media } = await c.rpc("read_free_wishlist_image", {
@@ -86,8 +101,7 @@ async function imageResponse(
       status: 404,
       headers: { "Cache-Control": "private, no-store" },
     });
-  const c = service();
-  const { data, error } = await c.storage
+  const { data, error } = await mediaStorage()
     .from("free-wishlist-media")
     .download(media.path);
   if (error || !data) return new Response(null, { status: 404 });

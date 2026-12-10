@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createMediaStorage } from "../src/server/media-store.ts";
 import { execFileSync } from "node:child_process";
 import { randomUUID, randomBytes, createHash } from "node:crypto";
 import { mkdtemp, writeFile, rm, stat } from "node:fs/promises";
@@ -98,9 +99,9 @@ try {
       service.from("media").insert({ event_id: event.id, path, ready: true }),
     );
     await checked(
-      service.storage
+      createMediaStorage(service, process.env)
         .from("event-media")
-        .upload(path, pixels, { contentType: "image/webp" }),
+        .upload(path, pixels, { contentType: "image/webp", upsert: false }),
     );
   }
   for (let i = 0; i < 2; i++) {
@@ -144,9 +145,9 @@ try {
       }),
     );
     await checked(
-      service.storage
+      createMediaStorage(service, process.env)
         .from("free-wishlist-media")
-        .upload(path, pixels, { contentType: "image/webp" }),
+        .upload(path, pixels, { contentType: "image/webp", upsert: false }),
     );
     await checked(
       service.rpc("finish_free_wishlist_image", {
@@ -265,9 +266,15 @@ try {
     retainedWishlists.map((list) => list.id),
     [wishlists[0].id],
   );
-  await checked(service.storage.from("event-media").remove(objects));
   await checked(
-    service.storage.from("free-wishlist-media").remove(wishlistObjects),
+    createMediaStorage(service, process.env)
+      .from("event-media")
+      .remove(objects),
+  );
+  await checked(
+    createMediaStorage(service, process.env)
+      .from("free-wishlist-media")
+      .remove(wishlistObjects),
   );
   const result = JSON.parse(
     script("scripts/restore-media.mjs", snapshot, restoreEnv),
@@ -275,7 +282,9 @@ try {
   assert.equal(result.restored, 2);
   assert(result.skipped >= 3);
   const recovered = await checked(
-    service.storage.from("event-media").download(objects[0]),
+    createMediaStorage(service, process.env)
+      .from("event-media")
+      .download(objects[0]),
   );
   assert.equal(
     createHash("sha256")
@@ -284,12 +293,14 @@ try {
     createHash("sha256").update(pixels).digest("hex"),
   );
   const recoveredWishlist = await checked(
-    service.storage.from("free-wishlist-media").download(wishlistObjects[0]),
+    createMediaStorage(service, process.env)
+      .from("free-wishlist-media")
+      .download(wishlistObjects[0]),
   );
   assert.deepEqual(Buffer.from(await recoveredWishlist.arrayBuffer()), pixels);
   assert(
     (
-      await service.storage
+      await createMediaStorage(service, process.env)
         .from("free-wishlist-media")
         .download(wishlistObjects[1])
     ).error,
@@ -304,10 +315,17 @@ try {
     .webp()
     .toBuffer();
   await checked(
-    service.storage.from("event-media").upload(objects[0], different, {
-      contentType: "image/webp",
-      upsert: true,
-    }),
+    createMediaStorage(service, process.env)
+      .from("event-media")
+      .remove([objects[0]]),
+  );
+  await checked(
+    createMediaStorage(service, process.env)
+      .from("event-media")
+      .upload(objects[0], different, {
+        contentType: "image/webp",
+        upsert: false,
+      }),
   );
   assert.throws(
     () => script("scripts/restore-media.mjs", snapshot, restoreEnv),
@@ -319,10 +337,16 @@ try {
 } finally {
   if (databaseCreated) run("dropdb", [restoredDB], pgEnv);
   if (objects.length)
-    await checked(service.storage.from("event-media").remove(objects));
+    await checked(
+      createMediaStorage(service, process.env)
+        .from("event-media")
+        .remove(objects),
+    );
   if (wishlistObjects.length)
     await checked(
-      service.storage.from("free-wishlist-media").remove(wishlistObjects),
+      createMediaStorage(service, process.env)
+        .from("free-wishlist-media")
+        .remove(wishlistObjects),
     );
   for (const wishlist of wishlists) {
     await checked(

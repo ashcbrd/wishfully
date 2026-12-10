@@ -1,3 +1,4 @@
+import { createMediaStorage } from "../src/server/media-store.ts";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync, chmodSync, existsSync } from "node:fs";
 import { resolve, join } from "node:path";
@@ -60,7 +61,10 @@ for (const source of mediaSources) {
     for (const m of media) {
       if (!/^[a-f0-9-]{36}\/[a-f0-9-]{36}\.webp$/.test(m.path))
         throw new Error("Unexpected media path");
-      const { data, error: downloadError } = await c.storage
+      const { data, error: downloadError } = await createMediaStorage(
+        c,
+        process.env,
+      )
         .from(source.bucket)
         .download(m.path);
       if (downloadError) {

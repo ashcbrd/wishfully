@@ -3,4 +3,4 @@ title = "Wishlist source secret scan"
 useDefault = true
 [allowlist]
 description = "Generated dependencies, builds and local-only configuration are not source deliverables"
-paths = ['''(^|/)node_modules/''','''(^|/)\.next/''','''(^|/)\.env\.local$''','''^\.env\.production\.setup$''','''(^|/)supabase/\.temp/''','''(^|/)test-results/''','''(^|/)package-lock\.json$''']
+paths = ['''(^|/)node_modules/''','''(^|/)\.next/''','''(^|/)\.env\.local$''','''^\.env\.production\.setup$''','''^deploy/media/\.dev\.vars(\..*)?$''','''(^|/)\.wrangler/''','''(^|/)supabase/\.temp/''','''(^|/)test-results/''','''(^|/)package-lock\.json$''']

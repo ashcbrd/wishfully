@@ -105,13 +105,13 @@ export default function Privacy() {
       </p>
       <h2>Service providers and security</h2>
       <p>
-        Railway hosts Wishfully, and Supabase provides account authentication,
-        database and uploaded-image storage. These providers process the
-        information needed to operate those services. Google handles Google
-        sign-in. Hosting and security records may include request times, network
-        addresses, browser information and errors used to operate the site,
-        diagnose problems and limit abuse. Providers may process data outside
-        the Philippines.
+        Railway hosts Wishfully, Supabase provides account authentication and
+        database services, and Cloudflare R2 stores and delivers uploaded
+        images. These providers process the information needed to operate those
+        services. Google handles Google sign-in. Hosting and security records
+        may include request times, network addresses, browser information and
+        errors used to operate the site, diagnose problems and limit abuse.
+        Providers may process data outside the Philippines.
       </p>
       <p>
         We use HTTPS, protected session cookies and access checks for account

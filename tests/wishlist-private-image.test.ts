@@ -32,7 +32,7 @@ beforeEach(() => {
   vi.stubEnv("APP_ORIGIN", "https://wishfully.test");
   mocks.owner.mockResolvedValue({ hash: "verified-owner-hash" });
   mocks.rpc.mockResolvedValue({
-    data: { path: "owned/photo.webp", payment_qr: false },
+    data: { path: `${id}/${id}.webp`, payment_qr: false },
   });
   mocks.download.mockResolvedValue({
     data: new Blob(["photo"], { type: "image/webp" }),

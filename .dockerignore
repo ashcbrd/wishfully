@@ -11,3 +11,6 @@ e2e
 tests
 *.tsbuildinfo
 .DS_Store
+
+**/.wrangler
+**/.dev.vars*

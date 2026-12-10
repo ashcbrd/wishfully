@@ -1,3 +1,4 @@
+import { mediaStorage } from "@/server/media";
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { service } from "./service";
@@ -25,7 +26,7 @@ export async function storeWishlistImage(
   );
   if (reserveError || !mid)
     return { error: "The wishlist changed before its photo could be saved." };
-  const { error: uploadError } = await c.storage
+  const { error: uploadError } = await mediaStorage()
     .from("free-wishlist-media")
     .upload(path, bytes, {
       contentType: "image/webp",
@@ -49,7 +50,7 @@ export async function storeWishlistImage(
           "We couldn't confirm the image was saved. Refresh to check before trying again.",
       };
     // Retain the manifest row until storage removal succeeds, so maintenance can retry.
-    const { error: removeError } = await c.storage
+    const { error: removeError } = await mediaStorage()
       .from("free-wishlist-media")
       .remove([path]);
     if (!removeError)

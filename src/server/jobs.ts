@@ -1,3 +1,4 @@
+import { mediaStorage } from "@/server/media";
 import "server-only";
 import { eventsEnabled } from "@/domain/launch";
 import { cleanupFreeWishlists } from "./free-wishlist-maintenance";
@@ -116,7 +117,7 @@ export async function runJobs() {
     .is("event_id", null)
     .limit(100);
   for (const m of orphans ?? []) {
-    const { error: removeError } = await c.storage
+    const { error: removeError } = await mediaStorage()
       .from("event-media")
       .remove([m.path]);
     if (!removeError) await c.from("media").delete().eq("id", m.id);

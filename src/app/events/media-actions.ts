@@ -1,4 +1,5 @@
 "use server";
+import { mediaStorage } from "@/server/media";
 import { requireEvents } from "@/server/launch";
 import { encodeImage } from "@/server/images";
 import { randomUUID } from "node:crypto";
@@ -36,7 +37,7 @@ export async function uploadMedia(eventId: string, _: Result, f: FormData) {
         });
     if (reserveError || !mid)
       return { error: "Image limit reached or upload access unavailable." };
-    const { error } = await c.storage
+    const { error } = await mediaStorage()
       .from("event-media")
       .upload(path, encoded.bytes, {
         contentType: "image/webp",
@@ -48,7 +49,7 @@ export async function uploadMedia(eventId: string, _: Result, f: FormData) {
     }
     const { error: finishError } = await client.rpc("finish_media", { mid });
     if (finishError) {
-      await c.storage.from("event-media").remove([path]);
+      await mediaStorage().from("event-media").remove([path]);
       await c.from("media").delete().eq("id", mid);
       throw finishError;
     }

@@ -1,3 +1,4 @@
+import { mediaStorage } from "@/server/media";
 import "server-only";
 import { service } from "./service";
 export async function cleanupFreeWishlists() {
@@ -11,7 +12,7 @@ export async function cleanupFreeWishlists() {
     .limit(100);
   if (lookupError) throw lookupError;
   for (const image of images ?? []) {
-    const { error: removeError } = await c.storage
+    const { error: removeError } = await mediaStorage()
       .from("free-wishlist-media")
       .remove([image.path]);
     if (!removeError) {

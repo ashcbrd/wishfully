@@ -66,6 +66,7 @@ export async function WishlistSignIn({ error }: { error?: string | string[] }) {
       )}
       <Form
         action={cancelWishlistSignIn}
+        className="wishlist-auth-alternative"
         variant="secondary"
         label={
           pending

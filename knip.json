@@ -1,5 +1,5 @@
 {
-  "entry": ["tests/**/*.test.ts"],
-  "project": ["src/**/*.{ts,tsx}", "tests/**/*.ts"],
+  "entry": ["tests/**/*.test.ts", "deploy/media/worker.ts"],
+  "project": ["src/**/*.{ts,tsx}", "tests/**/*.ts", "deploy/media/**/*.ts"],
   "ignoreBinaries": ["gitleaks", "openssl"]
 }

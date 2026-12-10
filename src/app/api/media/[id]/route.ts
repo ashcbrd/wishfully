@@ -1,3 +1,4 @@
+import { mediaStorage } from "@/server/media";
 import { db } from "@/lib/supabase";
 import { service } from "@/server/service";
 import { digest } from "@/server/credentials";
@@ -51,7 +52,9 @@ export async function GET(
     path = m?.path;
   }
   if (!path) return new Response(null, { status: 404 });
-  const { data, error } = await c.storage.from("event-media").download(path);
+  const { data, error } = await mediaStorage()
+    .from("event-media")
+    .download(path);
   if (error || !data) return new Response(null, { status: 404 });
   return new Response(data, {
     headers: {

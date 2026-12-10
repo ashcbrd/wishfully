@@ -69,7 +69,7 @@ Backups now include `free-media/` objects and a `wishlists` array in the deletio
 - Leave `NEXT_PUBLIC_ENABLE_EVENTS=false` at **build time**, and keep `ENABLE_PREMIUM_CHECKOUT=false` and affiliates off. Re-enabling requires a rebuild, event acceptance tests and the preserved provider/release gates. Existing accounts can still use security/deletion tools; event-host signup is gated.
 - No payment-provider keys are needed for cash gifts. These are uploaded receiving QRs and plain recipient details, not Wishfully checkout integrations. Do not advertise verified payments or automatic progress totals.
 - Maintain the authenticated five-minute cleanup schedule. It removes cash payment records with expired/deleted lists and retries object deletion for replaced/removed QRs. A stopped scheduler does not extend page/image access, but does allow stored data to accumulate.
-- Photos and QR codes still use Supabase Storage; R2 migration was discussed but is not part of this change. New lists allow 10 anonymous or 20 account-owned items and three QR images per cash gift, plus at most three pending uploads per list. Existing larger lists retain their gifts. Apply ingress/global storage controls for an anonymous public launch.
+- Photos and QR codes use the configured media provider. The production R2 cutover and rollback requirements are documented below. New lists allow 10 anonymous or 20 account-owned items and three QR images per cash gift, plus at most three pending uploads per list. Existing larger lists retain their gifts. Apply ingress/global storage controls for an anonymous public launch.
 - The CI matrix runs wishlist launch gates in false mode and the retained event HTTP/browser suite in true mode. Local browser tests can use installed Chrome with `PLAYWRIGHT_CHANNEL=chrome`; CI installs bundled Chromium. Build and runtime must use matching feature configuration.
 - Publish operator identity, contact details and terms, configure the production origin/backend/scheduler and complete the existing device, load and independent-review gates before public deployment. No public deployment is performed by this code change.
 
@@ -170,3 +170,33 @@ Soft fold (`soft-arch`) is the sole client-rendered Story layout. Make a wish (`
 Apply `202612100006_custom_wishlist_links.sql` before deploying the custom-link editor/routes. It adds a protected link-name table and service-only claim/read functions, and extends the existing wishlist projection with an optional custom slug. It does not rewrite existing wishlist slugs, gifts, publication times or expiry. Root page names are reserved in both domain validation and the SQL function; the unit check rejects additions of an unreserved top-level app route. Reserve future routes before allowing users to claim conflicting names.
 
 One custom link is permanent for its wishlist. On wishlist deletion, its name remains with a null wishlist reference; never reassign retired names. Include `free_wishlist_links` when restoring the public schema and reconcile the latest claimed-name table before reopening writers after an older restore. Existing public-schema backups already include this table. Public reads keep the existing draft, moderation, account and expiry boundaries. Both old URL/QR destinations and the new path must be checked after deployment. Maintenance uses the same expiry cleanup and needs no new schedule.
+
+## Cloudflare R2 media storage
+
+The private Standard-class bucket `wishfully-media` uses an APAC placement hint. The `wishfully-media` Worker has the only R2 binding. Keep public bucket access and the bucket's development URL disabled. The Worker endpoint is `https://wishfully-media.astherlouie-cabardo.workers.dev`. Bundled artwork, fonts, homepage social artwork and generated downloadable Story cards remain part of the app; R2 stores user-uploaded media.
+
+Server settings on Railway's `wishfully-web` service:
+
+- `MEDIA_STORAGE_PROVIDER=r2` selects R2. The default is `supabase` for local development. Invalid R2 configuration fails closed; there is no automatic provider fallback.
+- `R2_MEDIA_ORIGIN` is the exact HTTPS Worker origin, without path/query/user information. CSP permits this origin only.
+- `R2_MEDIA_TOKEN` is an independent random 32-byte hex secret matching the Worker's `MEDIA_TOKEN`. It authorizes private object operations.
+- `R2_AUTHORIZATION_SECRET` is a different random 32-byte hex secret matching the Worker's `AUTHORIZATION_SECRET`. It authorizes the read-only public-image lookup, never media writes.
+- Worker `APP_ORIGIN=https://wishfully.me`. Do not set local test variables in production. Supabase credentials are never deployed to Cloudflare.
+
+Use the pinned `npm run media:deploy` with the intended Cloudflare account. Set secrets using Wrangler's secret input/file facilities, not shell arguments. The committed configuration stays on Workers Free with its default CPU limit; it does not subscribe to a paid plan. Workers Free has a daily request ceiling, so monitor peak-day traffic before promoting a campaign. R2 storage and request allowances are account-wide. Other apps consume the same allowances. Billing alerts are not hard storage spending caps.
+
+`GET /api/wishlist-image/:id` redirects ordinary public image reads to the Worker. Before each image response, the Worker calls the authenticated `/api/wishlist-image/authorize` route. The existing `read_free_wishlist_image` database projection checks publication, expiry, moderation, current attachment and account deletion. A callback failure withholds the image. All personal image responses are private/no-store, so there is no CDN cache that outlives deletion or expiry. The Worker never follows callback redirects.
+
+The private `/objects/...` API accepts only the two known media namespaces and generated WebP paths, bounded uploads, authenticated reads and deletions. Conditional writes refuse replacement of an existing key. Owner-only previews still use the existing verified POST route through Railway. Payment QR PNG downloads still pass through the app and Sharp to preserve exact pixels. Hidden invitation media remains subject to its original host/invite checks. These paths and uploads still consume some Railway bandwidth; ordinary public image payloads are delivered by Cloudflare.
+
+### Cutover and rollback
+
+Before switching a populated deployment, stop writers and scheduled cleanup, take an encrypted application/media backup, copy the existing manifest objects into the other provider, and compare SHA-256 hashes and lengths. Keep both namespace prefixes and paths unchanged. Recheck the manifest before selecting the new provider. Never point a nonempty manifest at an empty bucket. During the initial Wishfully cutover, both source buckets and media manifests were verified empty after the user-requested reset. Recheck immediately before and after rollout for uploads made during deployment.
+
+Do not toggle back to Supabase once R2 has accepted new uploads without a verified reverse copy under a read-only window. Do not remove source copies until successful verification and the adopted backup retention policy permit it. Use the configured R2 variables for `scripts/backup.mjs` and `scripts/restore-media.mjs`. The archive format, checksums, deletion-ledger replay and conflict refusal remain unchanged. The maintenance service only invokes the protected app job; the web service performs R2 cleanup. A failed deletion keeps its database manifest for retry.
+
+### Local verification
+
+`npm run test:media` starts temporary loopback workerd/R2 servers and deletes its own local state. It verifies protected writes, conflict refusal, per-view public authorization, private access denial, byte-exact recovery and repeated deletion. CI runs it for both launch modes. Unit coverage tests malformed/oversized input, separate secret roles and fail-closed configuration.
+
+The existing production-browser creator flow can also run against a local Wrangler Worker. HTTP R2 is permitted only with `TEST_DATABASE_IS_DISPOSABLE=1`, the exact default local Supabase origin and a `127.0.0.1` Worker. The Worker's optional `AUTHORIZATION_ORIGIN` can point to the local HTTP app behind the HTTPS test proxy while `APP_ORIGIN` stays the browser's HTTPS origin. `LOCAL_TESTING=true` enables only loopback HTTP. Never reuse local test secrets in production.

@@ -1047,6 +1047,16 @@ img {
   width: 100%;
   margin-inline: 0;
 }
+.app-shell .wishlist-auth-page .wishlist-auth-alternative > button {
+  width: auto;
+  max-width: 100%;
+  padding-inline: 8px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .app-shell .wishlist-sharing {
   padding: 0;
   border: 0;
