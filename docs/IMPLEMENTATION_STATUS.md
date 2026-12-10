@@ -4,9 +4,11 @@ The application is deployed at `https://wishfully.me` on Railway trial hosting w
 
 Current standalone wishlist limits are **10 items without an account and 20 with a free account**, including cash gifts. Optional Google sign-in and recovery of saved lists are implemented. Local and hosted Google activation are verified, including the custom domain; remaining hosted acceptance cases are recorded in [setup](GOOGLE_SIGN_IN.md). Email-code sign-in is removed. Earlier dated entries below describe the previous 30-item model and are superseded by the account increment.
 
-## Mobile upload alignment, 11 December 2026
+## Automatic backups and failure alerts, 11 December 2026
 
-The subsequent infrastructure increment adds scheduled encrypted database and media backups, private R2 retention and GitHub failure alerts. Configuration and live verification evidence are maintained in [automated backups](AUTOMATED_BACKUPS.md). This does not remove the remaining launch gates above.
+Daily encrypted Supabase and R2 media snapshots now run through GitHub Actions with a dedicated read-only database login, private 14-day R2 retention and separate monitoring credentials. Health checks run every 15 minutes and fail on website/database failures, maintenance failures or overdue/incomplete backups. A GitHub-created archive restored into an isolated database and passed the database regression suite. Configuration, recovery instructions and live evidence are in [automated backups](AUTOMATED_BACKUPS.md). GitHub email notification settings and repository watching are enabled; mailbox delivery remains unconfirmed. This does not remove the remaining launch gates above.
+
+## Mobile upload alignment, 11 December 2026
 
 Photo upload selectors no longer inherit a 180-pixel row basis as empty height inside the vertical gift form. The upload status and help text follow the button compactly on every screen size. Shared image-upload buttons span the field at phone widths up to 600 pixels, retaining the existing custom icon, rounded styling, square crop, preview and validation behavior. The complete source/build check passed with 227 unit tests; both desktop and phone creator browser flows passed after the CSS change. Hosted verification is recorded in VERIFICATION.md.
 

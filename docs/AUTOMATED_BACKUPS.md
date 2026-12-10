@@ -3,7 +3,7 @@
 ## Production configuration
 
 - `Daily encrypted backup` runs from `main` at 02:17 Asia/Manila daily (18:17 UTC). GitHub can delay scheduled runs. A manual run is also available.
-- PostgreSQL uses the dedicated `wishfully_backup` login with `pg_read_all_data`, `BYPASSRLS`, three connections maximum, a 15-minute statement timeout and read-only transactions by default. It has no table-write or administrator grants. The session pooler uses certificate and hostname verification with Supabase's published CA.
+- PostgreSQL uses the dedicated `wishfully_backup` login with `pg_read_all_data`, `BYPASSRLS`, eight connections maximum, a 15-minute statement timeout and read-only transactions by default. It has no table-write or administrator grants. The session pooler uses certificate and hostname verification with Supabase's published CA.
 - The runner exports one repeatable-read snapshot. `pg_dump`, media references and deletion ledgers use that same snapshot. Concurrent deletion of an object causes a complete retry or failure, never a successful incomplete backup. Ordinary app traffic continues.
 - The scheduled runner uses PostgreSQL 17.12 tools and rejects a mismatched major or an older patch than the source database. Update the pinned image after a Supabase database upgrade if the check fails. The live restore drill found that older client tools can export internal `pg_attver` options from a recently patched server; these options fail on older restore targets. Use the matched tools and a compatible target instead of editing out failed SQL or ignoring restore errors.
 - The archive includes the application schemas (`public`, `auth`, `storage`, `extensions`, `supabase_migrations`), `pgcrypto`, all ready gift/payment media, deletion ledgers and SHA-256 manifests. This is an application recovery archive, not an entire managed Supabase platform or provider-settings backup.
@@ -14,7 +14,7 @@
 
 ## Alerts
 
-`Production health alerts` runs at minutes 7, 22, 37 and 52. It checks the homepage, authenticated database/maintenance health, failed/overdue email jobs and a backup no older than 32 hours. The backup job itself fails immediately on capture, encryption, upload or verification errors. GitHub Actions failure email notifications route to the operator's existing GitHub notification email. Both workflows run using environments limited to `main`; pull requests cannot use these environment secrets.
+`Production health alerts` runs at minutes 7, 22, 37 and 52. It checks the homepage, authenticated database/maintenance health, failed/overdue email jobs, source-media bucket access and a backup no older than 32 hours with all encrypted chunks present. The backup job itself fails immediately on capture, encryption, upload or verification errors. GitHub Actions failure email notifications use the operator's existing GitHub notification email. The repository is watched and Actions email notifications are set to failed workflows only; repository watching can also notify about other repository activity. Both workflows run using environments limited to `main`; pull requests cannot use these environment secrets.
 
 The monitor and backup runner operate outside Railway, so Railway outages do not prevent the checks from running. GitHub scheduler or email-delivery outages can delay alerts; these checks are not a guaranteed 15-minute SLA. GitHub can disable scheduled workflows in public repositories after 60 days without repository activity. Review the Actions page regularly and re-enable schedules if disabled. A future independent heartbeat service would cover GitHub scheduler failure.
 
@@ -41,7 +41,7 @@ Daily recovery points imply up to approximately 24 hours of lost changes, longer
 
 ## Credential provisioning and rotation
 
-Create the database login with a generated secret using a trusted administrative connection, then grant `pg_read_all_data` and `BYPASSRLS`. Configure `default_transaction_read_only=on`, `statement_timeout='15min'`, and `CONNECTION LIMIT 3`. Do not grant `postgres`, service-role membership, write privileges or provider administration. Rotate the password in the `production-backup` GitHub environment and verify a new backup.
+Create the database login with a generated secret using a trusted administrative connection, then grant `pg_read_all_data` and `BYPASSRLS`. Configure `default_transaction_read_only=on`, `statement_timeout='15min'`, and `CONNECTION LIMIT 8`. Do not grant `postgres`, service-role membership, write privileges or provider administration. Rotate the password in the `production-backup` GitHub environment and verify a new backup.
 
 The `production-backup` environment holds `BACKUP_DATABASE_PASSWORD` and `BACKUP_TOKEN`, plus public variable `BACKUP_AGE_RECIPIENT`. `production-monitor` holds `CRON_SECRET` and `BACKUP_MONITOR_TOKEN`. The Worker receives `BACKUP_TOKEN` and `MONITOR_TOKEN` through Wrangler secrets. Neither Worker nor app holds the decryption identity. Keep deployments restricted to the trusted production branch. Rotating the age identity requires retaining old identities until their archives expire.
 
@@ -49,4 +49,9 @@ The Supabase CA certificate was obtained from the production Dashboard's Databas
 
 ## Verification evidence
 
-11 December 2026: dedicated database read access and verified TLS succeeded; private R2 bucket, lifecycle rule, Worker and scoped GitHub environments were configured. The first encrypted production snapshot uploaded and passed download checksum verification. Worker integration tests use real disposable local R2 bindings and cover denied unauthenticated/monitor reads, invalid checksums, immutable parts, incomplete completion rejection, source-media read-only access and stale backup detection. Production recovery and scheduled-run evidence will be recorded after the live drill finishes.
+11 December 2026: dedicated database read access and verified TLS succeeded, and an attempted table update was denied. The private R2 bucket, 14-day lifecycle rule, Worker and main-only GitHub environments are configured.
+
+- [GitHub backup run 48668487079](https://github.com/ashcbrd/wishfully/actions/runs/48668487079) captured, encrypted and verified a database, deletion ledger and synthetic image. The downloaded archive decrypted and passed manifest verification. Its database restored cleanly into an isolated local Supabase database, where the complete database regression suite passed.
+- The synthetic image was removed from R2, restored from that archive and downloaded again with an identical SHA-256 checksum. The temporary unpublished wishlist and its image were then deleted without changing other users' content. The backup Worker deployment is `fe4b6a68-8b9a-4043-85df-3b7a3213780a`.
+- [Normal health run 48668825712](https://github.com/ashcbrd/wishfully/actions/runs/48668825712) passed. The two intentional test-alert runs failed as designed without changing production. The first email was not received; repository watching was then enabled before the second test. Mailbox delivery remains unconfirmed and must not be inferred from the failed job alone.
+- Seven backup/monitor tests pass. Disposable local R2 integration covers denied unauthenticated/monitor reads, invalid checksums, immutable parts, incomplete completion rejection, source-media read-only access, missing backup chunks and stale backup detection. Source checks and the production build passed with 227 application unit tests.

@@ -129,6 +129,12 @@ test("private R2 backups enforce scopes, immutable chunks, integrity and freshne
       (await request("/media/" + mediaPath, env.BACKUP_TOKEN, "DELETE")).status,
       404,
     );
+    await env.BACKUPS.delete(path.slice(1));
+    assert.equal((await request("/health", env.MONITOR_TOKEN)).status, 503);
+    await env.BACKUPS.put(path.slice(1), data, {
+      customMetadata: { sha256: hash },
+    });
+    assert.equal((await request("/health", env.MONITOR_TOKEN)).status, 200);
     await env.BACKUPS.put(
       "latest.json",
       JSON.stringify({

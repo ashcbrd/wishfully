@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/backup-tools"
           cat > "$RUNNER_TEMP/backup-tools/pg_dump" <<'SH'
           #!/bin/sh
-          exec docker run --rm --network host -v /tmp:/tmp -e PGHOST -e PGPORT -e PGUSER -e PGPASSWORD -e PGDATABASE -e PGSSLMODE -e PGSSLROOTCERT postgres:17.12 pg_dump "$@"
+          exec docker run --rm --user "$(id -u):$(id -g)" --network host -v /tmp:/tmp -e PGHOST -e PGPORT -e PGUSER -e PGPASSWORD -e PGDATABASE -e PGSSLMODE -e PGSSLROOTCERT postgres:17.12 pg_dump "$@"
           SH
           chmod 700 "$RUNNER_TEMP/backup-tools/pg_dump"
           cp deploy/backups/supabase-ca.crt /tmp/wishfully-supabase-ca.crt

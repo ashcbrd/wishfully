@@ -3,6 +3,7 @@ import { spawn, execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { createWriteStream } from "node:fs";
 import {
+  chmod,
   mkdir,
   mkdtemp,
   open,
@@ -122,6 +123,7 @@ export async function captureSnapshot(root, env) {
       ],
       { env },
     );
+    await chmod(join(root, "database.dump"), 0o600);
     files.push(await fileRecord(root, "database.dump"));
     for (const source of mediaSources) {
       const { rows } = await client.query(

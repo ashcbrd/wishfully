@@ -70,7 +70,23 @@ const worker = {
         const latest = await env.BACKUPS.get("latest.json");
         const data = latest ? await latest.json<Completion>() : null;
         const age = Date.now() - Date.parse(data?.completedAt ?? "");
-        const healthy = Number.isFinite(age) && age >= 0 && age < 32 * 3600_000;
+        let healthy = Number.isFinite(age) && age >= 0 && age < 32 * 3600_000;
+        await env.MEDIA.list({ limit: 1 });
+        if (!data || !validCompletion(data, data.id)) healthy = false;
+        if (healthy && data) {
+          if (!(await env.BACKUPS.head(`snapshots/${data.id}/manifest.json`)))
+            healthy = false;
+          for (const part of data.parts) {
+            const stored = await env.BACKUPS.head(
+              `snapshots/${data.id}/${part.name}`,
+            );
+            if (
+              stored?.size !== part.bytes ||
+              stored.customMetadata?.sha256 !== part.sha256
+            )
+              healthy = false;
+          }
+        }
         return Response.json(
           { healthy, lastSuccessfulBackup: data?.completedAt ?? null },
           { status: healthy ? 200 : 503, headers },

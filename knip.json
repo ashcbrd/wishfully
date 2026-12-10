@@ -3,9 +3,7 @@
     "tests/**/*.test.ts",
     "deploy/media/worker.ts",
     "deploy/backups/worker.ts",
-    "scripts/scheduled-backup.mjs",
     "scripts/download-backup.mjs",
-    "scripts/production-health.mjs",
     "scripts/backup.mjs",
     "scripts/verify-backup.mjs"
   ],
@@ -14,8 +12,7 @@
     "tests/**/*.ts",
     "deploy/media/**/*.ts",
     "deploy/backups/**/*.ts",
-    "scripts/*backup.mjs",
-    "scripts/production-health.mjs"
+    "scripts/*backup.mjs"
   ],
   "ignoreBinaries": ["gitleaks", "openssl", "pg_dump"]
 }
