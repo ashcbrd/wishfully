@@ -358,6 +358,7 @@
 }
 .wf-control .wf-file-button {
   width: auto;
+  margin: 0;
   justify-content: center;
   font-size: 14px;
   min-height: 44px;
