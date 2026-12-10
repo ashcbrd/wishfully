@@ -595,7 +595,7 @@ Railway web deployment `13585e02-9c62-4976-9e69-b2c7c69d7a27` is live. Hosted CI
 
 ## Cash-gift receiving layout, 10 December 2026
 
-Cash gifts now occupy the full collection width in Gallery and List views. Their compact illustrated heading stays in place when a receiving method opens. QR images sit beside the recipient, account details and actions where space allows, then stack on smaller surfaces. Download and copy actions share dimensions, alignment, colors and wrapping in both the homepage sample and public wishlists. Product gallery columns follow the number of product gifts, without reserving an empty column for a cash gift. Removed the redundant homepage-only receiving styles.
+Cash gifts now occupy the full collection width in Gallery and List views. Their compact illustrated heading stays in place when a receiving method opens. QR images sit beside the recipient, account details and actions where space allows, then stack on smaller surfaces. Download and copy actions share dimensions, alignment, colors and wrapping in both the homepage sample and public wishlists. Product gallery columns follow the number of product gifts, without reserving an empty column for a cash gift. A lone product beside cash gifts retains the compact image-and-description layout on larger screens. Removed the redundant homepage-only receiving styles.
 
 The shared renderer preserves QR image data, download names, clipboard feedback, owner-preview behavior and publication/privacy boundaries. No schema, quota, authentication or payment-processing change is included.
 

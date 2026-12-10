@@ -44,20 +44,24 @@
 .card:global(.cash-gift-card) .photo {
   background: var(--wishlist-soft, #f4cad9);
 }
-.grid[data-layout="gallery"] > .card:only-child {
+.grid[data-layout="gallery"] > .card:only-child,
+.grid[data-layout="gallery"][data-gift-count="1"] > .card:not(.cash) {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
   gap: 36px;
 }
-.grid[data-layout="gallery"] > .card:only-child .body {
+.grid[data-layout="gallery"] > .card:only-child .body,
+.grid[data-layout="gallery"][data-gift-count="1"] > .card:not(.cash) .body {
   padding-top: 8px;
 }
 @container (max-width: 550px) {
-  .grid[data-layout="gallery"] > .card:only-child {
+  .grid[data-layout="gallery"] > .card:only-child,
+  .grid[data-layout="gallery"][data-gift-count="1"] > .card:not(.cash) {
     display: block;
   }
-  .grid[data-layout="gallery"] > .card:only-child .body {
+  .grid[data-layout="gallery"] > .card:only-child .body,
+  .grid[data-layout="gallery"][data-gift-count="1"] > .card:not(.cash) .body {
     padding-top: 18px;
   }
 }

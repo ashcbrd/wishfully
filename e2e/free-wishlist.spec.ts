@@ -365,6 +365,13 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
       page.getByRole("img", { name: "A thoughtful gift", exact: true }),
     ).not.toHaveJSProperty("naturalWidth", 0);
     const publicCash = page.locator("article.cash-gift-card");
+    const singleProduct = await publicGift.evaluate((el) => ({
+      width: el.getBoundingClientRect().width,
+      imageWidth: el.querySelector("img")!.getBoundingClientRect().width,
+      surfaceWidth: el.closest("[data-cover]")!.getBoundingClientRect().width,
+    }));
+    if (singleProduct.surfaceWidth > 550)
+      expect(singleProduct.imageWidth).toBeLessThan(singleProduct.width / 2);
     await publicCash.getByText("Maya", { exact: true }).click();
     const qrPath = await publicCash
       .getByRole("link", { name: "Download payment QR", exact: true })

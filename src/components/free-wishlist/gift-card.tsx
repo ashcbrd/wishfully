@@ -25,6 +25,7 @@ export function WishlistGiftGrid({
       className={styles.grid}
       data-layout={layout}
       data-design={design}
+      data-gift-count={giftCount}
       style={
         { "--wishlist-gift-count": Math.max(1, giftCount) } as CSSProperties
       }
