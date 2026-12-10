@@ -150,7 +150,7 @@ test("gift order persists with pointer, keyboard and tap controls and dialogs fi
       credential,
       expected_revision: current.revision,
       palette: "wishfully",
-      cover_style: "hearts",
+      cover_style: "minimal",
       gift_layout: "list",
     });
     await page.goto("/wishlists/" + slug);
