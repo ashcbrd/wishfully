@@ -15,7 +15,7 @@
   width: 100%;
   margin: 8px 0 0;
 }
-.dialog[class] {
+.dialog:global(.wf-picker.wf-popup) {
   width: min(1240px, calc(100vw - 32px));
   max-width: none;
   max-height: calc(100dvh - 32px);
@@ -38,7 +38,7 @@
 .controls > p {
   font-size: 14px;
 }
-.controls form {
+.workspace .controls form {
   border: 0;
   padding: 0;
   margin: 0;
@@ -60,7 +60,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
-.choices .option {
+.workspace .choices .option {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -72,13 +72,15 @@
   position: relative;
   text-align: center;
 }
-.option input,
-.layoutOption input {
+.workspace .option input,
+.workspace .layoutOption input {
   position: absolute;
   opacity: 0;
   width: 1px;
   height: 1px;
+  min-height: 1px;
   padding: 0;
+  margin: 0;
 }
 .coverThumb {
   position: relative;
@@ -178,7 +180,7 @@
   display: grid;
   gap: 10px;
 }
-.choices .layoutOption {
+.workspace .choices .layoutOption {
   display: flex;
   align-items: center;
   position: relative;
@@ -244,7 +246,7 @@
   padding: 0;
   font-size: 13px;
 }
-.controls .reset {
+.workspace .controls .reset {
   border: 0;
   margin: 0;
   padding: 8px 0;
@@ -282,7 +284,7 @@
     grid-template-columns: 1fr;
     gap: 24px;
   }
-  .dialog[class] {
+  .dialog:global(.wf-picker.wf-popup) {
     padding: 18px;
   }
   .controls {

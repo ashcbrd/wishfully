@@ -11,7 +11,7 @@
   padding-bottom: 12px;
   border-bottom: 1px solid var(--wishlist-line, var(--line));
 }
-.heading h2 {
+.collection .heading h2 {
   font-size: 25px;
   letter-spacing: -0.7px;
   margin: 0;
@@ -20,7 +20,7 @@
   gap: 9px;
   color: var(--wishlist-ink, var(--ink));
 }
-.heading h2 span {
+.collection .heading h2 span {
   font-size: 12px;
   color: var(--wishlist-muted, var(--muted));
   font-weight: 500;
@@ -31,7 +31,7 @@
   gap: 4px;
   flex-shrink: 0;
 }
-.layouts button {
+.collection .layouts button {
   display: grid;
   place-items: center;
   padding: 0;
@@ -43,16 +43,16 @@
   background: transparent;
   color: var(--wishlist-muted, var(--muted));
 }
-.layouts button:hover {
+.collection .layouts button:hover {
   background: var(--wishlist-soft);
   color: var(--accent);
   transform: none;
 }
-.layouts button[aria-pressed="true"] {
+.collection .layouts button[aria-pressed="true"] {
   background: var(--wishlist-soft);
   color: var(--accent);
 }
-.layouts button svg {
+.collection .layouts button svg {
   width: 18px;
   height: 18px;
 }
@@ -88,7 +88,7 @@
   color: var(--wishlist-muted, var(--muted));
 }
 @container (max-width:600px) {
-  .heading h2 {
+  .collection .heading h2 {
     font-size: 23px;
   }
   .collection > [role="tablist"] {
@@ -109,10 +109,10 @@
   .collection > [role="tablist"] > button {
     font-size: 11px;
   }
-  .heading h2 {
+  .collection .heading h2 {
     font-size: 21px;
   }
-  .layouts button {
+  .collection .layouts button {
     width: 40px;
   }
 }

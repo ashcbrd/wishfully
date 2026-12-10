@@ -66,6 +66,17 @@ test("wishlist palettes preview locally, persist publicly and reject stale saves
     const shared = `/wishlists/${slug}`;
     await page.goto(edit);
     await page.getByText("Customize wishlist", { exact: true }).click();
+    const appearanceDialog = page.getByRole("dialog", {
+      name: "Customize your wishlist",
+      exact: true,
+    });
+    await expect(appearanceDialog).toHaveCSS(
+      "width",
+      `${Math.min(1240, page.viewportSize()!.width - 32)}px`,
+    );
+    await expect(
+      appearanceDialog.getByText("Unwrapped", { exact: true }).locator(".."),
+    ).toHaveCSS("display", "flex");
     const save = page.getByRole("button", {
       name: "Save appearance",
       exact: true,
@@ -86,6 +97,13 @@ test("wishlist palettes preview locally, persist publicly and reject stale saves
         .getByText("A FEW THINGS I’D LOVE", { exact: true }),
     ).toHaveCSS("color", "rgb(33, 78, 107)");
     await visitor.goto(shared);
+    await expect(
+      visitor.getByRole("button", { name: "List view", exact: true }),
+    ).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(visitor.locator("main")).toHaveCSS(
+      "padding-top",
+      testInfo.project.name === "mobile-chromium" ? "12px" : "24px",
+    );
     await expect(visitor.locator(".free-wishlist-public")).toHaveAttribute(
       "data-theme",
       "wishfully",

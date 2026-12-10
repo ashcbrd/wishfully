@@ -54,7 +54,7 @@
   }
 }
 
-:global(.public-wishlist-shell) > main {
+:global(.app-shell.public-wishlist-shell) > main {
   padding-top: 24px;
 }
 @media (max-width: 600px) {
@@ -68,7 +68,7 @@
   :global(.public-wishlist-shell .app-header nav a) {
     font-size: 13px;
   }
-  :global(.public-wishlist-shell) > main {
+  :global(.app-shell.public-wishlist-shell) > main {
     padding-top: 12px;
   }
 }
