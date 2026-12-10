@@ -33,7 +33,9 @@ test("signed-in owners choose a stable custom link without exposing drafts or ch
     if (error) throw error;
     await page.goto("/login");
     await account.signIn(page);
-    await expect(page).toHaveURL(/\/wishlists\/mine$/);
+    await expect(
+      page.getByRole("button", { name: /, account menu$/ }),
+    ).toBeVisible();
     await page.goto("/wishlists/mine/" + wishlist.id);
     const input = page.getByLabel("Your link name", { exact: true });
     await input.fill("login");
