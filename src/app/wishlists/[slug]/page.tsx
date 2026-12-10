@@ -32,6 +32,7 @@ export default async function FreeWishlist({ params }: Props) {
     <div
       className={`free-wishlist-public ${styles.page}`}
       data-theme={wishlist.theme}
+      data-cover={wishlist.cover}
       style={wishlistThemeStyle(wishlist.theme)}
     >
       <WishlistPresentation wishlist={wishlist} />

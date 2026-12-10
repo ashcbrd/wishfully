@@ -52,7 +52,14 @@ it("accepts only palette IDs, never arbitrary CSS or raw color input", () => {
 
 it("rejects arbitrary appearance payloads while accepting the available design combinations", () => {
   for (const theme of Object.keys(wishlistThemes)) {
-    for (const cover of ["gifts", "hearts", "minimal"]) {
+    for (const cover of [
+      "gifts",
+      "hearts",
+      "minimal",
+      "keepsake",
+      "journal",
+      "evening",
+    ]) {
       for (const layout of ["gallery", "list"]) {
         expect(
           wishlistAppearanceInput.safeParse({

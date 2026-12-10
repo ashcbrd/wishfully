@@ -16,7 +16,7 @@ def verify_wishlist_themes(sql, scalar, denied, key, server_sql):
             return f"select set_free_wishlist_appearance('{secret}',{rev or revision()},'{theme}','{cover}','{layout}',{prices},{goals});"
         assert scalar(server_sql + f"select read_free_wishlist('{slug}')->>'theme'") == 'wishfully'
         for theme in ['ocean', 'sage', 'lilac', 'sunshine', 'clay', 'wishfully']:
-            for cover in ['gifts', 'hearts', 'minimal']:
+            for cover in ['gifts', 'hearts', 'minimal', 'keepsake', 'journal', 'evening']:
                 for layout in ['gallery', 'list']:
                     sql(server_sql + write(theme, cover=cover, layout=layout))
                     for read in [f"read_free_wishlist('{slug}')", f"read_owned_free_wishlist('{credential}')"]:
@@ -63,7 +63,7 @@ def verify_wishlist_themes(sql, scalar, denied, key, server_sql):
         sql(f"update free_wishlists set blocked_at=null, expires_at=now()-interval '1 second' where id='{wid}';")
         denied(server_sql + write('clay'))
         assert scalar(server_sql + f"select read_free_wishlist('{slug}') is null") == 't'
-        print('PASS: all 36 wishlist appearances, independent amount privacy, public/editor projection, privileges, concurrent/stale writes and lifecycle')
+        print('PASS: all 72 wishlist appearances, independent amount privacy, public/editor projection, privileges, concurrent/stale writes and lifecycle')
     finally:
         if wid:
             sql(f"delete from free_wishlists where id='{wid}';delete from free_wishlist_tombstones where slug='{slug}';")

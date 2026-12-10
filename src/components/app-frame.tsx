@@ -9,6 +9,7 @@ import { BrandLogo } from "./brand-logo";
 export function AppFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   if (pathname === "/") return children;
+  const publicWishlist = /^\/wishlists\/[a-f0-9]{36}$/.test(pathname);
   const freeWishlist = pathname.startsWith("/wishlists/");
   const guest =
     /^\/(w|wishlist|i|manage|respond|reservations|recover)(\/|$)/.test(
@@ -18,29 +19,33 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
     /^\/(account|auth|recover|reservations|manage|respond|payments|privacy|admin)(\/|$)/.test(
       pathname,
     );
-  const links = !eventsEnabled
-    ? [
-        { href: "/wishlists/new", label: "Create wishlist" },
-        { href: "/wishlists/mine", label: "My wishlists" },
-      ]
-    : freeWishlist
+  const links = publicWishlist
+    ? [{ href: "/wishlists/new", label: "Create wishlist" }]
+    : !eventsEnabled
       ? [
           { href: "/wishlists/new", label: "Create wishlist" },
-          { href: "/new", label: "Create an invitation" },
           { href: "/wishlists/mine", label: "My wishlists" },
         ]
-      : guest
+      : freeWishlist
         ? [
-            { href: "/reservations", label: "My reservations" },
+            { href: "/wishlists/new", label: "Create wishlist" },
             { href: "/new", label: "Create an invitation" },
+            { href: "/wishlists/mine", label: "My wishlists" },
           ]
-        : [
-            { href: "/dashboard", label: "My events" },
-            { href: "/new", label: "Create invitation" },
-            { href: "/account", label: "Account" },
-          ];
+        : guest
+          ? [
+              { href: "/reservations", label: "My reservations" },
+              { href: "/new", label: "Create an invitation" },
+            ]
+          : [
+              { href: "/dashboard", label: "My events" },
+              { href: "/new", label: "Create invitation" },
+              { href: "/account", label: "Account" },
+            ];
   return (
-    <div className={`app-shell${guest ? " guest-shell" : ""}`}>
+    <div
+      className={`app-shell${guest ? " guest-shell" : ""}${publicWishlist ? " public-wishlist-shell" : ""}`}
+    >
       <a className="skip-link" href="#main">
         Skip to content
       </a>

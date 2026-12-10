@@ -2,9 +2,13 @@
 
 import { useRef, useState } from "react";
 import { ChoiceTabs } from "@/components/choice-tabs";
+import { Icon } from "@/components/icons/icon";
 import { BrandSymbol } from "@/components/icons/brand-symbol";
 import type { PublicGift } from "@/domain/free-wishlist";
-import type { WishlistLayout } from "@/domain/wishlist-appearance";
+import type {
+  WishlistCover,
+  WishlistLayout,
+} from "@/domain/wishlist-appearance";
 import { CashGift } from "./cash-gift";
 import { WishlistGiftCard, WishlistGiftGrid } from "./gift-card";
 import styles from "./collection.module.css";
@@ -17,13 +21,16 @@ export function WishlistCollection({
   showPrices,
   showGoals,
   preview,
+  design = "gifts",
 }: {
   items: PublicGift[];
   layout: WishlistLayout;
   showPrices: boolean;
   showGoals: boolean;
   preview: boolean;
+  design?: WishlistCover;
 }) {
+  const [view, setView] = useState(layout);
   const [filter, setFilter] = useState<Filter>("all");
   const collection = useRef<HTMLDivElement>(null);
   const cashCount = items.filter((item) => item.kind === "cash").length;
@@ -33,7 +40,7 @@ export function WishlistCollection({
       ? items.filter((item) => item.kind === filter)
       : items;
   const gifts = (
-    <WishlistGiftGrid layout={layout}>
+    <WishlistGiftGrid layout={view} design={design}>
       {visible.map((item) => (
         <WishlistGiftCard
           key={item.id}
@@ -64,6 +71,26 @@ export function WishlistCollection({
       ref={collection}
       id={preview ? "appearance-gifts" : "wishlist-gifts"}
     >
+      <div className={styles.heading}>
+        <h2>
+          The wishlist <span>{visible.length}</span>
+        </h2>
+        {!preview && items.length > 1 && (
+          <div className={styles.layouts} role="group" aria-label="Gift layout">
+            {(["gallery", "list"] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-label={value === "gallery" ? "Gallery view" : "List view"}
+                aria-pressed={view === value}
+                onClick={() => setView(value)}
+              >
+                <Icon name={value === "gallery" ? "grid" : "list"} />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
       {mixed ? (
         <ChoiceTabs<Filter>
           label="Browse wishes"
@@ -92,12 +119,6 @@ export function WishlistCollection({
         </ChoiceTabs>
       ) : (
         <>
-          <div className={styles.heading}>
-            <h2>
-              All wishes <span>{items.length}</span>
-            </h2>
-            <p>Chosen with a little thought.</p>
-          </div>
           {items.length ? (
             gifts
           ) : (

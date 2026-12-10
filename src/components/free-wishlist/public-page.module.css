@@ -53,3 +53,22 @@
     padding: 28px 0 0;
   }
 }
+
+:global(.public-wishlist-shell) > main {
+  padding-top: 24px;
+}
+@media (max-width: 600px) {
+  :global(.app-shell.public-wishlist-shell .app-header) {
+    flex-direction: row;
+    align-items: center;
+    min-height: 72px;
+    gap: 16px;
+    padding-block: 8px;
+  }
+  :global(.public-wishlist-shell .app-header nav a) {
+    font-size: 13px;
+  }
+  :global(.public-wishlist-shell) > main {
+    padding-top: 12px;
+  }
+}

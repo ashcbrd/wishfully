@@ -1,15 +1,36 @@
 .surface {
   container-type: inline-size;
   min-width: 0;
+  --wishlist-card-columns: 3;
+  --wishlist-photo: #f7f4f1;
+  --wishlist-canvas: #fff;
+  --wishlist-card-radius: 18px;
+  --wishlist-card-surface: transparent;
+  --wishlist-card-padding: 0px;
+  --wishlist-card-shadow: none;
+  --wishlist-columns-gap: 26px;
+  --wishlist-ink: #33282d;
+  --wishlist-muted: #71636b;
+  --wishlist-line: color-mix(in srgb, var(--accent), transparent 84%);
+}
+.canvas {
+  padding: 30px 32px 0;
+  background: var(--wishlist-canvas);
+  border-radius: 24px;
+  color: var(--wishlist-ink);
+  min-width: 0;
 }
 .cover {
   position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 28%;
   align-items: center;
-  gap: 48px;
-  padding: 24px 0 48px;
-  min-height: 300px;
+  gap: 22px;
+  padding: 35px 24px;
+  min-height: 310px;
+  margin-bottom: 30px;
+  color: var(--accent);
 }
 .words {
   position: relative;
@@ -17,125 +38,661 @@
   min-width: 0;
 }
 .cover .eyebrow {
-  color: var(--accent);
+  color: inherit;
   font-size: 10px;
-  letter-spacing: 0.16em;
-  font-weight: 750;
-  margin: 0 0 22px;
+  letter-spacing: 0.13em;
+  font-weight: 800;
+  margin: 0 0 20px;
 }
 .cover .title {
-  color: var(--ink);
-  font-size: clamp(34px, 5.3cqw, 64px);
-  line-height: 1.06;
-  letter-spacing: -0.045em;
+  color: inherit;
+  font-size: clamp(36px, 5.4cqw, 64px);
+  line-height: 1.04;
+  letter-spacing: -0.05em;
   margin: 0;
   overflow-wrap: anywhere;
+  font-weight: var(--font-heading-weight);
   text-wrap: balance;
+}
+.cover .title[data-length="long"] {
+  font-size: clamp(28px, 4.2cqw, 44px);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
 }
 .cover .message {
   white-space: pre-line;
   overflow-wrap: anywhere;
   font-size: 16px;
-  line-height: 1.75;
-  margin: 24px 0 0;
-  max-width: 53ch;
-  color: var(--muted);
+  line-height: 1.65;
+  max-width: 48ch;
+  margin: 22px 0 0;
+  color: inherit;
 }
 .longNote {
-  margin-top: 24px;
-  max-width: 53ch;
+  margin-top: 22px;
+  max-width: 48ch;
 }
 .longNote summary {
-  color: var(--accent);
-  font-size: 14px;
+  color: inherit;
   min-height: 44px;
+  font-size: 14px;
 }
 .longNote p {
+  color: inherit;
+  font-size: 15px;
   white-space: pre-line;
   overflow-wrap: anywhere;
-  font-size: 15px;
-  color: var(--muted);
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  font-size: 12px;
+  margin-top: 24px;
+}
+.meta a {
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 7px;
+  text-underline-offset: 5px;
+  font-weight: 700;
+}
+.meta svg {
+  width: 13px;
+  height: 13px;
+  transform: rotate(90deg);
 }
 .art {
   position: relative;
-  height: 280px;
   width: 100%;
-  max-width: 320px;
+  height: 250px;
   justify-self: end;
-  isolation: isolate;
+  pointer-events: none;
 }
 .art .illustration {
-  position: absolute;
-  width: 80%;
-  height: auto;
-  object-fit: contain;
-  left: 10%;
-  top: 0;
-  z-index: 2;
-  transform: rotate(-8deg);
-}
-.cover[data-style="hearts"] .illustration {
-  transform: rotate(7deg);
-}
-.cover[data-style="minimal"] {
   display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: rotate(-7deg);
+  animation: float 7s ease-in-out infinite;
+}
+.artCaption {
+  position: absolute;
+  left: 38%;
+  top: 49%;
+  font-size: 22px;
+  font-weight: 850;
+  transform: rotate(-5deg);
+  letter-spacing: -0.8px;
+}
+.artNote {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  font-size: 11px;
+  font-weight: 800;
+  transform: rotate(-7deg);
+}
+.count {
+  position: absolute;
+  right: 0;
+  top: 10px;
+  font-size: 80px;
+  letter-spacing: -7px;
+  line-height: 1;
+  font-weight: 400;
+  opacity: 0.35;
+}
+.collectionSurface {
+  min-width: 0;
+}
+.closing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 28px 12px;
+  margin-top: 28px;
+  border-top: 1px solid var(--wishlist-line);
+  color: var(--wishlist-muted);
+  text-align: center;
+}
+.closing img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+.closing p {
+  font-size: 12px;
+  margin: 0;
+  line-height: 1.6;
+}
+/* Unwrapped */
+.surface[data-cover="gifts"] .cover {
+  background: var(--wishlist-soft);
+  border: 12px solid var(--accent);
+  border-radius: 25px;
+  grid-template-columns: minmax(0, 1fr) 24%;
+  padding: 28px 29px 34px;
+  gap: 10px;
+  box-shadow: 0 7px 0
+    color-mix(in srgb, var(--accent), var(--wishlist-medium) 34%);
+  overflow: hidden;
+  margin-bottom: 42px;
+}
+.surface[data-cover="gifts"] .words {
+  padding: 28px;
+  background: var(--wishlist-paper);
+  border-radius: 16px;
+  box-shadow:
+    7px 7px 0 var(--wishlist-highlight),
+    0 8px 20px #3f233518;
+  transform: rotate(-2deg);
+}
+.surface[data-cover="gifts"] .title {
+  font-size: clamp(34px, 4.8cqw, 56px);
+}
+.surface[data-cover="gifts"] .message {
+  font-size: 15px;
+  margin-top: 18px;
+}
+.surface[data-cover="gifts"] .meta {
+  margin-top: 18px;
+  font-size: 11px;
+}
+.surface[data-cover="gifts"] .art {
+  align-self: stretch;
+  height: auto;
+}
+.surface[data-cover="gifts"] .art:before {
+  content: "";
+  position: absolute;
+  width: 32%;
+  height: calc(100% + 62px);
+  top: -28px;
+  left: 42%;
+  background: var(--accent);
+  box-shadow: 4px 0 0
+    color-mix(in srgb, var(--wishlist-medium), var(--wishlist-paper) 20%);
+}
+.surface[data-cover="gifts"] .illustration {
+  position: absolute;
+  width: 175%;
+  height: auto;
+  max-width: none;
+  left: -35%;
+  top: -100px;
+  animation-name: ribbonFloat;
+}
+/* With love */
+.surface[data-cover="hearts"] {
+  --wishlist-canvas: var(--wishlist-paper);
+  --wishlist-photo: #fff;
+}
+.surface[data-cover="hearts"] .cover {
+  border-bottom: 1px solid var(--wishlist-line);
+  grid-template-columns: minmax(0, 1fr) 30%;
+  padding-bottom: 34px;
+}
+.surface[data-cover="hearts"] .title {
+  font-size: clamp(38px, 6.3cqw, 68px);
+}
+.surface[data-cover="hearts"] .illustration {
+  transform: rotate(7deg);
+  animation-name: envelopeFloat;
+}
+/* The wish edit */
+.surface[data-cover="minimal"] {
+  --wishlist-card-radius: 12px;
+}
+.surface[data-cover="minimal"] .cover {
+  grid-template-columns: minmax(0, 1fr) 17%;
+  padding: 34px 0;
+  border-bottom: 2px solid var(--accent);
+  min-height: 280px;
+}
+.surface[data-cover="minimal"] .title {
+  font-size: clamp(42px, 7cqw, 78px);
+  letter-spacing: -0.06em;
+}
+.surface[data-cover="minimal"] .art {
+  height: 190px;
+}
+.surface[data-cover="minimal"] .illustration {
+  position: absolute;
+  width: 65%;
+  height: 70px;
+  bottom: 0;
+  right: 0;
+  animation: none;
+  transform: rotate(13deg);
+}
+/* Little keepsake */
+.surface[data-cover="keepsake"] {
+  --wishlist-canvas: var(--wishlist-soft);
+  --wishlist-photo: #fff;
+  --wishlist-card-surface: var(--wishlist-paper);
+  --wishlist-card-padding: 12px;
+  --wishlist-card-shadow: 0 4px 0
+    color-mix(in srgb, var(--wishlist-medium), transparent 40%);
+}
+.surface[data-cover="keepsake"] .canvas {
+  background-image:
+    linear-gradient(#ffffff45 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff45 1px, transparent 1px);
+  background-size: 32px 32px;
+  padding-top: 40px;
+}
+.surface[data-cover="keepsake"] .cover {
+  background: var(--wishlist-paper);
+  border-radius: 18px;
+  margin: 12px 14px 44px;
+  padding: 32px 35px;
+  grid-template-columns: minmax(0, 1fr) 24%;
+  box-shadow: 7px 8px 0 color-mix(in srgb, var(--wishlist-medium), white 35%);
+  transform: rotate(-1deg);
+}
+.surface[data-cover="keepsake"] .cover:before,
+.surface[data-cover="keepsake"] .cover:after {
+  content: "";
+  position: absolute;
+  width: 80px;
+  height: 27px;
+  background: color-mix(in srgb, var(--wishlist-highlight), transparent 18%);
+  top: -12px;
+  left: 20px;
+  transform: rotate(-10deg);
+  z-index: 2;
+}
+.surface[data-cover="keepsake"] .cover:after {
+  left: auto;
+  right: 18px;
+  transform: rotate(9deg);
+}
+/* Wish journal */
+.surface[data-cover="journal"] {
+  --wishlist-canvas: var(--wishlist-paper);
+  --wishlist-photo: #fff;
+  --wishlist-card-columns: 2;
+  --wishlist-columns-gap: 22px;
+}
+.surface[data-cover="journal"] .canvas {
+  display: grid;
+  grid-template-columns: 27% minmax(0, 1fr);
+  align-items: start;
+  gap: 36px;
+  padding-top: 40px;
+}
+.surface[data-cover="journal"] .cover {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0;
+  margin: 0;
   min-height: 0;
-  padding-block: 30px 44px;
-  max-width: 850px;
+  gap: 0;
+  position: sticky;
+  top: 24px;
 }
-.cover[data-style="minimal"] .title {
-  color: var(--accent);
+.surface[data-cover="journal"] .title {
+  font-size: clamp(32px, 4.3cqw, 48px);
 }
-@container (max-width: 750px) {
-  .cover {
-    gap: 20px;
-    min-height: 280px;
+.surface[data-cover="journal"] .title[data-length="long"] {
+  font-size: 29px;
+}
+.surface[data-cover="journal"] .message {
+  font-size: 14px;
+  line-height: 1.75;
+  padding-top: 20px;
+  margin-top: 22px;
+  border-top: 1px solid var(--wishlist-line);
+}
+.surface[data-cover="journal"] .meta {
+  font-size: 11px;
+  gap: 8px;
+}
+.surface[data-cover="journal"] .art {
+  width: 160px;
+  height: 175px;
+  align-self: center;
+  margin-top: 26px;
+}
+.surface[data-cover="journal"] .eyebrow {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+/* After hours */
+.surface[data-cover="evening"] {
+  --wishlist-canvas: var(--accent);
+  --wishlist-photo: #fff;
+}
+.surface[data-cover="evening"] .cover {
+  color: var(--wishlist-paper);
+  grid-template-columns: minmax(0, 1fr) 26%;
+  padding: 24px 24px 34px;
+  margin-bottom: 0;
+  min-height: 320px;
+}
+.surface[data-cover="evening"] .title {
+  font-size: clamp(39px, 6.3cqw, 71px);
+}
+.surface[data-cover="evening"] .art {
+  height: 240px;
+}
+.surface[data-cover="evening"] .illustration {
+  animation-name: ribbonFloat;
+}
+.surface[data-cover="evening"] .collectionSurface {
+  --wishlist-canvas: var(--wishlist-paper);
+  background: var(--wishlist-paper);
+  border-radius: 27px 27px 16px 16px;
+  padding: 28px 28px 0;
+  box-shadow: 0 7px 0 var(--wishlist-medium);
+}
+.surface[data-cover="evening"] .canvas {
+  padding-bottom: 14px;
+}
+.surface .title[data-length="long"] {
+  font-size: clamp(28px, 4.2cqw, 44px);
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-7deg);
   }
-  .cover .title {
-    font-size: 40px;
+  50% {
+    transform: translateY(-5px) rotate(-5deg);
+  }
+}
+@keyframes envelopeFloat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(7deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(5deg);
+  }
+}
+@keyframes ribbonFloat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(9deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(7deg);
+  }
+}
+@container (max-width:800px) {
+  .canvas {
+    padding: 24px 24px 0;
+  }
+  .cover {
+    padding: 26px 12px;
+    gap: 14px;
+    min-height: 260px;
+  }
+  .art {
+    height: 200px;
   }
   .cover .message {
     font-size: 14px;
   }
-  .art {
-    height: 230px;
+  .surface[data-cover="journal"] .canvas {
+    gap: 24px;
+  }
+  .surface[data-cover="gifts"] .cover {
+    padding: 24px 20px 28px;
+    border-width: 10px;
+  }
+  .surface[data-cover="gifts"] .words {
+    padding: 24px;
+  }
+  .surface[data-cover="gifts"] .illustration {
+    top: -60px;
+    width: 190%;
+    left: -42%;
+  }
+  .surface[data-cover="evening"] .collectionSurface {
+    padding: 24px 23px 0;
   }
 }
-@container (max-width: 500px) {
+@container (max-width:600px) {
+  .canvas {
+    padding: 18px 18px 0;
+    border-radius: 20px;
+  }
   .cover {
     display: block;
-    padding: 10px 0 26px;
     min-height: 0;
+    padding: 30px 3px 28px;
+    margin-bottom: 26px;
   }
   .cover .eyebrow {
     font-size: 9px;
-    letter-spacing: 0.12em;
     margin-bottom: 18px;
+    max-width: calc(100% - 65px);
   }
   .cover .title {
-    font-size: clamp(30px, 8.5cqw, 40px);
-    max-width: calc(100% - 106px);
+    font-size: 40px;
+    line-height: 1.05;
   }
   .cover .message {
     font-size: 14px;
-    margin-top: 24px;
+    margin-top: 18px;
+    max-width: none;
+  }
+  .meta {
+    font-size: 11px;
+    gap: 6px 12px;
+    margin-top: 18px;
   }
   .art {
     position: absolute;
+    width: 65px;
+    height: 65px;
     right: 0;
-    top: 12px;
-    width: 100px;
-    height: 124px;
+    top: -7px;
   }
-  .art .illustration {
-    top: 0;
+  .artCaption {
+    font-size: 8px;
+    top: 49%;
+  }
+  .artNote,
+  .count {
+    display: none;
+  }
+  .closing {
+    padding: 24px 8px;
+    margin-top: 24px;
+    gap: 9px;
+  }
+  .closing p {
+    font-size: 11px;
+  }
+  .surface[data-cover="gifts"] .cover {
+    padding: 24px 13px 25px;
+    border-width: 8px;
+    border-radius: 20px;
+    display: block;
+    margin-bottom: 34px;
+  }
+  .surface[data-cover="gifts"] .words {
+    padding: 24px 20px;
+    margin-right: 8px;
+    border-radius: 13px;
+  }
+  .surface[data-cover="gifts"] .title {
+    font-size: 35px;
+  }
+  .surface[data-cover="gifts"] .eyebrow {
+    max-width: 100%;
+    font-size: 8px;
+    margin-bottom: 14px;
+  }
+  .surface[data-cover="gifts"] .message {
+    font-size: 13px;
+    margin-top: 15px;
+  }
+  .surface[data-cover="gifts"] .meta {
+    font-size: 10px;
+    margin-top: 14px;
+  }
+  .surface[data-cover="gifts"] .art {
+    position: absolute;
+    width: 75px;
+    height: 100px;
+    right: -10px;
+    top: -24px;
+    z-index: 2;
+  }
+  .surface[data-cover="gifts"] .art:before {
+    display: none;
+  }
+  .surface[data-cover="gifts"] .illustration {
     width: 100%;
+    height: 100%;
     left: 0;
+    top: 0;
   }
-  .cover[data-style="minimal"] {
-    padding-block: 10px 28px;
+  .surface[data-cover="hearts"] .cover {
+    display: block;
+    padding: 40px 3px 30px;
   }
-  .cover[data-style="minimal"] .title {
-    max-width: none;
+  .surface[data-cover="hearts"] .title {
+    font-size: 42px;
+  }
+  .surface[data-cover="hearts"] .art {
+    width: 70px;
+    height: 70px;
+    top: -8px;
+  }
+  .surface[data-cover="minimal"] .cover {
+    display: block;
+    min-height: 0;
+    padding: 30px 0;
+  }
+  .surface[data-cover="minimal"] .title {
+    font-size: 46px;
+  }
+  .surface[data-cover="minimal"] .art {
+    width: 55px;
+    height: 45px;
+    top: 5px;
+  }
+  .surface[data-cover="minimal"] .illustration {
+    height: 34px;
+    width: 34px;
+    top: 0;
+  }
+  .surface[data-cover="keepsake"] {
+    --wishlist-card-padding: 10px;
+  }
+  .surface[data-cover="keepsake"] .canvas {
+    padding-top: 28px;
+  }
+  .surface[data-cover="keepsake"] .cover {
+    display: block;
+    margin: 10px 3px 34px;
+    padding: 28px 22px;
+    border-radius: 15px;
+  }
+  .surface[data-cover="keepsake"] .cover:before,
+  .surface[data-cover="keepsake"] .cover:after {
+    width: 58px;
+    height: 22px;
+    top: -10px;
+  }
+  .surface[data-cover="keepsake"] .title {
+    font-size: 38px;
+  }
+  .surface[data-cover="keepsake"] .art {
+    display: none;
+  }
+  .surface[data-cover="journal"] .canvas {
+    display: block;
+    padding-top: 20px;
+  }
+  .surface[data-cover="journal"] .cover {
+    position: relative;
+    top: auto;
+    padding: 30px 0 28px;
+    border-bottom: 1px solid var(--wishlist-line);
+    margin-bottom: 28px;
+  }
+  .surface[data-cover="journal"] .title {
+    font-size: 42px;
+  }
+  .surface[data-cover="journal"] .message {
+    padding: 0;
+    border: 0;
+    font-size: 14px;
+    margin-top: 18px;
+  }
+  .surface[data-cover="journal"] .art {
+    position: absolute;
+    width: 58px;
+    height: 62px;
+    right: 0;
+    top: -10px;
+    margin: 0;
+  }
+  .surface[data-cover="evening"] .canvas {
+    padding: 18px 14px 12px;
+  }
+  .surface[data-cover="evening"] .cover {
+    display: block;
+    min-height: 0;
+    padding: 30px 6px;
+  }
+  .surface[data-cover="evening"] .title {
+    font-size: 42px;
+  }
+  .surface[data-cover="evening"] .art {
+    width: 72px;
+    height: 72px;
+    top: -14px;
+    right: 0;
+  }
+  .surface[data-cover="evening"] .collectionSurface {
+    padding: 24px 17px 0;
+    border-radius: 22px;
+  }
+  .surface .title[data-length="medium"] {
+    font-size: 35px;
+  }
+  .surface .title[data-length="long"] {
+    font-size: 30px;
+  }
+}
+@container (max-width:350px) {
+  .canvas {
+    padding-inline: 12px;
+  }
+  .cover .title {
+    font-size: 35px;
+  }
+  .surface[data-cover="gifts"] .words {
+    padding: 22px 16px;
+  }
+  .surface[data-cover="gifts"] .title {
+    font-size: 30px;
+  }
+  .surface .title[data-length="long"] {
+    font-size: 27px;
+  }
+  .surface[data-cover="evening"] .canvas {
+    padding-inline: 10px;
+  }
+  .surface[data-cover="evening"] .collectionSurface {
+    padding-inline: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .art .illustration {
+    animation: none;
   }
 }

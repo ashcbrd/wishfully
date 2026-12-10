@@ -7,6 +7,8 @@ export function wishlistThemeStyle(theme: WishlistTheme): CSSProperties {
   return {
     "--accent": palette.accent,
     "--wishlist-soft": palette.soft,
+    "--wishlist-medium": palette.medium,
+    "--wishlist-highlight": palette.highlight,
     "--wishlist-paper": palette.paper,
   } as CSSProperties;
 }

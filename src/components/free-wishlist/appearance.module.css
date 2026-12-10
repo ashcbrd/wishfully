@@ -57,7 +57,7 @@
 }
 .options {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 .choices .option {
@@ -81,24 +81,91 @@
   padding: 0;
 }
 .coverThumb {
-  display: grid;
-  place-items: center;
+  position: relative;
+  display: flex;
+  align-items: center;
   width: 100%;
-  aspect-ratio: 1;
+  height: 82px;
   border-radius: 10px;
-  background: #fff9ee;
+  background: var(--wishlist-paper);
+  overflow: hidden;
   outline: 1px solid #e7e4e5;
   outline-offset: 2px;
+  text-align: left;
+  padding: 12px;
+}
+.coverThumb b {
+  position: relative;
+  z-index: 1;
+  font-size: 15px;
+  line-height: 1.05;
+  letter-spacing: -0.5px;
+  color: var(--accent);
 }
 .coverThumb img {
-  width: 90%;
-  height: auto;
+  position: absolute;
+  right: -8px;
+  bottom: -10px;
+  width: 82px;
+  height: 90px;
+  object-fit: contain;
 }
-.minimalThumb {
-  font-size: 16px;
-  line-height: 1.15;
-  font-weight: 750;
-  color: #702d44;
+.coverThumb[data-cover="gifts"] {
+  border: 8px solid var(--accent);
+}
+.coverThumb[data-cover="gifts"] img {
+  width: 65px;
+  right: -20px;
+  top: -15px;
+  height: 115px;
+}
+.coverThumb[data-cover="minimal"] {
+  background: white;
+}
+.coverThumb[data-cover="minimal"] b {
+  font-size: 18px;
+}
+.coverThumb[data-cover="minimal"] img {
+  width: 32px;
+  height: 32px;
+  right: 10px;
+  bottom: 18px;
+}
+.coverThumb[data-cover="keepsake"] {
+  background: var(--wishlist-soft);
+  background-image:
+    linear-gradient(#ffffff45 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff45 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+.coverThumb[data-cover="keepsake"] b {
+  background: var(--wishlist-paper);
+  padding: 8px;
+  transform: rotate(-5deg);
+}
+.coverThumb[data-cover="journal"] img {
+  width: 45px;
+  height: 50px;
+  right: 5px;
+  bottom: 4px;
+}
+.coverThumb[data-cover="evening"] {
+  background: var(--accent);
+}
+.coverThumb[data-cover="evening"] b {
+  color: var(--wishlist-paper);
+}
+.coverThumb[data-cover="evening"] img {
+  width: 85px;
+  height: 115px;
+  right: -18px;
+  top: -15px;
+}
+.controls .designNote {
+  font-size: 12px;
+  color: var(--muted);
+  min-height: 2.5em;
+  margin-top: 14px;
 }
 .option input:checked + .coverThumb {
   outline: 2px solid #702d44;
@@ -207,7 +274,7 @@
 }
 .preview {
   background: white;
-  padding: 20px;
+  padding: 0;
   border-radius: 12px;
 }
 @media (max-width: 900px) {
@@ -227,6 +294,28 @@
     padding: 12px;
   }
   .preview {
+    padding: 0;
+  }
+}
+
+@media (min-width: 901px) {
+  .controls,
+  .previewArea {
+    max-height: calc(100dvh - 145px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .controls {
+    padding: 4px 10px 12px 4px;
+  }
+  .previewArea {
     padding: 12px;
+  }
+  .controls form > button {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    box-shadow: 0 5px 0 7px white;
   }
 }

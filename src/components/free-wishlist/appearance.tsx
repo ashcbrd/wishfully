@@ -2,24 +2,22 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
-import type { WishlistAppearanceSettings } from "@/domain/wishlist-appearance";
+import {
+  wishlistCoverIds,
+  type WishlistAppearanceSettings,
+} from "@/domain/wishlist-appearance";
 import type { Result } from "@/app/forms";
 import { Form } from "@/app/forms";
 import { ThemePicker } from "@/components/controls/theme-picker";
 import { PickerDialog } from "@/components/controls/picker-dialog";
-import { brandArtwork } from "@/components/brand-artwork";
+import { wishlistDesigns } from "./designs";
 import {
   WishlistPresentation,
   type WishlistPresentationData,
 } from "./presentation";
-import { wishlistThemes } from "./wishlist-theme";
+import { wishlistThemes, wishlistThemeStyle } from "./wishlist-theme";
 import styles from "./appearance.module.css";
 
-const covers = [
-  { id: "gifts", name: "Gift wrap", artwork: brandArtwork.gift },
-  { id: "hearts", name: "With love", artwork: brandArtwork.heart },
-  { id: "minimal", name: "Minimal", artwork: null },
-] as const;
 const layouts = [
   { id: "gallery", name: "Gallery", detail: "Room for every photo" },
   { id: "list", name: "List", detail: "Easy to browse" },
@@ -47,7 +45,7 @@ export function WishlistAppearance({
   return (
     <div className={styles.launcher}>
       <h3>Make it feel like you.</h3>
-      <p>Choose a cover, colors and a layout for your public wishlist.</p>
+      <p>Choose a design and colors that feel like you.</p>
       <button
         type="button"
         className="secondary"
@@ -75,39 +73,49 @@ export function WishlistAppearance({
                 resetValues={false}
               >
                 <fieldset className={styles.choices}>
-                  <legend>Cover style</legend>
-                  <div className={styles.options}>
-                    {covers.map((cover) => (
-                      <label className={styles.option} key={cover.id}>
-                        <input
-                          type="radio"
-                          name="cover"
-                          value={cover.id}
-                          checked={selection.cover === cover.id}
-                          onChange={() =>
-                            setSelection({ ...selection, cover: cover.id })
-                          }
-                        />
-                        <span className={styles.coverThumb} aria-hidden="true">
-                          {cover.artwork ? (
-                            <Image
-                              src={cover.artwork}
-                              width={72}
-                              height={72}
-                              alt=""
-                            />
-                          ) : (
-                            <span className={styles.minimalThumb}>
+                  <legend>Wishlist design</legend>
+                  <div
+                    className={styles.options}
+                    style={wishlistThemeStyle(selection.theme)}
+                  >
+                    {wishlistCoverIds.map((id) => {
+                      const cover = { id, ...wishlistDesigns[id] };
+                      return (
+                        <label className={styles.option} key={cover.id}>
+                          <input
+                            type="radio"
+                            name="cover"
+                            value={cover.id}
+                            checked={selection.cover === cover.id}
+                            onChange={() =>
+                              setSelection({ ...selection, cover: cover.id })
+                            }
+                          />
+                          <span
+                            className={styles.coverThumb}
+                            data-cover={cover.id}
+                            aria-hidden="true"
+                          >
+                            <b>
                               A few
                               <br />
                               wishes.
-                            </span>
-                          )}
-                        </span>
-                        <span>{cover.name}</span>
-                      </label>
-                    ))}
+                            </b>
+                            <Image
+                              src={cover.artwork}
+                              width={100}
+                              height={100}
+                              alt=""
+                            />
+                          </span>
+                          <span>{cover.name}</span>
+                        </label>
+                      );
+                    })}
                   </div>
+                  <p className={styles.designNote}>
+                    {wishlistDesigns[selection.cover].note}
+                  </p>
                 </fieldset>
                 <ThemePicker
                   name="theme"
@@ -188,8 +196,8 @@ export function WishlistAppearance({
                 </p>
               </Form>
               <p className={styles.saved}>
-                Saved: {covers.find((cover) => cover.id === saved.cover)!.name}{" "}
-                · {wishlistThemes[saved.theme].name} ·{" "}
+                Saved: {wishlistDesigns[saved.cover].name} ·{" "}
+                {wishlistThemes[saved.theme].name} ·{" "}
                 {saved.layout === "gallery" ? "Gallery" : "List"}
               </p>
               {dirty && (

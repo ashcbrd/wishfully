@@ -1,7 +1,10 @@
 import Image from "next/image";
 import { brandArtwork } from "@/components/brand-artwork";
+import { Icon } from "@/components/icons/icon";
 import type { PublicWishlist } from "@/domain/free-wishlist";
+import { textLength } from "@/domain/text-limits";
 import { WishlistCollection } from "./collection";
+import { wishlistDesigns } from "./designs";
 import { wishlistThemeStyle } from "./wishlist-theme";
 import styles from "./presentation.module.css";
 
@@ -26,6 +29,9 @@ export function WishlistPresentation({
   preview?: boolean;
 }) {
   const Heading = preview ? "h2" : "h1";
+  const design = wishlistDesigns[wishlist.cover];
+  const titleLength = textLength(wishlist.title);
+  const giftTarget = preview ? "appearance-gifts" : "wishlist-gifts";
   return (
     <div
       className={styles.surface}
@@ -33,45 +39,87 @@ export function WishlistPresentation({
       data-cover={wishlist.cover}
       data-layout={wishlist.layout}
     >
-      <header className={styles.cover} data-style={wishlist.cover}>
-        <div className={styles.words}>
-          <p className={styles.eyebrow}>A FEW THINGS I’D LOVE</p>
-          <Heading className={styles.title}>{wishlist.title}</Heading>
-          {wishlist.message &&
-            (wishlist.message.length > 220 ? (
-              <details className={styles.longNote}>
-                <summary>A note for you</summary>
-                <p>{wishlist.message}</p>
-              </details>
-            ) : (
-              <p className={styles.message}>{wishlist.message}</p>
-            ))}
-        </div>
-        {wishlist.cover !== "minimal" && (
-          <div
-            className={styles.art}
-
-            aria-hidden="true"
-          >
+      <div className={styles.canvas}>
+        <header className={styles.cover}>
+          <div className={styles.words}>
+            <p className={styles.eyebrow}>A FEW THINGS I’D LOVE</p>
+            <Heading
+              className={styles.title}
+              data-length={
+                titleLength > 65
+                  ? "long"
+                  : titleLength > 38
+                    ? "medium"
+                    : "short"
+              }
+            >
+              {wishlist.title}
+            </Heading>
+            {wishlist.message &&
+              (wishlist.message.length > 220 ? (
+                <details className={styles.longNote}>
+                  <summary>A note for you</summary>
+                  <p>{wishlist.message}</p>
+                </details>
+              ) : (
+                <p className={styles.message}>{wishlist.message}</p>
+              ))}
+            <div className={styles.meta}>
+              <span>
+                {wishlist.items.length}{" "}
+                {wishlist.items.length === 1 ? "wish" : "wishes"}, chosen with
+                love
+              </span>
+              <a href={`#${giftTarget}`}>
+                Take a look <Icon name="arrow" />
+              </a>
+            </div>
+          </div>
+          <div className={styles.art} aria-hidden="true">
+            {wishlist.cover === "minimal" && (
+              <span className={styles.count}>
+                {String(wishlist.items.length).padStart(2, "0")}
+              </span>
+            )}
             <Image
-              src={brandArtwork[wishlist.cover === "hearts" ? "heart" : "gift"]}
+              src={design.artwork}
               alt=""
               className={styles.illustration}
               width={400}
-              height={400}
-              sizes="(max-width: 600px) 200px, 360px"
+              height={500}
+              sizes="(max-width: 600px) 100px, 320px"
               priority={!preview}
             />
+            {wishlist.cover === "hearts" && (
+              <span className={styles.artCaption}>for you.</span>
+            )}
+            {wishlist.cover === "journal" && (
+              <span className={styles.artNote}>a few little wishes</span>
+            )}
           </div>
-        )}
-      </header>
-      <WishlistCollection
-        items={wishlist.items}
-        layout={wishlist.layout}
-        showPrices={wishlist.show_prices}
-        showGoals={wishlist.show_goals}
-        preview={preview}
-      />
+        </header>
+        <div className={styles.collectionSurface}>
+          <WishlistCollection
+            key={wishlist.layout}
+            items={wishlist.items}
+            layout={wishlist.layout}
+            showPrices={wishlist.show_prices}
+            showGoals={wishlist.show_goals}
+            preview={preview}
+            design={wishlist.cover}
+          />
+          {wishlist.items.length > 0 && (
+            <div className={styles.closing}>
+              <Image src={brandArtwork.heart} width={32} height={32} alt="" />
+              <p>
+                Thoughtful is more than enough.
+                <br />
+                No gift is ever expected.
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

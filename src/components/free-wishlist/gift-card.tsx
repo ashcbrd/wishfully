@@ -3,18 +3,23 @@ import { BrandSymbol } from "@/components/icons/brand-symbol";
 import { Icon } from "@/components/icons/icon";
 import { pesos } from "@/domain/validation";
 import type { PublicGift } from "@/domain/free-wishlist";
-import type { WishlistLayout } from "@/domain/wishlist-appearance";
+import type {
+  WishlistCover,
+  WishlistLayout,
+} from "@/domain/wishlist-appearance";
 import styles from "./gift-card.module.css";
 
 export function WishlistGiftGrid({
   children,
   layout = "gallery",
+  design,
 }: {
   children: ReactNode;
   layout?: WishlistLayout;
+  design?: WishlistCover;
 }) {
   return (
-    <div className={styles.grid} data-layout={layout}>
+    <div className={styles.grid} data-layout={layout} data-design={design}>
       {children}
     </div>
   );
@@ -25,7 +30,6 @@ export function WishlistGiftCard({
   item,
   image,
   children,
-  sample = false,
   showAmount = true,
 }: {
   item: Pick<
@@ -34,10 +38,8 @@ export function WishlistGiftCard({
   >;
   image?: ReactNode;
   children?: ReactNode;
-  sample?: boolean;
   showAmount?: boolean;
 }) {
-  const Heading = sample ? "h3" : "h2";
   return (
     <article
       className={`${styles.card} gift-card${item.kind === "cash" ? " cash-gift-card" : ""}`}
@@ -52,7 +54,7 @@ export function WishlistGiftCard({
       </div>
       <div className={styles.body}>
         {item.kind === "cash" && <p className="eyebrow">A CASH GIFT</p>}
-        <Heading className={styles.title}>{item.name}</Heading>
+        <h3 className={styles.title}>{item.name}</h3>
         {showAmount &&
           item.price !== null &&
           (item.kind === "item" || item.price > 0) && (

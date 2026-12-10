@@ -1,11 +1,12 @@
 import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 
 test("wishlist palettes preview locally, persist publicly and reject stale saves", async ({
   page,
   context,
 }, testInfo) => {
+  test.setTimeout(150_000);
   if (
     process.env.TEST_DATABASE_IS_DISPOSABLE !== "1" ||
     process.env.NEXT_PUBLIC_SUPABASE_URL !== "http://127.0.0.1:54321"
@@ -31,6 +32,36 @@ test("wishlist palettes preview locally, persist publicly and reject stale saves
   });
   const visitor = await context.newPage();
   try {
+    const giftNames = [
+      "Wireless headphones",
+      "An espresso machine",
+      "Ivory dinnerware",
+      "A book you’d recommend",
+      "A little travel fund",
+      "A pottery class",
+    ];
+    for (let index = 0; index < giftNames.length; index++) {
+      const { error: seedError } = await service.rpc(
+        "write_free_wishlist_item",
+        {
+          credential,
+          expected_revision: index + 1,
+          gift: randomUUID(),
+          patch: {
+            name: giftNames[index],
+            kind: index < 4 ? "item" : "cash",
+            price: 249000,
+            quantity: 1,
+            variant: "",
+            url: index === 0 ? "https://example.com/gift" : "",
+            description: "Something chosen with a little thought.",
+            notes: "",
+          },
+          remove_item: false,
+        },
+      );
+      if (seedError) throw seedError;
+    }
     const edit = `/wishlists/edit/${token}`;
     const shared = `/wishlists/${slug}`;
     await page.goto(edit);
@@ -61,7 +92,7 @@ test("wishlist palettes preview locally, persist publicly and reject stale saves
     );
     await save.click();
     await expect(
-      page.getByText("Saved: Gift wrap · Ocean · Gallery", { exact: true }),
+      page.getByText("Saved: Unwrapped · Ocean · Gallery", { exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole("radio", { name: "Ocean", exact: true }),
@@ -117,7 +148,7 @@ test("wishlist palettes preview locally, persist publicly and reject stale saves
     await page.getByText("Sage", { exact: true }).click();
     await save.click();
     await expect(
-      page.getByText("Saved: Gift wrap · Sage · Gallery", { exact: true }),
+      page.getByText("Saved: Unwrapped · Sage · Gallery", { exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole("radio", { name: "Sage", exact: true }),
@@ -139,7 +170,7 @@ test("wishlist palettes preview locally, persist publicly and reject stale saves
     await page.getByText("Wishfully", { exact: true }).click();
     await save.click();
     await expect(
-      page.getByText("Saved: Gift wrap · Wishfully · Gallery", { exact: true }),
+      page.getByText("Saved: Unwrapped · Wishfully · Gallery", { exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole("radio", { name: "Wishfully", exact: true }),
@@ -149,6 +180,81 @@ test("wishlist palettes preview locally, persist publicly and reject stale saves
       "data-theme",
       "wishfully",
     );
+    for (const [name, cover, color, theme] of [
+      ["Unwrapped", "gifts", "Ocean", "ocean"],
+      ["With love", "hearts", "Sage", "sage"],
+      ["The wish edit", "minimal", "Lilac", "lilac"],
+      ["Little keepsake", "keepsake", "Sunshine", "sunshine"],
+      ["Wish journal", "journal", "Clay", "clay"],
+      ["After hours", "evening", "Wishfully", "wishfully"],
+    ]) {
+      await page.getByText(name, { exact: true }).click();
+      await page.getByText(color, { exact: true }).click();
+      const designPreview = page.getByLabel("Wishlist appearance preview");
+      await expect(
+        designPreview.locator("[data-cover]").first(),
+      ).toHaveAttribute("data-cover", cover);
+      await save.click();
+      await expect(
+        page.getByText(`Saved: ${name} · ${color} · Gallery`, { exact: true }),
+      ).toBeVisible();
+      await visitor.reload();
+      await expect(visitor.locator(".free-wishlist-public")).toHaveAttribute(
+        "data-cover",
+        cover,
+      );
+      await expect(visitor.locator(".free-wishlist-public")).toHaveAttribute(
+        "data-theme",
+        theme,
+      );
+      await expect(visitor.locator("article.gift-card")).toHaveCount(6);
+      await expect(
+        visitor.getByRole("heading", {
+          name: "Wireless headphones",
+          exact: true,
+        }),
+      ).toBeVisible();
+      expect(
+        await visitor.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+      ).toBe(true);
+      await visitor
+        .getByRole("tab", { name: "Cash gifts (2)", exact: true })
+        .click();
+      await expect(visitor.locator("article.gift-card")).toHaveCount(2);
+      await visitor
+        .getByRole("button", { name: "List view", exact: true })
+        .click();
+      await expect(
+        visitor.locator("[data-design][data-layout]"),
+      ).toHaveAttribute("data-layout", "list");
+      await visitor
+        .getByRole("tab", { name: "All wishes (6)", exact: true })
+        .click();
+      await visitor
+        .getByRole("button", { name: "Gallery view", exact: true })
+        .click();
+      await visitor.screenshot({
+        path: testInfo.outputPath(`public-design-${cover}.png`),
+        fullPage: true,
+      });
+    }
+    await page.reload();
+    await page
+      .getByRole("button", { name: "Customize wishlist", exact: true })
+      .click();
+    await expect(
+      page.getByRole("radio", { name: "After hours", exact: true }),
+    ).toBeChecked();
+    await page.getByText("With love", { exact: true }).click();
+    await page
+      .getByRole("button", { name: "Reset to saved", exact: true })
+      .click();
+    await expect(
+      page.getByRole("radio", { name: "After hours", exact: true }),
+    ).toBeChecked();
+    await expect(save).toBeDisabled();
   } finally {
     await visitor.close();
     const { error: remove } = await service

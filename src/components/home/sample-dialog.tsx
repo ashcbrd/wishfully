@@ -155,7 +155,6 @@ export function SampleDialog({
                   {event.gifts.map((id) => (
                     <WishlistGiftCard
                       key={id}
-                      sample
                       item={{
                         name: products[id].name,
                         kind: "item",
@@ -170,7 +169,6 @@ export function SampleDialog({
                   ))}
                   {!eventsEnabled && (
                     <WishlistGiftCard
-                      sample
                       item={{
                         name: "A travel fund",
                         kind: "cash",

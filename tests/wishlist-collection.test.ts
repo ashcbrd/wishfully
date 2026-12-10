@@ -94,3 +94,21 @@ it("avoids redundant filters for a single gift type and gives an empty list a cl
   expect(container.textContent).toContain("A little room for wishes.");
   expect(container.querySelectorAll("article")).toHaveLength(0);
 });
+
+it("lets a visitor change the gift layout without changing the selected category", async () => {
+  await render();
+  const tabs = container.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+  await act(async () => tabs[2].click());
+  const list = container.querySelector<HTMLButtonElement>(
+    '[aria-label="List view"]',
+  )!;
+  await act(async () => list.click());
+  expect(list.getAttribute("aria-pressed")).toBe("true");
+  expect(
+    container.querySelector("[data-design]")?.getAttribute("data-layout"),
+  ).toBe("list");
+  expect(container.querySelectorAll("article")).toHaveLength(1);
+  expect(container.querySelector("article")?.textContent).toContain(
+    "Travel fund",
+  );
+});

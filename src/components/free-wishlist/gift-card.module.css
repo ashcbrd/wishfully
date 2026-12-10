@@ -200,3 +200,141 @@
 .card[class] :global(.payment-method[open] > summary)::after {
   transform: rotate(180deg);
 }
+
+/* Public designs share content and controls; only presentation tokens vary. */
+.grid[data-design] {
+  grid-template-columns: repeat(
+    var(--wishlist-card-columns, 3),
+    minmax(0, 1fr)
+  );
+  gap: 32px var(--wishlist-columns-gap, 26px);
+  margin: 24px 0 0;
+}
+.grid[data-design] .card {
+  padding: var(--wishlist-card-padding);
+  background: var(--wishlist-card-surface);
+  border-radius: var(--wishlist-card-radius);
+  box-shadow: var(--wishlist-card-shadow);
+}
+.grid[data-design] .photo {
+  background: var(--wishlist-photo);
+  border-radius: var(--wishlist-card-radius);
+  aspect-ratio: 1.15;
+}
+.grid[data-design] .card:global(.cash-gift-card) .photo {
+  background: var(--wishlist-soft);
+}
+.grid[data-design] .body {
+  padding: 18px 2px 14px;
+  border: 0;
+}
+.grid[data-design] .title {
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: -0.5px;
+  margin-bottom: 12px;
+  color: var(--wishlist-ink);
+}
+.grid[data-design] .description {
+  color: var(--wishlist-muted);
+}
+.grid[data-design] p {
+  font-size: 14px;
+  margin: 10px 0;
+}
+.grid[data-design] .card:only-child {
+  border-radius: var(--wishlist-card-radius);
+}
+.grid[data-design][data-layout="list"] {
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+.grid[data-design][data-layout="list"] > .card {
+  border-bottom: 1px solid var(--wishlist-line);
+  padding-bottom: 24px;
+  border-radius: 0;
+}
+.grid[data-design="keepsake"][data-layout="list"] > .card {
+  padding: 14px;
+  border: 0;
+  border-radius: 16px;
+}
+.grid[data-design] :global(.cash-gift-methods) button,
+.grid[data-design] :global(.cash-gift-methods) :global(.button-link) {
+  font-size: 13px;
+  gap: 7px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@container (max-width:800px) {
+  .grid[data-design] {
+    gap: 28px 18px;
+  }
+  .grid[data-design] .title {
+    font-size: 18px;
+  }
+}
+@container (max-width:600px) {
+  .grid[data-design][data-layout="gallery"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px 14px;
+  }
+  .grid[data-design] .title {
+    font-size: 17px;
+  }
+  .grid[data-design] p {
+    font-size: 13px;
+  }
+  .grid[data-design] .body {
+    padding: 14px 1px 8px;
+  }
+  .grid[data-design] .body > a {
+    font-size: 12px;
+    gap: 6px;
+    line-height: 1.4;
+  }
+  .grid[data-design] .photo {
+    aspect-ratio: 1;
+    border-radius: 12px;
+  }
+  .grid[data-design] .details summary {
+    font-size: 12px;
+  }
+  .grid[data-design][data-layout="gallery"] > .card:global(.cash-gift-card) {
+    grid-column: 1/-1;
+  }
+  .grid[data-design][data-layout="gallery"]
+    > .card:global(.cash-gift-card)
+    .photo {
+    aspect-ratio: 2.2;
+  }
+  .grid[data-design][data-layout="list"] > .card {
+    grid-template-columns: 85px minmax(0, 1fr);
+    gap: 14px;
+  }
+  .grid[data-design][data-layout="list"]
+    > .card:has(:global(.payment-method[open])) {
+    grid-template-columns: 1fr;
+  }
+  .grid[data-design][data-layout="list"]
+    > .card:has(:global(.payment-method[open]))
+    .photo {
+    max-width: 120px;
+  }
+}
+@container (max-width:350px) {
+  .grid[data-design][data-layout="gallery"] {
+    gap: 24px 11px;
+  }
+  .grid[data-design] .title {
+    font-size: 16px;
+  }
+  .grid[data-design] .body > a {
+    font-size: 11px;
+  }
+  .grid[data-design] .photo > img[aria-hidden] {
+    width: 90px;
+    height: 90px;
+  }
+}

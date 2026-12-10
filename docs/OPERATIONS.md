@@ -138,3 +138,9 @@ railway up deploy/maintenance --path-as-root --service wishfully-maintenance --e
 Verify the CLI is linked to the project above before either upload. Configure secrets with `railway variable set KEY --stdin`; do not put secret values in shell arguments, logs or build arguments. Keep service settings in the dashboard: new services cannot adopt the deprecated `railway.toml`/`railway.json` format. For the cron semantics, see [Railway Cron Jobs](https://docs.railway.com/cron-jobs). `npm run test:maintenance` checks authentication, bounded requests, configuration rejection and failure/heartbeat handling, and is included in `npm run check`.
 
 Monitor the protected health endpoint and Railway's Cron Runs view. Alert delivery, automatic database/media backups, a spending policy for after the trial, and reverse-proxy log redaction still require an adopted operational setup. Do not share private editing links or raw HTTP logs as support evidence.
+
+## Six public wishlist designs, 10 December 2026
+
+Apply `202612100002_public_wishlist_designs.sql` before deploying the six-design chooser. It expands the existing cover check constraint with `keepsake`, `journal` and `evening`; no rows, credentials, revisions, prices, expiration dates or privileges are changed. The existing `gifts`, `hearts` and `minimal` IDs remain stable and render as Unwrapped, With love and The wish edit. Existing appearance RPCs still authorize and serialize every save.
+
+A previous build's editor does not understand the three newly saved IDs. For a rollback, retain this compatible design registry/renderer or plan an explicit conversion of affected choices before running that older editor. Do not remove the expanded constraint while newer choices exist. There are no new environment variables, external assets, paid services or dependencies.
