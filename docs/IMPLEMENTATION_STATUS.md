@@ -10,7 +10,7 @@ Implemented a provider-selected media adapter and private Cloudflare R2 Worker. 
 
 The alternative action on the Google sign-in page is now a centered, underlined text button, retaining its cancellation/return behavior and accessible touch target.
 
-Verification: 224 unit tests and the production build passed before the final presentation edit. Real local Worker/R2 integration, desktop/phone production-HTTPS creator flows, and the database/media recovery drill passed. Provider activation, final checks and production verification are tracked in the verification log. This increment does not constitute full launch approval.
+Deployed application commit `07b5806` through Railway deployment `99e0e62a-45ed-4b72-adb0-0bf302e2034c`. The private R2 bucket and Worker are active, with no paid Workers plan enabled. Final source checks, 224 unit tests, backup/maintenance tests, formatting, secret scanning, dependency audit and production build passed. Real local Worker/R2 integration, desktop/phone production-HTTPS creator flows, Google-only authentication flows and the database/media recovery drill passed. Live checks confirmed draft privacy, public Cloudflare image delivery, pixel-exact QR downloads and immediate deletion blocking followed by physical object cleanup. The live text action passed six responsive widths. Hosted CI run `48641818873` passed with invitations both enabled and disabled. This increment does not constitute full launch approval.
 
 ## Code delivered
 

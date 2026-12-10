@@ -12,7 +12,13 @@ This records checks executed against the delivered local source. It is not a pro
 - Production Supabase inventory before cutover: zero wishlists, zero media manifests and zero entries in either media bucket. No existing production images needed copying at this checkpoint.
 - The previous login-centering CI run `48633036939` completed successfully for both feature modes.
 
-Final provider rollout and live evidence will be appended after deployment.
+Production rollout completed for application commit `07b5806`, Railway deployment `99e0e62a-45ed-4b72-adb0-0bf302e2034c`. The private APAC R2 bucket is `wishfully-media`; the deployed Worker is `https://wishfully-media.astherlouie-cabardo.workers.dev`. Dashboard verification showed public bucket access disabled. Separate secrets were configured server-side. No paid Workers subscription was enabled.
+
+Final `npm run check`, formatting, dependency audit and source secret scan passed. Wrangler's ignored local `.dev.vars` and generated `.wrangler` files are excluded from source scanning and deployment archives, as other local credentials/build artifacts already are. No production secret is committed. Four Google-only login/cancellation browser checks passed in addition to the two R2 creator flows.
+
+Live verification created and removed its own disposable wishlist only. It checked private draft rejection, byte-exact authenticated owner preview, public Cloudflare delivery, no-store responses, current CSP, absence of editing credentials in public HTML, lossless cash-QR PNG output, immediate 404s on app and direct Worker URLs after deletion, and physical R2 object cleanup through the protected jobs endpoint. Both old Supabase image buckets remained empty. Evidence is saved outside the repository in `outputs/wishfully-r2/live-check.json`.
+
+The live login page passed widths 320, 390, 768, 820, 1280 and 1440: centered content, transparent/underlined guest action, at least 44-pixel touch targets, no horizontal overflow, no email/password fields and no browser errors. Phone and desktop screenshots are in `outputs/wishfully-r2/`. Hosted CI run [`48641818873`](https://github.com/ashcbrd/wishfully/actions/runs/48641818873) completed successfully for both invitation-enabled and wishlist-only configurations, including their full production-browser suites. This documentation-only follow-up does not change the deployed application.
 
 ## Envelope letter layering, 10 December 2026
 
