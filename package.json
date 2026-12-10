@@ -27,6 +27,7 @@
     "test:launch:http": "node --env-file=.env.local tests/launch-http.mjs"
   },
   "dependencies": {
+    "@napi-rs/canvas": "1.2.1",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.120.0",
     "htmlparser2": "12.0.0",

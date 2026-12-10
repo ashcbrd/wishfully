@@ -1,4 +1,4 @@
-import { textLength } from "@/domain/text-limits";
+import { textLength } from "./text-limits";
 
 export const storyDesigns = [
   {
@@ -218,4 +218,9 @@ export const storyLabelSuggestions = [
   "Birthday wishes",
   "For our little one",
   "Just because",
+];
+
+export const storyDesignIds = storyDesigns.map((design) => design.id) as [
+  StoryDesign,
+  ...StoryDesign[],
 ];

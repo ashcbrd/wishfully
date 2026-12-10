@@ -1,11 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
   wishlistCoverIds,
   type WishlistAppearanceSettings,
 } from "@/domain/wishlist-appearance";
+import { isFreeWishlistDesign } from "@/domain/design-access";
+import { wishlistAppearanceInput } from "@/domain/free-wishlist";
+import { DesignGate, type UnlockDesign } from "./design-gate";
 import type { Result } from "@/app/forms";
 import { Form } from "@/app/forms";
 import { ThemePicker } from "@/components/controls/theme-picker";
@@ -27,15 +30,54 @@ export function WishlistAppearance({
   saved,
   action,
   published = true,
+  member,
+  wishlistId,
+  unlock,
   ...content
 }: Pick<WishlistPresentationData, "title" | "message" | "items"> & {
   saved: WishlistAppearanceSettings;
   published?: boolean;
+  member: boolean;
+  wishlistId: string;
+  unlock: UnlockDesign;
   action: (state: Result, data: FormData) => Promise<Result>;
 }) {
   const [open, setOpen] = useState(false);
   const [selection, setSelection] = useState(saved);
   const launcher = useRef<HTMLButtonElement>(null);
+  const draftKey = "wishfully:appearance:" + wishlistId;
+  const locked =
+    !member &&
+    !isFreeWishlistDesign(selection.cover) &&
+    selection.cover !== saved.cover;
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const requested = new URL(window.location.href).searchParams.get(
+        "appearance",
+      );
+      if (!member || !wishlistCoverIds.some((id) => id === requested)) return;
+      let restored = saved;
+      try {
+        const data = wishlistAppearanceInput.safeParse(
+          JSON.parse(sessionStorage.getItem(draftKey) ?? "null"),
+        );
+        if (data.success) restored = data.data;
+        sessionStorage.removeItem(draftKey);
+      } catch {
+        /* Optional draft storage may be unavailable. */
+      }
+      setSelection({ ...restored, cover: requested as typeof saved.cover });
+      setOpen(true);
+      const url = new URL(window.location.href);
+      url.searchParams.delete("appearance");
+      window.history.replaceState(
+        null,
+        "",
+        url.pathname + url.search + url.hash,
+      );
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [member, draftKey, saved]);
   const dirty =
     selection.theme !== saved.theme ||
     selection.cover !== saved.cover ||
@@ -69,7 +111,8 @@ export function WishlistAppearance({
               <Form
                 action={action}
                 label="Save appearance"
-                disabled={!dirty}
+                disabled={!dirty || locked}
+                className={locked ? styles.lockedForm : undefined}
                 resetValues={false}
               >
                 <fieldset className={styles.choices}>
@@ -83,6 +126,7 @@ export function WishlistAppearance({
                       return (
                         <label className={styles.option} key={cover.id}>
                           <input
+                            aria-label={cover.name}
                             type="radio"
                             name="cover"
                             value={cover.id}
@@ -109,6 +153,11 @@ export function WishlistAppearance({
                             />
                           </span>
                           <span>{cover.name}</span>
+                          {!isFreeWishlistDesign(cover.id) && (
+                            <span className={styles.accountBadge}>
+                              Free account
+                            </span>
+                          )}
                         </label>
                       );
                     })}
@@ -117,6 +166,23 @@ export function WishlistAppearance({
                     {wishlistDesigns[selection.cover].note}
                   </p>
                 </fieldset>
+                {locked && (
+                  <DesignGate
+                    name={wishlistDesigns[selection.cover].name}
+                    intent={{ kind: "appearance", design: selection.cover }}
+                    unlock={unlock}
+                    beforeUnlock={() => {
+                      try {
+                        sessionStorage.setItem(
+                          draftKey,
+                          JSON.stringify(selection),
+                        );
+                      } catch {
+                        /* Optional only. */
+                      }
+                    }}
+                  />
+                )}
                 <ThemePicker
                   name="theme"
                   value={selection.theme}

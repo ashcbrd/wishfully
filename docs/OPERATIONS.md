@@ -144,3 +144,11 @@ Monitor the protected health endpoint and Railway's Cron Runs view. Alert delive
 Apply `202612100002_public_wishlist_designs.sql` before deploying the six-design chooser. It expands the existing cover check constraint with `keepsake`, `journal` and `evening`; no rows, credentials, revisions, prices, expiration dates or privileges are changed. The existing `gifts`, `hearts` and `minimal` IDs remain stable and render as Unwrapped, With love and The wish edit. Existing appearance RPCs still authorize and serialize every save.
 
 A previous build's editor does not understand the three newly saved IDs. For a rollback, retain this compatible design registry/renderer or plan an explicit conversion of affected choices before running that older editor. Do not remove the expanded constraint while newer choices exist. There are no new environment variables, external assets, paid services or dependencies.
+
+## Free-account design access
+
+Apply `202612100003_account_designs.sql` before deploying the account-design chooser. Existing anonymous exclusive covers are grandfathered only while retained. Membership for new exclusive public choices comes from `owner_id` under the row lock, never a form flag. No rows or expiry values are rewritten by the migration.
+
+The native `@napi-rs/canvas` dependency is pinned. Railway’s Linux build installs its platform binary; the standalone output traces bundled Story fonts. Keep the Noto Emoji OFL license with its font. Sample thumbnails live in `public/brand/story-thumbnails`; regenerate using `GENERATE_STORY_THUMBNAILS=1 npx vitest run tests/story-export.test.ts` only when designs/fonts change. That explicit mode uses generic sample text and the homepage QR, never a real wishlist.
+
+`POST /api/wishlist-story/[slug]` requires an active signed-in account, exact origin and JSON content type. It limits requests by client and verified account, bounds the body to 4 KiB and allows at most three concurrent native renders per web process. Personal PNGs are returned directly, never stored. Free designs remain client-rendered. Monitor native render latency and rate-limit responses as adoption grows. Invalid/expired/deleted/draft wishlist exports remain unavailable. Do not place a public CDN cache in front of this route.

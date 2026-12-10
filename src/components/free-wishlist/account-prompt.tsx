@@ -6,10 +6,11 @@ export function WishlistAccountPrompt({ access }: { access: WishlistAccess }) {
   if (!("token" in access)) return null;
   return (
     <div className="wishlist-account-prompt">
-      <h3>More wishes? Keep them in a free account.</h3>
+      <h3>More designs. More room for wishes.</h3>
       <p>
-        Add up to {accountGiftLimit} items and find your list again on any
-        device. Your gifts, sharing link and QR code stay the same.
+        Unlock every wishlist and Story design, add up to {accountGiftLimit}{" "}
+        items, and find your list on any device. Your gifts, sharing link and QR
+        code stay the same.
       </p>
       <Form
         action={saveWishlistToAccount.bind(null, access.token)}

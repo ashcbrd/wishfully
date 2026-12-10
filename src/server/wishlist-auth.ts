@@ -6,6 +6,7 @@ import {
 } from "./free-wishlist-browser";
 import { wishlistAccount } from "./free-wishlists";
 import { service } from "./service";
+import { pendingDesignReturn, setDesignReturn } from "./design-return";
 import { ActionError } from "./result";
 
 /** Only the private edit capability can link a list. Public URLs never prove ownership. */
@@ -25,8 +26,11 @@ export async function claimWishlist(credential: string) {
 }
 export async function finishWishlistSignIn() {
   const pending = await pendingWishlistClaim();
-  if (!pending) return "/wishlists/mine";
-  const path = await claimWishlist(pending);
+  const destination = pending
+    ? await claimWishlist(pending)
+    : "/wishlists/mine";
+  const designReturn = await pendingDesignReturn();
   await setWishlistClaim(null);
-  return path;
+  await setDesignReturn(null);
+  return designReturn ?? destination;
 }

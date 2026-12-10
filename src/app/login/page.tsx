@@ -1,3 +1,4 @@
+import { pendingDesignReturn } from "@/server/design-return";
 import { pendingWishlistClaim } from "@/server/free-wishlist-browser";
 import { eventsEnabled } from "@/domain/launch";
 import { CelebrationPanel, PageIntro } from "@/components/page-intro";
@@ -14,7 +15,11 @@ export default async function Login({
   searchParams: Promise<{ error?: string | string[] }>;
 }) {
   const { error } = await searchParams;
-  if (!eventsEnabled || (await pendingWishlistClaim()))
+  if (
+    !eventsEnabled ||
+    (await pendingWishlistClaim()) ||
+    (await pendingDesignReturn())
+  )
     return <WishlistSignIn error={error} />;
   return (
     <div className="onboarding-layout auth-layout">

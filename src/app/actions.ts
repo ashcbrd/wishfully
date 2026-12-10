@@ -15,6 +15,7 @@ import { field as text, attempt as run } from "@/server/result";
 import { service, limit } from "@/server/service";
 import { cancelGoogleSignIn } from "@/server/google-auth";
 import { finishWishlistSignIn } from "@/server/wishlist-auth";
+import { pendingDesignReturn } from "@/server/design-return";
 import { pendingWishlistClaim } from "@/server/free-wishlist-browser";
 import { authEmail, loginPassword, newPassword } from "@/domain/auth";
 export async function login(_: Result, f: FormData) {
@@ -31,7 +32,9 @@ export async function login(_: Result, f: FormData) {
     });
     if (error) return { error: "Unable to sign in with those credentials." };
     const wishlistSignIn =
-      !eventsEnabled || Boolean(await pendingWishlistClaim());
+      !eventsEnabled ||
+      Boolean(await pendingWishlistClaim()) ||
+      Boolean(await pendingDesignReturn());
     revalidatePath("/", "layout");
     return {
       success: wishlistSignIn

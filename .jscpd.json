@@ -1,5 +1,6 @@
 {
   "path": ["src"],
+  "ignore": ["**/fonts/OFL.txt", "**/fonts/NOTO_EMOJI_LICENSE.txt"],
   "minTokens": 100,
   "minLines": 8,
   "threshold": 0,

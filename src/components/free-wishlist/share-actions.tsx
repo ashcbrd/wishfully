@@ -1,26 +1,40 @@
+import { wishlistAccount } from "@/server/free-wishlists";
+import { ActionError } from "@/server/result";
+import { unlockWishlistDesign } from "@/app/wishlists/account-actions";
+import type { WishlistAccess } from "@/domain/free-wishlist";
 import Link from "next/link";
 import { Share } from "@/components/share";
 import { StoryDownload } from "./story-download";
 import styles from "./share-actions.module.css";
 import type { WishlistTheme } from "@/domain/wishlist-theme";
 
-export function WishlistShareActions({
+export async function WishlistShareActions({
   slug,
   title,
   theme = "wishfully",
   showPreview = false,
+  access = null,
 }: {
   slug: string;
   title: string;
   theme?: WishlistTheme;
   showPreview?: boolean;
+  access?: WishlistAccess | null;
 }) {
+  let member = false;
+  try {
+    member = Boolean(await wishlistAccount());
+  } catch (error) {
+    if (!(error instanceof ActionError)) throw error;
+  }
   const path = `/wishlists/${slug}`;
   const qr = `/api/wishlist-qr/${slug}`;
   return (
     <div className={styles.actions}>
       <Share path={path} title={title} compact primary showLink />
       <StoryDownload
+        member={member}
+        unlock={unlockWishlistDesign.bind(null, access, slug)}
         slug={slug}
         title={title}
         theme={theme}

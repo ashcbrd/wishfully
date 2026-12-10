@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { isFreeStoryDesign, storyDesignIds } from "@/domain/design-access";
+import { wishlistThemeIds } from "@/domain/wishlist-theme";
+import { DesignGate, type UnlockDesign } from "./design-gate";
 import type { WishlistTheme } from "@/domain/wishlist-theme";
 import { ThemePicker } from "@/components/controls/theme-picker";
 import { TextField } from "@/components/controls/text-field";
@@ -15,11 +18,17 @@ import {
   storyTextLimits,
   type StoryDesign,
   type StoryText,
-} from "./story-designs";
+} from "@/domain/story-designs";
 import type { createStoryRenderer } from "./render-story";
 import styles from "./story-download.module.css";
 
-type StoryProps = { slug: string; title: string; theme?: WishlistTheme };
+type StoryProps = {
+  slug: string;
+  title: string;
+  theme?: WishlistTheme;
+  member: boolean;
+  unlock: UnlockDesign;
+};
 type Renderer = Awaited<ReturnType<typeof createStoryRenderer>>;
 type StorySettings = {
   design: StoryDesign;
@@ -33,11 +42,55 @@ export function StoryDownload({
 }: StoryProps & { className?: string }) {
   const [open, setOpen] = useState(false);
   const [settings, setSettings] = useState<StorySettings>({
-    design: "unwrapped",
+    design: props.member ? "unwrapped" : "poster",
     text: defaultStoryText,
     theme: null,
   });
   const launcher = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const requested = new URL(window.location.href).searchParams.get("story");
+      if (!props.member || !storyDesignIds.some((id) => id === requested))
+        return;
+      try {
+        const stored = JSON.parse(
+          sessionStorage.getItem("wishfully:story:" + props.slug) ?? "null",
+        ) as StorySettings | null;
+        if (
+          stored &&
+          storyDesignIds.some((id) => id === stored.design) &&
+          (stored.theme === null ||
+            wishlistThemeIds.some((id) => id === stored.theme)) &&
+          stored.text &&
+          [stored.text.label, stored.text.headline, stored.text.note].every(
+            (value) => typeof value === "string",
+          ) &&
+          isStoryTextValid(stored.text)
+        )
+          setSettings({ ...stored, design: requested as StoryDesign });
+        else
+          setSettings((previous) => ({
+            ...previous,
+            design: requested as StoryDesign,
+          }));
+        sessionStorage.removeItem("wishfully:story:" + props.slug);
+      } catch {
+        setSettings((previous) => ({
+          ...previous,
+          design: requested as StoryDesign,
+        }));
+      }
+      setOpen(true);
+      const url = new URL(window.location.href);
+      url.searchParams.delete("story");
+      window.history.replaceState(
+        null,
+        "",
+        url.pathname + url.search + url.hash,
+      );
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [props.member, props.slug]);
   return (
     <div className={[styles.launcher, className].filter(Boolean).join(" ")}>
       <button
@@ -71,6 +124,8 @@ function StoryDialog({
   onClose,
   settings,
   onChange,
+  member,
+  unlock,
 }: StoryProps & {
   onClose: () => void;
   settings: StorySettings;
@@ -99,8 +154,12 @@ function StoryDialog({
   } | null>(null);
   const [error, setError] = useState("");
   const textValid = isStoryTextValid(text);
+  const locked = !member && !isFreeStoryDesign(design);
   const ready =
-    textValid && result?.settings === settings && result.theme === theme
+    !locked &&
+    textValid &&
+    result?.settings === settings &&
+    result.theme === theme
       ? result
       : null;
 
@@ -141,28 +200,33 @@ function StoryDialog({
   }, [slug, title, attempt]);
 
   useEffect(() => {
-    if (!assets || !textValid) return;
+    if (!assets || !textValid || locked) return;
     let active = true;
     let url: string | undefined;
-    const timer = window.setTimeout(() => {
-      void assets
-        .render(settings.design, settings.text, theme)
-        .then((blob) => {
-          if (!active) return;
-          url = URL.createObjectURL(blob);
-          setResult({ settings, theme, url });
-        })
-        .catch(() => {
-          if (active)
-            setError("The Story image could not be created. Please try again.");
-        });
-    }, 120);
+    const timer = window.setTimeout(
+      () => {
+        void assets
+          .render(settings.design, settings.text, theme)
+          .then((blob) => {
+            if (!active) return;
+            url = URL.createObjectURL(blob);
+            setResult({ settings, theme, url });
+          })
+          .catch(() => {
+            if (active)
+              setError(
+                "The Story image could not be created. Please try again.",
+              );
+          });
+      },
+      isFreeStoryDesign(settings.design) ? 120 : 400,
+    );
     return () => {
       active = false;
       window.clearTimeout(timer);
       if (url) URL.revokeObjectURL(url);
     };
-  }, [assets, settings, theme, textValid]);
+  }, [assets, settings, theme, textValid, locked]);
 
   return (
     <dialog
@@ -211,9 +275,16 @@ function StoryDialog({
             <p className={styles.previewLabel}>YOUR STORY</p>
             <div
               className={styles.preview}
-              aria-busy={textValid && !ready && !error}
+              aria-busy={!locked && textValid && !ready && !error}
             >
-              {result && !error ? (
+              {locked ? (
+                <img
+                  src={`/brand/story-thumbnails/${theme}/${design}.webp`}
+                  width={216}
+                  height={384}
+                  alt={`${storyDesigns.find((item) => item.id === design)!.name} sample design. Sign in to personalize and download.`}
+                />
+              ) : result && !error ? (
                 <img
                   src={result.url}
                   width={1080}
@@ -231,11 +302,13 @@ function StoryDialog({
               )}
             </div>
             <p className={styles.dimensions}>
-              {!textValid
-                ? "Shorten the highlighted text to update your Story."
-                : result && !ready && !error
-                  ? "Updating your preview…"
-                  : "1080 × 1920 PNG · Ready for Stories"}
+              {locked
+                ? "Sample preview · Included with a free account"
+                : !textValid
+                  ? "Shorten the highlighted text to update your Story."
+                  : result && !ready && !error
+                    ? "Updating your preview…"
+                    : "1080 × 1920 PNG · Ready for Stories"}
             </p>
           </div>
         </div>
@@ -252,11 +325,13 @@ function StoryDialog({
                   <label className={styles.option}>
                     <input
                       type="radio"
+                      aria-label={option.name}
                       name={`${id}-design`}
                       value={option.id}
                       aria-describedby={`${id}-${option.id}-description`}
                       checked={design === option.id}
                       onChange={() => {
+                        setError("");
                         onChange({ ...settings, design: option.id });
                       }}
                     />
@@ -274,6 +349,9 @@ function StoryDialog({
                       )}
                     </span>
                     <span className={styles.optionName}>{option.name}</span>
+                    {!isFreeStoryDesign(option.id) && (
+                      <span className={styles.accountBadge}>Free account</span>
+                    )}
                     <span className={styles.optionStyle} aria-hidden="true">
                       {option.style === "illustrated"
                         ? "Illustrated"
@@ -421,22 +499,41 @@ function StoryDialog({
           <br />
           <span>Free to download. Yours to share.</span>
         </p>
-        <button
-          className={styles.download}
-          type="button"
-          disabled={!ready || !!error}
-          onClick={() => {
-            if (!ready) return;
-            const link = document.createElement("a");
-            link.href = ready.url;
-            link.download = `wishfully-${design}-story.png`;
-            document.body.append(link);
-            link.click();
-            link.remove();
-          }}
-        >
-          <Icon name="download" /> Download Story PNG
-        </button>
+        {locked ? (
+          <DesignGate
+            compact
+            name={storyDesigns.find((item) => item.id === design)!.name}
+            intent={{ kind: "story", design }}
+            unlock={unlock}
+            beforeUnlock={() => {
+              try {
+                sessionStorage.setItem(
+                  "wishfully:story:" + slug,
+                  JSON.stringify(settings),
+                );
+              } catch {
+                /* Optional draft only. */
+              }
+            }}
+          />
+        ) : (
+          <button
+            className={styles.download}
+            type="button"
+            disabled={!ready || !!error}
+            onClick={() => {
+              if (!ready) return;
+              const link = document.createElement("a");
+              link.href = ready.url;
+              link.download = `wishfully-${design}-story.png`;
+              document.body.append(link);
+              link.click();
+              link.remove();
+            }}
+          >
+            <Icon name="download" /> Download Story PNG
+          </button>
+        )}
       </div>
     </dialog>
   );

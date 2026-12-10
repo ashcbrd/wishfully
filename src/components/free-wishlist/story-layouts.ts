@@ -2,7 +2,7 @@ import {
   storyDesigns,
   type StoryDesign,
   type StoryText,
-} from "./story-designs";
+} from "@/domain/story-designs";
 import {
   createStoryPainter,
   type StoryArtwork,
@@ -11,10 +11,12 @@ import {
 import type { WishlistPalette } from "./wishlist-theme";
 import { illustratedStoryLayouts } from "./story-illustrated-layouts";
 import { minimalStoryLayouts } from "./story-minimal-layouts";
+import { freeStoryLayouts } from "./story-free-layouts";
 
 const layouts = {
   ...illustratedStoryLayouts,
   ...minimalStoryLayouts,
+  ...freeStoryLayouts,
 } satisfies Record<
   StoryDesign,
   (paint: StoryPainter, text: StoryText) => void | (() => void)
@@ -27,9 +29,16 @@ export function drawStory(
   artwork: StoryArtwork,
   qr: HTMLCanvasElement,
   palette: WishlistPalette,
+  environment?: { font: string; path: (value: string) => Path2D },
 ) {
   const option = storyDesigns.find((item) => item.id === design)!;
-  const painter = createStoryPainter(context, artwork, palette, option.qr);
+  const painter = createStoryPainter(
+    context,
+    artwork,
+    palette,
+    option.qr,
+    environment,
+  );
   const foreground = layouts[design](painter, text);
   // Codes sit on the paper. A pocket can cover the inserted paper's lower edge;
   // export tests verify that every QR module and its quiet zone remain clear.

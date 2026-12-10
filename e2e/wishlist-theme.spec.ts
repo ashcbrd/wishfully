@@ -1,3 +1,4 @@
+import { designTestAccount } from "./design-account";
 import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
@@ -31,6 +32,7 @@ test("wishlist palettes preview locally, persist publicly and reject stale saves
     "x-forwarded-for": `198.19.${ip[0]}.${ip[1]}`,
   });
   const visitor = await context.newPage();
+  const account = await designTestAccount(service);
   try {
     const giftNames = [
       "Wireless headphones",
@@ -207,6 +209,27 @@ test("wishlist palettes preview locally, persist publicly and reject stale saves
       ["After hours", "evening", "Wishfully", "wishfully"],
     ]) {
       await page.getByText(name, { exact: true }).click();
+      if (cover === "keepsake") {
+        await expect(save).toBeDisabled();
+        await page
+          .getByRole("button", {
+            name: "Unlock with a free account",
+            exact: true,
+          })
+          .click();
+        await page.waitForURL("**/login");
+        await account.signIn(page);
+        await page.waitForURL("**/wishlists/mine/**");
+        await expect(
+          page.getByRole("dialog", {
+            name: "Customize your wishlist",
+            exact: true,
+          }),
+        ).toBeVisible();
+        await expect(
+          page.getByRole("radio", { name, exact: true }),
+        ).toBeChecked();
+      }
       await page.getByText(color, { exact: true }).click();
       const designPreview = page.getByLabel("Wishlist appearance preview");
       await expect(
@@ -285,5 +308,6 @@ test("wishlist palettes preview locally, persist publicly and reject stale saves
       .delete()
       .eq("slug", slug);
     if (tombstone) throw tombstone;
+    await account.remove();
   }
 });

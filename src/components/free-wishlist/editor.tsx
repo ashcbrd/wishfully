@@ -1,3 +1,4 @@
+import { unlockWishlistDesign } from "@/app/wishlists/account-actions";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { BrandSymbol } from "@/components/icons/brand-symbol";
@@ -284,6 +285,7 @@ export function WishlistEditor({
                 <>
                   <p>Send a link or create an image for your Story.</p>
                   <WishlistShareActions
+                    access={access}
                     slug={wishlist.slug}
                     title={wishlist.title}
                     theme={wishlist.theme}
@@ -319,6 +321,9 @@ export function WishlistEditor({
               )}
             </section>
             <WishlistAppearance
+              member={wishlist.account_linked}
+              wishlistId={wishlist.id}
+              unlock={unlockWishlistDesign.bind(null, access, wishlist.slug)}
               saved={{
                 theme: wishlist.theme,
                 cover: wishlist.cover,

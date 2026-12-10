@@ -1,13 +1,11 @@
+import { designTestAccount } from "./design-account";
 import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { randomBytes, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import sharp from "sharp";
 import QRCode from "qrcode";
-import {
-  storyDesigns,
-  type StoryQR,
-} from "../src/components/free-wishlist/story-designs";
+import { storyDesigns, type StoryQR } from "../src/domain/story-designs";
 
 test("Story designs export only the public wishlist QR and recover from failures", async ({
   page,
@@ -28,6 +26,7 @@ test("Story designs export only the public wishlist QR and recover from failures
   });
   const title =
     "Christmas wishes for family and friends " + randomUUID() + " 🎁";
+  const account = await designTestAccount(service);
   let slug = "";
   let qrRequests = 0;
   page.on("request", (request) => {
@@ -62,6 +61,44 @@ test("Story designs export only the public wishlist QR and recover from failures
       name: "Create a Story image",
       exact: true,
     });
+    // Anonymous users can export a free design, but protected exports require
+    // an authenticated account. Unlocking keeps the same public wishlist.
+    await launcher.click();
+    const initialDialog = page.getByRole("dialog", {
+      name: "Your wishlist, ready for Stories.",
+    });
+    await expect(
+      initialDialog.getByRole("button", {
+        name: "Download Story PNG",
+        exact: true,
+      }),
+    ).toBeEnabled();
+    await initialDialog.getByText("Unwrapped", { exact: true }).click();
+    await expect(
+      initialDialog.getByRole("button", {
+        name: "Download Story PNG",
+        exact: true,
+      }),
+    ).toHaveCount(0);
+    const denied = await page.request.post(`/api/wishlist-story/${slug}`, {
+      headers: { Origin: process.env.APP_ORIGIN! },
+      data: {
+        design: "unwrapped",
+        theme: "wishfully",
+        text: { label: "", headline: "", note: "" },
+      },
+    });
+    expect(denied.status()).toBe(401);
+    await initialDialog
+      .getByRole("button", { name: "Unlock with a free account", exact: true })
+      .click();
+    await page.waitForURL("**/login");
+    await account.signIn(page);
+    await page.waitForURL("**/wishlists/" + slug + "**");
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page
+      .getByRole("button", { name: "Close Story designer", exact: true })
+      .click();
     // Linux runners may not have Arial, used by Next's fallback font face.
     // Reproduce that missing local fallback on every platform, with Nunito intact.
     await page.evaluate(() => {
@@ -406,5 +443,6 @@ test("Story designs export only the public wishlist QR and recover from failures
         .in("slug", slugs);
       if (cleanupError) throw cleanupError;
     }
+    await account.remove();
   }
 });

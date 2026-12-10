@@ -1,7 +1,12 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { ownedFreeWishlist, wishlistAccount } from "@/server/free-wishlists";
+import {
+  readFreeWishlist,
+  editableWishlist,
+  ownedFreeWishlist,
+  wishlistAccount,
+} from "@/server/free-wishlists";
 import {
   pendingWishlistClaim,
   setWishlistClaim,
@@ -11,6 +16,9 @@ import { cancelGoogleSignIn } from "@/server/google-auth";
 import { limit } from "@/server/service";
 import { validToken } from "@/server/credentials";
 import { attempt, ActionError } from "@/server/result";
+import { designIntent, type DesignIntent } from "@/domain/design-access";
+import type { WishlistAccess } from "@/domain/free-wishlist";
+import { pendingDesignReturn, setDesignReturn } from "@/server/design-return";
 import type { Result } from "@/app/forms";
 
 export async function saveWishlistToAccount(credential: string) {
@@ -31,7 +39,44 @@ export async function saveWishlistToAccount(credential: string) {
 }
 export async function cancelWishlistSignIn(): Promise<Result> {
   const pending = await pendingWishlistClaim();
+  const designReturn = await pendingDesignReturn();
   await setWishlistClaim(null);
+  await setDesignReturn(null);
   await cancelGoogleSignIn();
-  return redirect(pending ? "/wishlists/edit/" + pending : "/wishlists/new");
+  return redirect(
+    pending
+      ? "/wishlists/edit/" + pending
+      : (designReturn?.split("?")[0] ?? "/wishlists/new"),
+  );
+}
+
+/** A public link can return a visitor after sign-in, but never claim ownership. */
+export async function unlockWishlistDesign(
+  access: WishlistAccess | null,
+  slug: string,
+  intent: DesignIntent,
+): Promise<Result> {
+  return attempt(async () => {
+    await limit("design-sign-in", 20, 600);
+    const choice = designIntent.parse(intent);
+    const editable = access ? await editableWishlist(access) : null;
+    if (access && (!editable || editable.wishlist.slug !== slug))
+      throw new ActionError("This wishlist is unavailable for editing.");
+    if (
+      !editable &&
+      (choice.kind === "appearance" || !(await readFreeWishlist(slug)))
+    )
+      throw new ActionError("This wishlist is unavailable.");
+    const target =
+      choice.kind === "appearance"
+        ? `/wishlists/mine/${editable!.wishlist.id}?appearance=${choice.design}`
+        : `/wishlists/${slug}?story=${choice.design}`;
+    if (await wishlistAccount()) {
+      if (access && "token" in access) await claimWishlist(access.token);
+      return { link: target };
+    }
+    await setWishlistClaim(access && "token" in access ? access.token : null);
+    await setDesignReturn(target);
+    return { link: "/login" };
+  });
 }

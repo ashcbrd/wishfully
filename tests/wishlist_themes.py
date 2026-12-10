@@ -8,6 +8,7 @@ def verify_wishlist_themes(sql, scalar, denied, key, server_sql):
     slug = uuid.uuid4().hex + 'aaaa'
     credential = key(slug)
     wid = None
+    account = str(uuid.uuid4())
     try:
         wid = scalar(server_sql + f"select create_free_wishlist('{slug}','{credential}','Theme fixture','');")
         expiry = scalar(f"select expires_at from free_wishlists where id='{wid}'")
@@ -15,6 +16,17 @@ def verify_wishlist_themes(sql, scalar, denied, key, server_sql):
         def write(theme, rev=None, secret=credential, cover="gifts", layout="gallery", prices="true", goals="true"):
             return f"select set_free_wishlist_appearance('{secret}',{rev or revision()},'{theme}','{cover}','{layout}',{prices},{goals});"
         assert scalar(server_sql + f"select read_free_wishlist('{slug}')->>'theme'") == 'wishfully'
+        # Anonymous creators keep three choices. Existing saved account designs
+        # remain visible and can retain their appearance without a forced reset.
+        for cover in ['keepsake', 'journal', 'evening']:
+            denied(server_sql + write('sage', cover=cover))
+        sql(f"update free_wishlists set cover='keepsake' where id='{wid}'")
+        sql(server_sql + write('sage', cover='keepsake'))
+        assert json.loads(scalar(server_sql + f"select read_free_wishlist('{slug}')"))['cover'] == 'keepsake'
+        sql(server_sql + write('sage', cover='gifts'))
+        denied(server_sql + write('sage', cover='keepsake'))
+        sql(f"insert into auth.users(id,email,email_confirmed_at) values('{account}','{account}@example.test',now());")
+        sql(server_sql + f"select claim_free_wishlist('{credential}','{account}');")
         for theme in ['ocean', 'sage', 'lilac', 'sunshine', 'clay', 'wishfully']:
             for cover in ['gifts', 'hearts', 'minimal', 'keepsake', 'journal', 'evening']:
                 for layout in ['gallery', 'list']:
@@ -67,3 +79,4 @@ def verify_wishlist_themes(sql, scalar, denied, key, server_sql):
     finally:
         if wid:
             sql(f"delete from free_wishlists where id='{wid}';delete from free_wishlist_tombstones where slug='{slug}';")
+        sql(f"delete from auth.users where id='{account}';")

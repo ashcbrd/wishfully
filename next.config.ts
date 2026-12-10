@@ -2,6 +2,13 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
   poweredByHeader: false,
   output: "standalone",
+  serverExternalPackages: ["@napi-rs/canvas"],
+  outputFileTracingIncludes: {
+    "/api/wishlist-story/*": [
+      "./src/app/fonts/nunito-og-*.ttf",
+      "./src/app/fonts/notoemoji-variable.ttf",
+    ],
+  },
   // The optimizer caches beyond upstream no-store. Only bundled artwork may
   // enter it; uploaded photos and payment QRs must reauthorize every request.
   images: {

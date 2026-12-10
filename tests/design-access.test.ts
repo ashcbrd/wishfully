@@ -1,0 +1,140 @@
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import {
+  designReturnPath,
+  isFreeStoryDesign,
+  isFreeWishlistDesign,
+} from "../src/domain/design-access";
+import { storyDesigns } from "../src/domain/story-designs";
+import { wishlistCoverIds } from "../src/domain/wishlist-appearance";
+const mocks = vi.hoisted(() => ({
+  account: vi.fn(),
+  read: vi.fn(),
+  render: vi.fn(),
+  limit: vi.fn(),
+  consume: vi.fn(),
+}));
+vi.mock("server-only", () => ({}));
+vi.mock("@/server/config", () => ({ origin: () => "https://example.test" }));
+vi.mock("@/server/free-wishlists", () => ({
+  wishlistAccount: mocks.account,
+  readFreeWishlist: mocks.read,
+}));
+vi.mock("@/server/service", () => ({
+  limit: mocks.limit,
+  consumeLimit: mocks.consume,
+}));
+vi.mock("@/graphics/story-export", () => ({ renderStoryExport: mocks.render }));
+import { ActionError } from "../src/server/result";
+import { POST } from "../src/app/api/wishlist-story/[slug]/route";
+const slug = "a".repeat(36);
+const valid = {
+  design: "letter",
+  theme: "ocean",
+  text: { label: "For you", headline: "", note: "A little hint" },
+};
+const invoke = (body: unknown = valid, origin = "https://example.test") =>
+  POST(
+    new Request("https://example.test/api/wishlist-story/" + slug, {
+      method: "POST",
+      headers: { origin, "content-type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+    { params: Promise.resolve({ slug }) },
+  );
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.account.mockResolvedValue({ id: "verified-user" });
+  mocks.read.mockResolvedValue({ slug, title: "Saved wishlist title" });
+  mocks.render.mockResolvedValue(Buffer.from("png"));
+});
+describe("free-account design policy", () => {
+  it("retains three useful free options for each surface", () => {
+    expect(wishlistCoverIds.filter(isFreeWishlistDesign)).toEqual([
+      "gifts",
+      "hearts",
+      "minimal",
+    ]);
+    expect(storyDesigns.map((d) => d.id).filter(isFreeStoryDesign)).toEqual([
+      "poster",
+      "edit",
+      "soft-arch",
+    ]);
+  });
+  it.each([
+    "https://attacker.test",
+    "//attacker.test",
+    "/wishlists/edit/" + "a".repeat(64),
+    "/wishlists/" + slug + "?story=unknown",
+    "/wishlists/" + slug + "?story=letter&next=https://attacker.test",
+  ])("rejects unsafe return path %s", (path) => {
+    expect(designReturnPath.safeParse(path).success).toBe(false);
+  });
+  it("allows only known designs on internal public or account paths", () => {
+    expect(
+      designReturnPath.safeParse("/wishlists/" + slug + "?story=letter")
+        .success,
+    ).toBe(true);
+    expect(
+      designReturnPath.safeParse(
+        "/wishlists/mine/00000000-0000-4000-8000-000000000000?appearance=keepsake",
+      ).success,
+    ).toBe(true);
+  });
+});
+describe("protected Story exports", () => {
+  it("denies inactive or deletion-pending accounts", async () => {
+    mocks.account.mockRejectedValue(new ActionError("Account unavailable"));
+    expect((await invoke()).status).toBe(403);
+    expect(mocks.render).not.toHaveBeenCalled();
+  });
+  it("denies forged logged-in flags without a verified session", async () => {
+    mocks.account.mockResolvedValue(null);
+    expect((await invoke({ ...valid, member: true })).status).toBe(401);
+    expect(mocks.render).not.toHaveBeenCalled();
+  });
+  it("rejects cross-origin requests before rendering or reading a wishlist", async () => {
+    expect((await invoke(valid, "https://attacker.test")).status).toBe(403);
+    expect(mocks.read).not.toHaveBeenCalled();
+  });
+  it.each([
+    { ...valid, design: "unknown" },
+    { ...valid, theme: "url(https://attacker.test)" },
+    { ...valid, text: { ...valid.text, headline: "W".repeat(121) } },
+    { ...valid, qr: "https://attacker.test" },
+  ])("rejects invalid or injected export settings", async (body) => {
+    expect((await invoke(body)).status).toBe(400);
+    expect(mocks.render).not.toHaveBeenCalled();
+  });
+  it("bounds streamed JSON before rendering", async () => {
+    expect(
+      (
+        await invoke({
+          ...valid,
+          text: { ...valid.text, note: "a".repeat(6000) },
+        })
+      ).status,
+    ).toBe(413);
+    expect(mocks.render).not.toHaveBeenCalled();
+  });
+  it("rejects unpublished, deleted or expired wishlist data", async () => {
+    mocks.read.mockResolvedValue(null);
+    expect((await invoke()).status).toBe(404);
+    expect(mocks.render).not.toHaveBeenCalled();
+  });
+  it("uses the saved title and canonical public QR and never caches a personal export", async () => {
+    const response = await invoke();
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(mocks.render).toHaveBeenCalledWith(
+      "letter",
+      { ...valid.text, headline: "Saved wishlist title" },
+      "ocean",
+      "https://example.test/wishlists/" + slug,
+    );
+    expect(mocks.consume).toHaveBeenCalledWith(
+      "story-export-account:verified-user",
+      180,
+      300,
+    );
+  });
+});

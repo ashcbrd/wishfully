@@ -10,6 +10,8 @@ const mocks = vi.hoisted(() => ({
   setClaim: vi.fn(),
   claim: vi.fn(),
   account: vi.fn(),
+  designReturn: vi.fn(),
+  clearDesign: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({
@@ -34,6 +36,10 @@ vi.mock("@/server/free-wishlist-browser", () => ({
 }));
 vi.mock("@/server/wishlist-auth", () => ({ claimWishlist: mocks.claim }));
 vi.mock("@/server/free-wishlists", () => ({ wishlistAccount: mocks.account }));
+vi.mock("@/server/design-return", () => ({
+  pendingDesignReturn: mocks.designReturn,
+  setDesignReturn: mocks.clearDesign,
+}));
 vi.mock("@/domain/launch", () => ({ eventsEnabled: false }));
 
 import {
@@ -75,6 +81,7 @@ beforeEach(() => {
     error: null,
   });
   mocks.pending.mockResolvedValue(claim);
+  mocks.designReturn.mockResolvedValue(null);
   mocks.claim.mockResolvedValue("/wishlists/mine/test-list");
   mocks.account.mockResolvedValue({ id: "user" });
 });
@@ -174,6 +181,7 @@ it("denies inactive accounts and does not reveal claim failure details", async (
     "/login?error=google_failed",
   );
   mocks.pending.mockResolvedValue(claim);
+  mocks.designReturn.mockResolvedValue(null);
   await beginGoogleSignIn();
   mocks.claim.mockRejectedValue(
     new Error("private database or provider detail"),
@@ -256,4 +264,16 @@ it("redirects callback errors to the configured origin with no cache or referrer
   );
   expect(response.headers.get("cache-control")).toBe("private, no-store");
   expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+});
+
+it("returns to a validated design choice after sign-in while still claiming the private list", async () => {
+  const target = "/wishlists/mine/" + "a".repeat(36) + "?appearance=keepsake";
+  mocks.designReturn.mockResolvedValue(target);
+  await beginGoogleSignIn();
+  expect(await completeGoogleSignIn(params())).toBe(target);
+  expect(mocks.claim).toHaveBeenCalledWith(claim);
+});
+it("rejects an external design return destination before creating a sign-in intent", async () => {
+  mocks.designReturn.mockResolvedValue("https://attacker.test");
+  await expect(beginGoogleSignIn()).rejects.toThrow();
 });

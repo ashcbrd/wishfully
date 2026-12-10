@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { textLimits } from "@/domain/text-limits";
+import { isFreeWishlistDesign } from "@/domain/design-access";
 import {
   freeGiftInput,
   freeWishlistInput,
@@ -65,6 +66,14 @@ export async function saveWishlistAppearance(
     if (!parsed.success)
       return {
         error: "Choose an available cover, color palette and gift layout.",
+      };
+    if (
+      !wishlist.account_linked &&
+      !isFreeWishlistDesign(parsed.data.cover) &&
+      parsed.data.cover !== wishlist.cover
+    )
+      return {
+        error: "Save your wishlist to a free account to use this design.",
       };
     const { error } = await service().rpc("set_free_wishlist_appearance", {
       credential: wishlist.credential,

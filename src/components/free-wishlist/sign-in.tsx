@@ -24,7 +24,7 @@ export async function WishlistSignIn({ error }: { error?: string | string[] }) {
         <p>
           {user
             ? "Your wishlists are saved to your account, ready to edit on any device."
-            : "Save up to 20 items per wishlist and edit on any device. Sign in with Google to keep your list in a free account."}
+            : "Unlock all wishlist and Story designs, save up to 20 items, and find your lists on any device. Sign in with Google. It’s free."}
         </p>
       </PageIntro>
       <SignInFeedback error={error} />

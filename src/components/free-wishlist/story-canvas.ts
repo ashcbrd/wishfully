@@ -1,5 +1,5 @@
 import type { WishlistPalette } from "./wishlist-theme";
-import type { StoryQR } from "./story-designs";
+import type { StoryQR } from "@/domain/story-designs";
 
 type Context = CanvasRenderingContext2D;
 export type StoryArtwork = Record<
@@ -50,6 +50,7 @@ export function createStoryPainter(
   artwork: StoryArtwork,
   palette: WishlistPalette,
   qrPosition: StoryQR,
+  environment?: { font: string; path: (value: string) => Path2D },
 ) {
   const c = {
     a: palette.accent,
@@ -110,7 +111,7 @@ export function createStoryPainter(
     stroke?: string | CanvasGradient,
     width = 2,
   ) {
-    const geometry = new Path2D(path);
+    const geometry = environment ? environment.path(path) : new Path2D(path);
     if (fill) {
       context.fillStyle = fill;
       context.fill(geometry);
@@ -151,7 +152,8 @@ export function createStoryPainter(
       spacing = 0,
     } = options;
     saved(() => {
-      const family = context.canvas.style.fontFamily || "sans-serif";
+      const family =
+        environment?.font || context.canvas.style.fontFamily || "sans-serif";
       let size = initialSize;
       let lines: string[];
       context.letterSpacing = "0px";
@@ -200,7 +202,8 @@ export function createStoryPainter(
       const asset = artwork[name];
       context.translate(x, y);
       context.scale(w / asset.naturalWidth, h / asset.naturalHeight);
-      if (clip) context.clip(new Path2D(clip));
+      if (clip)
+        context.clip(environment ? environment.path(clip) : new Path2D(clip));
       context.drawImage(asset, 0, 0);
     });
   }

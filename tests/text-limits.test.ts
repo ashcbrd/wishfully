@@ -13,7 +13,7 @@ import {
   defaultStoryText,
   isStoryTextValid,
   storyTextLimits,
-} from "../src/components/free-wishlist/story-designs";
+} from "../src/domain/story-designs";
 
 const gift = { name: "Gift", price: "100", quantity: 1, variant: "", url: "" };
 const payment = {

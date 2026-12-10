@@ -6,8 +6,9 @@ import {
   isStoryTextValid,
   type StoryDesign,
   type StoryText,
-} from "./story-designs";
-import { drawStory } from "./story-layouts";
+} from "@/domain/story-designs";
+import { drawFreeStory } from "./draw-free-story";
+import { isFreeStoryDesign } from "@/domain/design-access";
 
 const loadError =
   "The Story image could not load. Check your connection and try again.";
@@ -36,7 +37,7 @@ async function loadImage(path: string, signal: AbortSignal) {
   }
 }
 
-// Limit canvas work as well as form input. These labels are never sent to a server.
+// Free exports stay on the device. Account exports validate the same text on the server.
 function cleanText(text: StoryText, wishlistTitle: string): StoryText {
   if (!isStoryTextValid(text))
     throw new Error(
@@ -110,7 +111,7 @@ export async function createStoryRenderer(
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Your browser could not create the image.");
     context.scale(width / 1080, width / 1080);
-    drawStory(
+    drawFreeStory(
       context,
       design,
       cleanText(text, title),
@@ -122,9 +123,34 @@ export async function createStoryRenderer(
   }
   return {
     thumbnail: (design: StoryDesign, theme: WishlistTheme) =>
-      draw(design, 216, defaultStoryText, theme).toDataURL("image/png"),
-    render: (design: StoryDesign, text: StoryText, theme: WishlistTheme) =>
-      new Promise<Blob>((resolve, reject) => {
+      isFreeStoryDesign(design)
+        ? draw(design, 216, defaultStoryText, theme).toDataURL("image/png")
+        : `/brand/story-thumbnails/${theme}/${design}.webp`,
+    render: async (
+      design: StoryDesign,
+      text: StoryText,
+      theme: WishlistTheme,
+    ): Promise<Blob> => {
+      if (!isFreeStoryDesign(design)) {
+        const response = await fetch(`/api/wishlist-story/${slug}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ design, text, theme }),
+          signal,
+          cache: "no-store",
+        });
+        if (!response.ok) {
+          const body = (await response.json().catch(() => null)) as {
+            message?: string;
+          } | null;
+          throw new Error(
+            body?.message ??
+              "Your Story could not be created. Please try again.",
+          );
+        }
+        return response.blob();
+      }
+      return new Promise<Blob>((resolve, reject) => {
         draw(design, 1080, text, theme).toBlob((blob) => {
           if (blob) resolve(blob);
           else
@@ -132,6 +158,7 @@ export async function createStoryRenderer(
               new Error("The image could not be saved. Please try again."),
             );
         }, "image/png");
-      }),
+      });
+    },
   };
 }

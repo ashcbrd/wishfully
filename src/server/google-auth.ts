@@ -12,6 +12,8 @@ import {
 import { claimWishlist } from "./wishlist-auth";
 import { wishlistAccount } from "./free-wishlists";
 import { limit } from "./service";
+import { designReturnPath } from "@/domain/design-access";
+import { pendingDesignReturn, setDesignReturn } from "./design-return";
 import { ActionError } from "./result";
 
 export const googleAuthEnabled = () =>
@@ -27,6 +29,7 @@ const intentSchema = z.object({
     .regex(/^[a-f0-9]{64}$/)
     .nullable(),
   expires: z.number().int(),
+  designReturn: designReturnPath.nullish(),
 });
 const callbackPath = "/auth/google/callback";
 async function saveIntent(value: string | null) {
@@ -83,6 +86,7 @@ export async function beginGoogleSignIn() {
     flowId: data.flowId,
     claim: await pendingWishlistClaim(),
     expires: Date.now() + 600000,
+    designReturn: await pendingDesignReturn(),
   });
   // Bind this attempt to its PKCE verifier and selected wishlist, never a URL token.
   await saveIntent(encrypt(JSON.stringify(intent)));
@@ -116,10 +120,14 @@ export async function completeGoogleSignIn(params: URLSearchParams) {
       const destination = await claimWishlist(intent.claim);
       if ((await pendingWishlistClaim()) === intent.claim)
         await setWishlistClaim(null);
-      return destination;
+      await setDesignReturn(null);
+      return intent.designReturn ?? destination;
     }
     if (!(await wishlistAccount())) return "/login?error=google_failed";
-    return eventsEnabled ? "/dashboard" : "/wishlists/mine";
+    await setDesignReturn(null);
+    return (
+      intent.designReturn ?? (eventsEnabled ? "/dashboard" : "/wishlists/mine")
+    );
   } catch {
     return "/login?error=google_save";
   }
