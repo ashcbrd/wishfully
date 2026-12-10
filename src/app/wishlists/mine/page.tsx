@@ -6,8 +6,6 @@ import {
   wishlistAccount,
   wishlistDate,
 } from "@/server/free-wishlists";
-import { Form } from "@/app/forms";
-import { logout } from "@/app/actions";
 import { ActionError } from "@/server/result";
 import { BrandSymbol } from "@/components/icons/brand-symbol";
 import { Icon } from "@/components/icons/icon";
@@ -157,7 +155,6 @@ export default async function MyWishlists() {
       </div>
       <footer className={styles.footer}>
         <Link href="/account">Account and privacy</Link>
-        <Form action={logout} label="Sign out" variant="secondary" />
       </footer>
     </div>
   );

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Form } from "@/app/forms";
-import { login, logout } from "@/app/actions";
+import { login } from "@/app/actions";
 import { requestReset } from "@/app/auth/actions";
 import { PageIntro } from "@/components/page-intro";
 import { db } from "@/lib/supabase";
@@ -50,7 +50,6 @@ export async function WishlistSignIn({ error }: { error?: string | string[] }) {
           <p>
             <Link href="/account">Account settings</Link>
           </p>
-          <Form action={logout} label="Sign out" variant="secondary" />
         </section>
       ) : (
         <>

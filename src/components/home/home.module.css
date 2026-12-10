@@ -1511,6 +1511,9 @@
   }
 }
 @media (max-width: 500px) {
+  .root :global(.header-actions[data-signed-in="true"] > .button) {
+    display: none;
+  }
   .root :global(.site-header) {
     padding: 18px;
     gap: 10px;

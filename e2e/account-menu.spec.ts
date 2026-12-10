@@ -1,0 +1,91 @@
+import { test, expect } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
+import { designTestAccount } from "./design-account";
+
+test("profile navigation shows the first name, fits all screens and signs out", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(
+    isMobile,
+    "The desktop project covers the complete responsive matrix",
+  );
+  const admin = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+  );
+  const account = await designTestAccount(admin);
+  try {
+    const { error } = await admin.auth.admin.updateUserById(account.id, {
+      user_metadata: {
+        full_name: "Alexandra Marina Test",
+        avatar_url: "https://example.test/untrusted-photo.png",
+      },
+    });
+    if (error) throw error;
+    await page.goto("/login");
+    await account.signIn(page);
+    await expect(
+      page.getByRole("button", {
+        name: "Alexandra, account menu",
+        exact: true,
+      }),
+    ).toBeVisible();
+    for (const path of ["/", "/wishlists/mine"]) {
+      await page.goto(path);
+      for (const [width, height] of [
+        [1440, 900],
+        [1280, 800],
+        [820, 1180],
+        [768, 1024],
+        [390, 844],
+        [320, 740],
+      ]) {
+        await page.setViewportSize({ width: width!, height: height! });
+        const trigger = page.getByRole("button", {
+          name: "Alexandra, account menu",
+          exact: true,
+        });
+        await expect(trigger).toBeVisible();
+        await expect(trigger).toContainText("Alexandra");
+        await expect(trigger.locator("img")).toHaveCount(0);
+        await trigger.click();
+        await expect(trigger).toHaveAttribute("aria-expanded", "true");
+        const panel = page.locator(
+          `#${await trigger.getAttribute("aria-controls")}`,
+        );
+        await expect(
+          panel.getByRole("link", { name: "My wishlists", exact: true }),
+        ).toBeVisible();
+        await expect(
+          panel.getByRole("link", { name: "Account settings", exact: true }),
+        ).toBeVisible();
+        const bounds = (await panel.boundingBox())!;
+        expect(bounds.x).toBeGreaterThanOrEqual(0);
+        expect(bounds.x + bounds.width).toBeLessThanOrEqual(width!);
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        ).toBe(true);
+        await page.keyboard.press("Escape");
+        await expect(trigger).toHaveAttribute("aria-expanded", "false");
+        await expect(trigger).toBeFocused();
+      }
+    }
+    await page
+      .getByRole("button", { name: "Alexandra, account menu", exact: true })
+      .click();
+    await page.getByRole("button", { name: "Sign out", exact: true }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(
+      page.getByRole("button", { name: /, account menu$/ }),
+    ).toHaveCount(0);
+    await page.reload();
+    await expect(
+      page.getByRole("button", { name: /, account menu$/ }),
+    ).toHaveCount(0);
+  } finally {
+    await account.remove();
+  }
+});

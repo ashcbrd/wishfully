@@ -2,6 +2,7 @@ import { eventsEnabled } from "@/domain/launch";
 import { PageIntro } from "@/components/page-intro";
 import { EventPrivacy } from "@/components/event-privacy";
 import { z } from "zod";
+import { anonymousGiftLimit, accountGiftLimit } from "@/domain/free-wishlist";
 export const metadata = {
   title: "Privacy and retention | Wishfully",
   description:
@@ -15,9 +16,15 @@ export default function Privacy() {
     <>
       <PageIntro
         eyebrow="YOUR INFORMATION"
-        title="Privacy and retention"
+        title="Wishfully privacy policy"
         icon="seal"
       />
+      <p className="subtle">Last updated: 10 December 2026</p>
+      <p>
+        Wishfully helps you make a wishlist of gift ideas, store links and
+        optional cash gifts, then share it by link or QR code. This policy
+        explains what information we use, why we use it and your choices.
+      </p>
       {operator && contact.success ? (
         <p>
           Wishfully is operated by {operator}. For privacy questions or a data
@@ -42,14 +49,35 @@ export default function Privacy() {
       </p>
       <h2>Optional free accounts</h2>
       <p>
-        Without an account, a wishlist holds up to 10 items. A free account
-        supports 20 items per list. Google sign-in provides your basic profile
-        and email address so we can identify your account and link saved
-        wishlists. Saving a list requires its private editing link. Its public
-        link is not proof of ownership. Once saved, you can sign in to find and
-        edit the list on another device. Guests never need an account. Signing
-        in does not subscribe you to marketing emails.
+        Without an account, a wishlist holds up to {anonymousGiftLimit} items. A
+        free account supports {accountGiftLimit} items per list. Saving a list
+        requires its private editing link. Its public link is not proof of
+        ownership. Once saved, you can sign in to find and edit the list on
+        another device. Guests never need an account. Signing in does not
+        subscribe you to marketing emails.
       </p>
+      <h2>Google sign-in and your profile</h2>
+      <p>
+        If you choose Google sign-in, Google shares your name, email address,
+        profile photo URL and Google account identifier with Wishfully. We use
+        these details to create or recognize your account, keep your saved
+        wishlists connected to you and show your first name and photo in your
+        account menu. We do not receive your Google password or request access
+        to your Gmail messages, contacts, Drive files or calendar.
+      </p>
+      <p>
+        Your sign-in profile is stored by Supabase, our authentication and
+        database provider. It is not added to public wishlists automatically.
+        Your profile photo may be retrieved from Google and resized by our
+        hosting service. We do not sell Google account data, use it for
+        advertising or use it to train artificial intelligence models.
+        Wishfully’s use of information received from Google APIs follows the{" "}
+        <a href="https://developers.google.com/terms/api-services-user-data-policy">
+          Google API Services User Data Policy
+        </a>
+        , including its Limited Use requirements.
+      </p>
+      <h2>Cookies and information you add</h2>
       <p>
         A browser cookie remembers your most recently created wishlist for up to
         30 days. Clearing browser data removes that shortcut. We do not use
@@ -58,6 +86,32 @@ export default function Privacy() {
         attempt, plus a temporary cookie for the list you choose to save. After
         signing in, a session cookie keeps you signed in until you sign out or
         the session expires.
+      </p>
+      <p>
+        We store the wishlist names, messages, gift details, links, photos and
+        receiving details you choose to add. Drafts are private until you
+        publish them. Some unfinished gift text is kept in your browser tab to
+        help you return to a form; payment details and uploaded files are
+        excluded from that form draft. Sharing tools process your chosen labels,
+        colors and public wishlist QR to create an image. Generated Story
+        downloads are not stored as a personal image gallery on our servers.
+      </p>
+      <h2>Service providers and security</h2>
+      <p>
+        Railway hosts Wishfully, and Supabase provides account authentication,
+        database and uploaded-image storage. These providers process the
+        information needed to operate those services. Google handles Google
+        sign-in. Hosting and security records may include request times, network
+        addresses, browser information and errors used to operate the site,
+        diagnose problems and limit abuse. Providers may process data outside
+        the Philippines.
+      </p>
+      <p>
+        We use HTTPS, protected session cookies and access checks for account
+        changes and unpublished content. Public sharing is your choice and makes
+        the information you publish accessible to anyone with the link. We may
+        disclose information when required by law or when needed to investigate
+        abuse and protect users.
       </p>
       <h2>Cash gifts and payment QR codes</h2>
       <p>
@@ -113,6 +167,20 @@ export default function Privacy() {
         90 days and audit records after one year. Existing account holders can
         manage their account, export data and request deletion in Account
         settings.
+      </p>
+      <h2>Your choices and changes to this policy</h2>
+      <p>
+        You can edit or delete a wishlist, sign out, export your account data
+        and request account deletion from Account settings. You can also remove
+        Wishfully’s access in your Google Account’s third-party connections
+        settings. Removing Google access does not itself delete your Wishfully
+        account or published wishlists. Contact the privacy address above if you
+        need help accessing, correcting or deleting your data.
+      </p>
+      <p>
+        We will update this page and its date when our practices change. If we
+        materially change how we use Google account data, we will notify
+        affected users and obtain consent where required before that new use.
       </p>
     </>
   );

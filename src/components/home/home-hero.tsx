@@ -8,6 +8,7 @@ import { brandArtwork } from "@/components/brand-artwork";
 import { useRef, useState } from "react";
 import { BrandSymbol } from "../icons/brand-symbol";
 import { BrandLogo } from "../brand-logo";
+import { AccountMenu, useNavigationProfile } from "../account-menu";
 import { Icon } from "../icons/icon";
 import { ChoiceTabs } from "../choice-tabs";
 import { Celebration } from "./celebration";
@@ -66,6 +67,10 @@ const launchQuestions = [
     "No. Use GCash, Maya, your bank or another service you receive money through. Each cash gift can include up to three ways to send money. You’re sharing your account details or payment QR, not connecting your payment account to Wishfully.",
   ],
   [
+    "What does Google sign-in share with Wishfully?",
+    "Google shares your name, email address and profile photo so we can recognize your account and keep your saved wishlists together. We do not ask for your Gmail, contacts or Google Drive files. Your profile is not added to your public wishlist, and signing in does not subscribe you to marketing emails.",
+  ],
+  [
     "Who can see my wishlist and payment QR?",
     "Anyone with your wishlist link or QR code can open the list, see any payment details you’ve added and pass them on. Only add information you’re comfortable sharing this way.",
   ],
@@ -88,6 +93,7 @@ const launchQuestions = [
 ] as const;
 
 export function HomeHero() {
+  const profile = useNavigationProfile();
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
@@ -98,7 +104,7 @@ export function HomeHero() {
   const scene = scenes[active];
   const explore = () =>
     setSample({
-      occasion: eventsEnabled ? "birthday" : "christmas",
+      occasion: "birthday",
       view: eventsEnabled ? "invitation-wishlist" : "wishlist",
     });
   return (
@@ -119,12 +125,13 @@ export function HomeHero() {
           </span>
         </Link>
         <HomeNavigation />
-        <div className="header-actions">
-          {eventsEnabled && <Link href="/login">Sign in</Link>}
+        <div className="header-actions" data-signed-in={Boolean(profile)}>
+          {eventsEnabled && !profile && <Link href="/login">Sign in</Link>}
           <Link className="button small" href="/wishlists/new">
             Create wishlist
           </Link>
           <HomeNavigation mobile />
+          <AccountMenu />
         </div>
       </header>
       <main id="main">
@@ -433,10 +440,14 @@ export function HomeHero() {
           <div className="section-heading" data-reveal>
             <p className="eyebrow">GIFT IDEAS FOR EVERY OCCASION</p>
             <h2 id="occasion-title">
-              For Christmas, birthdays
+              For birthdays, Christmas
               <br />
-              and what comes next.
+              or just because.
             </h2>
+            <p>
+              Celebrating something special, or just sharing what you’d love?
+              Send your wishlist as a link or QR code, any time.
+            </p>
           </div>
           <ChoiceTabs
             label="Choose a celebration"

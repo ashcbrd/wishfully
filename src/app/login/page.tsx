@@ -5,7 +5,7 @@ import { CelebrationPanel, PageIntro } from "@/components/page-intro";
 import Link from "next/link";
 import { requestReset } from "../auth/actions";
 import { Form } from "../forms";
-import { login, signup, logout } from "../actions";
+import { login, signup } from "../actions";
 import { WishlistSignIn } from "@/components/free-wishlist/sign-in";
 import { GoogleSignIn, SignInFeedback } from "@/components/google-sign-in";
 
@@ -111,10 +111,6 @@ export default async function Login({
               <input type="email" name="email" required autoComplete="email" />
             </label>
           </Form>
-        </details>
-        <details>
-          <summary>Switch accounts</summary>
-          <Form action={logout} label="Sign out" />
         </details>
       </div>
     </div>

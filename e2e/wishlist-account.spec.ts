@@ -385,6 +385,7 @@ test("a creator upgrades 10 to 20, retains gifts and sharing, and recovers owner
       path: test.info().outputPath("my-wishlists.png"),
       fullPage: true,
     });
+    await page.getByRole("button", { name: /, account menu$/ }).click();
     await page.getByRole("button", { name: "Sign out", exact: true }).click();
     await expect(page).toHaveURL(/\/login$/);
     await visitor.goto("/login");

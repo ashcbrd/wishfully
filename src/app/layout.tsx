@@ -2,6 +2,7 @@ import { eventsEnabled } from "@/domain/launch";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { AppFrame } from "@/components/app-frame";
+import { readNavigationProfile } from "@/server/navigation-profile";
 import "./style.css";
 import "@/components/controls/controls.css";
 const nunito = localFont({
@@ -22,11 +23,16 @@ export const metadata: Metadata = {
     : "Show family and friends what you’d love. Make a free wishlist with gift ideas, store links and cash gifts. Share by link or QR code. No account needed.",
   robots: { index: false, follow: false },
 };
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const profile = await readNavigationProfile();
   return (
     <html lang="en" className={nunito.variable}>
       <body>
-        <AppFrame>{children}</AppFrame>{" "}
+        <AppFrame profile={profile}>{children}</AppFrame>
       </body>
     </html>
   );

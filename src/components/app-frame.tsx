@@ -5,9 +5,31 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MobileNavigation } from "./mobile-navigation";
 import { BrandLogo } from "./brand-logo";
+import { AccountMenu, ProfileProvider } from "./account-menu";
+import type { NavigationProfile } from "@/domain/profile";
 
 /** Navigation is presentation only. Server and database boundaries authorize every action. */
-export function AppFrame({ children }: { children: React.ReactNode }) {
+export function AppFrame({
+  children,
+  profile,
+}: {
+  children: React.ReactNode;
+  profile: NavigationProfile | null;
+}) {
+  return (
+    <ProfileProvider value={profile}>
+      <Frame profile={profile}>{children}</Frame>
+    </ProfileProvider>
+  );
+}
+
+function Frame({
+  children,
+  profile,
+}: {
+  children: React.ReactNode;
+  profile: NavigationProfile | null;
+}) {
   const pathname = usePathname();
   if (pathname === "/") return children;
   const publicWishlist = /^\/wishlists\/[a-f0-9]{36}$/.test(pathname);
@@ -20,7 +42,7 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
     /^\/(account|auth|recover|reservations|manage|respond|payments|privacy|admin)(\/|$)/.test(
       pathname,
     );
-  const links = publicWishlist
+  const availableLinks = publicWishlist
     ? [{ href: "/wishlists/new", label: "Create wishlist" }]
     : !eventsEnabled
       ? [
@@ -43,6 +65,11 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
               { href: "/new", label: "Create invitation" },
               { href: "/account", label: "Account" },
             ];
+  const links = availableLinks.filter(
+    (link) =>
+      !profile ||
+      !["/wishlists/mine", "/account", "/dashboard"].includes(link.href),
+  );
   return (
     <div
       className={`app-shell${guest ? " guest-shell" : ""}${publicWishlist ? " public-wishlist-shell" : ""}`}
@@ -74,7 +101,14 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
             </Link>
           ))}
         </nav>
-        <MobileNavigation key={pathname} links={links} currentPath={pathname} />
+        <div className="app-header-actions" data-signed-in={Boolean(profile)}>
+          <MobileNavigation
+            key={pathname}
+            links={links}
+            currentPath={pathname}
+          />
+          <AccountMenu />
+        </div>
       </header>
       <main id="main" className={utility ? "utility-page" : undefined}>
         {children}

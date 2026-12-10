@@ -1,0 +1,121 @@
+.root {
+  position: relative;
+  flex-shrink: 0;
+  color: var(--ink);
+}
+.root .trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid #e5dfe2;
+  border-radius: var(--control-radius);
+  background: #fff;
+  color: #252126;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #f7e5eb;
+  color: #702d44;
+}
+.avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.name {
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.root .trigger svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  transition: transform 160ms ease;
+}
+.root .trigger[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.root .panel {
+  position: absolute;
+  z-index: 35;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(240px, calc(100vw - 36px));
+  padding: 8px;
+  border: 1px solid #e5dfe2;
+  border-radius: var(--control-radius);
+  background: white;
+  color: #252126;
+  box-shadow: 0 12px 32px #25212618;
+}
+.root .links {
+  display: grid;
+}
+.root .links a,
+.root .panel form button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: white;
+  color: #252126;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  line-height: 1.4;
+}
+.root .links a:hover,
+.root .panel form button:hover {
+  background: #f8f4f5;
+  color: #702d44;
+}
+.root .panel form {
+  display: block;
+  margin: 6px 0 0;
+  padding: 6px 0 0;
+  border: 0;
+  border-top: 1px solid #eee7ea;
+  border-radius: 0;
+  background: transparent;
+}
+.root .panel form p {
+  margin: 8px;
+  font-size: 13px;
+}
+@media (max-width: 660px) {
+  .name {
+    max-width: 60px;
+  }
+  .root .trigger {
+    gap: 6px;
+    padding-right: 7px;
+  }
+  .root .trigger svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .root .trigger svg {
+    transition: none;
+  }
+}

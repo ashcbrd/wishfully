@@ -1,5 +1,11 @@
 # Operations and deployment
 
+## Public identity and Google ownership verification
+
+`SITE_OPERATOR_NAME` and `PRIVACY_CONTACT_EMAIL` populate the public privacy policy. The user approved Asther Louie Cabardo and astherlouie.cabardo@gmail.com on 10 December 2026. `GOOGLE_SITE_VERIFICATION` adds Google's supplied public verification tag to the homepage metadata. Preserve it after Search Console verification. These settings are configured only on the web service and do not change authentication secrets, scopes or redirects.
+
+Google Auth Platform branding is already named Wishfully. Showing that name on Google's account chooser requires brand verification, which is separate from working Google sign-in. Follow the Verification Center findings and record actual results; do not mark branding approved just because the display name is saved. No paid Supabase custom domain is enabled.
+
 ## Required setup
 
 1. Create the production Supabase project in the chosen region. Apply migrations in numeric order after a backup. Use a separate staging project. Keep service credentials server-only.

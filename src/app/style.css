@@ -84,6 +84,17 @@ img {
   gap: 28px;
   border-bottom: 1px solid var(--line);
 }
+.app-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.app-header .app-desktop-nav {
+  margin-left: auto;
+}
+.app-header-actions[data-signed-in="false"] {
+  display: none;
+}
 .app-shell .wordmark {
   display: inline-flex;
   align-items: center;
@@ -2131,6 +2142,9 @@ img {
 }
 
 @media (max-width: 860px) {
+  .app-header-actions[data-signed-in="false"] {
+    display: flex;
+  }
   .app-shell .app-header {
     position: relative;
     z-index: 10;

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { profileImageHosts } from "./src/domain/profile";
 const config: NextConfig = {
   poweredByHeader: false,
   output: "standalone",
@@ -9,9 +10,15 @@ const config: NextConfig = {
       "./src/app/fonts/notoemoji-variable.ttf",
     ],
   },
-  // The optimizer caches beyond upstream no-store. Only bundled artwork may
-  // enter it; uploaded photos and payment QRs must reauthorize every request.
+  // Only bundled artwork and public Google avatars may enter this cache.
+  // Uploaded gift photos and payment QRs must reauthorize every request.
   images: {
+    remotePatterns: profileImageHosts.map((hostname) => ({
+      protocol: "https" as const,
+      hostname,
+      port: "",
+      pathname: "/**",
+    })),
     localPatterns: ["/artwork/**", "/brand/**", "/hero/**", "/samples/**"].map(
       (pathname) => ({ pathname, search: "" }),
     ),
