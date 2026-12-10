@@ -6,7 +6,9 @@ This records checks executed against the delivered local source. It is not a pro
 
 - The reported mobile modal used a 164-pixel upload button in a 320-pixel field, with a 180-pixel selector height and approximately 65 pixels between the button and filename. The shared selector's horizontal flex basis became a height in the gift field's column layout.
 - Scoped the vertical gift selector to its content height, and made shared file buttons fill their available width at phone sizes. Kept the existing desktop button style, image preview, crop and input behavior.
-- The full source pipeline and production build passed with 227 unit tests. Both desktop/mobile production-build creator flows passed, including photo crop/upload, payment QR, editing, publishing and deletion. Inspected both modal screenshots from that run. Live follow-up is recorded after deployment.
+- The full source pipeline and production build passed with 227 unit tests. Both desktop/mobile production-build creator flows passed, including photo crop/upload, payment QR, editing, publishing and deletion. Inspected both modal screenshots from that run. After removing the remaining inherited button margin, rebuilt production and reran both creator cases successfully.
+- Application commit `4c1be36` deployed through Railway `97cbbfac-76e2-44a4-a228-975916f98a89`. Live checks at 320, 390, 768, 1280 and 1440 pixels found no page or dialog overflow. At phone widths the button exactly matches the field width (250 and 320 pixels respectively); the filename gap is 12 pixels and selector height is 75 pixels instead of 180. Desktop and tablet keep the compact button with corrected spacing. Evidence: `../../wishfully-live-signed-in/mobile-upload-after.jpg`, `desktop-upload-after.jpg` and `upload-layout-checks.json`.
+- Removed the additional private QA layout draft and retained the Google account/configuration. No images were uploaded for this check. Latest styling-only hosted CI run `48658561570` was still running when this live verification record was completed; both earlier functional-fix CI matrices passed as recorded below.
 
 ## Live signed-in journey, 11 December 2026
 
