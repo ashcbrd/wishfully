@@ -1,10 +1,14 @@
 "use client";
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { Form, type Result } from "@/app/forms";
 import { FormSurface } from "@/components/controls/form-surface";
 import { PickerDialog } from "@/components/controls/picker-dialog";
 import { wishlistLinkInput } from "@/domain/wishlist-link";
 import styles from "./custom-link.module.css";
+
+const subscribe = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
 
 export function CustomLinkForm({
   host,
@@ -13,6 +17,7 @@ export function CustomLinkForm({
   host: string;
   action: (state: Result, data: FormData) => Promise<Result>;
 }) {
+  const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
   const [choice, setChoice] = useState<string | null>(null);
   const [error, setError] = useState("");
   const trigger = useRef<HTMLButtonElement>(null);
@@ -45,6 +50,7 @@ export function CustomLinkForm({
           <input
             id="custom-wishlist-link"
             name="custom_slug"
+            disabled={!ready}
             required
             minLength={3}
             maxLength={30}
@@ -64,7 +70,7 @@ export function CustomLinkForm({
           You can choose this link only once. It can’t be changed later.
         </p>
         {error && <p role="alert">{error}</p>}
-        <button ref={trigger} type="submit">
+        <button ref={trigger} type="submit" disabled={!ready}>
           Save custom link
         </button>
       </FormSurface>
