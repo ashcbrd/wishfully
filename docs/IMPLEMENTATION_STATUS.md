@@ -750,3 +750,5 @@ Follow-up: centered single-gallery and list cards now stop at 560 pixels wide ra
 Gallery follow-up: cards stretch to the height of the tallest card in each row, keeping their lower edges aligned when optional prices or text differ. Images retain their existing aspect ratio and full containment. Production build passed.
 
 Consistent gallery follow-up: all gift counts now share centered columns capped at 280 pixels, removing the special single-item row and oversized sparse galleries. Tightened body spacing while retaining equal row heights and contained images. Removed obsolete column-gap tokens. Production build and both production-HTTPS responsive public-action scenarios passed.
+
+Alignment follow-up: compact gallery columns and list cards align to the left edge of the collection instead of centering. Width caps and equal gallery row heights remain unchanged.

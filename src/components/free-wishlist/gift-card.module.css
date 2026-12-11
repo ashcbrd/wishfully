@@ -1,7 +1,7 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(0, 280px));
-  justify-content: center;
+  justify-content: start;
   gap: 24px 20px;
   align-items: stretch;
   margin-block: 24px;
@@ -121,7 +121,7 @@
   display: grid;
   width: 100%;
   max-width: 560px;
-  justify-self: center;
+  justify-self: start;
   grid-template-columns: minmax(100px, 120px) minmax(0, 1fr);
   align-items: start;
   gap: 20px;
