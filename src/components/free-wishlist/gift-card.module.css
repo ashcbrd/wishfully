@@ -194,11 +194,26 @@
 /* Public designs share content and controls; only presentation tokens vary. */
 .grid[data-design] {
   grid-template-columns: repeat(
-    min(var(--wishlist-card-columns, 3), var(--wishlist-gift-count, 3)),
+    min(2, var(--wishlist-gift-count, 2)),
     minmax(0, 280px)
   );
   gap: 24px 20px;
   margin: 24px 0 0;
+}
+/* Use the same compact footprint for sparse and full galleries. Cash details
+   keep natural row heights so expanding them never stretches unrelated gifts. */
+.grid[data-layout="gallery"]:not(:has(> .cash)) {
+  grid-auto-rows: 1fr;
+}
+@media (min-width: 1440px) {
+  @container (min-width: 1000px) {
+    .grid[data-design][data-layout="gallery"] {
+      grid-template-columns: repeat(
+        min(4, var(--wishlist-gift-count, 4)),
+        minmax(0, 280px)
+      );
+    }
+  }
 }
 .grid[data-design] .card {
   padding: var(--wishlist-card-padding);

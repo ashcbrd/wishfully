@@ -752,3 +752,9 @@ Gallery follow-up: cards stretch to the height of the tallest card in each row, 
 Consistent gallery follow-up: all gift counts now share centered columns capped at 280 pixels, removing the special single-item row and oversized sparse galleries. Tightened body spacing while retaining equal row heights and contained images. Removed obsolete column-gap tokens. Production build and both production-HTTPS responsive public-action scenarios passed.
 
 Alignment follow-up: compact gallery columns and list cards align to the left edge of the collection instead of centering. Width caps and equal gallery row heights remain unchanged.
+
+## Four-card responsive gallery, 12 December 2026
+
+Gallery cards use two columns on laptop/tablet/phone and four on wide desktops (viewport at least 1440 pixels and collection width at least 1000 pixels). Collection-level container sizing keeps narrow previews and the journal sidebar readable. All columns remain left aligned and capped at 280 pixels. Product-only galleries use equal row tracks; cash receiving details retain natural expansion without stretching unrelated gifts. Removed obsolete design-specific column tokens.
+
+A disposable four-product fixture with differing titles, price and description passed production-HTTPS browser checks at 1920, 1440, 1280, 768, 390 and 320 pixels in desktop and mobile Chrome projects. Assertions cover column/row counts, left alignment, equal card heights, width caps and horizontal overflow. Both existing public-action scenarios passed too. Production build, focused lint, formatting and custom-control checks passed. Screenshots were visually inspected for desktop, laptop, tablet and phone. Physical devices were not tested.

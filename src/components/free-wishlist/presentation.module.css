@@ -1,7 +1,6 @@
 .surface {
   container-type: inline-size;
   min-width: 0;
-  --wishlist-card-columns: 3;
   --wishlist-photo: #f7f4f1;
   --wishlist-canvas: #fff;
   --wishlist-card-radius: 18px;
@@ -317,7 +316,6 @@
 .surface[data-cover="journal"] {
   --wishlist-canvas: var(--wishlist-paper);
   --wishlist-photo: #fff;
-  --wishlist-card-columns: 2;
 }
 .surface[data-cover="journal"] .canvas {
   display: grid;

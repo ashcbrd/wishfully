@@ -1,4 +1,5 @@
 .collection {
+  container-type: inline-size;
   min-width: 0;
   scroll-margin-top: 20px;
 }
