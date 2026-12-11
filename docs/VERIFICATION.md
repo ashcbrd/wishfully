@@ -4,6 +4,8 @@ This records checks executed against the delivered local source. It is not a pro
 
 ## Two-column phone cards, 12 December 2026
 
+- Source `2e89e16` deployed successfully through Railway `1b53c44f-e313-4d30-b692-704f1a055d60`. Live Chrome at 390 px confirmed two-column sample cards, product details, cash receiving/QR controls, and nested Escape dismissal. At 1440 px gallery/list controls remain visible, the list switch works and mobile detail triggers are hidden. Screenshots: `../wishfully-mobile-gift-details/`. No production wishlist or account was changed.
+
 - All 12 gallery browser cases passed across six templates at 320, 390, 768, 1280, 1440 and 1920 px; checks include row heights, overflow, mobile details and restored focus.
 - Desktop and mobile creator flows passed, including cash details and QR downloads. Four focused cases passed for saved-list mobile overrides, hidden prices and nested sample-dialog dismissal.
 - 235 unit tests, TypeScript, ESLint, custom-control checks and production build passed. One initial mobile assertion incorrectly expected the enabled empty-price state to be hidden; corrected it to match the fixture, then reran the mobile creator successfully.
