@@ -139,6 +139,7 @@ function Frame({
             </>
           )}
         </nav>
+        {publicWishlist && <div id="public-wishlist-footer-action" />}
       </footer>
     </div>
   );

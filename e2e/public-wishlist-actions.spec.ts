@@ -73,22 +73,34 @@ test("public visitors see a quiet create action without creator sharing tools", 
     );
     for (const width of [320, 390, 768, 1024, 1280, 1440]) {
       await page.setViewportSize({ width, height: 900 });
+      const create = page.locator(
+        width <= 660
+          ? '.free-wishlist-public a[href^="/wishlists/new?from="]'
+          : "#public-wishlist-footer-action a",
+      );
       const reportLabel = report.getByText("Report wishlist", { exact: true });
       if (width <= 660) await expect(reportLabel).toBeHidden();
       else await expect(reportLabel).toBeVisible();
       await page.evaluate(() => window.scrollTo(0, 0));
-      await expect(create).not.toBeVisible();
-      await page
-        .locator("[data-wishlist-header]")
-        .evaluate((element) =>
-          window.scrollTo(
-            0,
-            element.getBoundingClientRect().bottom + window.scrollY + 2,
-          ),
-        );
+      if (width <= 660) await expect(create).not.toBeVisible();
+      else await expect(create).toBeVisible();
+      await page.evaluate(() => window.scrollTo(0, 12));
       await expect(create).toBeVisible();
+      await expect(create).toHaveAttribute(
+        "href",
+        `/wishlists/new?from=${fixture.slug}`,
+      );
+      if (width <= 660) {
+        expect(
+          await page
+            .locator("[data-wishlist-header]")
+            .evaluate((element) => element.getBoundingClientRect().bottom),
+        ).toBeGreaterThan(0);
+      } else {
+        await expect(create.locator("..")).toHaveCSS("position", "static");
+      }
       await info.click();
-      await expect(create).not.toBeVisible();
+      if (width <= 660) await expect(create).not.toBeVisible();
       await page.getByRole("dialog").press("Escape");
       await page.locator(".app-footer").scrollIntoViewIfNeeded();
       await expect(create).toBeVisible();
