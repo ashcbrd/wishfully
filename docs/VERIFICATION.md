@@ -2,6 +2,11 @@
 
 This records checks executed against the delivered local source. It is not a production release approval or a claim that every feature has end-to-end coverage.
 
+## Mobile card padding, 12 December 2026
+
+- Application `f38a6b7` deployed successfully through Railway `3ef6d984-09ea-45cb-a880-52a778c100a8`. All six responsive gallery scenarios passed across 320–1920 px, along with production build and custom-control checks.
+- Live sample preview at 390 and 320 px confirmed 12px card padding and detail-action inset with no card overflow. Screenshot: `../wishfully-mobile-gift-details/mobile-padding-fixed.jpg`. The screenshot shows the homepage sample modal; shared public wishlists remain full pages.
+
 ## Two-column phone cards, 12 December 2026
 
 - Source `2e89e16` deployed successfully through Railway `1b53c44f-e313-4d30-b692-704f1a055d60`. Live Chrome at 390 px confirmed two-column sample cards, product details, cash receiving/QR controls, and nested Escape dismissal. At 1440 px gallery/list controls remain visible, the list switch works and mobile detail triggers are hidden. Screenshots: `../wishfully-mobile-gift-details/`. No production wishlist or account was changed.
