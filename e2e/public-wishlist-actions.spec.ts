@@ -16,6 +16,13 @@ test("public visitors see a quiet create action without creator sharing tools", 
         patch: {},
         remove_item: true,
       });
+    await fixture.rpc("edit_free_wishlist", {
+      credential: fixture.credential,
+      expected_revision: (await fixture.owner()).revision,
+      list_title: "A short wishlist",
+      list_message: "",
+      list_display_name: "W".repeat(40),
+    });
     await fixture.rpc("publish_free_wishlist", {
       credential: fixture.credential,
       expected_revision: (await fixture.owner()).revision,

@@ -727,7 +727,7 @@ Signed-in navigation uses only the circular profile menu, including the current 
 
 ## Display names, return navigation and custom-link confirmation, 11 December 2026
 
-Wishlists have an optional, editable public display name of up to 40 characters, separate from the title and unique URL. New signed-in forms suggest the Google first name; creators can change or remove it before saving. Existing lists remain unnamed. All six public designs and the appearance preview display the name when present.
+Wishlists have an optional, editable public display name of up to 40 characters, separate from the title and unique URL. New signed-in forms suggest the Google first name; creators can change or remove it before saving. Existing lists remain unnamed. All six public designs and the appearance preview display the name when present. Long, unbroken names wrap on small screens, including the return link.
 
 The public create bar appears after the wishlist header scrolls above the viewport, hides when returning to it, and stays hidden while a modal is open. For short lists whose header cannot fully scroll away, reaching the bottom also reveals the action. It opens creation directly. A private source reference retains “Back to [name]’s wishlist” during creation, editing and account claiming, with the source title as fallback. Sources must currently be public; expired, blocked or deleted sources do not render a return link. No source reference is included in the public projection.
 

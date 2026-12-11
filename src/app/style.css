@@ -2205,3 +2205,7 @@ img {
     display: none;
   }
 }
+
+.wishlist-return-link {
+  overflow-wrap: anywhere;
+}

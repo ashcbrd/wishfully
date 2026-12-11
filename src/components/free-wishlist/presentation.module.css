@@ -38,6 +38,7 @@
   min-width: 0;
 }
 .cover .eyebrow {
+  overflow-wrap: anywhere;
   color: inherit;
   font-size: 10px;
   letter-spacing: 0.13em;
