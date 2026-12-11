@@ -123,7 +123,7 @@ test("profile navigation shows only the avatar, fits all screens and signs out",
 test("guests can find optional sign in beside wishlist creation", async ({
   page,
 }) => {
-  for (const path of ["/", "/wishlists/new"]) {
+  for (const path of ["/", "/login", "/wishlists/new"]) {
     await page.goto(path);
     const header = page.locator("header");
     for (const width of [1440, 390, 320]) {
@@ -137,6 +137,9 @@ test("guests can find optional sign in beside wishlist creation", async ({
         .filter({ visible: true });
       await expect(signIn).toBeVisible();
       await expect(signIn).toHaveAttribute("href", "/login");
+      await expect(
+        header.getByRole("link", { name: "My wishlists", exact: true }),
+      ).toHaveCount(0);
       await expect(
         header
           .getByRole("link", { name: "Create wishlist", exact: true })

@@ -74,8 +74,8 @@ function Frame({
     ...availableLinks.slice(1),
   ].filter(
     (link) =>
-      !profile ||
-      !["/wishlists/mine", "/account", "/dashboard"].includes(link.href),
+      link.href !== "/wishlists/mine" &&
+      (!profile || !["/account", "/dashboard"].includes(link.href)),
   );
   return (
     <div
