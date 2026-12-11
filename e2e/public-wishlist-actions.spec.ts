@@ -6,6 +6,16 @@ test("public visitors see a quiet create action without creator sharing tools", 
 }) => {
   const fixture = await wishlistFixture();
   try {
+    // A single gift also exercises layouts too short to scroll the entire header away.
+    const gifts = (await fixture.owner()).items;
+    for (const gift of gifts.slice(1))
+      await fixture.rpc("write_free_wishlist_item", {
+        credential: fixture.credential,
+        expected_revision: (await fixture.owner()).revision,
+        gift: gift.id,
+        patch: {},
+        remove_item: true,
+      });
     await fixture.rpc("publish_free_wishlist", {
       credential: fixture.credential,
       expected_revision: (await fixture.owner()).revision,

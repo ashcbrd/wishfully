@@ -8,14 +8,28 @@ export function PublicCreateBar({ slug }: { slug: string }) {
   useEffect(() => {
     const header = document.querySelector("[data-wishlist-header]");
     if (!header) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setVisible(Boolean(entry && entry.boundingClientRect.bottom <= 0));
-      },
-      { threshold: 0 },
-    );
-    observer.observe(header);
-    return () => observer.disconnect();
+    let frame = 0;
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const atBottom =
+          window.scrollY > 0 &&
+          window.scrollY + window.innerHeight >=
+            document.documentElement.scrollHeight - 2;
+        setVisible(header.getBoundingClientRect().bottom <= 0 || atBottom);
+      });
+    };
+    const resize = new ResizeObserver(update);
+    resize.observe(header);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+    return () => {
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, []);
   return (
     <div
