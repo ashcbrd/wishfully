@@ -785,3 +785,9 @@ Hosted CI run [48633036939](https://github.com/ashcbrd/wishfully/actions/runs/48
 - Empty-state card padding is 24–48px, with a transparent illustration wrapper instead of the cream circle. Hosted visual verification follows deployment.
 
 Hosted follow-up: commit `5b98f24` deployed successfully as Railway web deployment `f9a9b280-08d5-4340-9d27-adb3229db643`. Signed-in live dashboard checks at 1440, 1280, 768, 390 and 320 pixels confirmed 48/48/30.72/24/24px card padding, transparent illustration backgrounds, and no horizontal overflow. Desktop and phone screenshots were visually reviewed. The profile menu still exposes Create wishlist, My wishlists, Account settings and Sign out, with no adjacent Create wishlist action. The live account page contains export and deletion controls and no authenticator section. Browser viewport override was reset. These are browser viewport checks, not physical-device tests.
+
+## Balanced empty-state card and accent action — 12 December 2026
+
+Source commits `61425fa` and `8681087` center the desktop illustration/text group, widen the copy column to 560px, use the burgundy accent action and make it full width below 520px. Custom-control checks, formatting and production builds passed. Railway deployment `a20ea39f-1deb-4b1a-ba8f-7a251a2ff68d` succeeded.
+
+Live Chrome checks at 1440, 1280, 768, 390 and 320px found no horizontal overflow. At 1440px the content group has equal 166px left/right insets. The button uses rgb(112,45,68) at every width and exactly matches its content width on phones (304px at 390px, 234px at 320px). Desktop and phone screenshots were reviewed and the temporary viewport override was reset. Physical devices were not used.
