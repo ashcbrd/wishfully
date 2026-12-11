@@ -6,7 +6,7 @@ Current standalone wishlist limits are **10 items without an account and 20 with
 
 ## Balanced desktop empty state, 12 December 2026
 
-The empty wishlist card centers its illustration and text columns as a group on wide screens, with a wider 560px text column. This distributes unused space evenly instead of leaving it on the right. Tablet and stacked phone layouts retain their responsive padding. CSS formatting, custom-control checks and production build passed; live responsive verification is recorded in VERIFICATION.md.
+The empty wishlist card centers its illustration and text columns as a group on wide screens, with a wider 560px text column. This distributes unused space evenly instead of leaving it on the right. Tablet and stacked phone layouts retain their responsive padding. The create action uses the burgundy accent on every screen and fills the content width on phones. CSS formatting, custom-control checks and production build passed; live responsive verification is recorded in VERIFICATION.md.
 
 ## Account simplification and empty-state spacing, 12 December 2026
 

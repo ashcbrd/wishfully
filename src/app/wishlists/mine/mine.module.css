@@ -106,8 +106,15 @@
 .empty p {
   max-width: none;
 }
-.empty a {
-  margin-top: 10px;
+.dashboard .empty a {
+  margin: 10px 0 0;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+.dashboard .empty a:hover {
+  background: color-mix(in srgb, var(--accent), black 12%);
+  border-color: color-mix(in srgb, var(--accent), black 12%);
 }
 .help {
   margin-top: 32px;
@@ -178,6 +185,11 @@
   }
   .empty h2 {
     font-size: 28px;
+  }
+  .empty a {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
   }
 }
 
