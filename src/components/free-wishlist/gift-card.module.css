@@ -40,6 +40,8 @@
 .photo > img[aria-hidden] {
   width: 150px;
   height: 150px;
+  max-width: 80%;
+  max-height: 80%;
 }
 .card:global(.cash-gift-card) .photo {
   background: var(--wishlist-soft, #f4cad9);
