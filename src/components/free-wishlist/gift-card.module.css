@@ -38,6 +38,7 @@
   inset: 0;
 }
 .photo > img[aria-hidden] {
+  position: absolute;
   width: 150px;
   height: 150px;
   max-width: 80%;
