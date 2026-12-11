@@ -1,7 +1,7 @@
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(0, 280px));
-  justify-content: start;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  justify-content: center;
   gap: 24px 20px;
   align-items: stretch;
   margin-block: 24px;
@@ -194,12 +194,12 @@
 .grid[data-design] {
   grid-template-columns: repeat(
     min(2, var(--wishlist-gift-count, 2)),
-    minmax(0, 280px)
+    minmax(0, 1fr)
   );
   gap: 24px 20px;
   margin: 24px 0 0;
 }
-/* Use the same compact footprint for sparse and full galleries. Cash details
+/* Fill the collection evenly at every gift count. Cash details
    keep natural row heights so expanding them never stretches unrelated gifts. */
 .grid[data-layout="gallery"]:not(:has(> .cash)) {
   grid-auto-rows: 1fr;
@@ -209,7 +209,7 @@
     .grid[data-design][data-layout="gallery"] {
       grid-template-columns: repeat(
         min(4, var(--wishlist-gift-count, 4)),
-        minmax(0, 280px)
+        minmax(0, 1fr)
       );
     }
   }
@@ -224,6 +224,7 @@
   background: var(--wishlist-photo);
   border-radius: var(--wishlist-card-radius);
   aspect-ratio: 1.15;
+  max-height: 240px;
 }
 .grid[data-design] .card:global(.cash-gift-card) .photo {
   background: var(--wishlist-soft);
@@ -279,7 +280,7 @@
   .grid[data-design][data-layout="gallery"] {
     grid-template-columns: repeat(
       min(2, var(--wishlist-gift-count, 2)),
-      minmax(0, 280px)
+      minmax(0, 1fr)
     );
     gap: 26px 14px;
   }
