@@ -17,7 +17,13 @@ export async function rememberFreeWishlist(credential: string, id?: string) {
           name !== editorCookie(id),
       );
     for (const old of prior.slice(0, Math.max(0, prior.length - 9)))
-      jar.delete(old.name);
+      jar.set(old.name, "", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 0,
+      });
   }
   if (id)
     jar.set(editorCookie(id), credential, {
