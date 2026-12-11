@@ -92,6 +92,35 @@ for (const cover of wishlistCoverIds) {
         await page.screenshot({
           path: test.info().outputPath(`four-gifts-${width}.png`),
         });
+        if (width <= 600) {
+          await expect(
+            page.getByRole("group", { name: "Gift layout" }),
+          ).toBeHidden();
+          const trigger = page.getByRole("button", {
+            name: "View details for A book for slow weekends",
+            exact: true,
+          });
+          await trigger.click();
+          const dialog = page.getByRole("dialog", {
+            name: "A book for slow weekends",
+            exact: true,
+          });
+          await expect(
+            dialog.getByText("Something to read on a quiet afternoon.", {
+              exact: true,
+            }),
+          ).toBeVisible();
+          await expect(
+            dialog.getByText("Around ₱7.50", { exact: true }),
+          ).toBeVisible();
+          expect(
+            await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+          ).toBe(true);
+          await dialog.press("Escape");
+          await expect(dialog).toHaveCount(0);
+          await expect(trigger).toBeFocused();
+          continue;
+        }
         await page
           .getByRole("button", { name: "List view", exact: true })
           .click();

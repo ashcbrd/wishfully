@@ -4,6 +4,10 @@ The application is deployed at `https://wishfully.me` on Railway trial hosting w
 
 Current standalone wishlist limits are **10 items without an account and 20 with a free account**, including cash gifts. Optional Google sign-in and recovery of saved lists are implemented. Local and hosted Google activation are verified, including the custom domain; remaining hosted acceptance cases are recorded in [setup](GOOGLE_SIGN_IN.md). Email-code sign-in is removed. Earlier dated entries below describe the previous 30-item model and are superseded by the account increment.
 
+## Mobile gift details, 12 December 2026
+
+All six public templates and the sample wishlist use two compact columns on phones (up to 600 px), including saved list layouts. Tapping a card opens its full details in the shared accessible dialog; prices remain governed by visibility settings, and cash gifts retain receiving details and QR actions. Desktop/tablet layouts retain their existing layout controls. Dialog dismissal restores card focus and nested dismissal preserves the sample preview.
+
 ## Consistent primary actions, 12 December 2026
 
 Primary app, homepage, dialog-save, appearance-save, picker, design-gate and public creation actions share fixed burgundy button tokens (#702d44 and #562236 on hover). Disabled appearance saves use the same accent with reduced opacity. Secondary, destructive and Google-branded controls retain their distinct semantics. Removed the redundant dashboard-only accent override. Production build and custom-control checks passed; responsive browser evidence is recorded in VERIFICATION.md.

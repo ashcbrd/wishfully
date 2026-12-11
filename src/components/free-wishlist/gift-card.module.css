@@ -365,3 +365,76 @@
     height: 64px;
   }
 }
+
+.card > .open {
+  display: none;
+}
+
+/* Phones use compact cards for both physical and cash gifts. Details live
+   in the modal; hiding them also removes their controls from the tab order. */
+@media (max-width: 600px) {
+  .grid[data-layout][data-design] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: 16px 12px;
+  }
+  .grid[data-layout][data-design] > .card[data-mobile-card] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    grid-column: auto;
+    gap: 0;
+    padding: min(var(--wishlist-card-padding, 0px), 10px);
+    border: 0;
+    border-radius: var(--wishlist-card-radius);
+  }
+  .grid[data-layout][data-design] .card[data-mobile-card] .photo {
+    width: 100%;
+    aspect-ratio: 1;
+    max-height: none;
+  }
+  .grid[data-layout][data-design] .card[data-mobile-card] .body {
+    padding: 12px 0 32px;
+    border: 0;
+  }
+  .grid[data-layout][data-design] .card[data-mobile-card] .title {
+    font-size: 16px;
+    line-height: 1.3;
+    margin: 0 0 6px;
+  }
+  .grid[data-layout][data-design] .card[data-mobile-card] .price {
+    font-size: 12px;
+    margin: 0;
+  }
+  .card[data-mobile-card] .body > :not(.title):not(.price),
+  .card[data-mobile-card] .receiving {
+    display: none;
+  }
+  .card[data-mobile-card] > .open {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: var(--wishlist-ink, var(--ink));
+    text-align: left;
+    cursor: pointer;
+  }
+  .card[data-mobile-card] > .open:hover {
+    background: transparent;
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  .open span {
+    position: absolute;
+    bottom: 10px;
+    left: min(var(--wishlist-card-padding, 0px), 10px);
+    font-size: 12px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}

@@ -2,6 +2,12 @@
 
 This records checks executed against the delivered local source. It is not a production release approval or a claim that every feature has end-to-end coverage.
 
+## Two-column phone cards, 12 December 2026
+
+- All 12 gallery browser cases passed across six templates at 320, 390, 768, 1280, 1440 and 1920 px; checks include row heights, overflow, mobile details and restored focus.
+- Desktop and mobile creator flows passed, including cash details and QR downloads. Four focused cases passed for saved-list mobile overrides, hidden prices and nested sample-dialog dismissal.
+- 235 unit tests, TypeScript, ESLint, custom-control checks and production build passed. One initial mobile assertion incorrectly expected the enabled empty-price state to be hidden; corrected it to match the fixture, then reran the mobile creator successfully.
+
 ## Button audit, 12 December 2026
 
 - Deployed application commit `c87ce86` through Railway deployment `bf526bd4-dd31-470e-8c7d-c5d9549723be` (SUCCESS). Live desktop footer and phone menu checks confirmed zero guest My wishlists links. Screenshots are in `../wishfully-button-audit/`. The disposable QA wishlist remains pending the user’s deletion confirmation; no existing wishlist was changed.

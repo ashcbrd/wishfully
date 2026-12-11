@@ -422,7 +422,35 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
     await expect(
       page.getByRole("img", { name: "A thoughtful gift", exact: true }),
     ).not.toHaveJSProperty("naturalWidth", 0);
-    const publicCash = page.locator("article.cash-gift-card");
+    const compact = page.viewportSize()!.width <= 600;
+    if (compact) {
+      await page
+        .getByRole("button", {
+          name: "View details for A thoughtful gift",
+          exact: true,
+        })
+        .click();
+      const giftDialog = page.getByRole("dialog", {
+        name: "A thoughtful gift",
+        exact: true,
+      });
+      await expect(giftDialog).not.toContainText("₱");
+      await expect(
+        giftDialog.getByText("No estimated price added.", { exact: true }),
+      ).toBeVisible();
+      await giftDialog.press("Escape");
+      await page
+        .getByRole("button", {
+          name: "View details for A travel fund",
+          exact: true,
+        })
+        .click();
+    }
+    const publicCash = compact
+      ? page
+          .getByRole("dialog", { name: "A travel fund", exact: true })
+          .locator("article.cash-gift-card")
+      : page.locator("article.cash-gift-card");
     const singleProduct = await publicGift.evaluate((el) => ({
       width: el.getBoundingClientRect().width,
       imageWidth: el.querySelector("img")!.getBoundingClientRect().width,
@@ -449,19 +477,21 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
     await expect(
       publicCash.getByText("0011223344", { exact: true }),
     ).toBeVisible();
-    // Both QR-only and account-only methods use the same full-width receiving
-    // section on the real public page, including List view on phones.
-    for (const layout of ["Gallery view", "List view"]) {
-      await page.getByRole("button", { name: layout, exact: true }).click();
+    // Payment details stay usable in the mobile modal and full desktop rows.
+    for (const layout of compact ? [null] : ["Gallery view", "List view"]) {
+      if (layout)
+        await page.getByRole("button", { name: layout, exact: true }).click();
       const bounds = await publicCash.evaluate((el) => ({
         card: el.getBoundingClientRect().width,
         collection: el.parentElement!.getBoundingClientRect().width,
         overflow: el.scrollWidth > el.clientWidth,
       }));
-      expect(Math.abs(bounds.card - bounds.collection)).toBeLessThan(2);
+      if (!compact)
+        expect(Math.abs(bounds.card - bounds.collection)).toBeLessThan(2);
       expect(bounds.overflow).toBe(false);
       for (const action of await publicCash
         .locator("a[download], button")
+        .filter({ visible: true })
         .all()) {
         await expect(action).toBeVisible();
         expect((await action.boundingBox())!.height).toBeGreaterThanOrEqual(44);
