@@ -235,12 +235,16 @@
 .workspace[class] > button:enabled,
 .workspace[class] > button:disabled {
   width: 100%;
-  background: var(--ink);
+  background: var(--primary-button);
+  border-color: var(--primary-button);
   color: #fff;
 }
+.workspace[class] > button:enabled:hover {
+  background: var(--primary-button-hover);
+  border-color: var(--primary-button-hover);
+}
 .workspace[class] > button:disabled {
-  opacity: 1;
-  background: #777277;
+  opacity: 0.5;
 }
 .workspace[class] > [role="status"] {
   background: transparent;

@@ -108,13 +108,6 @@
 }
 .dashboard .empty a {
   margin: 10px 0 0;
-  background: var(--accent);
-  border-color: var(--accent);
-  color: white;
-}
-.dashboard .empty a:hover {
-  background: color-mix(in srgb, var(--accent), black 12%);
-  border-color: color-mix(in srgb, var(--accent), black 12%);
 }
 .help {
   margin-top: 32px;

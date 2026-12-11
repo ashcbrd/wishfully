@@ -186,18 +186,21 @@
   justify-content: center;
   gap: 8px;
   min-height: 50px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--primary-button);
   border-radius: var(--control-radius);
-  background: var(--ink);
+  background: var(--primary-button);
   color: white;
   font-size: 1rem;
   font-weight: 500;
   padding: 14px 24px;
   line-height: 1.2;
-  transition: filter 160ms;
+  transition:
+    background 160ms,
+    border-color 160ms;
 }
-.root :global(.button:hover) {
-  filter: brightness(0.95);
+.root :global(.button:not(.outline):not(.light):hover) {
+  background: var(--primary-button-hover);
+  border-color: var(--primary-button-hover);
 }
 .root :global(.button.small) {
   min-height: 44px;
@@ -205,10 +208,7 @@
   padding: 12px 18px;
   font-size: 0.875rem;
 }
-.root :global(.button.accent) {
-  background: var(--accent);
-  border-color: var(--accent);
-}
+
 .root :global(.button.outline) {
   background: white;
   color: var(--ink);

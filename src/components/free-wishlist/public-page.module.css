@@ -44,18 +44,17 @@
   margin: 0;
   min-height: 48px;
   padding: 13px 20px;
-  border-color: #702d44;
+  border-color: var(--primary-button);
   border-radius: var(--control-radius);
-  background: #702d44;
+  background: var(--primary-button);
   color: white;
   font-size: 16px;
   line-height: 1.2;
 }
 .page .createOwn a:hover,
 .desktopCreate a[class]:hover {
-  background: #702d44;
-  border-color: #702d44;
-  filter: brightness(0.95);
+  background: var(--primary-button-hover);
+  border-color: var(--primary-button-hover);
 }
 .report {
   display: flex;
