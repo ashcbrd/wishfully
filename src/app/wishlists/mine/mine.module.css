@@ -17,7 +17,8 @@
   max-width: 570px;
   margin: 0;
 }
-.header > a {
+.dashboard .header > a {
+  margin: 0;
   flex-shrink: 0;
 }
 .collection {
@@ -41,7 +42,7 @@
 .dashboard .row {
   display: flex;
   gap: 24px;
-  align-items: center;
+  align-items: flex-start;
   margin: 0;
   padding: 26px 0;
   border: 0;
@@ -80,13 +81,6 @@
 .details .expiry {
   color: var(--muted);
   font-size: 12px;
-}
-.actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 12px;
 }
 .dashboard .empty {
   display: grid;
@@ -139,13 +133,7 @@
 }
 @media (max-width: 800px) {
   .dashboard .row {
-    flex-wrap: wrap;
     gap: 16px;
-  }
-  .actions {
-    width: 100%;
-    justify-content: flex-start;
-    padding-left: 116px;
   }
   .dashboard .empty {
     grid-template-columns: 170px minmax(0, 1fr);
@@ -158,7 +146,7 @@
 }
 @media (max-width: 520px) {
   .dashboard .header {
-    align-items: flex-start;
+    align-items: stretch;
     flex-direction: column;
     gap: 20px;
     margin-bottom: 32px;
@@ -176,9 +164,6 @@
   }
   .details h3 {
     font-size: 19px;
-  }
-  .actions {
-    padding: 0;
   }
   .dashboard .empty {
     grid-template-columns: 1fr;

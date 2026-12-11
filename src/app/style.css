@@ -386,14 +386,33 @@ img {
   margin-bottom: 0;
 }
 .app-shell .app-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px 32px;
+  width: min(100% - 64px, 1160px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 20px 32px;
   border-top: 1px solid var(--line);
   padding: 24px 0 32px;
   color: var(--muted);
+}
+.app-shell .app-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 24px;
+  margin: 0;
+}
+.app-shell .app-footer > div > p {
+  margin: 14px 0 0;
+}
+@media (max-width: 800px) {
+  .app-shell .app-footer {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .app-shell .app-footer nav {
+    justify-content: flex-start;
+  }
 }
 .app-footer p,
 .app-shell .app-footer nav a {
@@ -1310,7 +1329,7 @@ img {
     margin: 0;
   }
   .app-shell .app-footer {
-    gap: 0;
+    gap: 20px;
   }
   .app-shell .app-footer nav {
     gap: 4px 18px;

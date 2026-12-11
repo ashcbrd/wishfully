@@ -6,6 +6,7 @@ import {
   useCallback,
   type ReactNode,
   type ComponentProps,
+  type RefObject,
 } from "react";
 import { PickerDialog } from "@/components/controls/picker-dialog";
 import { Icon } from "@/components/icons/icon";
@@ -20,6 +21,7 @@ export function WishlistActionDialog({
   icon,
   tooltip = label,
   closeOnSuccess = false,
+  returnFocusRef,
 }: {
   label: string;
   title: string;
@@ -28,6 +30,7 @@ export function WishlistActionDialog({
   icon?: ComponentProps<typeof Icon>["name"];
   tooltip?: string | null;
   closeOnSuccess?: boolean;
+  returnFocusRef?: RefObject<HTMLButtonElement | null>;
 }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -35,9 +38,10 @@ export function WishlistActionDialog({
   const finish = useCallback(() => setOpen(false), []);
   useEffect(() => {
     // The modal must unmount before its trigger can receive focus again.
-    if (wasOpen.current && !open) trigger.current?.focus();
+    if (wasOpen.current && !open)
+      (returnFocusRef?.current ?? trigger.current)?.focus();
     wasOpen.current = open;
-  }, [open]);
+  }, [open, returnFocusRef]);
   return (
     <>
       <button

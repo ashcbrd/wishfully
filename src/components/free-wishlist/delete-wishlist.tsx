@@ -1,3 +1,4 @@
+import type { RefObject } from "react";
 import { Form } from "@/app/forms";
 import { deleteFreeWishlist } from "@/app/wishlists/actions";
 import type { WishlistAccess } from "@/domain/free-wishlist";
@@ -8,17 +9,20 @@ export function DeleteWishlist({
   title,
   label = "Delete wishlist",
   iconOnly = false,
+  returnFocusRef,
 }: {
   access: WishlistAccess;
   title: string;
   label?: string;
   iconOnly?: boolean;
+  returnFocusRef?: RefObject<HTMLButtonElement | null>;
 }) {
   return (
     <WishlistActionDialog
       label={iconOnly ? `Delete ${title}` : label}
       title="Delete this wishlist?"
       danger
+      returnFocusRef={returnFocusRef}
       icon={iconOnly ? "trash" : undefined}
       tooltip="Delete wishlist"
     >

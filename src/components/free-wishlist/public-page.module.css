@@ -1,55 +1,65 @@
 .page {
   --line: #e7e4e5;
 }
+.utilities {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin: 20px 0 24px;
+}
 .page .note {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 12px;
-  max-width: 720px;
-  margin: 24px auto;
-  padding: 16px;
+  padding: 16px 0;
+  min-width: 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 13px;
 }
 .createOwn {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  max-width: 720px;
-  margin: 24px auto 12px;
+  position: fixed;
+  z-index: 30;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  right: max(32px, calc((100vw - 1160px) / 2));
+  max-width: calc(100vw - 36px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease,
+    visibility 180ms;
 }
-.createButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  width: 100%;
-  max-width: 100%;
-  padding: 12px 24px;
-  border: 1px solid transparent;
-  border-radius: 16px;
-  background: var(--wishlist-soft);
-  color: var(--accent);
-  font-size: 16px;
-  font-weight: 650;
-  line-height: 1.5;
-  text-align: center;
-  text-decoration: none;
+.createOwn[data-visible="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
 }
-.createButton:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+.page .createOwn a {
+  margin: 0;
+  box-shadow: 0 4px 18px #25212618;
 }
-.createButton:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
-}
-
 .report {
   display: flex;
-  justify-content: center;
-  margin-bottom: 24px;
+  flex-shrink: 0;
+  justify-content: flex-end;
+}
+:global(.app-shell.public-wishlist-shell .app-footer) {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+}
+@media (max-width: 600px) {
+  .createOwn {
+    right: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .createOwn {
+    transition: none;
+    transform: none;
+  }
 }
 .report a {
   display: inline-flex;
@@ -68,6 +78,7 @@
 
 :global(.app-shell.public-wishlist-shell) > main {
   padding-top: 24px;
+  padding-bottom: 24px;
 }
 @media (max-width: 600px) {
   :global(.app-shell.public-wishlist-shell .app-header) {

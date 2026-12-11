@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons/icon";
+import { FooterCreateWishlist } from "./footer-create";
 import { WishlistActionDialog } from "./action-dialog";
 import type { PublicWishlist } from "@/domain/free-wishlist";
 import { wishlistDate } from "@/server/free-wishlists";
@@ -17,38 +18,36 @@ export function PublicWishlistPage({ wishlist }: { wishlist: PublicWishlist }) {
       style={wishlistThemeStyle(wishlist.theme)}
     >
       <WishlistPresentation wishlist={wishlist} />
-      <div className={styles.note}>
-        <WishlistActionDialog
-          label="Before you choose a gift"
-          title="Before you choose a gift"
-          icon="info"
-          tooltip={null}
-        >
-          <p>
-            Check the store for the latest price and availability. Gifts aren’t
-            reserved here, so someone else may choose the same one. To send
-            cash, use your own payment app. Wishfully doesn’t collect money or
-            track transfers.
-          </p>
-          <p>This wishlist expires {wishlistDate(wishlist.expires_at)}.</p>
-        </WishlistActionDialog>
-        <span>Before you choose a gift</span>
+      <div className={styles.utilities}>
+        <div className={styles.note}>
+          <WishlistActionDialog
+            label="Before you choose a gift"
+            title="Before you choose a gift"
+            icon="info"
+            tooltip={null}
+          >
+            <p>
+              Check the store for the latest price and availability. Gifts
+              aren’t reserved here, so someone else may choose the same one.
+              Cash gifts currently go directly to the recipient using the
+              payment details they share.
+            </p>
+            <p>This wishlist expires {wishlistDate(wishlist.expires_at)}.</p>
+          </WishlistActionDialog>
+          <span>Before you choose a gift</span>
+        </div>
+        <div className={styles.report}>
+          <Link
+            href={"/wishlists/" + slug + "/report"}
+            aria-label="Report this wishlist"
+            data-tooltip="Report this wishlist"
+            className="wishlist-icon-action"
+          >
+            <Icon name="report" />
+          </Link>
+        </div>
       </div>
-      <div className={styles.createOwn}>
-        <Link href="/wishlists/new" className={styles.createButton}>
-          Create your own wishlist
-        </Link>
-      </div>
-      <div className={styles.report}>
-        <Link
-          href={"/wishlists/" + slug + "/report"}
-          aria-label="Report this wishlist"
-          data-tooltip="Report this wishlist"
-          className="wishlist-icon-action"
-        >
-          <Icon name="report" />
-        </Link>
-      </div>
+      <FooterCreateWishlist />
     </div>
   );
 }

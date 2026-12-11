@@ -8,7 +8,6 @@ import type { NavigationProfile } from "@/domain/profile";
 import { eventsEnabled } from "@/domain/launch";
 import { logout } from "@/app/actions";
 import { Form } from "@/app/forms";
-import { Icon } from "./icons/icon";
 import { useNavigationDisclosure } from "./use-navigation-disclosure";
 import styles from "./account-menu.module.css";
 
@@ -60,8 +59,6 @@ function ProfileMenu({ profile }: { profile: NavigationProfile }) {
             Array.from(profile.firstName)[0]?.toUpperCase()
           )}
         </span>
-        <span className={styles.name}>{profile.firstName}</span>
-        <Icon name="chevron" />
       </button>
       {open && (
         <div id={id} className={styles.panel}>

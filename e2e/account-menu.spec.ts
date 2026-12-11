@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { designTestAccount } from "./design-account";
 
-test("profile navigation shows the first name, fits all screens and signs out", async ({
+test("profile navigation shows only the avatar, fits all screens and signs out", async ({
   page,
   isMobile,
 }) => {
@@ -47,7 +47,8 @@ test("profile navigation shows the first name, fits all screens and signs out", 
           exact: true,
         });
         await expect(trigger).toBeVisible();
-        await expect(trigger).toContainText("Alexandra");
+        await expect(trigger).toHaveText("A");
+        await expect(trigger).toHaveCSS("border-radius", "50%");
         await expect(trigger.locator("img")).toHaveCount(0);
         await trigger.click();
         await expect(trigger).toHaveAttribute("aria-expanded", "true");

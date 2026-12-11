@@ -8,8 +8,7 @@ import {
 } from "@/server/free-wishlists";
 import { ActionError } from "@/server/result";
 import { BrandSymbol } from "@/components/icons/brand-symbol";
-import { Icon } from "@/components/icons/icon";
-import { DeleteWishlist } from "@/components/free-wishlist/delete-wishlist";
+import { WishlistRowMenu } from "@/components/free-wishlist/row-menu";
 import { wishlistThemeStyle } from "@/components/free-wishlist/wishlist-theme";
 import { accountGiftLimit } from "@/domain/free-wishlist";
 import styles from "./mine.module.css";
@@ -94,32 +93,11 @@ export default async function MyWishlists() {
                         Expires {wishlistDate(list.expires_at)}
                       </p>
                     </div>
-                    <div className={styles.actions}>
-                      <Link
-                        className="wishlist-icon-action"
-                        href={"/wishlists/mine/" + list.id}
-                        aria-label={`Edit ${list.title}`}
-                        data-tooltip="Edit wishlist"
-                      >
-                        <Icon name="edit" />
-                      </Link>
-                      {list.published_at && (
-                        <Link
-                          href={"/wishlists/" + list.slug}
-                          aria-label={`View ${list.title}`}
-                          className="wishlist-icon-action"
-                          data-tooltip="View public wishlist"
-                        >
-                          <Icon name="view" />
-                        </Link>
-                      )}
-                      <DeleteWishlist
-                        access={{ id: list.id }}
-                        title={list.title}
-                        label="Delete"
-                        iconOnly
-                      />
-                    </div>
+                    <WishlistRowMenu
+                      id={list.id}
+                      title={list.title}
+                      slug={list.published_at ? list.slug : null}
+                    />
                   </article>
                 ))}
               </section>

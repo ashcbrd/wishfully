@@ -11,10 +11,9 @@ test("public visitors see a quiet create action without creator sharing tools", 
       expected_revision: (await fixture.owner()).revision,
     });
     await page.goto("/wishlists/" + fixture.slug);
-    const create = page.getByRole("link", {
-      name: "Create your own wishlist",
-      exact: true,
-    });
+    const create = page.locator(
+      '.free-wishlist-public a[href="/wishlists/new"]',
+    );
     await expect(create).toHaveAttribute("href", "/wishlists/new");
     await expect(
       page.getByRole("button", { name: "Create a Story image", exact: true }),
@@ -53,22 +52,31 @@ test("public visitors see a quiet create action without creator sharing tools", 
       `/wishlists/${fixture.slug}/report`,
     );
     await expect(report).toHaveText("");
-    for (const width of [320, 390, 768, 1024, 1440]) {
+    for (const width of [320, 390, 768, 1024, 1280, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      await create.scrollIntoViewIfNeeded();
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect(create).not.toBeVisible();
+      await page.locator(".app-footer").scrollIntoViewIfNeeded();
       await expect(create).toBeVisible();
+      await expect(create.locator("..")).toHaveCSS("opacity", "1");
       if (width === 390 || width === 1440)
         await page.screenshot({
           path: test.info().outputPath(`public-create-${width}.png`),
         });
       const box = await create.boundingBox();
       expect(box!.height).toBeGreaterThanOrEqual(44);
-      const container = await create.locator("..").boundingBox();
-      expect(Math.abs(box!.width - container!.width)).toBeLessThan(1);
+      expect(box!.width).toBeLessThan(300);
+      const publicBox = await page
+        .locator(".free-wishlist-public")
+        .boundingBox();
       const reportBox = await report.boundingBox();
       expect(
-        Math.abs(reportBox!.x + reportBox!.width / 2 - width / 2),
+        Math.abs(
+          reportBox!.x + reportBox!.width - publicBox!.x - publicBox!.width,
+        ),
       ).toBeLessThan(2);
+      const footerNav = await page.locator(".app-footer nav").boundingBox();
+      expect(box!.y).toBeGreaterThanOrEqual(footerNav!.y + footerNav!.height);
       expect(box!.x).toBeGreaterThanOrEqual(0);
       expect(box!.x + box!.width).toBeLessThanOrEqual(width);
       expect(
