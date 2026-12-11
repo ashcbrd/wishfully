@@ -422,10 +422,9 @@ export function HomeHero() {
         <nav aria-label="Footer navigation">
           <Link href="/privacy">Privacy</Link>
           <Link href="/guides">Wishlist guides</Link>
-          <Link href="/wishlists/mine">My wishlists</Link>
+          {!profile && <Link href="/login">Sign in</Link>}
           {eventsEnabled && <Link href="/reservations">My reservations</Link>}
           <Link href="/wishlists/new">Free wishlist</Link>
-          {eventsEnabled && <Link href="/login">Sign in</Link>}
         </nav>
         <a className="back-top" href="#main">
           Back to top

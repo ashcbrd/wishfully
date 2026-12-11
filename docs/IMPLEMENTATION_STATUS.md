@@ -4,6 +4,10 @@ The application is deployed at `https://wishfully.me` on Railway trial hosting w
 
 Current standalone wishlist limits are **10 items without an account and 20 with a free account**, including cash gifts. Optional Google sign-in and recovery of saved lists are implemented. Local and hosted Google activation are verified, including the custom domain; remaining hosted acceptance cases are recorded in [setup](GOOGLE_SIGN_IN.md). Email-code sign-in is removed. Earlier dated entries below describe the previous 30-item model and are superseded by the account increment.
 
+## Button audit, 12 December 2026
+
+The live guest, creator and Google-account button audit found a remaining homepage-footer My wishlists link for signed-out visitors. The footer now offers Sign in to guests, while account navigation remains in the profile menu. The clean local production-browser suite passed 68 cases with six intentional skips, and 231 unit tests, lint, custom controls and production build passed. Live upload/crop, editing, publishing, copying, downloads, account claiming and sign-out worked. Google displayed the Wishfully name and logo. See VERIFICATION.md for exact coverage and the destructive, external-service and physical-device exclusions.
+
 ## Code-quality remediation and forwarded-IP verification, 11 December 2026
 
 Refactored all 19 functions flagged above complexity 20 and both nesting findings into named Worker handlers, validation/preparation operations and UI sections. Authentication checks, write ordering, partial-save feedback and existing limits remain unchanged. Removed the redundant Worker entry in Knip. Application and Worker lint now enforces complexity 20 and nesting depth four.

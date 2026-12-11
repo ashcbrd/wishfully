@@ -2,6 +2,15 @@
 
 This records checks executed against the delivered local source. It is not a production release approval or a claim that every feature has end-to-end coverage.
 
+## Button audit, 12 December 2026
+
+- Live Chrome checks covered homepage navigation, all nine FAQs, celebration tabs/advance/previews, sample filters/layouts/copy/QR download, guides and privacy, guest creation/validation, native photo upload/crop/preview, gift editing/reordering, cash consent and receiving-detail editing, display-name editing, appearance preview/reset/save and account gates, publishing, public filters/layouts/info/report validation, copy/share fallback, QR/Story downloads, source-wishlist return navigation, real Google sign-in/account claiming, custom-link confirmation cancellation, profile navigation, account export and sign-out. Phone viewport: 390 × 844; desktop used the normal Chrome viewport. Only the explicitly labeled QA wishlist was edited.
+- Found the homepage footer still exposed My wishlists to guests. It now shows Sign in for guests; My wishlists remains in the signed-in profile menu. Updated stale browser assertions to match optional Sign in, guest menu visibility and full-width gallery photos capped at 240 px tall.
+- Clean production-build browser rerun: 68 passed, 6 intentionally skipped in 9.4 minutes. Skips are disabled event flows and mobile duplicates of cross-viewport scenarios. Coverage includes 320/390/768/820/1280/1440/1920 layouts where applicable, guest/account limits, deletion recovery, all six public designs, Story design/color exports, custom links, account claiming and security boundaries. The initial run had 65 passes and three obsolete assertions; no unresolved failure remains in the clean run.
+- 231 unit tests, ESLint, custom-control checks, production build and diff whitespace checks passed. Downloaded live PNGs measured 1080 × 1920 (Story) and 512 × 512 (QR); independent OpenCV decoding matched the QA public URL for both. Google now visibly displays Wishfully and its logo.
+- Automated file selection was blocked by the Chrome extension file-URL permission; the native file picker completed upload successfully without changing that permission.
+- Scope limits: no false moderation report was submitted, no real account deletion or authenticator enrollment was performed, and no message/social post/payment was sent. Custom-link confirmation was opened and cancelled live; successful one-time saving and rejection are covered locally. Physical iOS/Android share sheets and every external retailer remain unverified. This is not a claim that every destructive or third-party action was executed live.
+
 ## Mobile upload alignment, 11 December 2026
 
 - The reported mobile modal used a 164-pixel upload button in a 320-pixel field, with a 180-pixel selector height and approximately 65 pixels between the button and filename. The shared selector's horizontal flex basis became a height in the gift field's column layout.

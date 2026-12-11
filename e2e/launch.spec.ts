@@ -16,8 +16,14 @@ test("the launch homepage offers wishlists and cash gifts without invitation con
     }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: /invitation|premium|reservation|sign in/i }),
+    page.getByRole("link", { name: /invitation|premium|reservation/i }),
   ).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "My wishlists", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Sign in", exact: true }).first(),
+  ).toHaveAttribute("href", "/login");
   await page
     .getByRole("button", { name: "See a sample wishlist", exact: true })
     .click();
@@ -183,7 +189,7 @@ test("navigation and card motion stay usable through the artwork transition", as
     await expect(
       page
         .getByRole("navigation", { name: "Mobile navigation" })
-        .getByRole("link", { name: "My wishlists", exact: true }),
+        .getByRole("link", { name: "Sign in", exact: true }),
     ).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(
