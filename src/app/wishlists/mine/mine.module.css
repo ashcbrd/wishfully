@@ -84,7 +84,8 @@
 }
 .dashboard .empty {
   display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
+  grid-template-columns: 220px minmax(0, 560px);
+  justify-content: center;
   gap: 48px;
   align-items: center;
   padding: clamp(24px, 4vw, 48px);
@@ -99,11 +100,11 @@
 .empty h2 {
   font-size: 32px;
   margin: 8px 0 16px;
-  max-width: 440px;
+  max-width: none;
   line-height: 1.2;
 }
 .empty p {
-  max-width: 480px;
+  max-width: none;
 }
 .empty a {
   margin-top: 10px;

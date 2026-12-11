@@ -4,6 +4,10 @@ The application is deployed at `https://wishfully.me` on Railway trial hosting w
 
 Current standalone wishlist limits are **10 items without an account and 20 with a free account**, including cash gifts. Optional Google sign-in and recovery of saved lists are implemented. Local and hosted Google activation are verified, including the custom domain; remaining hosted acceptance cases are recorded in [setup](GOOGLE_SIGN_IN.md). Email-code sign-in is removed. Earlier dated entries below describe the previous 30-item model and are superseded by the account increment.
 
+## Balanced desktop empty state, 12 December 2026
+
+The empty wishlist card centers its illustration and text columns as a group on wide screens, with a wider 560px text column. This distributes unused space evenly instead of leaving it on the right. Tablet and stacked phone layouts retain their responsive padding. CSS formatting, custom-control checks and production build passed; live responsive verification is recorded in VERIFICATION.md.
+
 ## Account simplification and empty-state spacing, 12 December 2026
 
 The empty My wishlists card has responsive inset padding on every side, and its gift illustration no longer has a contrasting circular background. Signed-in headers keep Create wishlist in the profile dropdown without a duplicate adjacent action; signed-out navigation retains creation and optional sign-in.
