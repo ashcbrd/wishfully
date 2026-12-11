@@ -4,6 +4,14 @@ The application is deployed at `https://wishfully.me` on Railway trial hosting w
 
 Current standalone wishlist limits are **10 items without an account and 20 with a free account**, including cash gifts. Optional Google sign-in and recovery of saved lists are implemented. Local and hosted Google activation are verified, including the custom domain; remaining hosted acceptance cases are recorded in [setup](GOOGLE_SIGN_IN.md). Email-code sign-in is removed. Earlier dated entries below describe the previous 30-item model and are superseded by the account increment.
 
+## Account simplification and empty-state spacing, 12 December 2026
+
+The empty My wishlists card has responsive inset padding on every side, and its gift illustration no longer has a contrasting circular background. Signed-in headers keep Create wishlist in the profile dropdown without a duplicate adjacent action; signed-out navigation retains creation and optional sign-in.
+
+Removed the account authenticator interface, enrollment/verification/removal server actions, factor query and component, and the obsolete HTTP enrollment fixture. Local TOTP enrollment/verification is disabled. Administrators now use the existing server-verified session and explicit `ADMIN_USER_IDS` allowlist without an app authenticator requirement. This intentionally removes that second-factor requirement; ordinary users remain excluded. Supabase-managed auth tables and existing provider data are not dropped.
+
+Validation: full `npm run check` passed, including 235 unit tests, administrator allowlist rejection/acceptance tests, lint, boundaries, custom controls, unused/duplicate checks, backup/maintenance tests and production build. Responsive browser and live deployment evidence is recorded in VERIFICATION.md.
+
 ## Button audit, 12 December 2026
 
 The live guest, creator and Google-account button audit found a remaining homepage-footer My wishlists link for signed-out visitors. The footer now offers Sign in to guests, while account navigation remains in the profile menu. The clean local production-browser suite passed 68 cases with six intentional skips, and 231 unit tests, lint, custom controls and production build passed. Live upload/crop, editing, publishing, copying, downloads, account claiming and sign-out worked. Google displayed the Wishfully name and logo. See VERIFICATION.md for exact coverage and the destructive, external-service and physical-device exclusions.
@@ -171,7 +179,7 @@ Supplier catalog/checkout/dropshipping, stock/fulfillment/shipping/refunds, comm
 
 ## Engineering controls
 
-Strict TypeScript; runtime schemas; shared form/domain helpers; SQL row-level and column permissions; service-only guest endpoints; cryptographic bearer tokens stored as hashes; AES-GCM recovery payloads; keyed email lookup; server-side session TTL; atomic quotas/quantity writes; idempotent payment settlement; versioned event/layout editing; image decoding/re-encoding; nonce CSP; no-store/private headers; MFA-gated administrators; redacted application errors.
+Strict TypeScript; runtime schemas; shared form/domain helpers; SQL row-level and column permissions; service-only guest endpoints; cryptographic bearer tokens stored as hashes; AES-GCM recovery payloads; keyed email lookup; server-side session TTL; atomic quotas/quantity writes; idempotent payment settlement; versioned event/layout editing; image decoding/re-encoding; nonce CSP; no-store/private headers; server-authenticated, explicitly allowlisted administrators; redacted application errors.
 
 Formatting, lint, import-boundary, unused-code/dependency, duplicate-code, secret, dependency, domain, database and HTTP checks are present. Duplicate scanning excludes migration history by scanning application source and uses a documented 100-token/8-line minimum to avoid treating short framework wrappers as duplicated business logic.
 

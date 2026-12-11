@@ -776,3 +776,10 @@ The production build and formatting passed. All four existing Google authenticat
 Railway deployment `3d4bd1cc-d77f-4f74-82cd-144397bd3f96` succeeded for application commit `7ba6975`. The live sign-in page passed the same six-width checks, with centered content, equal-width buttons, no overflow and no browser errors. Live screenshots and measurements are saved alongside the local evidence. After the data reset, the scheduled maintenance job ran successfully, the protected health check returned 200, and the provider settings still reported email disabled and Google enabled.
 
 Hosted CI run [48633036939](https://github.com/ashcbrd/wishfully/actions/runs/48633036939) has passed source/build, dependency/secret, database and production HTTP checks in both configurations. Both full browser suites are still running at the time of this record; no final hosted-suite result is claimed here. The focused four-case authentication suite and six-width local/live layout checks above have completed successfully.
+
+## Account simplification and empty-state spacing — 12 December 2026
+
+- Full source pipeline and production build passed with 235 unit tests, including four administrator authorization cases. Removed authenticator UI, actions and HTTP setup fixture; kept the server session and administrator allowlist checks. Local TOTP configuration is disabled.
+- Production HTTPS browser tests: 3 passed, 1 intentional skip. The signed-in scenario checks 1440, 1280, 820, 768, 390 and 320 pixel widths, dropdown navigation, account export visibility, absence of authenticator controls and sign-out. Guest navigation passes desktop/mobile projects. The skipped mobile duplicate is covered by the explicit responsive matrix.
+- The first run failed because the added account-page visit changed the location used for the existing dashboard sign-out redirect assertion. Restored dashboard navigation before that assertion; no expectations or timeouts were weakened.
+- Empty-state card padding is 24–48px, with a transparent illustration wrapper instead of the cream circle. Hosted visual verification follows deployment.

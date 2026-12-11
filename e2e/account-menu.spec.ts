@@ -53,6 +53,12 @@ test("profile navigation shows only the avatar, fits all screens and signs out",
         await expect(trigger).toHaveText("A");
         await expect(trigger).toHaveCSS("border-radius", "50%");
         await expect(trigger.locator("img")).toHaveCount(0);
+        await expect(
+          page
+            .locator("header")
+            .getByRole("link", { name: "Create wishlist", exact: true })
+            .filter({ visible: true }),
+        ).toHaveCount(0);
         await trigger.click();
         await expect(trigger).toHaveAttribute("aria-expanded", "true");
         await expect(trigger).toHaveCSS(
@@ -100,6 +106,19 @@ test("profile navigation shows only the avatar, fits all screens and signs out",
         await expect(trigger).toBeFocused();
       }
     }
+    await page.goto("/account");
+    await expect(
+      page.getByRole("heading", { name: "Account and privacy" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", {
+        name: /authenticator|Verify this session|Verify setup/i,
+      }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("link", { name: "Download my account data" }),
+    ).toBeVisible();
+    await page.goto("/wishlists/mine");
     await page
       .getByRole("button", { name: "Alexandra, account menu", exact: true })
       .click();

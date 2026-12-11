@@ -88,26 +88,28 @@ function Frame({
         <Link className="wordmark" href="/" aria-label="Wishfully home">
           <BrandLogo />
         </Link>
-        <nav
-          className="app-desktop-nav"
-          aria-label={
-            !eventsEnabled || freeWishlist
-              ? "Wishlist navigation"
-              : guest
-                ? "Guest navigation"
-                : "Host navigation"
-          }
-        >
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              aria-current={pathname === link.href ? "page" : undefined}
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
+        {!profile && (
+          <nav
+            className="app-desktop-nav"
+            aria-label={
+              !eventsEnabled || freeWishlist
+                ? "Wishlist navigation"
+                : guest
+                  ? "Guest navigation"
+                  : "Host navigation"
+            }
+          >
+            {links.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={pathname === link.href ? "page" : undefined}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+        )}
         <div className="app-header-actions" data-signed-in={Boolean(profile)}>
           {!profile && (
             <MobileNavigation

@@ -1,7 +1,7 @@
 import { verifyFreeWishlistHttp } from "./free-wishlists-http.mjs";
 import { httpOrigin as base } from "./http-origin.mjs";
 import assert from "node:assert/strict";
-import { randomUUID, randomBytes, createHash, createHmac } from "node:crypto";
+import { randomUUID, randomBytes, createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
 if (
@@ -39,34 +39,6 @@ try {
     password,
   });
   if (loginError) throw loginError;
-  const { data: factor, error: mfaError } = await client.auth.mfa.enroll({
-    factorType: "totp",
-    friendlyName: "Disposable verification",
-  });
-  if (mfaError) throw mfaError;
-  assert(factor.totp.qr_code.startsWith("data:image/svg+xml;"));
-  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-  let bits = "";
-  for (const char of factor.totp.secret.toUpperCase().replaceAll("=", ""))
-    bits += alphabet.indexOf(char).toString(2).padStart(5, "0");
-  const bytes = [];
-  for (let i = 0; i + 8 <= bits.length; i += 8)
-    bytes.push(parseInt(bits.slice(i, i + 8), 2));
-  const counter = Buffer.alloc(8);
-  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
-  const hmac = createHmac("sha1", Buffer.from(bytes)).update(counter).digest();
-  const offset = hmac[hmac.length - 1] & 15;
-  const code = String(
-    (hmac.readUInt32BE(offset) & 0x7fffffff) % 1000000,
-  ).padStart(6, "0");
-  const { error: verifyError } = await client.auth.mfa.challengeAndVerify({
-    factorId: factor.id,
-    code,
-  });
-  if (verifyError) throw verifyError;
-  const { data: assurance } =
-    await client.auth.mfa.getAuthenticatorAssuranceLevel();
-  assert.equal(assurance.currentLevel, "aal2");
   const slug = randomBytes(18).toString("hex");
   const { data: e, error: insertError } = await client
     .from("events")

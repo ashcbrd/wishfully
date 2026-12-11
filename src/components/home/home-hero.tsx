@@ -131,9 +131,11 @@ export function HomeHero() {
               Sign in
             </Link>
           )}
-          <Link className="button small" href="/wishlists/new">
-            Create wishlist
-          </Link>
+          {!profile && (
+            <Link className="button small" href="/wishlists/new">
+              Create wishlist
+            </Link>
+          )}
           <HomeNavigation mobile />
           <AccountMenu links={homeNavigationLinks} />
         </div>
