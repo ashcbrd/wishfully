@@ -65,7 +65,15 @@ test("public visitors see a quiet create action without creator sharing tools", 
         });
       const box = await create.boundingBox();
       expect(box!.height).toBeGreaterThanOrEqual(44);
-      expect(box!.width).toBeLessThan(300);
+      await expect(create).toHaveCSS("background-color", "rgb(112, 45, 68)");
+      await expect(create).toHaveCSS("border-radius", "12px");
+      if (width <= 660) {
+        expect(box!.width).toBeCloseTo(width - 36, 0);
+        await expect(create.locator("..")).toHaveCSS(
+          "background-color",
+          "rgb(255, 255, 255)",
+        );
+      } else expect(box!.width).toBeLessThan(300);
       const publicBox = await page
         .locator(".free-wishlist-public")
         .boundingBox();

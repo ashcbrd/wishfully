@@ -714,3 +714,7 @@ The My wishlists create action fills the mobile header width. Each wishlist has 
 Public wishlists place gift information on the left and the report flag on the right. The compact Create your own wishlist action appears only when the footer is fully in view and hides when it leaves, with reduced-motion support and reserved footer space. Footer branding and links align at the top on desktop and stack on smaller screens. Cash copy explicitly describes the current direct-to-recipient flow without presenting a future payment integration as live.
 
 Focused desktop/mobile checks passed for the account control, row menus, confirmation focus and public footer actions. They cover phone, tablet, laptop and desktop widths. Final production build and hosted CI evidence are recorded with deployment verification.
+
+## Public create bar reference styling, 11 December 2026
+
+The public wishlist create action now matches the homepage reference: burgundy, white text, the shared rounded control radius, and a full-width button inside a white bottom bar on phones. Desktop keeps the compact placement with the same burgundy treatment. Footer-only visibility, safe-area spacing and reduced-motion behavior are preserved. The production build and both focused browser checks passed across 320–1440 px, including button color/radius, mobile width, visibility and footer overlap checks. The mobile result was visually inspected against the supplied reference.
