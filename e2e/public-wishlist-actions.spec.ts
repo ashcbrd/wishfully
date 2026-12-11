@@ -71,9 +71,11 @@ test("public visitors see a quiet create action without creator sharing tools", 
       "href",
       `/wishlists/${fixture.slug}/report`,
     );
-    await expect(report).toHaveText("");
     for (const width of [320, 390, 768, 1024, 1280, 1440]) {
       await page.setViewportSize({ width, height: 900 });
+      const reportLabel = report.getByText("Report wishlist", { exact: true });
+      if (width <= 660) await expect(reportLabel).toBeHidden();
+      else await expect(reportLabel).toBeVisible();
       await page.evaluate(() => window.scrollTo(0, 0));
       await expect(create).not.toBeVisible();
       await page
