@@ -26,7 +26,7 @@ export function WishlistActionDialog({
   children: ReactNode;
   danger?: boolean;
   icon?: ComponentProps<typeof Icon>["name"];
-  tooltip?: string;
+  tooltip?: string | null;
   closeOnSuccess?: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -47,7 +47,7 @@ export function WishlistActionDialog({
           icon ? "wishlist-icon-action" : "",
         ].join(" ")}
         aria-label={icon ? label : undefined}
-        data-tooltip={icon ? tooltip : undefined}
+        data-tooltip={icon ? (tooltip ?? undefined) : undefined}
         ref={trigger}
         onClick={() => setOpen(true)}
       >

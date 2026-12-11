@@ -22,6 +22,7 @@ export function PublicWishlistPage({ wishlist }: { wishlist: PublicWishlist }) {
           label="Before you choose a gift"
           title="Before you choose a gift"
           icon="info"
+          tooltip={null}
         >
           <p>
             Check the store for the latest price and availability. Gifts aren’t
