@@ -126,7 +126,11 @@ export function HomeHero() {
         </Link>
         <HomeNavigation />
         <div className="header-actions" data-signed-in={Boolean(profile)}>
-          {eventsEnabled && !profile && <Link href="/login">Sign in</Link>}
+          {!profile && (
+            <Link className="header-sign-in" href="/login">
+              Sign in
+            </Link>
+          )}
           <Link className="button small" href="/wishlists/new">
             Create wishlist
           </Link>

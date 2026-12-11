@@ -119,3 +119,39 @@ test("profile navigation shows only the avatar, fits all screens and signs out",
     await account.remove();
   }
 });
+
+test("guests can find optional sign in beside wishlist creation", async ({
+  page,
+}) => {
+  for (const path of ["/", "/wishlists/new"]) {
+    await page.goto(path);
+    const header = page.locator("header");
+    for (const width of [1440, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      if (width < 660)
+        await header
+          .getByRole("button", { name: "Open menu", exact: true })
+          .click();
+      const signIn = header
+        .getByRole("link", { name: "Sign in", exact: true })
+        .filter({ visible: true });
+      await expect(signIn).toBeVisible();
+      await expect(signIn).toHaveAttribute("href", "/login");
+      await expect(
+        header
+          .getByRole("link", { name: "Create wishlist", exact: true })
+          .filter({ visible: true })
+          .first(),
+      ).toHaveAttribute("href", "/wishlists/new");
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      if (width < 660)
+        await header
+          .getByRole("button", { name: "Close menu", exact: true })
+          .click();
+    }
+  }
+});

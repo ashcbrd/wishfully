@@ -1510,6 +1510,11 @@
     padding-top: 24px;
   }
 }
+@media (max-width: 660px) {
+  .root :global(.header-actions > .header-sign-in) {
+    display: none;
+  }
+}
 @media (max-width: 500px) {
   .root :global(.header-actions[data-signed-in="true"] > .button) {
     display: none;

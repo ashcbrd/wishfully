@@ -20,6 +20,7 @@ export function HomeNavigation({ mobile = false }: { mobile?: boolean }) {
     <MobileNavigation
       links={[
         { href: "/wishlists/new", label: "Create wishlist" },
+        { href: "/login", label: "Sign in" },
         ...visibleLinks,
       ]}
     />

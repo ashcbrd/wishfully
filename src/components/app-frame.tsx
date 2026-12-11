@@ -68,7 +68,11 @@ function Frame({
               { href: "/new", label: "Create invitation" },
               { href: "/account", label: "Account" },
             ];
-  const links = availableLinks.filter(
+  const links = [
+    ...availableLinks.slice(0, 1),
+    ...(!profile ? [{ href: "/login", label: "Sign in" }] : []),
+    ...availableLinks.slice(1),
+  ].filter(
     (link) =>
       !profile ||
       !["/wishlists/mine", "/account", "/dashboard"].includes(link.href),
