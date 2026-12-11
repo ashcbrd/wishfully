@@ -120,7 +120,6 @@
 .grid[data-layout="list"] > .card {
   display: grid;
   width: 100%;
-  max-width: 560px;
   justify-self: start;
   grid-template-columns: minmax(100px, 120px) minmax(0, 1fr);
   align-items: start;

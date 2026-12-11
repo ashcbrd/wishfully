@@ -77,6 +77,24 @@ test("four gifts stay compact, left aligned and equal height across screen sizes
       await page.screenshot({
         path: test.info().outputPath(`four-gifts-${width}.png`),
       });
+      await page
+        .getByRole("button", { name: "List view", exact: true })
+        .click();
+      const listGrid = page.locator(
+        '[data-layout="list"][data-gift-count="4"]',
+      );
+      await expect(listGrid).toBeVisible();
+      const listWidth = (await listGrid.boundingBox())!.width;
+      for (const card of await cards.all()) {
+        const box = (await card.boundingBox())!;
+        expect(Math.abs(box.width - listWidth)).toBeLessThan(1);
+      }
+      await page.screenshot({
+        path: test.info().outputPath(`four-gifts-list-${width}.png`),
+      });
+      await page
+        .getByRole("button", { name: "Gallery view", exact: true })
+        .click();
     }
   } finally {
     await fixture.cleanup();
