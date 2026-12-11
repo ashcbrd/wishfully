@@ -47,6 +47,9 @@ test("profile navigation shows only the avatar, fits all screens and signs out",
           exact: true,
         });
         await expect(trigger).toBeVisible();
+        await expect(
+          page.getByRole("button", { name: "Open menu", exact: true }),
+        ).toHaveCount(0);
         await expect(trigger).toHaveText("A");
         await expect(trigger).toHaveCSS("border-radius", "50%");
         await expect(trigger.locator("img")).toHaveCount(0);
@@ -66,6 +69,13 @@ test("profile navigation shows only the avatar, fits all screens and signs out",
         await expect(
           panel.getByRole("link", { name: "Account settings", exact: true }),
         ).toBeVisible();
+        await expect(
+          panel.getByRole("link", { name: "Create wishlist", exact: true }),
+        ).toBeVisible();
+        if (path === "/")
+          await expect(
+            panel.getByRole("link", { name: "How it works", exact: true }),
+          ).toBeVisible();
         const labelPositions = await panel.evaluate((element) => {
           const left = (selector: string) => {
             const range = document.createRange();
@@ -98,6 +108,9 @@ test("profile navigation shows only the avatar, fits all screens and signs out",
     await expect(
       page.getByRole("button", { name: /, account menu$/ }),
     ).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Open menu", exact: true }),
+    ).toBeVisible();
     await page.reload();
     await expect(
       page.getByRole("button", { name: /, account menu$/ }),

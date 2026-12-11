@@ -49,6 +49,9 @@
   right: 0;
   width: min(240px, calc(100vw - 36px));
   padding: 8px;
+  max-height: calc(100dvh - 110px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid #e5dfe2;
   border-radius: var(--control-radius);
   background: white;

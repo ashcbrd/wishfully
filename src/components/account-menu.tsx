@@ -15,18 +15,42 @@ const ProfileContext = createContext<NavigationProfile | null>(null);
 export const ProfileProvider = ProfileContext.Provider;
 export const useNavigationProfile = () => useContext(ProfileContext);
 
-export function AccountMenu() {
+type NavigationLink = { href: string; label: string };
+
+export function AccountMenu({
+  links = [],
+}: {
+  links?: readonly NavigationLink[];
+}) {
   const profile = useNavigationProfile();
   const pathname = usePathname();
   return profile ? (
     <ProfileMenu
       key={pathname + profile.firstName + profile.image}
       profile={profile}
+      links={links}
     />
   ) : null;
 }
 
-function ProfileMenu({ profile }: { profile: NavigationProfile }) {
+function ProfileMenu({
+  profile,
+  links,
+}: {
+  profile: NavigationProfile;
+  links: readonly NavigationLink[];
+}) {
+  const navigation = Array.from(
+    new Map(
+      [
+        { href: "/wishlists/new", label: "Create wishlist" },
+        { href: "/wishlists/mine", label: "My wishlists" },
+        ...links,
+        ...(eventsEnabled ? [{ href: "/dashboard", label: "My events" }] : []),
+        { href: "/account", label: "Account settings" },
+      ].map((link) => [link.href, link]),
+    ).values(),
+  );
   const { open, setOpen, root, button, id, onKeyDown, onBlur } =
     useNavigationDisclosure();
   const [imageFailed, setImageFailed] = useState(false);
@@ -68,9 +92,11 @@ function ProfileMenu({ profile }: { profile: NavigationProfile }) {
               if ((event.target as Element).closest("a")) setOpen(false);
             }}
           >
-            <Link href="/wishlists/mine">My wishlists</Link>
-            {eventsEnabled && <Link href="/dashboard">My events</Link>}
-            <Link href="/account">Account settings</Link>
+            {navigation.map((link) => (
+              <Link key={link.href} href={link.href}>
+                {link.label}
+              </Link>
+            ))}
           </div>
           <Form action={logout} label="Sign out" variant="secondary" />
         </div>

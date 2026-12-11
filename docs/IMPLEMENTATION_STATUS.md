@@ -718,3 +718,9 @@ Focused desktop/mobile checks passed for the account control, row menus, confirm
 ## Public create bar reference styling, 11 December 2026
 
 The public wishlist create action now matches the homepage reference: burgundy, white text, the shared rounded control radius, and a full-width button inside a white bottom bar on phones. Desktop keeps the compact placement with the same burgundy treatment. Footer-only visibility, safe-area spacing and reduced-motion behavior are preserved. The production build and both focused browser checks passed across 320–1440 px, including button color/radius, mobile width, visibility and footer overlap checks. The mobile result was visually inspected against the supplied reference.
+
+## Customization and unified profile navigation, 11 December 2026
+
+Custom links and the design launcher now share one “Make it feel like you.” section. Guests retain the design launcher without a custom-link form. Appearance saving follows the controls and preview in document order and spans the bottom of the desktop workspace; on phones it follows the stacked preview. Existing authorization, preview restrictions and revision validation are preserved.
+
+Signed-in navigation uses only the circular profile menu, including the current page navigation, Create wishlist, My wishlists, account settings and sign out. Logged-out visitors retain the hamburger. The profile dropdown scrolls within short viewports. Focused appearance checks passed on desktop/mobile, with bottom placement and overflow assertions from 320 to 1440 px. Profile checks cover both homepage and app navigation, sign out and six responsive widths. Production build and source checks passed; final hosted checks and deployment are verified separately.

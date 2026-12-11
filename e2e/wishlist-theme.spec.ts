@@ -67,6 +67,16 @@ test("wishlist palettes preview locally, persist publicly and reject stale saves
     const edit = `/wishlists/edit/${token}`;
     const shared = `/wishlists/${slug}`;
     await page.goto(edit);
+    const customization = page.getByRole("region", {
+      name: "Make it feel like you.",
+      exact: true,
+    });
+    await expect(
+      customization.getByRole("button", {
+        name: "Customize wishlist",
+        exact: true,
+      }),
+    ).toBeVisible();
     await page.getByText("Customize wishlist", { exact: true }).click();
     const appearanceDialog = page.getByRole("dialog", {
       name: "Customize your wishlist",
@@ -83,7 +93,26 @@ test("wishlist palettes preview locally, persist publicly and reject stale saves
       name: "Save appearance",
       exact: true,
     });
+    const originalViewport = page.viewportSize()!;
+    for (const width of [320, 390, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const previewBox = await page
+        .getByLabel("Wishlist appearance preview")
+        .locator("..")
+        .boundingBox();
+      const saveBox = await save.boundingBox();
+      expect(saveBox!.y).toBeGreaterThanOrEqual(
+        previewBox!.y + previewBox!.height,
+      );
+      expect(
+        await appearanceDialog.evaluate(
+          (element) => element.scrollWidth <= element.clientWidth + 1,
+        ),
+      ).toBe(true);
+    }
+    await page.setViewportSize(originalViewport);
     await expect(save).toBeDisabled();
+    await expect(save).toHaveCSS("background-color", "rgb(119, 114, 119)");
     await expect(
       appearanceDialog.getByText("Free with an account", { exact: true }),
     ).toHaveCount(5);
@@ -266,11 +295,13 @@ test("wishlist palettes preview locally, persist publicly and reject stale saves
           exact: true,
         }),
       ).toBeVisible();
-      expect(
-        await visitor.evaluate(
-          () => document.documentElement.scrollWidth <= window.innerWidth,
-        ),
-      ).toBe(true);
+      await expect
+        .poll(() =>
+          visitor.evaluate(
+            () => document.documentElement.scrollWidth <= window.innerWidth,
+          ),
+        )
+        .toBe(true);
       await visitor
         .getByRole("tab", { name: "Cash gifts (2)", exact: true })
         .click();

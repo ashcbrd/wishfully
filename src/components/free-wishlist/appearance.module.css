@@ -1,11 +1,7 @@
 .launcher {
-  padding: 28px 0;
-  border-block: 1px solid var(--line);
+  padding: 24px 0 0;
+  border-top: 1px solid var(--line);
   margin-top: 28px;
-}
-.launcher h3 {
-  margin: 0;
-  font-size: 20px;
 }
 .launcher p {
   font-size: 14px;
@@ -28,7 +24,10 @@
   min-height: 0;
   display: grid;
   grid-template-columns: 300px minmax(0, 1fr);
-  gap: 36px;
+  gap: 24px 36px;
+  border: 0;
+  padding: 0;
+  margin: 0;
   background: #fff;
   color: var(--ink);
 }
@@ -37,12 +36,6 @@
 }
 .controls > p {
   font-size: 14px;
-}
-.workspace .controls form {
-  border: 0;
-  padding: 0;
-  margin: 0;
-  background: transparent;
 }
 .choices {
   border: 0;
@@ -234,21 +227,22 @@
   line-height: 1.6;
   color: var(--muted);
 }
-.controls form > button:enabled,
-.controls form > button:disabled {
+.workspace[class] > button,
+.workspace[class] > [role="status"],
+.workspace[class] > [role="alert"] {
+  grid-column: 1 / -1;
+}
+.workspace[class] > button:enabled,
+.workspace[class] > button:disabled {
   width: 100%;
   background: var(--ink);
   color: #fff;
 }
-.controls form > button:disabled {
+.workspace[class] > button:disabled {
   opacity: 1;
   background: #777277;
 }
-.controls form.lockedForm > button {
-  position: static;
-  box-shadow: none;
-}
-.controls form > [role="status"] {
+.workspace[class] > [role="status"] {
   background: transparent;
   color: var(--muted);
   padding: 0;
@@ -321,12 +315,6 @@
   }
   .previewArea {
     padding: 12px;
-  }
-  .controls form > button {
-    position: sticky;
-    bottom: 0;
-    z-index: 3;
-    box-shadow: 0 5px 0 7px white;
   }
 }
 

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { MobileNavigation } from "../mobile-navigation";
 import { useNavigationProfile } from "../account-menu";
 
-const links = [
+export const homeNavigationLinks = [
   { href: "#how-it-works", label: "How it works" },
   { href: "#occasions", label: "Occasions" },
   { href: "/guides", label: "Guides" },
@@ -13,8 +13,9 @@ const links = [
 export function HomeNavigation({ mobile = false }: { mobile?: boolean }) {
   const profile = useNavigationProfile();
   const visibleLinks = profile
-    ? links.filter((link) => link.href !== "/wishlists/mine")
-    : links;
+    ? homeNavigationLinks.filter((link) => link.href !== "/wishlists/mine")
+    : homeNavigationLinks;
+  if (mobile && profile) return null;
   return mobile ? (
     <MobileNavigation
       links={[

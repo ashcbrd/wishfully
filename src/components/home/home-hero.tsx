@@ -14,7 +14,7 @@ import { ChoiceTabs } from "../choice-tabs";
 import { Celebration } from "./celebration";
 import { CelebrationArt } from "./celebration-art";
 import { WaysToUse } from "./ways-to-use";
-import { HomeNavigation } from "./navigation";
+import { HomeNavigation, homeNavigationLinks } from "./navigation";
 import { RevealLines } from "./reveal-lines";
 import { ProductPhoto } from "./product-photo";
 import { SampleDialog, type SampleView } from "./sample-dialog";
@@ -131,7 +131,7 @@ export function HomeHero() {
             Create wishlist
           </Link>
           <HomeNavigation mobile />
-          <AccountMenu />
+          <AccountMenu links={homeNavigationLinks} />
         </div>
       </header>
       <main id="main">

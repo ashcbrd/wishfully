@@ -83,7 +83,6 @@ export function WishlistAppearance({
     selection.show_goals !== saved.show_goals;
   return (
     <div className={styles.launcher}>
-      <h3>Make it feel like you.</h3>
       <p>Choose a design and colors that feel like you.</p>
       <button
         type="button"
@@ -102,162 +101,160 @@ export function WishlistAppearance({
             launcher.current?.focus();
           }}
         >
-          <div className={`app-shell ${styles.workspace}`}>
+          <Form
+            action={action}
+            label="Save appearance"
+            disabled={!dirty || locked}
+            className={`app-shell ${styles.workspace}`}
+            resetValues={false}
+          >
             <div className={styles.controls}>
               <p>Make a few changes. See them here before you share.</p>
-              <Form
-                action={action}
-                label="Save appearance"
-                disabled={!dirty || locked}
-                className={locked ? styles.lockedForm : undefined}
-                resetValues={false}
-              >
-                <fieldset className={styles.choices}>
-                  <legend>Wishlist design</legend>
-                  <div
-                    className={styles.options}
-                    style={wishlistThemeStyle(selection.theme)}
-                  >
-                    {wishlistCoverIds.map((id) => {
-                      const cover = { id, ...wishlistDesigns[id] };
-                      return (
-                        <label className={styles.option} key={cover.id}>
-                          <input
-                            aria-label={cover.name}
-                            type="radio"
-                            name="cover"
-                            value={cover.id}
-                            checked={selection.cover === cover.id}
-                            onChange={() =>
-                              setSelection({ ...selection, cover: cover.id })
-                            }
-                          />
-                          <span
-                            className={styles.coverThumb}
-                            data-cover={cover.id}
-                            aria-hidden="true"
-                          >
-                            <b>
-                              A few
-                              <br />
-                              wishes.
-                            </b>
-                            <Image
-                              src={cover.artwork}
-                              width={100}
-                              height={100}
-                              alt=""
-                            />
-                          </span>
-                          <span>{cover.name}</span>
-                          {!isFreeWishlistDesign(cover.id) && (
-                            <span className={styles.accountBadge}>
-                              Free with an account
-                            </span>
-                          )}
-                        </label>
-                      );
-                    })}
-                  </div>
-                  <p className={styles.designNote}>
-                    {wishlistDesigns[selection.cover].note}
-                  </p>
-                </fieldset>
-                {locked && (
-                  <DesignGate
-                    name={wishlistDesigns[selection.cover].name}
-                    intent={{ kind: "appearance", design: selection.cover }}
-                    unlock={unlock}
-                    beforeUnlock={() => {
-                      try {
-                        sessionStorage.setItem(
-                          draftKey,
-                          JSON.stringify(selection),
-                        );
-                      } catch {
-                        /* Optional only. */
-                      }
-                    }}
-                  />
-                )}
-                <ThemePicker
-                  name="theme"
-                  value={selection.theme}
-                  onChange={(theme) => setSelection({ ...selection, theme })}
-                />
-                <fieldset className={styles.choices}>
-                  <legend>Gift layout</legend>
-                  <div className={styles.layouts}>
-                    {layouts.map((layout) => (
-                      <label className={styles.layoutOption} key={layout.id}>
+              <fieldset className={styles.choices}>
+                <legend>Wishlist design</legend>
+                <div
+                  className={styles.options}
+                  style={wishlistThemeStyle(selection.theme)}
+                >
+                  {wishlistCoverIds.map((id) => {
+                    const cover = { id, ...wishlistDesigns[id] };
+                    return (
+                      <label className={styles.option} key={cover.id}>
                         <input
+                          aria-label={cover.name}
                           type="radio"
-                          name="layout"
-                          value={layout.id}
-                          checked={selection.layout === layout.id}
+                          name="cover"
+                          value={cover.id}
+                          checked={selection.cover === cover.id}
                           onChange={() =>
-                            setSelection({ ...selection, layout: layout.id })
+                            setSelection({ ...selection, cover: cover.id })
                           }
                         />
                         <span
-                          className={styles.layoutIcon}
-                          data-layout={layout.id}
+                          className={styles.coverThumb}
+                          data-cover={cover.id}
                           aria-hidden="true"
                         >
-                          <i />
-                          <i />
-                          <i />
+                          <b>
+                            A few
+                            <br />
+                            wishes.
+                          </b>
+                          <Image
+                            src={cover.artwork}
+                            width={100}
+                            height={100}
+                            alt=""
+                          />
                         </span>
-                        <span>
-                          <strong>{layout.name}</strong>
-                          <small>{layout.detail}</small>
-                        </span>
+                        <span>{cover.name}</span>
+                        {!isFreeWishlistDesign(cover.id) && (
+                          <span className={styles.accountBadge}>
+                            Free with an account
+                          </span>
+                        )}
                       </label>
-                    ))}
-                  </div>
-                </fieldset>
-                <fieldset className={styles.choices}>
-                  <legend>Amounts guests can see</legend>
-                  <label className="checkbox">
-                    <input
-                      type="checkbox"
-                      name="show_prices"
-                      checked={selection.show_prices}
-                      onChange={(event) =>
-                        setSelection({
-                          ...selection,
-                          show_prices: event.target.checked,
-                        })
-                      }
-                    />
-                    Show estimated prices
-                  </label>
-                  <label className="checkbox">
-                    <input
-                      type="checkbox"
-                      name="show_goals"
-                      checked={selection.show_goals}
-                      onChange={(event) =>
-                        setSelection({
-                          ...selection,
-                          show_goals: event.target.checked,
-                        })
-                      }
-                    />
-                    Show cash-gift savings goals
-                  </label>
-                  <p className={styles.hint}>
-                    Hidden amounts stay in your editor. Guests can still check
-                    prices at the store.
-                  </p>
-                </fieldset>
-                <p className={styles.hint}>
-                  {published
-                    ? "Changes appear on your public link after you save."
-                    : "Your design stays private until you publish."}{" "}
-                  Story designs are chosen separately.
+                    );
+                  })}
+                </div>
+                <p className={styles.designNote}>
+                  {wishlistDesigns[selection.cover].note}
                 </p>
-              </Form>
+              </fieldset>
+              {locked && (
+                <DesignGate
+                  name={wishlistDesigns[selection.cover].name}
+                  intent={{ kind: "appearance", design: selection.cover }}
+                  unlock={unlock}
+                  beforeUnlock={() => {
+                    try {
+                      sessionStorage.setItem(
+                        draftKey,
+                        JSON.stringify(selection),
+                      );
+                    } catch {
+                      /* Optional only. */
+                    }
+                  }}
+                />
+              )}
+              <ThemePicker
+                name="theme"
+                value={selection.theme}
+                onChange={(theme) => setSelection({ ...selection, theme })}
+              />
+              <fieldset className={styles.choices}>
+                <legend>Gift layout</legend>
+                <div className={styles.layouts}>
+                  {layouts.map((layout) => (
+                    <label className={styles.layoutOption} key={layout.id}>
+                      <input
+                        type="radio"
+                        name="layout"
+                        value={layout.id}
+                        checked={selection.layout === layout.id}
+                        onChange={() =>
+                          setSelection({ ...selection, layout: layout.id })
+                        }
+                      />
+                      <span
+                        className={styles.layoutIcon}
+                        data-layout={layout.id}
+                        aria-hidden="true"
+                      >
+                        <i />
+                        <i />
+                        <i />
+                      </span>
+                      <span>
+                        <strong>{layout.name}</strong>
+                        <small>{layout.detail}</small>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset className={styles.choices}>
+                <legend>Amounts guests can see</legend>
+                <label className="checkbox">
+                  <input
+                    type="checkbox"
+                    name="show_prices"
+                    checked={selection.show_prices}
+                    onChange={(event) =>
+                      setSelection({
+                        ...selection,
+                        show_prices: event.target.checked,
+                      })
+                    }
+                  />
+                  Show estimated prices
+                </label>
+                <label className="checkbox">
+                  <input
+                    type="checkbox"
+                    name="show_goals"
+                    checked={selection.show_goals}
+                    onChange={(event) =>
+                      setSelection({
+                        ...selection,
+                        show_goals: event.target.checked,
+                      })
+                    }
+                  />
+                  Show cash-gift savings goals
+                </label>
+                <p className={styles.hint}>
+                  Hidden amounts stay in your editor. Guests can still check
+                  prices at the store.
+                </p>
+              </fieldset>
+              <p className={styles.hint}>
+                {published
+                  ? "Changes appear on your public link after you save."
+                  : "Your design stays private until you publish."}{" "}
+                Story designs are chosen separately.
+              </p>
               <p className={styles.saved}>
                 Saved: {wishlistDesigns[saved.cover].name} ·{" "}
                 {wishlistThemes[saved.theme].name} ·{" "}
@@ -294,7 +291,7 @@ export function WishlistAppearance({
                 />
               </div>
             </div>
-          </div>
+          </Form>
         </PickerDialog>
       )}
     </div>

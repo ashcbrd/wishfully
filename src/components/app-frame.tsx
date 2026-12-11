@@ -105,12 +105,14 @@ function Frame({
           ))}
         </nav>
         <div className="app-header-actions" data-signed-in={Boolean(profile)}>
-          <MobileNavigation
-            key={pathname}
-            links={links}
-            currentPath={pathname}
-          />
-          <AccountMenu />
+          {!profile && (
+            <MobileNavigation
+              key={pathname}
+              links={links}
+              currentPath={pathname}
+            />
+          )}
+          <AccountMenu links={links} />
         </div>
       </header>
       <main id="main" className={utility ? "utility-page" : undefined}>

@@ -281,28 +281,29 @@ export function WishlistEditor({
                 </>
               )}
             </section>
-            <WishlistCustomLink wishlist={wishlist} />
-            <WishlistAppearance
-              member={wishlist.account_linked}
-              wishlistId={wishlist.id}
-              unlock={unlockWishlistDesign.bind(null, access, wishlist.slug)}
-              saved={{
-                theme: wishlist.theme,
-                cover: wishlist.cover,
-                layout: wishlist.layout,
-                show_prices: wishlist.show_prices,
-                show_goals: wishlist.show_goals,
-              }}
-              title={wishlist.title}
-              message={wishlist.message}
-              items={wishlist.items}
-              action={saveWishlistAppearance.bind(
-                null,
-                access,
-                wishlist.revision,
-              )}
-              published={published}
-            />
+            <WishlistCustomLink wishlist={wishlist}>
+              <WishlistAppearance
+                member={wishlist.account_linked}
+                wishlistId={wishlist.id}
+                unlock={unlockWishlistDesign.bind(null, access, wishlist.slug)}
+                saved={{
+                  theme: wishlist.theme,
+                  cover: wishlist.cover,
+                  layout: wishlist.layout,
+                  show_prices: wishlist.show_prices,
+                  show_goals: wishlist.show_goals,
+                }}
+                title={wishlist.title}
+                message={wishlist.message}
+                items={wishlist.items}
+                action={saveWishlistAppearance.bind(
+                  null,
+                  access,
+                  wishlist.revision,
+                )}
+                published={published}
+              />
+            </WishlistCustomLink>
             <section className="wishlist-details-action">
               <div className="wishlist-details-copy">
                 <h3>Wishlist details</h3>
