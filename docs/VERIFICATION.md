@@ -791,3 +791,11 @@ Hosted follow-up: commit `5b98f24` deployed successfully as Railway web deployme
 Source commits `61425fa` and `8681087` center the desktop illustration/text group, widen the copy column to 560px, use the burgundy accent action and make it full width below 520px. Custom-control checks, formatting and production builds passed. Railway deployment `a20ea39f-1deb-4b1a-ba8f-7a251a2ff68d` succeeded.
 
 Live Chrome checks at 1440, 1280, 768, 390 and 320px found no horizontal overflow. At 1440px the content group has equal 166px left/right insets. The button uses rgb(112,45,68) at every width and exactly matches its content width on phones (304px at 390px, 234px at 320px). Desktop and phone screenshots were reviewed and the temporary viewport override was reset. Physical devices were not used.
+
+## Shared primary-button colors — 12 December 2026
+
+Commit `c345ab4` deployed as Railway web deployment `f0bab86d-bb02-4e7d-8d64-b3b289d445f2` (SUCCESS). Shared primary/hover tokens cover app forms, homepage actions, dialog saves, appearance saves, picker confirmations, account design gates and public creation actions. Secondary/destructive/Google-branded controls retain their existing semantics.
+
+Formatting, custom-control checks and production build passed. Desktop/mobile creator flows passed (2 cases). The appearance tests initially expected the previous gray disabled button; updated that assertion to the requested burgundy with 0.5 opacity, retaining disabled and stale-save checks. Both appearance scenarios then passed (2 cases).
+
+Live creation-page checks at 1440, 1280, 768, 390 and 320px confirmed rgb(112,45,68) backgrounds with white text and no horizontal overflow. The homepage primary CTA matched at 1440 and 390px. Phone screenshot reviewed; viewport override reset. Physical devices were not used.
