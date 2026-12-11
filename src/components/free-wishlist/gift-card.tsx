@@ -50,6 +50,10 @@ export function WishlistGiftCard({
   children?: ReactNode;
   showAmount?: boolean;
 }) {
+  const missingPrice =
+    item.kind === "item" && showAmount && item.price === null;
+  const missingDetails =
+    item.kind === "item" && !item.description && !item.notes && !item.variant;
   return (
     <article
       className={`${styles.card} gift-card${item.kind === "cash" ? ` ${styles.cash} cash-gift-card` : ""}`}
@@ -82,6 +86,9 @@ export function WishlistGiftCard({
               {pesos(item.price)}
             </p>
           )}
+        {missingPrice && (
+          <p className={styles.emptyDetail}>No estimated price added.</p>
+        )}
         {item.variant && <p>{item.variant}</p>}
         {item.description && item.description.length <= 160 && (
           <p className={styles.description}>{item.description}</p>
@@ -92,6 +99,9 @@ export function WishlistGiftCard({
             {item.description.length > 160 && <p>{item.description}</p>}
             {item.notes && <p>{item.notes}</p>}
           </details>
+        )}
+        {missingDetails && (
+          <p className={styles.emptyDetail}>No extra details added.</p>
         )}
         {item.kind !== "cash" && children}
         {item.url && (

@@ -35,6 +35,12 @@ for (const cover of wishlistCoverIds) {
       await page.goto("/wishlists/" + fixture.slug);
       const cards = page.locator("#wishlist-gifts article");
       await expect(cards).toHaveCount(4);
+      await expect(
+        cards.getByText("No estimated price added.", { exact: true }),
+      ).toHaveCount(3);
+      await expect(
+        cards.getByText("No extra details added.", { exact: true }),
+      ).toHaveCount(3);
       for (const width of [1920, 1440, 1280, 768, 390, 320]) {
         await page.setViewportSize({ width, height: 1000 });
         await page.locator("#wishlist-gifts").scrollIntoViewIfNeeded();

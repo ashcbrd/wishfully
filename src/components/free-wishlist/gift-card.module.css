@@ -99,6 +99,10 @@
   color: var(--muted);
   font-size: 14px;
 }
+.card .emptyDetail {
+  color: var(--wishlist-muted, var(--muted));
+  font-size: 14px;
+}
 .details {
   margin-block: 8px;
 }
