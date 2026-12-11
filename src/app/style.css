@@ -1783,7 +1783,7 @@ img {
   border-color: #962338;
   background: #fff5f5;
 }
-.wishlist-icon-action::after {
+.wishlist-icon-action[data-tooltip]::after {
   content: attr(data-tooltip);
   position: absolute;
   z-index: 4;

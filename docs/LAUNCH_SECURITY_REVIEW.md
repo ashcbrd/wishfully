@@ -26,4 +26,4 @@ The earlier encrypted database and media restore drill succeeded in isolation; l
 
 ## Verification boundaries
 
-Disposable local tests may provision users directly through the Auth Admin API; production has no test-login route. Browser emulation is not a physical-device test. Legacy editing links are not revoked by the fragment migration. No compromise was established and working production keys were not rotated merely to create an audit checkbox. Branch protection and exact deployment/CI evidence must be recorded after completion, not assumed from local test results.
+Disposable local tests may provision users directly through the Auth Admin API; production has no test-login route. Browser emulation is not a physical-device test. Legacy editing links are not revoked by the fragment migration. No compromise was established and working production keys were not rotated merely to create an audit checkbox. Main branch protection was enabled and verified. Exact deployment/CI evidence must be recorded after completion, not assumed from local test results.

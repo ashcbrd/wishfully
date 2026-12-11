@@ -39,6 +39,11 @@ test("public visitors see a quiet create action without creator sharing tools", 
     await dialog.press("Escape");
     await expect(dialog).toHaveCount(0);
     await expect(info).toBeFocused();
+    expect(
+      await info.evaluate(
+        (element) => getComputedStyle(element, "::after").content,
+      ),
+    ).toBe("none");
     const report = page.getByRole("link", {
       name: "Report this wishlist",
       exact: true,
