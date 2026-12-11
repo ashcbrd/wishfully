@@ -1,7 +1,8 @@
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  gap: 36px 30px;
+  grid-template-columns: repeat(auto-fill, minmax(0, 280px));
+  justify-content: center;
+  gap: 24px 20px;
   align-items: stretch;
   margin-block: 24px;
 }
@@ -46,37 +47,6 @@
 }
 .card:global(.cash-gift-card) .photo {
   background: var(--wishlist-soft, #f4cad9);
-}
-/* A single gift stays a compact row instead of becoming a full-width hero. */
-.grid[data-layout="gallery"] > .card:only-child,
-.grid[data-layout="gallery"][data-gift-count="1"] > .card:not(.cash) {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(0, 180px) minmax(0, 1fr);
-  align-items: center;
-  width: 100%;
-  max-width: 560px;
-  justify-self: center;
-  gap: 24px;
-}
-.grid[data-layout="gallery"] > .card:only-child .body,
-.grid[data-layout="gallery"][data-gift-count="1"] > .card:not(.cash) .body {
-  padding: 8px 0;
-}
-@container (max-width: 550px) {
-  .grid[data-layout="gallery"] > .card:only-child,
-  .grid[data-layout="gallery"][data-gift-count="1"] > .card:not(.cash) {
-    grid-template-columns: minmax(0, 100px) minmax(0, 1fr);
-    gap: 16px;
-  }
-  .grid[data-layout="gallery"] > .card:only-child .photo > img[aria-hidden],
-  .grid[data-layout="gallery"][data-gift-count="1"]
-    > .card:not(.cash)
-    .photo
-    > img[aria-hidden] {
-    width: 72px;
-    height: 72px;
-  }
 }
 .photo > span {
   position: absolute;
@@ -225,9 +195,9 @@
 .grid[data-design] {
   grid-template-columns: repeat(
     min(var(--wishlist-card-columns, 3), var(--wishlist-gift-count, 3)),
-    minmax(0, 1fr)
+    minmax(0, 280px)
   );
-  gap: 32px var(--wishlist-columns-gap, 26px);
+  gap: 24px 20px;
   margin: 24px 0 0;
 }
 .grid[data-design] .card {
@@ -245,14 +215,14 @@
   background: var(--wishlist-soft);
 }
 .grid[data-design] .body {
-  padding: 18px 2px 14px;
+  padding: 12px 2px 4px;
   border: 0;
 }
 .grid[data-design] .title {
   font-size: 20px;
   line-height: 1.25;
   letter-spacing: -0.5px;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
   color: var(--wishlist-ink);
 }
 .grid[data-design] .description {
@@ -295,7 +265,7 @@
   .grid[data-design][data-layout="gallery"] {
     grid-template-columns: repeat(
       min(2, var(--wishlist-gift-count, 2)),
-      minmax(0, 1fr)
+      minmax(0, 280px)
     );
     gap: 26px 14px;
   }

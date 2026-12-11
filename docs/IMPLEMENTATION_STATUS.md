@@ -748,3 +748,5 @@ Single-gift gallery cards now use a bounded 180-pixel photo column (100 pixels o
 Follow-up: centered single-gallery and list cards now stop at 560 pixels wide rather than filling a desktop row, with list thumbnails capped at 120 pixels. This removes the oversized empty right side while retaining full available width on phones. Both responsive public-action scenarios passed against the production build over local HTTPS.
 
 Gallery follow-up: cards stretch to the height of the tallest card in each row, keeping their lower edges aligned when optional prices or text differ. Images retain their existing aspect ratio and full containment. Production build passed.
+
+Consistent gallery follow-up: all gift counts now share centered columns capped at 280 pixels, removing the special single-item row and oversized sparse galleries. Tightened body spacing while retaining equal row heights and contained images. Removed obsolete column-gap tokens. Production build and both production-HTTPS responsive public-action scenarios passed.

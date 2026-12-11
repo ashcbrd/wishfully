@@ -8,7 +8,6 @@
   --wishlist-card-surface: transparent;
   --wishlist-card-padding: 0px;
   --wishlist-card-shadow: none;
-  --wishlist-columns-gap: 26px;
   --wishlist-ink: #33282d;
   --wishlist-muted: #71636b;
   --wishlist-line: color-mix(in srgb, var(--accent), transparent 84%);
@@ -319,7 +318,6 @@
   --wishlist-canvas: var(--wishlist-paper);
   --wishlist-photo: #fff;
   --wishlist-card-columns: 2;
-  --wishlist-columns-gap: 22px;
 }
 .surface[data-cover="journal"] .canvas {
   display: grid;
