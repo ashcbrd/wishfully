@@ -1,6 +1,8 @@
 import { textLimits } from "./text-limits";
 
 export function wishlistValidationMessage(field: unknown) {
+  if (field === "display_name")
+    return `Use a display name of ${textLimits.displayName} characters or fewer.`;
   return field === "message"
     ? `Shorten your message to ${textLimits.wishlistMessage.toLocaleString("en-US")} characters or fewer.`
     : `Enter a wishlist name between 1 and ${textLimits.wishlistTitle.toLocaleString("en-US")} characters.`;

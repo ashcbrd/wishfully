@@ -5,10 +5,21 @@ import { FieldDetails } from "@/components/controls/field-details";
 export function WishlistDetailsFields({
   value,
 }: {
-  value?: { title: string; message: string };
+  value?: { title: string; message: string; display_name?: string };
 }) {
   return (
     <>
+      <TextField
+        label="What should people call you? (optional)"
+        name="display_name"
+        maxLength={textLimits.displayName}
+        defaultValue={value?.display_name}
+        placeholder="Your first name or nickname"
+      />
+      <p className="subtle">
+        This name will appear on your public wishlist. You can change it
+        anytime.
+      </p>
       <TextField
         label="Wishlist name"
         name="title"

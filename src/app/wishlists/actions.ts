@@ -130,9 +130,15 @@ export async function createFreeWishlist(
       public_slug: slug,
       credential: digest(credential),
       list_title: parsed.data.title,
+      list_display_name: parsed.data.display_name,
       list_message: parsed.data.message,
       account_owner: user?.id ?? null,
       start_as_draft: true,
+      return_source_slug: /^[a-f0-9]{36}$/.test(
+        String(form.get("source_slug") ?? ""),
+      )
+        ? String(form.get("source_slug"))
+        : null,
     });
     if (error) throw error;
     if (!user) await rememberFreeWishlist(credential, id);
@@ -162,6 +168,7 @@ export async function updateFreeWishlist(
       credential: wishlist.credential,
       expected_revision: revision,
       list_title: parsed.data.title,
+      list_display_name: parsed.data.display_name,
       list_message: parsed.data.message,
     });
     if (error) return stale;

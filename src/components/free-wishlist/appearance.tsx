@@ -34,7 +34,10 @@ export function WishlistAppearance({
   wishlistId,
   unlock,
   ...content
-}: Pick<WishlistPresentationData, "title" | "message" | "items"> & {
+}: Pick<
+  WishlistPresentationData,
+  "title" | "message" | "items" | "display_name"
+> & {
   saved: WishlistAppearanceSettings;
   published?: boolean;
   member: boolean;

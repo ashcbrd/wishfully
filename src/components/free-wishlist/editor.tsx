@@ -23,6 +23,7 @@ import { WishlistAccountPrompt } from "./account-prompt";
 import { WishlistGiftFields } from "./gift-fields";
 import { PaymentMethodEditor } from "./payment-method-editor";
 import { WishlistShareActions } from "./share-actions";
+import { WishlistReturnLink } from "./return-link";
 import { WishlistCustomLink } from "./custom-link";
 import { WishlistAppearance } from "./appearance";
 import { PrivateWishlistLink } from "./private-link";
@@ -45,6 +46,7 @@ export function WishlistEditor({
     <WishlistMediaProvider access={access}>
       <div className="wishlist-editor">
         <header className="wishlist-editor-heading">
+          <WishlistReturnLink slug={wishlist.source_slug} />
           {"id" in access && <Link href="/wishlists/mine">← My wishlists</Link>}
           <p className="eyebrow">
             {published ? "PUBLISHED WISHLIST" : "PRIVATE DRAFT"}
@@ -293,6 +295,7 @@ export function WishlistEditor({
                   show_prices: wishlist.show_prices,
                   show_goals: wishlist.show_goals,
                 }}
+                display_name={wishlist.display_name}
                 title={wishlist.title}
                 message={wishlist.message}
                 items={wishlist.items}

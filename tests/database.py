@@ -1,3 +1,4 @@
+from wishlist_display_names import verify_wishlist_display_names
 from wishlist_order import verify_wishlist_order
 from wishlist_links import verify_wishlist_links
 """Real PostgreSQL authorization/concurrency tests. Disposable LOCAL database only.
@@ -206,6 +207,7 @@ try:
     verify_wishlist_links(sql, scalar, denied, key, server_sql)
     verify_wishlist_publication(sql, scalar, denied, key, server_sql)
     verify_wishlist_budgets(sql, scalar, denied, key, server_sql)
+    verify_wishlist_display_names(sql, scalar, denied, key, server_sql)
     for check in checks: print('PASS:',check)
 finally:
     sql(f"delete from events where id in ('{event}','{second}');delete from payments where owner_id in ('{owner}','{other}');delete from media where path like '{event}/%';delete from auth.users where id in ('{owner}','{other}');delete from tombstones where slug like '{slug}%';delete from rate_buckets where key='test-{slug}';delete from audit where resource in ('{event}','{second}');")

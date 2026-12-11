@@ -12,9 +12,12 @@ test("public visitors see a quiet create action without creator sharing tools", 
     });
     await page.goto("/wishlists/" + fixture.slug);
     const create = page.locator(
-      '.free-wishlist-public a[href="/wishlists/new"]',
+      '.free-wishlist-public a[href^="/wishlists/new?from="]',
     );
-    await expect(create).toHaveAttribute("href", "/wishlists/new");
+    await expect(create).toHaveAttribute(
+      "href",
+      `/wishlists/new?from=${fixture.slug}`,
+    );
     await expect(
       page.getByRole("button", { name: "Create a Story image", exact: true }),
     ).toHaveCount(0);
@@ -56,6 +59,18 @@ test("public visitors see a quiet create action without creator sharing tools", 
       await page.setViewportSize({ width, height: 900 });
       await page.evaluate(() => window.scrollTo(0, 0));
       await expect(create).not.toBeVisible();
+      await page
+        .locator("[data-wishlist-header]")
+        .evaluate((element) =>
+          window.scrollTo(
+            0,
+            element.getBoundingClientRect().bottom + window.scrollY + 2,
+          ),
+        );
+      await expect(create).toBeVisible();
+      await info.click();
+      await expect(create).not.toBeVisible();
+      await page.getByRole("dialog").press("Escape");
       await page.locator(".app-footer").scrollIntoViewIfNeeded();
       await expect(create).toBeVisible();
       await expect(create.locator("..")).toHaveCSS("opacity", "1");

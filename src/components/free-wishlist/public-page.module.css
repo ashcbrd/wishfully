@@ -116,3 +116,9 @@
     padding-top: 12px;
   }
 }
+
+:global(body:has(dialog[open])) .createOwn {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}

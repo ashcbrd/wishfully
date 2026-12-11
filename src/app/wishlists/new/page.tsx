@@ -1,3 +1,6 @@
+import { navigationProfile } from "@/domain/profile";
+import { WishlistReturnLink } from "@/components/free-wishlist/return-link";
+import { readFreeWishlist } from "@/server/free-wishlists";
 import { anonymousGiftLimit, accountGiftLimit } from "@/domain/free-wishlist";
 import { ActionError } from "@/server/result";
 import { eventsEnabled } from "@/domain/launch";
@@ -20,7 +23,13 @@ export function generateMetadata() {
     path: "/wishlists/new",
   });
 }
-export default async function NewFreeWishlist() {
+export default async function NewFreeWishlist({
+  searchParams,
+}: {
+  searchParams: Promise<{ from?: string }>;
+}) {
+  const from = (await searchParams).from;
+  const source = typeof from === "string" ? await readFreeWishlist(from) : null;
   let user;
   try {
     user = await wishlistAccount();
@@ -39,6 +48,7 @@ export default async function NewFreeWishlist() {
   return (
     <div className="free-wishlist-create">
       <div className="wishlist-create-intro">
+        <WishlistReturnLink slug={source?.slug} />
         <div className="page-heading">
           <p className="eyebrow">
             {user ? "YOUR FREE ACCOUNT" : "FREE WISHLIST. NO ACCOUNT NEEDED."}
@@ -91,11 +101,24 @@ export default async function NewFreeWishlist() {
           label="Continue to gifts"
           draft={{
             key: "wishfully:new-wishlist",
-            fields: ["title", "message"],
+            fields: ["title", "message", "display_name"],
           }}
           navigateOnSuccess
         >
-          <WishlistDetailsFields />
+          <input type="hidden" name="source_slug" value={source?.slug ?? ""} />
+          <WishlistDetailsFields
+            value={{
+              title: "",
+              message: "",
+              display_name:
+                user &&
+                (user.user_metadata.given_name ||
+                  user.user_metadata.full_name ||
+                  user.user_metadata.name)
+                  ? navigationProfile(user.user_metadata).firstName
+                  : "",
+            }}
+          />
           <p className="subtle wishlist-form-note">
             {user
               ? `Up to ${accountGiftLimit} gifts with your free account.`

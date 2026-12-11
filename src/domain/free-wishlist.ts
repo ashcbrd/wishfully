@@ -41,6 +41,7 @@ export function wishlistEditorPath(access: WishlistAccess) {
 }
 
 export const freeWishlistInput = z.object({
+  display_name: z.string().trim().max(textLimits.displayName).default(""),
   title: z.string().trim().min(1).max(textLimits.wishlistTitle),
   message: z.string().trim().max(textLimits.wishlistMessage).default(""),
 });
@@ -92,8 +93,9 @@ export type FreeGift = z.output<typeof freeGiftInput> & {
   image_id: string | null;
   payment_methods: PaymentMethod[];
 };
-type FreeWishlist = z.output<typeof freeWishlistInput> &
-  WishlistAppearanceSettings & {
+type FreeWishlist = Omit<z.output<typeof freeWishlistInput>, "display_name"> & {
+  display_name?: string;
+} & WishlistAppearanceSettings & {
     id: string;
     slug: string;
     custom_slug?: string | null;
@@ -102,6 +104,7 @@ type FreeWishlist = z.output<typeof freeWishlistInput> &
     items: FreeGift[];
   };
 export type EditableWishlist = FreeWishlist & {
+  source_slug?: string | null;
   published_at: string | null;
   account_linked: boolean;
   item_limit: number;

@@ -57,8 +57,26 @@ test("signed-in owners choose a stable custom link without exposing drafts or ch
     await page
       .getByRole("button", { name: "Save custom link", exact: true })
       .click();
+    const confirmation = page.getByRole("dialog", {
+      name: "Keep this custom link?",
+      exact: true,
+    });
+    await expect(confirmation).toContainText(
+      "You can choose this link only once.",
+    );
+    await expect(confirmation).toContainText(slug);
+    await confirmation
+      .getByRole("button", { name: "Go back", exact: true })
+      .click();
+    await expect(input).toHaveValue(slug.toUpperCase());
+    await page
+      .getByRole("button", { name: "Save custom link", exact: true })
+      .click();
+    await page
+      .getByRole("button", { name: "Confirm link", exact: true })
+      .click();
     await expect(
-      page.getByText("Custom link saved.", { exact: false }),
+      page.getByText("Your custom link is saved.", { exact: false }),
     ).toBeVisible();
     expect((await request.get("/" + slug)).status()).toBe(404);
     await page.reload();

@@ -26,6 +26,12 @@ const cases = [
   {
     schema: freeWishlistInput,
     base: { title: "Wishlist" },
+    field: "display_name",
+    maximum: textLimits.displayName,
+  },
+  {
+    schema: freeWishlistInput,
+    base: { title: "Wishlist" },
     field: "title",
     maximum: textLimits.wishlistTitle,
   },

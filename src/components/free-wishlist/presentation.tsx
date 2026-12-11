@@ -10,6 +10,7 @@ import styles from "./presentation.module.css";
 
 export type WishlistPresentationData = Pick<
   PublicWishlist,
+  | "display_name"
   | "title"
   | "message"
   | "items"
@@ -44,9 +45,16 @@ export function WishlistPresentation({
       data-layout={wishlist.layout}
     >
       <div className={styles.canvas}>
-        <header className={styles.cover}>
+        <header
+          className={styles.cover}
+          data-wishlist-header={!preview ? "true" : undefined}
+        >
           <div className={styles.words}>
-            <p className={styles.eyebrow}>A FEW THINGS I’D LOVE</p>
+            <p className={styles.eyebrow}>
+              {wishlist.display_name
+                ? `${wishlist.display_name}’s wishlist`
+                : "A FEW THINGS I’D LOVE"}
+            </p>
             <Heading
               id={headingId}
               className={styles.title}

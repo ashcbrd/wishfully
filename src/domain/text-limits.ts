@@ -1,5 +1,6 @@
 /** Shared by forms and server schemas; matches their trimmed string limits. */
 export const textLimits = {
+  displayName: 40,
   wishlistTitle: 120,
   wishlistMessage: 1000,
   giftName: 150,

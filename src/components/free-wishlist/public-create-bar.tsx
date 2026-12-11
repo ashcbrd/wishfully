@@ -3,18 +3,18 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import styles from "./public-page.module.css";
 
-export function FooterCreateWishlist() {
+export function PublicCreateBar({ slug }: { slug: string }) {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
-    const footer = document.querySelector(".app-footer");
-    if (!footer) return;
+    const header = document.querySelector("[data-wishlist-header]");
+    if (!header) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        setVisible(Boolean(entry && entry.intersectionRatio >= 0.98));
+        setVisible(Boolean(entry && entry.boundingClientRect.bottom <= 0));
       },
-      { threshold: [0, 0.98] },
+      { threshold: 0 },
     );
-    observer.observe(footer);
+    observer.observe(header);
     return () => observer.disconnect();
   }, []);
   return (
@@ -24,7 +24,7 @@ export function FooterCreateWishlist() {
       aria-hidden={!visible}
     >
       <Link
-        href="/wishlists/new"
+        href={`/wishlists/new?from=${slug}`}
         className="button-link"
         tabIndex={visible ? 0 : -1}
       >

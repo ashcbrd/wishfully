@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons/icon";
-import { FooterCreateWishlist } from "./footer-create";
+import { PublicCreateBar } from "./public-create-bar";
 import { WishlistActionDialog } from "./action-dialog";
 import type { PublicWishlist } from "@/domain/free-wishlist";
 import { wishlistDate } from "@/server/free-wishlists";
@@ -47,7 +47,7 @@ export function PublicWishlistPage({ wishlist }: { wishlist: PublicWishlist }) {
           </Link>
         </div>
       </div>
-      <FooterCreateWishlist />
+      <PublicCreateBar slug={slug} />
     </div>
   );
 }
