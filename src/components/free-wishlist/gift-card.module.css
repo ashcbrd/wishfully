@@ -44,25 +44,34 @@
 .card:global(.cash-gift-card) .photo {
   background: var(--wishlist-soft, #f4cad9);
 }
+/* A single gift stays a compact row instead of becoming a full-width hero. */
 .grid[data-layout="gallery"] > .card:only-child,
 .grid[data-layout="gallery"][data-gift-count="1"] > .card:not(.cash) {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  gap: 36px;
+  grid-template-columns: minmax(0, 180px) minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  max-width: 680px;
+  gap: 24px;
 }
 .grid[data-layout="gallery"] > .card:only-child .body,
 .grid[data-layout="gallery"][data-gift-count="1"] > .card:not(.cash) .body {
-  padding-top: 8px;
+  padding: 8px 0;
 }
 @container (max-width: 550px) {
   .grid[data-layout="gallery"] > .card:only-child,
   .grid[data-layout="gallery"][data-gift-count="1"] > .card:not(.cash) {
-    display: block;
+    grid-template-columns: minmax(0, 100px) minmax(0, 1fr);
+    gap: 16px;
   }
-  .grid[data-layout="gallery"] > .card:only-child .body,
-  .grid[data-layout="gallery"][data-gift-count="1"] > .card:not(.cash) .body {
-    padding-top: 18px;
+  .grid[data-layout="gallery"] > .card:only-child .photo > img[aria-hidden],
+  .grid[data-layout="gallery"][data-gift-count="1"]
+    > .card:not(.cash)
+    .photo
+    > img[aria-hidden] {
+    width: 72px;
+    height: 72px;
   }
 }
 .photo > span {
@@ -136,7 +145,7 @@
 }
 .grid[data-layout="list"] > .card {
   display: grid;
-  grid-template-columns: minmax(100px, 25%) minmax(0, 1fr);
+  grid-template-columns: minmax(100px, 160px) minmax(0, 1fr);
   align-items: start;
   gap: 20px;
   border-bottom: 1px solid var(--line, #e7e4e5);
@@ -328,6 +337,7 @@
 /* Cash receiving details need the full collection width, including in Gallery.
    Keeping this footprint when closed avoids moving the summary on expansion. */
 .grid[data-layout] > .cash[class] {
+  max-width: none;
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: 120px minmax(0, 1fr);
