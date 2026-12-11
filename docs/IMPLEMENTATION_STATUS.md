@@ -744,3 +744,5 @@ A pre-hydration custom-link submission could perform a native GET and discard in
 ## Compact public gift cards, 12 December 2026
 
 Single-gift gallery cards now use a bounded 180-pixel photo column (100 pixels on narrow containers) and a maximum 680-pixel card width instead of expanding into a page-wide hero. List photos are capped at 160 pixels. Cash receiving panels keep their full-width layout. Production build, custom-control checks and both desktop/mobile public-action browser scenarios passed, including overflow checks at 320, 390, 768, 1024, 1280 and 1440 pixels. Browser tests used the disposable local backend and installed Chrome. Physical devices were not tested.
+
+Follow-up: centered single-gallery and list cards now stop at 560 pixels wide rather than filling a desktop row, with list thumbnails capped at 120 pixels. This removes the oversized empty right side while retaining full available width on phones. Both responsive public-action scenarios passed against the production build over local HTTPS.

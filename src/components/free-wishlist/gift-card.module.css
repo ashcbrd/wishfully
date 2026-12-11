@@ -54,7 +54,8 @@
   grid-template-columns: minmax(0, 180px) minmax(0, 1fr);
   align-items: center;
   width: 100%;
-  max-width: 680px;
+  max-width: 560px;
+  justify-self: center;
   gap: 24px;
 }
 .grid[data-layout="gallery"] > .card:only-child .body,
@@ -147,7 +148,10 @@
 }
 .grid[data-layout="list"] > .card {
   display: grid;
-  grid-template-columns: minmax(100px, 160px) minmax(0, 1fr);
+  width: 100%;
+  max-width: 560px;
+  justify-self: center;
+  grid-template-columns: minmax(100px, 120px) minmax(0, 1fr);
   align-items: start;
   gap: 20px;
   border-bottom: 1px solid var(--line, #e7e4e5);
