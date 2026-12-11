@@ -135,10 +135,10 @@ export async function createFreeWishlist(
       start_as_draft: true,
     });
     if (error) throw error;
-    if (!user) await rememberFreeWishlist(credential);
+    if (!user) await rememberFreeWishlist(credential, id);
     return {
       link:
-        (user ? "/wishlists/mine/" + id : "/wishlists/edit/" + credential) +
+        (user ? "/wishlists/mine/" + id : "/wishlists/edit/" + id) +
         "#add-gift",
     };
   });

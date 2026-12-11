@@ -20,13 +20,13 @@ export const designIntent = z.discriminatedUnion("kind", [
 ]);
 export type DesignIntent = z.infer<typeof designIntent>;
 
-/** Only our public/account wishlist routes can be OAuth return destinations. */
+/** Only our account wishlist routes can be OAuth return destinations. */
 export const designReturnPath = z
   .string()
   .max(180)
   .refine((value) => {
     const match =
-      /^\/wishlists\/(?:[a-f0-9]{36}|mine\/[a-f0-9-]{36})\?(appearance|story)=([a-z-]+)$/.exec(
+      /^\/wishlists\/mine\/[a-f0-9-]{36}\?(appearance|story)=([a-z-]+)$/.exec(
         value,
       );
     return Boolean(

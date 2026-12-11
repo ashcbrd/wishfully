@@ -3,6 +3,9 @@ import { renderWishlistShareImage } from "@/server/wishlist-share-image";
 import { limit } from "@/server/service";
 import { ActionError } from "@/server/result";
 
+import { workCapacity } from "@/server/work-capacity";
+const imageCapacity = workCapacity(2);
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const headers = {
@@ -23,10 +26,12 @@ export async function GET(
     const wishlist = await readFreeWishlist(slug);
     if (!wishlist)
       return new Response("Wishlist unavailable", { status: 404, headers });
-    const png = await renderWishlistShareImage({
-      title: wishlist.title,
-      theme: wishlist.theme,
-    });
+    const png = await imageCapacity(() =>
+      renderWishlistShareImage({
+        title: wishlist.title,
+        theme: wishlist.theme,
+      }),
+    );
     return new Response(png, {
       headers: { ...headers, "Content-Type": "image/png" },
     });

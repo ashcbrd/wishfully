@@ -396,12 +396,15 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
     await page.getByRole("dialog").press("Escape");
     await expect(editGift).toBeFocused();
     await page.goto("/wishlists/new");
-    await expect(
-      page.getByRole("link", {
-        name: "Continue editing " + title,
-        exact: true,
-      }),
-    ).toHaveAttribute("href", new URL(editingURL).pathname);
+    const resume = page.getByRole("link", {
+      name: "Continue editing " + title,
+      exact: true,
+    });
+    await expect(resume).toHaveAttribute(
+      "href",
+      /^\/wishlists\/open#[a-f0-9]{64}$/,
+    );
+    const privateLink = (await resume.getAttribute("href"))!;
     await page.context().clearCookies();
     await page.goto(publicPath);
     await expect(
@@ -471,7 +474,10 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
     expect((await page.request.get("/api/wishlist-qr/" + slug)).status()).toBe(
       200,
     );
-    await page.goto(editingURL);
+    await page.goto(privateLink);
+    await expect(page).toHaveURL(
+      new URL(editingURL).origin + new URL(editingURL).pathname,
+    );
     await page
       .getByRole("button", { name: `Delete ${title}`, exact: true })
       .click();

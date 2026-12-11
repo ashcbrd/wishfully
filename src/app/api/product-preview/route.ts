@@ -10,6 +10,9 @@ import { consumeLimit, limit } from "@/server/service";
 import { previewProduct } from "@/server/product-preview";
 import { ActionError } from "@/server/result";
 
+import { workCapacity } from "@/server/work-capacity";
+const previewCapacity = workCapacity(4);
+
 export const runtime = "nodejs";
 export const maxDuration = 15;
 const payload = z
@@ -73,7 +76,9 @@ export async function POST(request: Request) {
       40,
       3600,
     );
-    const product = await previewProduct(parsed.data.url, signal);
+    const product = await previewCapacity(() =>
+      previewProduct(parsed.data.url, signal),
+    );
     return product ? reply({ product }) : reply({ message: fallback });
   } catch (error) {
     return reply(

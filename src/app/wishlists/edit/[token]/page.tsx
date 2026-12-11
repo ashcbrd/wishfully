@@ -1,6 +1,7 @@
 import { ownedFreeWishlist } from "@/server/free-wishlists";
 import { WishlistEditor } from "@/components/free-wishlist/editor";
 import { WishlistUnavailable } from "@/components/free-wishlist/unavailable";
+import { editorCredential } from "@/server/free-wishlist-browser";
 import { redirect } from "next/navigation";
 export const metadata = {
   title: "Edit your wishlist | Wishfully",
@@ -13,11 +14,18 @@ export default async function EditFreeWishlist({
 }: {
   params: Promise<{ token: string }>;
 }) {
-  const { token } = await params;
-  const wishlist = await ownedFreeWishlist(token);
+  const { token: key } = await params;
+  const legacy = /^[a-f0-9]{64}$/.test(key);
+  const token = legacy ? key : await editorCredential(key);
+  const candidate = token ? await ownedFreeWishlist(token) : null;
+  const wishlist =
+    candidate && (legacy || candidate.id === key) ? candidate : null;
   if (wishlist?.account_linked) redirect("/wishlists/mine/" + wishlist.id);
-  return wishlist ? (
-    <WishlistEditor wishlist={wishlist} access={{ token }} />
+  return wishlist && token ? (
+    <WishlistEditor
+      wishlist={wishlist}
+      access={{ token, ...(legacy ? {} : { editorId: wishlist.id }) }}
+    />
   ) : (
     <WishlistUnavailable editing />
   );

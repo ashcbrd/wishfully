@@ -168,7 +168,7 @@ test("a real PKCE start survives provider cancellation without losing the wishli
         exact: true,
       })
       .click();
-    await expect(page).toHaveURL(new RegExp("/wishlists/edit/" + token + "$"));
+    await expect(page).toHaveURL(/\/wishlists\/edit\/[a-f0-9-]{36}$/);
     const saved = await admin
       .from("free_wishlists")
       .select("owner_id,slug")

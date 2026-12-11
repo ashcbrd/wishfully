@@ -21,7 +21,7 @@ export function PrivateWishlistLink({ path }: { path: string }) {
             );
           } catch {
             setNotice(
-              "Copy your private editing link from the address bar and keep it safe.",
+              "Copying was blocked. Try again in your browser, or save this wishlist to a free account.",
             );
           }
         }}

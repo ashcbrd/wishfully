@@ -1,5 +1,7 @@
 import "server-only";
 import sharp from "sharp";
+import { workCapacity } from "./work-capacity";
+const imageCapacity = workCapacity(2);
 import {
   IMAGE_MAX_PIXELS,
   IMAGE_UPLOAD_MAX_BYTES,
@@ -8,7 +10,7 @@ import {
 } from "@/domain/image-policy";
 
 /** Decode, bound dimensions, strip metadata and re-encode every upload. Never trust MIME or filename. */
-export async function encodeImage(
+async function encodeImageBytes(
   file: unknown,
   options: {
     position: string;
@@ -65,4 +67,10 @@ export async function encodeImage(
         : "This photo is too detailed. Choose a smaller or simpler image.",
     } as const;
   return { bytes } as const;
+}
+
+export async function encodeImage(
+  ...args: Parameters<typeof encodeImageBytes>
+) {
+  return imageCapacity(() => encodeImageBytes(...args));
 }

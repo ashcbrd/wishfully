@@ -329,7 +329,13 @@ export function WishlistEditor({
               </WishlistActionDialog>
             </section>
             {"token" in access && (
-              <PrivateWishlistLink path={wishlistEditorPath(access)} />
+              <PrivateWishlistLink
+                path={
+                  "token" in access
+                    ? "/wishlists/open#" + access.token
+                    : wishlistEditorPath(access)
+                }
+              />
             )}
           </aside>
         </div>

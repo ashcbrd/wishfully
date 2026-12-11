@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { PublicWishlist } from "@/domain/free-wishlist";
 import { wishlistDate } from "@/server/free-wishlists";
-import { WishlistShareActions } from "./share-actions";
 import { WishlistPresentation } from "./presentation";
 import styles from "./public-page.module.css";
 import { wishlistThemeStyle } from "./wishlist-theme";
@@ -26,20 +25,11 @@ export function PublicWishlistPage({ wishlist }: { wishlist: PublicWishlist }) {
         </p>
         <p>This wishlist expires {wishlistDate(wishlist.expires_at)}.</p>
       </details>
-      <section className={styles.sharing}>
-        <div className={styles.sharingIntro}>
-          <p className="eyebrow">A LITTLE HELP FOR LATER</p>
-          <h2>Keep this wishlist handy.</h2>
-          <p>Copy the link, send it to someone or save a wishlist Story.</p>
-          <Link href="/wishlists/new">Make your own free wishlist</Link>
-        </div>
-        <WishlistShareActions
-          slug={slug}
-          customSlug={wishlist.custom_slug}
-          title={wishlist.title}
-          theme={wishlist.theme}
-        />
-      </section>
+      <div className={styles.createOwn}>
+        <Link href="/wishlists/new" className={styles.createButton}>
+          Create your own wishlist
+        </Link>
+      </div>
       <p className="subtle">
         <Link href={"/wishlists/" + slug + "/report"}>
           Report this wishlist

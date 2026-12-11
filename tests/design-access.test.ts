@@ -144,10 +144,15 @@ describe("free-account design policy", () => {
   ])("rejects unsafe return path %s", (path) => {
     expect(designReturnPath.safeParse(path).success).toBe(false);
   });
-  it("allows only known designs on internal public or account paths", () => {
+  it("allows only known designs on internal account paths", () => {
     expect(
       designReturnPath.safeParse("/wishlists/" + slug + "?story=letter")
         .success,
+    ).toBe(false);
+    expect(
+      designReturnPath.safeParse(
+        "/wishlists/mine/00000000-0000-4000-8000-000000000000?story=letter",
+      ).success,
     ).toBe(true);
     expect(
       designReturnPath.safeParse(

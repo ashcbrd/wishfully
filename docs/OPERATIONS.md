@@ -200,3 +200,13 @@ Do not toggle back to Supabase once R2 has accepted new uploads without a verifi
 `npm run test:media` starts temporary loopback workerd/R2 servers and deletes its own local state. It verifies protected writes, conflict refusal, per-view public authorization, private access denial, byte-exact recovery and repeated deletion. CI runs it for both launch modes. Unit coverage tests malformed/oversized input, separate secret roles and fail-closed configuration.
 
 The existing production-browser creator flow can also run against a local Wrangler Worker. HTTP R2 is permitted only with `TEST_DATABASE_IS_DISPOSABLE=1`, the exact default local Supabase origin and a `127.0.0.1` Worker. The Worker's optional `AUTHORIZATION_ORIGIN` can point to the local HTTP app behind the HTTPS test proxy while `APP_ORIGIN` stays the browser's HTTPS origin. `LOCAL_TESTING=true` enables only loopback HTTP. Never reuse local test secrets in production.
+
+## Credential and session incident procedure
+
+1. Record incident time, affected component and redacted request IDs. Do not paste bearer links, cookies, OAuth codes or environment values into an issue or notification.
+2. Restrict the affected public feature or service at the hosting boundary while preserving the database and media. Disable a scheduled job only when that job is implicated. Do not delete backups as containment.
+3. Revoke affected Supabase sessions, invalidate compromised guest credentials and review account ownership changes. A legacy editing URL is a bearer credential even when it appears in an HTTP access log.
+4. Rotate the compromised credential in its issuing provider, update each consuming service, deploy, verify authorized access and rejected old credentials, then retire the old credential. R2 Worker, backup, cron and provider credentials have different consumers; inventory them before rotation. A Supabase signing-key change may invalidate every session.
+5. Do not blindly replace application data-encryption keys. Existing ciphertext and retained backups require the correct historical key or a tested migration. Keep old decryption material until retention and migration requirements are satisfied.
+6. Restore into an isolated target first, verify the backup manifest and media hashes, replay the deletion ledger, run permission and expiry checks, and only then authorize production recovery. Use the documented recovery drill rather than restoring an unchecked archive over production.
+7. Verify health alerts and scheduled maintenance, record the fix and remaining scope, and have the named operator assess affected-user notification requirements.

@@ -76,6 +76,13 @@ export async function editableWishlist(input: WishlistAccess) {
     hash = data.management_hash;
   }
   const wishlist = await readEditableWishlist(hash);
+  if (
+    wishlist &&
+    "token" in access &&
+    access.editorId &&
+    access.editorId !== wishlist.id
+  )
+    return null;
   if (wishlist?.account_linked && "token" in access) {
     const user = await wishlistAccount();
     if (!user) return null;

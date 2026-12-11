@@ -25,13 +25,18 @@ export const wishlistGiftOrder = z
   .max(accountGiftLimit)
   .refine((ids) => new Set(ids).size === ids.length);
 export const wishlistAccess = z.union([
-  z.object({ token: z.string().regex(/^[a-f0-9]{64}$/) }).strict(),
+  z
+    .object({
+      token: z.string().regex(/^[a-f0-9]{64}$/),
+      editorId: z.uuid().optional(),
+    })
+    .strict(),
   z.object({ id: z.uuid() }).strict(),
 ]);
 export type WishlistAccess = z.output<typeof wishlistAccess>;
 export function wishlistEditorPath(access: WishlistAccess) {
   return "token" in access
-    ? "/wishlists/edit/" + access.token
+    ? "/wishlists/edit/" + (access.editorId ?? access.token)
     : "/wishlists/mine/" + access.id;
 }
 

@@ -696,3 +696,13 @@ The local check pipeline passed 210 unit tests plus type, lint, architecture, cu
 ## Centered wishlist sign-in, 11 December 2026
 
 The wishlist sign-in heading, illustration label, supporting copy and privacy note are centered inside the existing bounded column. The Google and account-free actions both span the column. Other page headings and the hidden event login layout are unchanged. Removed the obsolete direct-details spacing rule for the retired password form. The production build, formatting and all four desktop/mobile Google authentication checks passed. A six-width browser inspection from 320 to 1440 px verified centered content, matching action widths, minimum touch targets and no horizontal overflow or browser errors. Railway deployment 3d4bd1cc-d77f-4f74-82cd-144397bd3f96 is live, and the same six-width checks passed on wishfully.me. Detailed evidence and the separately running hosted CI workflow are recorded in VERIFICATION.md.
+
+## Public visitor actions and private-link hardening, 11 December 2026
+
+Public wishlists now end with one softly highlighted “Create your own wishlist” link, using the selected theme. Link copying, wishlist QR downloads and Story creation stay in the creator editor. Gift payment QR downloads remain available to recipients. Signing in to unlock a design returns the verified creator to their editor, not the public page.
+
+New private editing links carry the bearer secret in a URL fragment, exchange it in a server action, clear the fragment from browser history, and open a non-secret wishlist ID backed by an HttpOnly cookie. Separate bounded cookies support multiple guest lists. Existing legacy private links remain compatible; these older URLs can still enter provider access logs. Do not treat historical logs or previously shared private links as sanitized by this change.
+
+Image encoding, product metadata fetching and social-image rendering now reject excess concurrent work instead of allowing unbounded process work. These process limits complement the existing database-backed rate limits; they do not impose a global spending ceiling or stop a distributed botnet.
+
+Local source checks and the production build passed, as did database authorization/concurrency checks and private R2 integration. New desktop/mobile tests verify revoked/deleted session replay denial, fragment-to-cookie access and denial from an unrelated browser. The public create action fits 320, 390, 768, 1024 and 1440 px. The full browser rerun and deployment are pending completion at this record.

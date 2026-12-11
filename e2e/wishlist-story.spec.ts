@@ -198,7 +198,8 @@ test("Story designs export only the public wishlist QR and recover from failures
       .click();
     await page.waitForURL("**/login");
     await account.signIn(page);
-    await page.waitForURL("**/wishlists/" + slug + "**");
+    await page.waitForURL(/\/wishlists\/mine\/[a-f0-9-]{36}\?story=/);
+    const accountEditor = page.url().split("?")[0];
     await expect(page.getByRole("dialog")).toBeVisible();
     await expect(
       page.getByRole("textbox", { name: /^Story headline/ }),
@@ -515,6 +516,8 @@ test("Story designs export only the public wishlist QR and recover from failures
       .click();
 
     await page.goto(publicPath);
+    await expect(launcher).toHaveCount(0);
+    await page.goto(accountEditor);
     await launcher.click();
     await expect(download).toBeEnabled();
     await dialog.getByText("How to post your Story", { exact: true }).click();

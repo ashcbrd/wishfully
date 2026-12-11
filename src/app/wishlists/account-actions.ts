@@ -2,7 +2,6 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import {
-  readFreeWishlist,
   editableWishlist,
   ownedFreeWishlist,
   wishlistAccount,
@@ -59,12 +58,12 @@ export async function cancelWishlistSignIn(): Promise<Result> {
   await cancelGoogleSignIn();
   return redirect(
     pending
-      ? "/wishlists/edit/" + pending
+      ? "/wishlists/open#" + pending
       : (designReturn?.split("?")[0] ?? "/wishlists/new"),
   );
 }
 
-/** A public link can return a visitor after sign-in, but never claim ownership. */
+/** Design unlocking returns verified creators to their own editor. */
 export async function unlockWishlistDesign(
   access: WishlistAccess | null,
   slug: string,
@@ -74,17 +73,10 @@ export async function unlockWishlistDesign(
     await limit("design-sign-in", 20, 600);
     const choice = designIntent.parse(intent);
     const editable = access ? await editableWishlist(access) : null;
-    if (access && (!editable || editable.wishlist.slug !== slug))
+    if (!editable || editable.wishlist.slug !== slug)
       throw new ActionError("This wishlist is unavailable for editing.");
-    if (
-      !editable &&
-      (choice.kind === "appearance" || !(await readFreeWishlist(slug)))
-    )
-      throw new ActionError("This wishlist is unavailable.");
-    const target =
-      choice.kind === "appearance"
-        ? `/wishlists/mine/${editable!.wishlist.id}?appearance=${choice.design}`
-        : `/wishlists/${slug}?story=${choice.design}`;
+    const query = choice.kind === "appearance" ? "appearance" : "story";
+    const target = `/wishlists/mine/${editable.wishlist.id}?${query}=${choice.design}`;
     if (await wishlistAccount()) {
       if (access && "token" in access) await claimWishlist(access.token);
       return { link: target };

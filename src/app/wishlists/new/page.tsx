@@ -75,7 +75,7 @@ export default async function NewFreeWishlist() {
               <strong>{saved.title}</strong>
             </div>
             <Link
-              href={"/wishlists/edit/" + previous}
+              href={"/wishlists/open#" + previous}
               aria-label={`Continue editing ${saved.title}`}
             >
               Continue editing <Icon name="arrow" />
