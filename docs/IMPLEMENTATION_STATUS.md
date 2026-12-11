@@ -4,6 +4,14 @@ The application is deployed at `https://wishfully.me` on Railway trial hosting w
 
 Current standalone wishlist limits are **10 items without an account and 20 with a free account**, including cash gifts. Optional Google sign-in and recovery of saved lists are implemented. Local and hosted Google activation are verified, including the custom domain; remaining hosted acceptance cases are recorded in [setup](GOOGLE_SIGN_IN.md). Email-code sign-in is removed. Earlier dated entries below describe the previous 30-item model and are superseded by the account increment.
 
+## Code-quality remediation and forwarded-IP verification, 11 December 2026
+
+Refactored all 19 functions flagged above complexity 20 and both nesting findings into named Worker handlers, validation/preparation operations and UI sections. Authentication checks, write ordering, partial-save feedback and existing limits remain unchanged. Removed the redundant Worker entry in Knip. Application and Worker lint now enforces complexity 20 and nesting depth four.
+
+The source checks, 227 unit tests, seven backup/monitor tests, four maintenance tests, all 18 disposable database groups, local R2 integration and production build passed. Desktop/mobile browser and deployment verification follows below when complete.
+
+Live Railway ingress verification passed: six baseline/forged-header variants advanced one shared rate bucket. A bounded invalid-payload test reached HTTP 429, and six further requests with rotated forged IP headers remained blocked. These tests created no wishlists, accounts or media. No header bypass was reproduced, so the current limiter identity implementation was retained. Retest when changing the ingress; this is not a comprehensive security sign-off.
+
 ## Automatic backups and failure alerts, 11 December 2026
 
 Daily encrypted Supabase and R2 media snapshots now run through GitHub Actions with a dedicated read-only database login, private 14-day R2 retention and separate monitoring credentials. Health checks run every 15 minutes and fail on website/database failures, maintenance failures or overdue/incomplete backups. A GitHub-created archive restored into an isolated database and passed the database regression suite. Configuration, recovery instructions and live evidence are in [automated backups](AUTOMATED_BACKUPS.md). GitHub email notification settings and repository watching are enabled; mailbox delivery remains unconfirmed. This does not remove the remaining launch gates above.

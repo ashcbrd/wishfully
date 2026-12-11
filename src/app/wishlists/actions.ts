@@ -215,23 +215,30 @@ export async function saveFreeGift(
         : { payment: null, qr: null };
     if (payment.error) return { error: payment.error };
     const method = payment.payment ? randomUUID() : null;
-    // Decode the optional preview before writing. A bad image never blocks a gift.
-    let importedPhoto: Buffer | null = null;
-    let manualPhoto = false;
-    if (!remove && parsed.success && parsed.data.kind === "item") {
-      const upload = form.get("image");
-      manualPhoto = upload instanceof File && upload.size > 0;
-      if (manualPhoto) {
-        await limit("free-wishlist-upload", 20);
-        const encoded = await encodeImage(upload, {
-          position: "centre",
-          fit: "inside",
-          maxBytes: 524288,
-        });
-        if (encoded.error) return { error: encoded.error };
-        importedPhoto = encoded.bytes;
-      } else
-        importedPhoto = await decodeImportedPhoto(form.get("imported_image"));
+    const photo = await prepareGiftPhoto();
+    if ("error" in photo) return { error: photo.error };
+    const { importedPhoto, manualPhoto } = photo;
+    async function prepareGiftPhoto() {
+      // Decode the optional preview before writing. A bad image never blocks a gift.
+      let importedPhoto: Buffer | null = null;
+      let manualPhoto = false;
+      if (!remove && parsed.success && parsed.data.kind === "item") {
+        const upload = form.get("image");
+        manualPhoto = upload instanceof File && upload.size > 0;
+        if (manualPhoto) {
+          await limit("free-wishlist-upload", 20);
+          const encoded = await encodeImage(upload, {
+            position: "centre",
+            fit: "inside",
+            maxBytes: 524288,
+          });
+          if (encoded.error) return { error: encoded.error };
+          importedPhoto = encoded.bytes;
+        } else
+          importedPhoto = await decodeImportedPhoto(form.get("imported_image"));
+      }
+
+      return { importedPhoto, manualPhoto };
     }
     const giftWrite = {
       credential: wishlist.credential,
@@ -256,25 +263,30 @@ export async function saveFreeGift(
             ? `Your wishlist has reached its ${wishlist.item_limit}-item limit. ${wishlist.account_linked ? "Remove a gift before adding another." : "Create a free account for up to 20 items, or remove a gift."}`
             : "We couldn’t save this gift. Reload your wishlist and check the gift details before trying again.",
       };
-    let photoFailed =
-      !remove &&
-      !manualPhoto &&
-      Boolean(form.get("imported_image")) &&
-      !importedPhoto;
-    const imageBytes = payment.qr ?? importedPhoto;
-    if (imageBytes) {
-      try {
-        const result = await storeWishlistImage(
-          wishlist,
-          revision + (method ? 2 : 1),
-          gift,
-          method,
-          imageBytes,
-        );
-        photoFailed = Boolean(result.error);
-      } catch {
-        photoFailed = true;
+    const photoFailed = await saveGiftPhoto();
+    async function saveGiftPhoto() {
+      let photoFailed =
+        !remove &&
+        !manualPhoto &&
+        Boolean(form.get("imported_image")) &&
+        !importedPhoto;
+      const imageBytes = payment.qr ?? importedPhoto;
+      if (imageBytes) {
+        try {
+          const result = await storeWishlistImage(
+            wishlist,
+            revision + (method ? 2 : 1),
+            gift,
+            method,
+            imageBytes,
+          );
+          photoFailed = Boolean(result.error);
+        } catch {
+          photoFailed = true;
+        }
       }
+
+      return photoFailed;
     }
     refreshWishlist(access, wishlist.slug);
     return {

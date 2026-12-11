@@ -117,59 +117,7 @@ export default async function Event({
           </p>
         </aside>
         <div className="workspace-main">
-          <section className="sharing-panel" id="sharing">
-            <h2>Choose what to share.</h2>
-            <p className="subtle">
-              Send an invitation to everyone. Include your wishlist for the
-              guests you choose. Anyone with a shared link can forward it.
-            </p>
-            {e.access_mode === "invite_only" ? (
-              <p className="notice">
-                Personal household links are required. Create one below and
-                choose whether to include the wishlist.
-              </p>
-            ) : (
-              <div className="share-grid">
-                <div>
-                  <h3>Invitation only</h3>
-                  <p className="subtle">
-                    Event details and RSVP, without gift ideas.
-                  </p>
-                  <Link href={"/i/" + e.invitation_slug}>Open invitation</Link>
-                  <Share path={"/i/" + e.invitation_slug} title={e.title} />
-                  <a href={"/api/qr/" + e.invitation_slug + "?view=invitation"}>
-                    Download invitation QR
-                  </a>
-                </div>
-                {e.has_wishlist && (
-                  <div>
-                    <h3>Invitation + wishlist</h3>
-                    <p className="subtle">
-                      Your invitation, RSVP and gift ideas together.
-                    </p>
-                    <Link href={"/w/" + e.slug}>
-                      Open invitation + wishlist
-                    </Link>
-                    <Share path={"/w/" + e.slug} title={e.title} />
-                    <a href={"/api/qr/" + e.slug}>Download combined QR</a>
-                  </div>
-                )}
-              </div>
-            )}
-            {e.has_wishlist && e.access_mode !== "invite_only" && (
-              <details>
-                <summary>Share just the wishlist</summary>
-                <p className="subtle">
-                  Use this link or QR on an invitation you’ve already designed.
-                </p>
-                <Link href={"/wishlist/" + e.slug}>Open wishlist</Link>
-                <Share path={"/wishlist/" + e.slug} title={e.title} />
-                <a href={"/api/qr/" + e.slug + "?view=wishlist"}>
-                  Download wishlist QR
-                </a>
-              </details>
-            )}
-          </section>
+          {renderSharingOptions()}
           <label>
             Copyable reminder text
             <textarea
@@ -182,100 +130,7 @@ export default async function Event({
             />
           </label>
           <h2 id="event-details">Event details</h2>
-          <Form
-            action={editEvent.bind(null, id, e.revision)}
-            label="Save event"
-          >
-            <EventFields value={e} />
-            <fieldset className="form-section">
-              <legend>Guest access and deadlines</legend>
-              <div className="field-grid">
-                <div className="wf-field">
-                  Access
-                  <Select
-                    name="access_mode"
-                    defaultValue={e.access_mode}
-                    label={"Access"}
-                    options={[
-                      { value: "unlisted", label: "Anyone with link" },
-                      {
-                        value: "invite_only",
-                        label: "Personal household links only",
-                      },
-                    ]}
-                  />
-                </div>
-                <label>
-                  Default party limit
-                  <input
-                    name="party_limit"
-                    type="number"
-                    min="1"
-                    max="20"
-                    defaultValue={e.party_limit}
-                  />
-                </label>
-                <div className="wf-field">
-                  RSVP deadline (Philippines)
-                  <DateTimeField
-                    name="rsvp_deadline"
-                    defaultValue={local(e.rsvp_deadline)}
-                    label={"RSVP deadline (Philippines)"}
-                  />
-                </div>
-                <div className="wf-field">
-                  Gifting deadline (Philippines)
-                  <DateTimeField
-                    name="gifting_deadline"
-                    defaultValue={local(e.gifting_deadline)}
-                    label={"Gifting deadline (Philippines)"}
-                  />
-                </div>
-              </div>
-            </fieldset>
-            <fieldset className="form-section">
-              <legend>Your invitation style</legend>
-              <div className="field-grid">
-                <div className="wf-field">
-                  Template
-                  <Select
-                    name="template"
-                    defaultValue={e.template}
-                    label="Template"
-                    options={[
-                      { value: "classic-v1", label: "Classic" },
-                      { value: "minimal-v1", label: "Minimal" },
-                      ...(e.premium_until &&
-                      new Date(e.premium_until) > new Date()
-                        ? [{ value: "celebration-v1", label: "Celebration" }]
-                        : []),
-                    ]}
-                  />
-                </div>
-                <div className="wf-field">
-                  Font
-                  <Select
-                    name="font_preset"
-                    defaultValue={e.font_preset}
-                    label={"Font"}
-                    options={[
-                      { value: "system", label: "Clean sans" },
-                      { value: "serif", label: "Serif" },
-                      { value: "rounded", label: "Rounded sans" },
-                    ]}
-                  />
-                </div>
-                <div className="wf-field">
-                  Accent
-                  <ColorField
-                    name="accent"
-                    defaultValue={e.accent}
-                    label={"Accent"}
-                  />
-                </div>
-              </div>
-            </fieldset>
-          </Form>
+          {renderEventDetails()}
           <Form action={uploadMedia.bind(null, id)} label="Upload cover">
             <div className="wf-field">
               Invitation image (JPEG, PNG, WebP; max 5 MB)
@@ -524,4 +379,155 @@ export default async function Event({
       </div>
     </div>
   );
+
+  function renderSharingOptions() {
+    return (
+      <section className="sharing-panel" id="sharing">
+        <h2>Choose what to share.</h2>
+        <p className="subtle">
+          Send an invitation to everyone. Include your wishlist for the guests
+          you choose. Anyone with a shared link can forward it.
+        </p>
+        {e.access_mode === "invite_only" ? (
+          <p className="notice">
+            Personal household links are required. Create one below and choose
+            whether to include the wishlist.
+          </p>
+        ) : (
+          <div className="share-grid">
+            <div>
+              <h3>Invitation only</h3>
+              <p className="subtle">
+                Event details and RSVP, without gift ideas.
+              </p>
+              <Link href={"/i/" + e.invitation_slug}>Open invitation</Link>
+              <Share path={"/i/" + e.invitation_slug} title={e.title} />
+              <a href={"/api/qr/" + e.invitation_slug + "?view=invitation"}>
+                Download invitation QR
+              </a>
+            </div>
+            {e.has_wishlist && (
+              <div>
+                <h3>Invitation + wishlist</h3>
+                <p className="subtle">
+                  Your invitation, RSVP and gift ideas together.
+                </p>
+                <Link href={"/w/" + e.slug}>Open invitation + wishlist</Link>
+                <Share path={"/w/" + e.slug} title={e.title} />
+                <a href={"/api/qr/" + e.slug}>Download combined QR</a>
+              </div>
+            )}
+          </div>
+        )}
+        {e.has_wishlist && e.access_mode !== "invite_only" && (
+          <details>
+            <summary>Share just the wishlist</summary>
+            <p className="subtle">
+              Use this link or QR on an invitation you’ve already designed.
+            </p>
+            <Link href={"/wishlist/" + e.slug}>Open wishlist</Link>
+            <Share path={"/wishlist/" + e.slug} title={e.title} />
+            <a href={"/api/qr/" + e.slug + "?view=wishlist"}>
+              Download wishlist QR
+            </a>
+          </details>
+        )}
+      </section>
+    );
+  }
+
+  function renderEventDetails() {
+    return (
+      <Form action={editEvent.bind(null, id, e.revision)} label="Save event">
+        <EventFields value={e} />
+        <fieldset className="form-section">
+          <legend>Guest access and deadlines</legend>
+          <div className="field-grid">
+            <div className="wf-field">
+              Access
+              <Select
+                name="access_mode"
+                defaultValue={e.access_mode}
+                label={"Access"}
+                options={[
+                  { value: "unlisted", label: "Anyone with link" },
+                  {
+                    value: "invite_only",
+                    label: "Personal household links only",
+                  },
+                ]}
+              />
+            </div>
+            <label>
+              Default party limit
+              <input
+                name="party_limit"
+                type="number"
+                min="1"
+                max="20"
+                defaultValue={e.party_limit}
+              />
+            </label>
+            <div className="wf-field">
+              RSVP deadline (Philippines)
+              <DateTimeField
+                name="rsvp_deadline"
+                defaultValue={local(e.rsvp_deadline)}
+                label={"RSVP deadline (Philippines)"}
+              />
+            </div>
+            <div className="wf-field">
+              Gifting deadline (Philippines)
+              <DateTimeField
+                name="gifting_deadline"
+                defaultValue={local(e.gifting_deadline)}
+                label={"Gifting deadline (Philippines)"}
+              />
+            </div>
+          </div>
+        </fieldset>
+        <fieldset className="form-section">
+          <legend>Your invitation style</legend>
+          <div className="field-grid">
+            <div className="wf-field">
+              Template
+              <Select
+                name="template"
+                defaultValue={e.template}
+                label="Template"
+                options={[
+                  { value: "classic-v1", label: "Classic" },
+                  { value: "minimal-v1", label: "Minimal" },
+                  ...(e.premium_until && new Date(e.premium_until) > new Date()
+                    ? [{ value: "celebration-v1", label: "Celebration" }]
+                    : []),
+                ]}
+              />
+            </div>
+            <div className="wf-field">
+              Font
+              <Select
+                name="font_preset"
+                defaultValue={e.font_preset}
+                label={"Font"}
+                options={[
+                  { value: "system", label: "Clean sans" },
+                  { value: "serif", label: "Serif" },
+                  { value: "rounded", label: "Rounded sans" },
+                ]}
+              />
+            </div>
+            <div className="wf-field">
+              Accent
+              <ColorField
+                name="accent"
+                defaultValue={e.accent}
+                label={"Accent"}
+              />
+            </div>
+          </div>
+        </fieldset>
+      </Form>
+    );
+  }
 }

@@ -122,40 +122,7 @@ const worker = {
       const match = url.pathname.match(wishlistId);
       if (match) {
         if (!["GET", "HEAD"].includes(request.method)) return response(405);
-        const allowed = await fetch(
-          (env.AUTHORIZATION_ORIGIN
-            ? appOrigin({ ...env, APP_ORIGIN: env.AUTHORIZATION_ORIGIN })
-            : appOrigin(env)) + "/api/wishlist-image/authorize",
-          {
-            method: "POST",
-            headers: {
-              Authorization: "Bearer " + env.AUTHORIZATION_SECRET,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ id: match[1] }),
-            redirect: "manual",
-            signal: AbortSignal.timeout(8000),
-          },
-        );
-        if (!allowed.ok) {
-          await allowed.body?.cancel();
-          return response(allowed.status === 404 ? 404 : 503);
-        }
-        const data = JSON.parse(
-          new TextDecoder().decode(await readBounded(allowed, 1024)),
-        ) as { path?: unknown };
-        if (
-          typeof data.path !== "string" ||
-          !objectPath.test("free-wishlist-media/" + data.path)
-        )
-          return response(503);
-        // Reauthorize every view. Never cache pixels beyond deletion or expiry.
-        return await serve(
-          env,
-          "free-wishlist-media/" + data.path,
-          true,
-          request.method === "HEAD",
-        );
+        return await serveWishlistImage(match[1], request, env);
       }
       if (
         !url.pathname.startsWith("/objects/") ||
@@ -171,29 +138,78 @@ const worker = {
         return response(204);
       }
       if (request.method !== "PUT") return response(405);
-      if (request.headers.get("content-type") !== "image/webp")
-        return response(415);
-      const limit = key.startsWith("free-wishlist-media/") ? 524288 : 5242880;
-      let bytes: Uint8Array<ArrayBuffer>;
-      try {
-        bytes = await readBounded(request, limit);
-      } catch {
-        return response(413);
-      }
-      if (
-        bytes.length < 12 ||
-        new TextDecoder().decode(bytes.slice(0, 4)) !== "RIFF" ||
-        new TextDecoder().decode(bytes.slice(8, 12)) !== "WEBP"
-      )
-        return response(415);
-      const stored = await env.MEDIA.put(key, bytes, {
-        httpMetadata: { contentType: "image/webp" },
-        onlyIf: { etagDoesNotMatch: "*" },
-      });
-      return response(stored ? 201 : 409);
+      return await storeImage(request, env, key);
     } catch {
       return response(503);
     }
   },
 };
 export default worker;
+
+async function serveWishlistImage(
+  imageId: string,
+  request: Request,
+  env: MediaEnvironment,
+) {
+  const allowed = await fetch(
+    (env.AUTHORIZATION_ORIGIN
+      ? appOrigin({ ...env, APP_ORIGIN: env.AUTHORIZATION_ORIGIN })
+      : appOrigin(env)) + "/api/wishlist-image/authorize",
+    {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + env.AUTHORIZATION_SECRET,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ id: imageId }),
+      redirect: "manual",
+      signal: AbortSignal.timeout(8000),
+    },
+  );
+  if (!allowed.ok) {
+    await allowed.body?.cancel();
+    return response(allowed.status === 404 ? 404 : 503);
+  }
+  const data = JSON.parse(
+    new TextDecoder().decode(await readBounded(allowed, 1024)),
+  ) as { path?: unknown };
+  if (
+    typeof data.path !== "string" ||
+    !objectPath.test("free-wishlist-media/" + data.path)
+  )
+    return response(503);
+  // Reauthorize every view. Never cache pixels beyond deletion or expiry.
+  return await serve(
+    env,
+    "free-wishlist-media/" + data.path,
+    true,
+    request.method === "HEAD",
+  );
+}
+
+async function storeImage(
+  request: Request,
+  env: MediaEnvironment,
+  key: string,
+) {
+  if (request.headers.get("content-type") !== "image/webp")
+    return response(415);
+  const limit = key.startsWith("free-wishlist-media/") ? 524288 : 5242880;
+  let bytes: Uint8Array<ArrayBuffer>;
+  try {
+    bytes = await readBounded(request, limit);
+  } catch {
+    return response(413);
+  }
+  if (
+    bytes.length < 12 ||
+    new TextDecoder().decode(bytes.slice(0, 4)) !== "RIFF" ||
+    new TextDecoder().decode(bytes.slice(8, 12)) !== "WEBP"
+  )
+    return response(415);
+  const stored = await env.MEDIA.put(key, bytes, {
+    httpMetadata: { contentType: "image/webp" },
+    onlyIf: { etagDoesNotMatch: "*" },
+  });
+  return response(stored ? 201 : 409);
+}

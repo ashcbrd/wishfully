@@ -17,67 +17,72 @@ export async function runJobs() {
   let sent = 0,
     failed = 0;
   if (eventsEnabled && emailEnabled()) {
-    await queueNotices();
-    await c
-      .from("outbox")
-      .update({ status: "failed" })
-      .eq("status", "sending")
-      .gte("attempts", 5)
-      .lt("lease_until", new Date().toISOString());
-    const { data: rows, error } = await c.rpc("claim_outbox", {
-      batch_size: 25,
-    });
-    if (error) throw error;
-    for (const row of rows ?? []) {
-      try {
-        // Provider idempotency expires after 24 h. Do not automatically resend uncertain old deliveries.
-        if (
-          row.attempts > 1 &&
-          Date.now() - new Date(row.first_attempt_at).getTime() > 23 * 3600000
-        )
-          throw new Error("Manual review required");
-        const body = payload.parse(JSON.parse(decrypt(row.encrypted_payload)));
-        const response = await fetch("https://api.resend.com/emails", {
-          method: "POST",
-          headers: {
-            Authorization: "Bearer " + required("RESEND_API_KEY"),
-            "Content-Type": "application/json",
-            "Idempotency-Key": row.id,
-          },
-          body: JSON.stringify({ ...body, from: required("EMAIL_FROM") }),
-          signal: AbortSignal.timeout(15000),
-        });
-        if (!response.ok) throw new Error("Email provider failure");
-        const { error: saveError } = await c
-          .from("outbox")
-          .update({
-            status: "sent",
-            sent_at: new Date().toISOString(),
-            encrypted_payload: "",
-            lease_until: null,
-          })
-          .eq("id", row.id)
-          .eq("attempts", row.attempts);
-        if (saveError) throw saveError;
-        sent++;
-      } catch {
-        await c
-          .from("outbox")
-          .update({
-            status:
-              row.attempts >= 5 ||
-              Date.now() - new Date(row.first_attempt_at).getTime() >
-                23 * 3600000
-                ? "failed"
-                : "pending",
-            due_at: new Date(
-              Date.now() + Math.min(60, 2 ** row.attempts) * 60000,
-            ).toISOString(),
-            lease_until: null,
-          })
-          .eq("id", row.id)
-          .eq("attempts", row.attempts);
-        failed++;
+    await deliverPendingEmails();
+    async function deliverPendingEmails() {
+      await queueNotices();
+      await c
+        .from("outbox")
+        .update({ status: "failed" })
+        .eq("status", "sending")
+        .gte("attempts", 5)
+        .lt("lease_until", new Date().toISOString());
+      const { data: rows, error } = await c.rpc("claim_outbox", {
+        batch_size: 25,
+      });
+      if (error) throw error;
+      for (const row of rows ?? []) {
+        try {
+          // Provider idempotency expires after 24 h. Do not automatically resend uncertain old deliveries.
+          if (
+            row.attempts > 1 &&
+            Date.now() - new Date(row.first_attempt_at).getTime() > 23 * 3600000
+          )
+            throw new Error("Manual review required");
+          const body = payload.parse(
+            JSON.parse(decrypt(row.encrypted_payload)),
+          );
+          const response = await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: {
+              Authorization: "Bearer " + required("RESEND_API_KEY"),
+              "Content-Type": "application/json",
+              "Idempotency-Key": row.id,
+            },
+            body: JSON.stringify({ ...body, from: required("EMAIL_FROM") }),
+            signal: AbortSignal.timeout(15000),
+          });
+          if (!response.ok) throw new Error("Email provider failure");
+          const { error: saveError } = await c
+            .from("outbox")
+            .update({
+              status: "sent",
+              sent_at: new Date().toISOString(),
+              encrypted_payload: "",
+              lease_until: null,
+            })
+            .eq("id", row.id)
+            .eq("attempts", row.attempts);
+          if (saveError) throw saveError;
+          sent++;
+        } catch {
+          await c
+            .from("outbox")
+            .update({
+              status:
+                row.attempts >= 5 ||
+                Date.now() - new Date(row.first_attempt_at).getTime() >
+                  23 * 3600000
+                  ? "failed"
+                  : "pending",
+              due_at: new Date(
+                Date.now() + Math.min(60, 2 ** row.attempts) * 60000,
+              ).toISOString(),
+              lease_until: null,
+            })
+            .eq("id", row.id)
+            .eq("attempts", row.attempts);
+          failed++;
+        }
       }
     }
   }

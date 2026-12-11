@@ -142,19 +142,10 @@ export function Form({
       {!completed && (
         <>
           {children}
-          <button
-            className={variant === "primary" ? undefined : variant}
-            disabled={pending || disabled}
-          >
-            {pending ? "Please wait…" : label}
-          </button>
+          {renderSubmitButton()}
         </>
       )}
-      {state.error && (
-        <p ref={feedback} tabIndex={-1} className="wf-error" role="alert">
-          {state.error}
-        </p>
-      )}
+      {state.error && renderError()}
       {state.reload && (
         <button
           type="button"
@@ -180,4 +171,23 @@ export function Form({
       )}
     </FormSurface>
   );
+
+  function renderError() {
+    return (
+      <p ref={feedback} tabIndex={-1} className="wf-error" role="alert">
+        {state.error}
+      </p>
+    );
+  }
+
+  function renderSubmitButton() {
+    return (
+      <button
+        className={variant === "primary" ? undefined : variant}
+        disabled={pending || disabled}
+      >
+        {pending ? "Please wait…" : label}
+      </button>
+    );
+  }
 }

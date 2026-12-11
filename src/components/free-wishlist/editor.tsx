@@ -67,60 +67,7 @@ export function WishlistEditor({
         />
         <div className="editor-layout">
           <div className="editor-main">
-            <section id="add-gift" className="wishlist-add-gift" tabIndex={-1}>
-              <h2>
-                {atLimit
-                  ? `You have ${wishlist.items.length} gift ideas`
-                  : wishlist.items.length
-                    ? "Add another gift"
-                    : "Add your first gift"}
-              </h2>
-              {atLimit ? (
-                <>
-                  <p>
-                    You can still edit or remove gifts. Your{" "}
-                    {wishlist.account_linked
-                      ? "free account"
-                      : "account-free wishlist"}{" "}
-                    allows up to {wishlist.item_limit} items.
-                  </p>
-                  {!wishlist.account_linked && (
-                    <WishlistAccountPrompt access={access} />
-                  )}
-                </>
-              ) : (
-                <p className="subtle">
-                  Add a gift idea with an optional photo, or choose a cash gift.
-                </p>
-              )}
-              <Form
-                action={saveFreeGift.bind(
-                  null,
-                  access,
-                  wishlist.revision,
-                  randomUUID(),
-                  false,
-                )}
-                label="Add gift"
-                className="wishlist-gift-form"
-                focusOnSuccess
-                completed={atLimit}
-                draft={{
-                  key: `wishfully:gift:${wishlist.id}`,
-                  fields: [
-                    "kind",
-                    "name",
-                    "url",
-                    "price",
-                    "variant",
-                    "description",
-                    "notes",
-                  ],
-                }}
-              >
-                <WishlistGiftFields key={wishlist.revision} access={access} />
-              </Form>
-            </section>
+            {renderGiftComposer()}
             <section
               id="wishlist-gift-editor"
               className="wishlist-gift-collection"
@@ -393,4 +340,63 @@ export function WishlistEditor({
       </div>
     </WishlistMediaProvider>
   );
+
+  function renderGiftComposer() {
+    return (
+      <section id="add-gift" className="wishlist-add-gift" tabIndex={-1}>
+        <h2>
+          {atLimit
+            ? `You have ${wishlist.items.length} gift ideas`
+            : wishlist.items.length
+              ? "Add another gift"
+              : "Add your first gift"}
+        </h2>
+        {atLimit ? (
+          <>
+            <p>
+              You can still edit or remove gifts. Your{" "}
+              {wishlist.account_linked
+                ? "free account"
+                : "account-free wishlist"}{" "}
+              allows up to {wishlist.item_limit} items.
+            </p>
+            {!wishlist.account_linked && (
+              <WishlistAccountPrompt access={access} />
+            )}
+          </>
+        ) : (
+          <p className="subtle">
+            Add a gift idea with an optional photo, or choose a cash gift.
+          </p>
+        )}
+        <Form
+          action={saveFreeGift.bind(
+            null,
+            access,
+            wishlist.revision,
+            randomUUID(),
+            false,
+          )}
+          label="Add gift"
+          className="wishlist-gift-form"
+          focusOnSuccess
+          completed={atLimit}
+          draft={{
+            key: `wishfully:gift:${wishlist.id}`,
+            fields: [
+              "kind",
+              "name",
+              "url",
+              "price",
+              "variant",
+              "description",
+              "notes",
+            ],
+          }}
+        >
+          <WishlistGiftFields key={wishlist.revision} access={access} />
+        </Form>
+      </section>
+    );
+  }
 }

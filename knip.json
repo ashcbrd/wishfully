@@ -1,7 +1,6 @@
 {
   "entry": [
     "tests/**/*.test.ts",
-    "deploy/media/worker.ts",
     "deploy/backups/worker.ts",
     "scripts/download-backup.mjs",
     "scripts/backup.mjs",

@@ -94,55 +94,62 @@ export async function preparePhoto(
     canvas = document.createElement("canvas");
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Canvas unavailable");
-    // Browsers without WebP encoding return PNG, preserving transparency.
-    // Bounded resizing also keeps that fallback within the upload budget.
-    for (const scale of [1, 0.85, 0.7, 0.55]) {
-      signal.throwIfAborted();
-      const size = fitPhoto(
-        crop?.size ?? bitmap.width,
-        crop?.size ?? bitmap.height,
-        scale,
-      );
-      canvas.width = size.width;
-      canvas.height = size.height;
-      context.imageSmoothingEnabled = true;
-      context.imageSmoothingQuality = "high";
-      if (crop)
-        context.drawImage(
-          bitmap,
-          crop.x,
-          crop.y,
-          crop.size,
-          crop.size,
-          0,
-          0,
-          size.width,
-          size.height,
+    return await prepareUpload(bitmap, canvas, context);
+    async function prepareUpload(
+      bitmap: ImageBitmap,
+      canvas: HTMLCanvasElement,
+      context: CanvasRenderingContext2D,
+    ) {
+      // Browsers without WebP encoding return PNG, preserving transparency.
+      // Bounded resizing also keeps that fallback within the upload budget.
+      for (const scale of [1, 0.85, 0.7, 0.55]) {
+        signal.throwIfAborted();
+        const size = fitPhoto(
+          crop?.size ?? bitmap.width,
+          crop?.size ?? bitmap.height,
+          scale,
         );
-      else context.drawImage(bitmap, 0, 0, size.width, size.height);
-      const blob = await encode(canvas, scale === 1 ? 0.82 : 0.76);
-      signal.throwIfAborted();
-      if (
-        !crop &&
-        file.size <= PHOTO_UPLOAD_TARGET_BYTES &&
-        file.size <= blob.size
-      )
-        return file;
-      if (blob.size <= PHOTO_UPLOAD_TARGET_BYTES) {
-        const extension = blob.type === "image/webp" ? "webp" : "png";
-        return new File(
-          [blob],
-          file.name.replace(/\.[^.]*$/, "") + "." + extension,
-          {
-            type: blob.type,
-            lastModified: file.lastModified,
-          },
-        );
+        canvas.width = size.width;
+        canvas.height = size.height;
+        context.imageSmoothingEnabled = true;
+        context.imageSmoothingQuality = "high";
+        if (crop)
+          context.drawImage(
+            bitmap,
+            crop.x,
+            crop.y,
+            crop.size,
+            crop.size,
+            0,
+            0,
+            size.width,
+            size.height,
+          );
+        else context.drawImage(bitmap, 0, 0, size.width, size.height);
+        const blob = await encode(canvas, scale === 1 ? 0.82 : 0.76);
+        signal.throwIfAborted();
+        if (
+          !crop &&
+          file.size <= PHOTO_UPLOAD_TARGET_BYTES &&
+          file.size <= blob.size
+        )
+          return file;
+        if (blob.size <= PHOTO_UPLOAD_TARGET_BYTES) {
+          const extension = blob.type === "image/webp" ? "webp" : "png";
+          return new File(
+            [blob],
+            file.name.replace(/\.[^.]*$/, "") + "." + extension,
+            {
+              type: blob.type,
+              lastModified: file.lastModified,
+            },
+          );
+        }
       }
+      throw new PhotoPreparationError(
+        "This photo is too detailed to prepare. Choose a smaller copy and try again.",
+      );
     }
-    throw new PhotoPreparationError(
-      "This photo is too detailed to prepare. Choose a smaller copy and try again.",
-    );
   } catch (error) {
     if (signal.aborted || error instanceof PhotoPreparationError) throw error;
     throw new PhotoPreparationError(

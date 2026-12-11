@@ -286,27 +286,7 @@ function StoryDialog({
         >
           <div className={styles.previewInner}>
             <p className={styles.previewLabel}>YOUR STORY</p>
-            <div
-              className={styles.preview}
-              aria-busy={textValid && !ready && !error}
-            >
-              {displayed && !error ? (
-                <img
-                  src={displayed.url}
-                  width={displayed.preview ? 432 : 1080}
-                  height={displayed.preview ? 768 : 1920}
-                  alt={`${storyDesigns.find((item) => item.id === displayed.settings.design)!.name} Story preview: ${displayed.settings.text.label}. ${displayed.settings.text.headline || title}. ${displayed.settings.text.note}. ${wishlistThemes[displayed.theme].name} colors. ${displayed.preview ? "Preview QR only. Sign in to download your Story." : "QR opens the public wishlist."}`}
-                />
-              ) : (
-                <p role="status">
-                  {error
-                    ? "Preview unavailable"
-                    : !textValid
-                      ? "Shorten your text to see a preview."
-                      : "Preparing your Story…"}
-                </p>
-              )}
-            </div>
+            {renderStoryPreview()}
             <p className={styles.dimensions}>
               {!textValid
                 ? "Shorten the highlighted text to update your Story."
@@ -499,6 +479,35 @@ function StoryDialog({
           </details>
         </div>
       </div>
+      {renderDownloadActions()}
+    </dialog>
+  );
+
+  function renderStoryPreview() {
+    return (
+      <div className={styles.preview} aria-busy={textValid && !ready && !error}>
+        {displayed && !error ? (
+          <img
+            src={displayed.url}
+            width={displayed.preview ? 432 : 1080}
+            height={displayed.preview ? 768 : 1920}
+            alt={`${storyDesigns.find((item) => item.id === displayed.settings.design)!.name} Story preview: ${displayed.settings.text.label}. ${displayed.settings.text.headline || title}. ${displayed.settings.text.note}. ${wishlistThemes[displayed.theme].name} colors. ${displayed.preview ? "Preview QR only. Sign in to download your Story." : "QR opens the public wishlist."}`}
+          />
+        ) : (
+          <p role="status">
+            {error
+              ? "Preview unavailable"
+              : !textValid
+                ? "Shorten your text to see a preview."
+                : "Preparing your Story…"}
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  function renderDownloadActions() {
+    return (
       <div className={styles.footer}>
         <button
           type="button"
@@ -555,6 +564,6 @@ function StoryDialog({
           </button>
         )}
       </div>
-    </dialog>
-  );
+    );
+  }
 }

@@ -5,5 +5,9 @@ export default defineConfig([
   ...nextVitals,
   ...nextTs,
   { rules: { "@next/next/no-img-element": "off" } },
+  {
+    files: ["src/**/*.{ts,tsx}", "deploy/**/*.ts"],
+    rules: { complexity: ["error", 20], "max-depth": ["error", 4] },
+  },
   globalIgnores([".next/**", "next-env.d.ts", "**/.wrangler/**"]),
 ]);

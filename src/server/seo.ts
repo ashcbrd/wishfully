@@ -49,32 +49,37 @@ export function pageMetadata({
   wishlistPreview?: { title: string; theme: WishlistTheme; slug?: string };
 }): Metadata {
   const base = publicOrigin();
-  const customPath =
-    path?.startsWith("/") &&
-    wishlistPreview?.slug &&
-    /^[a-f0-9]{36}$/.test(wishlistPreview.slug) &&
-    isCustomWishlistPath(path);
-  const publicPath =
-    path &&
-    (marketingPaths.includes(path) ||
-      path === "/wishlists/new" ||
-      customPath ||
-      /^\/wishlists\/[a-f0-9]{36}$/.test(path));
-  const url = base && publicPath ? new URL(path!, base).href : undefined;
-  const personalPreview =
-    (/^\/wishlists\/[a-f0-9]{36}$/.test(path ?? "") || customPath) &&
-    wishlistPreview;
-  // Version only public presentation fields. Never put the title or credentials in URLs.
-  const imagePath = personalPreview
-    ? `${customPath ? "/wishlists/" + wishlistPreview!.slug : path}/share-image?v=${createHash(
-        "sha256",
-      )
-        .update(
-          JSON.stringify([3, personalPreview.title, personalPreview.theme]),
+  const { url, imagePath, personalPreview } = previewLocation();
+  function previewLocation() {
+    const customPath =
+      path?.startsWith("/") &&
+      wishlistPreview?.slug &&
+      /^[a-f0-9]{36}$/.test(wishlistPreview.slug) &&
+      isCustomWishlistPath(path);
+    const publicPath =
+      path &&
+      (marketingPaths.includes(path) ||
+        path === "/wishlists/new" ||
+        customPath ||
+        /^\/wishlists\/[a-f0-9]{36}$/.test(path));
+    const url = base && publicPath ? new URL(path!, base).href : undefined;
+    const personalPreview =
+      (/^\/wishlists\/[a-f0-9]{36}$/.test(path ?? "") || customPath) &&
+      wishlistPreview;
+    // Version only public presentation fields. Never put the title or credentials in URLs.
+    const imagePath = personalPreview
+      ? `${customPath ? "/wishlists/" + wishlistPreview!.slug : path}/share-image?v=${createHash(
+          "sha256",
         )
-        .digest("hex")
-        .slice(0, 16)}`
-    : "/share-image?v=20261210-unwrapped-v3";
+          .update(
+            JSON.stringify([3, personalPreview.title, personalPreview.theme]),
+          )
+          .digest("hex")
+          .slice(0, 16)}`
+      : "/share-image?v=20261210-unwrapped-v3";
+
+    return { url, imagePath, personalPreview };
+  }
   const image = base ? base + imagePath : undefined;
   const index = Boolean(
     marketing && path && marketingPaths.includes(path) && searchEnabled(),

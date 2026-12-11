@@ -57,36 +57,43 @@ export async function previewProduct(
       price: metadata.price,
     };
     if (metadata.image) {
-      try {
-        const image = await fetchProductResource(
-          new URL(metadata.image),
-          (url) =>
-            imageDomains[address.provider].some(
-              (domain) =>
-                url.hostname === domain || url.hostname.endsWith("." + domain),
-            ),
-          IMAGE_UPLOAD_MAX_BYTES,
-          signal,
-        );
-        if (
-          ["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(
-            image.type,
-          )
-        ) {
-          const encoded = await encodeImage(
-            new File([new Uint8Array(image.bytes)], "product"),
-            {
-              position: "centre",
-              fit: "inside",
-              maxBytes: PHOTO_UPLOAD_TARGET_BYTES,
-            },
+      await importPreviewImage(metadata.image, product);
+      async function importPreviewImage(
+        imageUrl: string,
+        product: ProductPreview,
+      ) {
+        try {
+          const image = await fetchProductResource(
+            new URL(imageUrl),
+            (url) =>
+              imageDomains[product.provider].some(
+                (domain) =>
+                  url.hostname === domain ||
+                  url.hostname.endsWith("." + domain),
+              ),
+            IMAGE_UPLOAD_MAX_BYTES,
+            signal,
           );
-          if (encoded.bytes)
-            product.image =
-              "data:image/webp;base64," + encoded.bytes.toString("base64");
+          if (
+            ["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(
+              image.type,
+            )
+          ) {
+            const encoded = await encodeImage(
+              new File([new Uint8Array(image.bytes)], "product"),
+              {
+                position: "centre",
+                fit: "inside",
+                maxBytes: PHOTO_UPLOAD_TARGET_BYTES,
+              },
+            );
+            if (encoded.bytes)
+              product.image =
+                "data:image/webp;base64," + encoded.bytes.toString("base64");
+          }
+        } catch {
+          /* Name and price remain useful when a photo cannot be imported. */
         }
-      } catch {
-        /* Name and price remain useful when a photo cannot be imported. */
       }
     }
   }

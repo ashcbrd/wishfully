@@ -135,76 +135,7 @@ export function HomeHero() {
         </div>
       </header>
       <main id="main">
-        <section
-          ref={stage}
-          className="hero-scroll"
-          aria-labelledby="hero-title"
-        >
-          <div className="hero-pin">
-            <div className="hero-copy">
-              <p className="eyebrow">
-                {eventsEnabled
-                  ? "WISHLISTS AND EVENT INVITATIONS"
-                  : "YOUR FREE ONLINE WISHLIST"}
-              </p>
-              <h1 id="hero-title">
-                <span>Make a wishlist.</span>
-                <span>Help them choose a gift.</span>
-              </h1>
-              <p className="hero-description">
-                {eventsEnabled
-                  ? "Add gift ideas and store links. Share by link or QR code. For events, create invitations and see who’s coming."
-                  : "Add gift ideas, store links and optional cash gifts. Share your wishlist by link or QR code, so family and friends don’t have to guess."}
-              </p>
-              <div className="hero-actions">
-                <Link className="button accent" href="/wishlists/new">
-                  Create wishlist
-                </Link>
-                {eventsEnabled ? (
-                  <Link className="button outline" href="/new">
-                    Create an invitation
-                  </Link>
-                ) : (
-                  <button
-                    className="button outline hero-example"
-                    onClick={explore}
-                  >
-                    See a sample wishlist
-                  </button>
-                )}
-              </div>
-              <p className="guest-note">
-                {eventsEnabled
-                  ? "No account needed for a wishlist. Sign in to publish an event."
-                  : `${anonymousGiftLimit} items without an account. ${accountGiftLimit} with a free account. Lists expire after 30 days.`}
-              </p>
-            </div>
-            <div className="card-stack">
-              <div className="stack-layer layer-yellow" />
-              <div className="stack-layer layer-pink" />
-              <div className="art-panel">
-                <CelebrationArt />
-                <div className="art-caption">
-                  <p>
-                    Take a look at
-                    <br />
-                    what they’ll see.
-                  </p>
-                  <button className="button light" onClick={explore}>
-                    {eventsEnabled
-                      ? "Preview an invitation"
-                      : "Preview a wishlist"}
-                  </button>
-                </div>
-                <span className="art-panel-label">
-                  {eventsEnabled
-                    ? "INVITATIONS, GIFT IDEAS AND GUEST REPLIES"
-                    : "FOR EVERY “WHAT WOULD YOU LIKE?”"}
-                </span>
-              </div>
-            </div>
-          </div>
-        </section>
+        {renderHero()}
 
         <WaysToUse onPreview={setSample} />
         <section
@@ -327,105 +258,7 @@ export function HomeHero() {
           </div>
         </section>
 
-        <section
-          className="facts-section section-wrap"
-          aria-label="Simple by design"
-        >
-          <p className="big-statement" data-reveal data-loop>
-            <RevealLines>
-              <span>Help them choose</span>
-              <span>
-                something{" "}
-                <span className="inline-heart">
-                  <Image
-                    src={brandArtwork.heart}
-                    alt=""
-                    width={80}
-                    height={80}
-                  />
-                </span>{" "}
-                you’ll love.
-              </span>
-            </RevealLines>
-          </p>
-          <div className="fact" data-reveal data-loop>
-            <div className="fact-art pink" data-motion-part>
-              <BrandSymbol name="link" size={112} />
-            </div>
-            <p className="fact-number" data-motion-part>
-              <span className="fact-sticker">YOUR WISHLIST</span>1
-              <span> link</span>
-            </p>
-            <div className="fact-copy" data-motion-part>
-              <h3>One list to send when they ask.</h3>
-              <p>
-                No need to send separate photos and product links. Put them on
-                your wishlist. You can update it later without sending a new
-                link.
-              </p>
-            </div>
-          </div>
-          <div className="fact" data-reveal data-loop>
-            <div className="fact-art yellow" data-motion-part>
-              <BrandSymbol name="envelope" size={112} />
-            </div>
-            <p className="fact-number" data-motion-part>
-              <span className="fact-sticker pink-sticker">FOR EVERYONE</span>0
-              <span> sign-ups</span>
-            </p>
-            <div className="fact-copy" data-motion-part>
-              <h3>
-                {eventsEnabled
-                  ? "Guests do not need an account."
-                  : "Just open the link."}
-              </h3>
-              <p>
-                {eventsEnabled
-                  ? "Friends and family can open your link without signing in. Event guests can also RSVP and reserve gifts."
-                  : "Make your list in your browser. Family and friends can open it without signing in or downloading an app."}
-              </p>
-            </div>
-          </div>
-          <div className="fact" data-reveal data-loop>
-            <div className="fact-art wine" data-motion-part>
-              <BrandSymbol name="calendar" size={112} />
-            </div>
-            <p
-              className="fact-number"
-              data-motion-part
-              aria-label={
-                eventsEnabled
-                  ? "30 days"
-                  : `Up to ${anonymousGiftLimit} gift ideas without an account`
-              }
-            >
-              <span className="fact-sticker">
-                {eventsEnabled ? "TIME TO SHARE" : "UP TO"}
-              </span>
-              <span
-                aria-hidden="true"
-                data-count={eventsEnabled ? 30 : anonymousGiftLimit}
-              >
-                {eventsEnabled ? 30 : anonymousGiftLimit}
-              </span>
-              <span aria-hidden="true">
-                {eventsEnabled ? " days" : " gifts"}
-              </span>
-            </p>
-            <div className="fact-copy" data-motion-part>
-              <h3>
-                {eventsEnabled
-                  ? "Your wishlist stays online for 30 days."
-                  : "Give them a few options."}
-              </h3>
-              <p>
-                {eventsEnabled
-                  ? "The countdown starts when you create a free wishlist or first publish an event invitation."
-                  : `Start with up to ${anonymousGiftLimit} items without an account. Save your list to a free account for ${accountGiftLimit}. Add ideas at different prices so everyone can choose what works for them.`}
-              </p>
-            </div>
-          </div>
-        </section>
+        {renderFacts()}
 
         <section
           className="occasion-section section-wrap"
@@ -602,4 +435,171 @@ export function HomeHero() {
       <SampleDialog selection={sample} onClose={() => setSample(null)} />
     </div>
   );
+
+  function renderHero() {
+    return (
+      <section ref={stage} className="hero-scroll" aria-labelledby="hero-title">
+        <div className="hero-pin">
+          <div className="hero-copy">
+            <p className="eyebrow">
+              {eventsEnabled
+                ? "WISHLISTS AND EVENT INVITATIONS"
+                : "YOUR FREE ONLINE WISHLIST"}
+            </p>
+            <h1 id="hero-title">
+              <span>Make a wishlist.</span>
+              <span>Help them choose a gift.</span>
+            </h1>
+            <p className="hero-description">
+              {eventsEnabled
+                ? "Add gift ideas and store links. Share by link or QR code. For events, create invitations and see who’s coming."
+                : "Add gift ideas, store links and optional cash gifts. Share your wishlist by link or QR code, so family and friends don’t have to guess."}
+            </p>
+            <div className="hero-actions">
+              <Link className="button accent" href="/wishlists/new">
+                Create wishlist
+              </Link>
+              {eventsEnabled ? (
+                <Link className="button outline" href="/new">
+                  Create an invitation
+                </Link>
+              ) : (
+                <button
+                  className="button outline hero-example"
+                  onClick={explore}
+                >
+                  See a sample wishlist
+                </button>
+              )}
+            </div>
+            <p className="guest-note">
+              {eventsEnabled
+                ? "No account needed for a wishlist. Sign in to publish an event."
+                : `${anonymousGiftLimit} items without an account. ${accountGiftLimit} with a free account. Lists expire after 30 days.`}
+            </p>
+          </div>
+          <div className="card-stack">
+            <div className="stack-layer layer-yellow" />
+            <div className="stack-layer layer-pink" />
+            <div className="art-panel">
+              <CelebrationArt />
+              <div className="art-caption">
+                <p>
+                  Take a look at
+                  <br />
+                  what they’ll see.
+                </p>
+                <button className="button light" onClick={explore}>
+                  {eventsEnabled
+                    ? "Preview an invitation"
+                    : "Preview a wishlist"}
+                </button>
+              </div>
+              <span className="art-panel-label">
+                {eventsEnabled
+                  ? "INVITATIONS, GIFT IDEAS AND GUEST REPLIES"
+                  : "FOR EVERY “WHAT WOULD YOU LIKE?”"}
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  function renderFacts() {
+    return (
+      <section
+        className="facts-section section-wrap"
+        aria-label="Simple by design"
+      >
+        <p className="big-statement" data-reveal data-loop>
+          <RevealLines>
+            <span>Help them choose</span>
+            <span>
+              something{" "}
+              <span className="inline-heart">
+                <Image src={brandArtwork.heart} alt="" width={80} height={80} />
+              </span>{" "}
+              you’ll love.
+            </span>
+          </RevealLines>
+        </p>
+        <div className="fact" data-reveal data-loop>
+          <div className="fact-art pink" data-motion-part>
+            <BrandSymbol name="link" size={112} />
+          </div>
+          <p className="fact-number" data-motion-part>
+            <span className="fact-sticker">YOUR WISHLIST</span>1
+            <span> link</span>
+          </p>
+          <div className="fact-copy" data-motion-part>
+            <h3>One list to send when they ask.</h3>
+            <p>
+              No need to send separate photos and product links. Put them on
+              your wishlist. You can update it later without sending a new link.
+            </p>
+          </div>
+        </div>
+        <div className="fact" data-reveal data-loop>
+          <div className="fact-art yellow" data-motion-part>
+            <BrandSymbol name="envelope" size={112} />
+          </div>
+          <p className="fact-number" data-motion-part>
+            <span className="fact-sticker pink-sticker">FOR EVERYONE</span>0
+            <span> sign-ups</span>
+          </p>
+          <div className="fact-copy" data-motion-part>
+            <h3>
+              {eventsEnabled
+                ? "Guests do not need an account."
+                : "Just open the link."}
+            </h3>
+            <p>
+              {eventsEnabled
+                ? "Friends and family can open your link without signing in. Event guests can also RSVP and reserve gifts."
+                : "Make your list in your browser. Family and friends can open it without signing in or downloading an app."}
+            </p>
+          </div>
+        </div>
+        <div className="fact" data-reveal data-loop>
+          <div className="fact-art wine" data-motion-part>
+            <BrandSymbol name="calendar" size={112} />
+          </div>
+          <p
+            className="fact-number"
+            data-motion-part
+            aria-label={
+              eventsEnabled
+                ? "30 days"
+                : `Up to ${anonymousGiftLimit} gift ideas without an account`
+            }
+          >
+            <span className="fact-sticker">
+              {eventsEnabled ? "TIME TO SHARE" : "UP TO"}
+            </span>
+            <span
+              aria-hidden="true"
+              data-count={eventsEnabled ? 30 : anonymousGiftLimit}
+            >
+              {eventsEnabled ? 30 : anonymousGiftLimit}
+            </span>
+            <span aria-hidden="true">{eventsEnabled ? " days" : " gifts"}</span>
+          </p>
+          <div className="fact-copy" data-motion-part>
+            <h3>
+              {eventsEnabled
+                ? "Your wishlist stays online for 30 days."
+                : "Give them a few options."}
+            </h3>
+            <p>
+              {eventsEnabled
+                ? "The countdown starts when you create a free wishlist or first publish an event invitation."
+                : `Start with up to ${anonymousGiftLimit} items without an account. Save your list to a free account for ${accountGiftLimit}. Add ideas at different prices so everyone can choose what works for them.`}
+            </p>
+          </div>
+        </div>
+      </section>
+    );
+  }
 }

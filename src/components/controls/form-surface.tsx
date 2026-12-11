@@ -79,29 +79,32 @@ export function FormSurface({
         onInput?.(event);
       }}
       onSubmit={(event) => {
-        // Normalize before constraint checks, including submissions with Enter.
-        for (const element of Array.from(event.currentTarget.elements)) {
-          if (
-            element instanceof HTMLInputElement &&
-            element.hasAttribute("data-product-link") &&
-            !element.disabled &&
-            !element.readOnly
-          )
-            element.value = normalizeProductLink(element.value);
-          if (
-            (element instanceof HTMLInputElement ||
-              element instanceof HTMLTextAreaElement) &&
-            element.dataset.textLimit &&
-            !element.disabled &&
-            !element.readOnly
-          )
-            element.setCustomValidity(
-              textLengthError(
-                element.value,
-                Number(element.dataset.textLimit),
-                element.required,
-              ),
-            );
+        normalizeFields();
+        function normalizeFields() {
+          // Normalize before constraint checks, including submissions with Enter.
+          for (const element of Array.from(event.currentTarget.elements)) {
+            if (
+              element instanceof HTMLInputElement &&
+              element.hasAttribute("data-product-link") &&
+              !element.disabled &&
+              !element.readOnly
+            )
+              element.value = normalizeProductLink(element.value);
+            if (
+              (element instanceof HTMLInputElement ||
+                element instanceof HTMLTextAreaElement) &&
+              element.dataset.textLimit &&
+              !element.disabled &&
+              !element.readOnly
+            )
+              element.setCustomValidity(
+                textLengthError(
+                  element.value,
+                  Number(element.dataset.textLimit),
+                  element.required,
+                ),
+              );
+          }
         }
         const invalid = Array.from(event.currentTarget.elements).find(
           (element): element is HTMLInputElement | HTMLTextAreaElement =>

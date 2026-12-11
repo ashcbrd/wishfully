@@ -66,25 +66,28 @@ function lazadaEmbeddedPrice(script: string, url: URL) {
     const item = path[1];
     const selected = identifier(primaryKey.skuId);
     const skus = productOption.skuBase.skus;
-    if (
-      !/^\d+$/.test(selected) ||
-      identifier(primaryKey.itemId) !== item ||
-      identifier(tracking.pdt_sku) !== item ||
-      identifier(tracking.pdt_simplesku) !== selected ||
-      tracking.pagetype !== "pdp" ||
-      globalConfig.currency !== "PHP" ||
-      tracking.core.currencyCode !== "PHP" ||
-      tracking.core.country !== "PH" ||
-      skus.length > 1000 ||
-      (path[2] ? path[2] !== selected : skus.length !== 1) ||
-      !skus.some(
-        (sku) =>
-          object(sku) &&
-          identifier(sku.itemId) === item &&
-          identifier(sku.skuId) === selected,
-      )
-    )
-      return undefined;
+    const core = tracking.core;
+    const matchesSelectedProduct = () => {
+      return !(
+        !/^\d+$/.test(selected) ||
+        identifier(primaryKey.itemId) !== item ||
+        identifier(tracking.pdt_sku) !== item ||
+        identifier(tracking.pdt_simplesku) !== selected ||
+        tracking.pagetype !== "pdp" ||
+        globalConfig.currency !== "PHP" ||
+        core.currencyCode !== "PHP" ||
+        core.country !== "PH" ||
+        skus.length > 1000 ||
+        (path[2] ? path[2] !== selected : skus.length !== 1) ||
+        !skus.some(
+          (sku) =>
+            object(sku) &&
+            identifier(sku.itemId) === item &&
+            identifier(sku.skuId) === selected,
+        )
+      );
+    };
+    if (!matchesSelectedProduct()) return undefined;
     const amount = text(tracking.pdt_price).match(
       /^₱\s*((?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?)$/,
     );
@@ -120,44 +123,48 @@ export function parseProductMetadata(
       if (value.mainEntity) visit(value.mainEntity, depth + 1);
     }
   }
-  const parser = new Parser(
-    {
-      onopentag(name, attributes) {
-        if (name === "meta") {
-          const key =
-            attributes.property || attributes.name || attributes.itemprop;
-          if (key && attributes.content && !meta.has(key.toLowerCase()))
-            meta.set(key.toLowerCase(), attributes.content.trim());
-        }
-        if (name === "script") {
-          inJson = attributes.type?.toLowerCase() === "application/ld+json";
-          inLazada = provider === "Lazada" && !inJson && !attributes.src;
-          json = "";
-        }
-      },
-      ontext(value) {
-        if ((inJson || inLazada) && json.length <= 300_000) json += value;
-      },
-      onclosetag(name) {
-        if (name !== "script") return;
-        if (json.length <= 300_000) {
-          if (inJson) {
-            try {
-              visit(JSON.parse(json));
-            } catch {
-              /* Missing/invalid structured data is optional. */
-            }
-          } else if (inLazada) {
-            lazadaPrice ??= lazadaEmbeddedPrice(json, url);
+  collectMetadata();
+  function collectMetadata() {
+    const parser = new Parser(
+      {
+        onopentag(name, attributes) {
+          if (name === "meta") {
+            const key =
+              attributes.property || attributes.name || attributes.itemprop;
+            if (key && attributes.content && !meta.has(key.toLowerCase()))
+              meta.set(key.toLowerCase(), attributes.content.trim());
           }
-        }
-        inJson = false;
-        inLazada = false;
+          if (name === "script") {
+            inJson = attributes.type?.toLowerCase() === "application/ld+json";
+            inLazada = provider === "Lazada" && !inJson && !attributes.src;
+            json = "";
+          }
+        },
+        ontext(value) {
+          if ((inJson || inLazada) && json.length <= 300_000) json += value;
+        },
+        onclosetag(name) {
+          if (name !== "script") return;
+          if (json.length <= 300_000) {
+            if (inJson) {
+              try {
+                visit(JSON.parse(json));
+              } catch {
+                /* Missing/invalid structured data is optional. */
+              }
+            } else if (inLazada) {
+              lazadaPrice ??= lazadaEmbeddedPrice(json, url);
+            }
+          }
+          inJson = false;
+          inLazada = false;
+        },
       },
-    },
-    { decodeEntities: true },
-  );
-  parser.end(html);
+      { decodeEntities: true },
+    );
+
+    parser.end(html);
+  }
   const matching = structured.find((product) => {
     try {
       const address = text(product.url || product["@id"]);
@@ -196,26 +203,31 @@ export function parseProductMetadata(
     )
   )
     return null;
-  const offers = product?.offers;
-  const incompleteOffer =
-    offers === undefined ||
-    (object(offers) &&
-      ["price", "lowPrice", "highPrice", "priceSpecification"].every(
-        (field) => offers[field] === undefined,
-      ) &&
-      (!offers.priceCurrency || offers.priceCurrency === "PHP"));
-  const price =
-    offers !== undefined
-      ? offerPrice(offers)
-      : phpPrice(
-          meta.get("product:price:amount") ||
-            meta.get("og:price:amount") ||
-            meta.get("price"),
-          meta.get("product:price:currency") ||
-            meta.get("og:price:currency") ||
-            meta.get("pricecurrency"),
-        );
-  const resolvedPrice = price ?? (incompleteOffer ? lazadaPrice : undefined);
+  const resolvedPrice = resolvePrice();
+  function resolvePrice() {
+    const offers = product?.offers;
+    const incompleteOffer =
+      offers === undefined ||
+      (object(offers) &&
+        ["price", "lowPrice", "highPrice", "priceSpecification"].every(
+          (field) => offers[field] === undefined,
+        ) &&
+        (!offers.priceCurrency || offers.priceCurrency === "PHP"));
+    const price =
+      offers !== undefined
+        ? offerPrice(offers)
+        : phpPrice(
+            meta.get("product:price:amount") ||
+              meta.get("og:price:amount") ||
+              meta.get("price"),
+            meta.get("product:price:currency") ||
+              meta.get("og:price:currency") ||
+              meta.get("pricecurrency"),
+          );
+    const resolvedPrice = price ?? (incompleteOffer ? lazadaPrice : undefined);
+
+    return resolvedPrice;
+  }
   let image: string | undefined;
   const raw =
     imageValue(product?.image) ||

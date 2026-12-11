@@ -169,24 +169,27 @@ export function Select(props: FieldProps & { options: readonly Option[] }) {
             !event.altKey
           ) {
             event.preventDefault();
-            const now = Date.now();
-            const previous =
-              now - typed.current.time < 700 ? typed.current.text : "";
-            const text = previous + event.key.toLowerCase();
-            typed.current = { text, time: now };
-            const query = [...text].every((char) => char === text[0])
-              ? text[0]
-              : text;
-            const start = open ? active : selected;
-            for (let n = 1; n <= options.length; n++) {
-              const index = (start + n + options.length) % options.length;
-              if (
-                !options[index].disabled &&
-                options[index].label.toLowerCase().startsWith(query)
-              ) {
-                setActive(index);
-                openList();
-                break;
+            matchTypedOption();
+            function matchTypedOption() {
+              const now = Date.now();
+              const previous =
+                now - typed.current.time < 700 ? typed.current.text : "";
+              const text = previous + event.key.toLowerCase();
+              typed.current = { text, time: now };
+              const query = [...text].every((char) => char === text[0])
+                ? text[0]
+                : text;
+              const start = open ? active : selected;
+              for (let n = 1; n <= options.length; n++) {
+                const index = (start + n + options.length) % options.length;
+                if (
+                  !options[index].disabled &&
+                  options[index].label.toLowerCase().startsWith(query)
+                ) {
+                  setActive(index);
+                  openList();
+                  break;
+                }
               }
             }
           }

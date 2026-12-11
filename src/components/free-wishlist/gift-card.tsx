@@ -62,6 +62,15 @@ export function WishlistGiftCard({
           />
         )}
       </div>
+      {renderGiftDescription()}
+      {item.kind === "cash" && (
+        <div className={styles.receiving}>{children}</div>
+      )}
+    </article>
+  );
+
+  function renderGiftDescription() {
+    return (
       <div className={styles.body}>
         {item.kind === "cash" && <p className="eyebrow">A CASH GIFT</p>}
         <h3 className={styles.title}>{item.name}</h3>
@@ -91,9 +100,6 @@ export function WishlistGiftCard({
           </a>
         )}
       </div>
-      {item.kind === "cash" && (
-        <div className={styles.receiving}>{children}</div>
-      )}
-    </article>
-  );
+    );
+  }
 }

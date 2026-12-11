@@ -50,54 +50,64 @@ export async function POST(
       300,
     );
     if (!preview) {
-      let account;
-      try {
-        account = await wishlistAccount();
-      } catch (error) {
-        if (error instanceof ActionError) return failure(error.message, 403);
-        throw error;
-      }
-      if (!account)
-        return failure("Sign in to use free-account Story designs.", 401);
-      await consumeLimit("story-export-account:" + account.id, 180, 300);
-    }
-    const reader = request.body?.getReader();
-    if (!reader) return failure("Choose a valid Story design.", 400);
-    const signal = AbortSignal.any([
-      request.signal,
-      AbortSignal.timeout(10_000),
-    ]);
-    const abort = () => {
-      void reader.cancel().catch(() => undefined);
-    };
-    signal.addEventListener("abort", abort, { once: true });
-    let size = 0;
-    const parts: Uint8Array[] = [];
-    try {
-      for (;;) {
-        signal.throwIfAborted();
-        const part = await reader.read();
-        signal.throwIfAborted();
-        if (part.done) break;
-        size += part.value.byteLength;
-        if (size > 4096) {
-          await reader.cancel();
-          return failure("Your Story text is too long.", 413);
+      const denied = await authorizeExport();
+      if (denied) return denied;
+      async function authorizeExport() {
+        let account;
+        try {
+          account = await wishlistAccount();
+        } catch (error) {
+          if (error instanceof ActionError) return failure(error.message, 403);
+          throw error;
         }
-        parts.push(part.value);
+        if (!account)
+          return failure("Sign in to use free-account Story designs.", 401);
+        await consumeLimit("story-export-account:" + account.id, 180, 300);
       }
-    } finally {
-      signal.removeEventListener("abort", abort);
-      reader.releaseLock();
     }
-    const parsed = input.safeParse(
-      JSON.parse(Buffer.concat(parts).toString("utf8")),
-    );
-    if (!parsed.success)
-      return failure(
-        "Choose a valid design, color and shorter Story text.",
-        400,
+    const parsed = await readStoryInput();
+    if (parsed instanceof Response) return parsed;
+    async function readStoryInput() {
+      const reader = request.body?.getReader();
+      if (!reader) return failure("Choose a valid Story design.", 400);
+      const signal = AbortSignal.any([
+        request.signal,
+        AbortSignal.timeout(10_000),
+      ]);
+      const abort = () => {
+        void reader.cancel().catch(() => undefined);
+      };
+      signal.addEventListener("abort", abort, { once: true });
+      let size = 0;
+      const parts: Uint8Array[] = [];
+      try {
+        for (;;) {
+          signal.throwIfAborted();
+          const part = await reader.read();
+          signal.throwIfAborted();
+          if (part.done) break;
+          size += part.value.byteLength;
+          if (size > 4096) {
+            await reader.cancel();
+            return failure("Your Story text is too long.", 413);
+          }
+          parts.push(part.value);
+        }
+      } finally {
+        signal.removeEventListener("abort", abort);
+        reader.releaseLock();
+      }
+      const parsed = input.safeParse(
+        JSON.parse(Buffer.concat(parts).toString("utf8")),
       );
+      if (!parsed.success)
+        return failure(
+          "Choose a valid design, color and shorter Story text.",
+          400,
+        );
+
+      return parsed;
+    }
     const { slug } = await params;
     const wishlist = await readFreeWishlist(slug);
     if (!wishlist) return failure("This wishlist is no longer available.", 404);
