@@ -8,19 +8,30 @@ export function PublicCreateBar({ slug }: { slug: string }) {
   const [visible, setVisible] = useState(false);
   const [footer, setFooter] = useState<HTMLElement | null>(null);
   useEffect(() => {
+    const gifts = document.getElementById("wishlist-gifts");
     let frame = 0;
     const update = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        setVisible(window.scrollY > 0);
+        const lastGift = gifts?.querySelector("article:last-child");
+        setVisible(
+          window.scrollY > 0 &&
+            Boolean(
+              lastGift &&
+              lastGift.getBoundingClientRect().top < window.innerHeight - 100,
+            ),
+        );
         setFooter(document.getElementById("public-wishlist-footer-action"));
       });
     };
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
+    const resize = new ResizeObserver(update);
+    if (gifts) resize.observe(gifts);
     update();
     return () => {
       cancelAnimationFrame(frame);
+      resize.disconnect();
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };

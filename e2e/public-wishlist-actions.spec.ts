@@ -6,16 +6,6 @@ test("public visitors see a quiet create action without creator sharing tools", 
 }) => {
   const fixture = await wishlistFixture();
   try {
-    // A single gift also exercises layouts too short to scroll the entire header away.
-    const gifts = (await fixture.owner()).items;
-    for (const gift of gifts.slice(1))
-      await fixture.rpc("write_free_wishlist_item", {
-        credential: fixture.credential,
-        expected_revision: (await fixture.owner()).revision,
-        gift: gift.id,
-        patch: {},
-        remove_item: true,
-      });
     await fixture.rpc("edit_free_wishlist", {
       credential: fixture.credential,
       expected_revision: (await fixture.owner()).revision,
@@ -85,19 +75,25 @@ test("public visitors see a quiet create action without creator sharing tools", 
       if (width <= 660) await expect(create).not.toBeVisible();
       else await expect(create).toBeVisible();
       await page.evaluate(() => window.scrollTo(0, 12));
+      if (width <= 660) {
+        await expect(create).not.toBeVisible();
+        await page
+          .locator("#wishlist-gifts article")
+          .last()
+          .scrollIntoViewIfNeeded();
+      }
       await expect(create).toBeVisible();
       await expect(create).toHaveAttribute(
         "href",
         `/wishlists/new?from=${fixture.slug}`,
       );
-      if (width <= 660) {
-        expect(
-          await page
-            .locator("[data-wishlist-header]")
-            .evaluate((element) => element.getBoundingClientRect().bottom),
-        ).toBeGreaterThan(0);
-      } else {
+      if (width > 660) {
         await expect(create.locator("..")).toHaveCSS("position", "static");
+      } else {
+        await expect(create.locator("..")).toHaveCSS(
+          "transition-duration",
+          "0.3s, 0.3s, 0.3s",
+        );
       }
       await info.click();
       if (width <= 660) await expect(create).not.toBeVisible();
@@ -131,6 +127,16 @@ test("public visitors see a quiet create action without creator sharing tools", 
       ).toBeLessThan(2);
       const footerNav = await page.locator(".app-footer nav").boundingBox();
       expect(box!.y).toBeGreaterThanOrEqual(footerNav!.y + footerNav!.height);
+      if (width > 800) {
+        const brand = (await page
+          .locator(".app-footer > div")
+          .first()
+          .boundingBox())!;
+        expect(box!.y).toBeLessThan(brand.y + brand.height);
+        expect(box!.y - footerNav!.y - footerNav!.height).toBeLessThanOrEqual(
+          13,
+        );
+      }
       expect(box!.x).toBeGreaterThanOrEqual(0);
       expect(box!.x + box!.width).toBeLessThanOrEqual(width);
       expect(
