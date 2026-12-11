@@ -25,6 +25,29 @@ test("public visitors see a quiet create action without creator sharing tools", 
     await expect(
       page.getByRole("link", { name: "Download QR for this wishlist" }),
     ).toHaveCount(0);
+    const info = page.getByRole("button", {
+      name: "Before you choose a gift",
+      exact: true,
+    });
+    await info.click();
+    const dialog = page.getByRole("dialog", {
+      name: "Before you choose a gift",
+      exact: true,
+    });
+    await expect(dialog).toContainText("Gifts aren’t reserved here");
+    await expect(dialog).toContainText("This wishlist expires");
+    await dialog.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(info).toBeFocused();
+    const report = page.getByRole("link", {
+      name: "Report this wishlist",
+      exact: true,
+    });
+    await expect(report).toHaveAttribute(
+      "href",
+      `/wishlists/${fixture.slug}/report`,
+    );
+    await expect(report).toHaveText("");
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await create.scrollIntoViewIfNeeded();
@@ -35,6 +58,12 @@ test("public visitors see a quiet create action without creator sharing tools", 
         });
       const box = await create.boundingBox();
       expect(box!.height).toBeGreaterThanOrEqual(44);
+      const container = await create.locator("..").boundingBox();
+      expect(Math.abs(box!.width - container!.width)).toBeLessThan(1);
+      const reportBox = await report.boundingBox();
+      expect(
+        Math.abs(reportBox!.x + reportBox!.width / 2 - width / 2),
+      ).toBeLessThan(2);
       expect(box!.x).toBeGreaterThanOrEqual(0);
       expect(box!.x + box!.width).toBeLessThanOrEqual(width);
       expect(

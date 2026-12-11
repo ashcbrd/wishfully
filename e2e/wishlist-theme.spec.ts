@@ -154,26 +154,12 @@ test("wishlist palettes preview locally, persist publicly and reject stale saves
     await expect(
       visitor.getByText("Customize wishlist", { exact: true }),
     ).toHaveCount(0);
-    await visitor
-      .getByRole("button", { name: "Create a Story image", exact: true })
-      .click();
-    const dialog = visitor.getByRole("dialog");
     await expect(
-      dialog.getByRole("radio", { name: "Ocean", exact: true }),
-    ).toBeChecked();
-    await expect(
-      dialog.getByRole("button", { name: "Download Story PNG", exact: true }),
-    ).toBeEnabled();
-    await dialog.getByText("Lilac", { exact: true }).click();
-    await expect(
-      dialog.getByRole("img", { name: /Story preview:/ }),
-    ).toHaveAttribute("alt", /Lilac colors/);
-    await visitor.keyboard.press("Escape");
-    await visitor.reload();
-    await expect(visitor.locator(".free-wishlist-public")).toHaveAttribute(
-      "data-theme",
-      "ocean",
-    );
+      visitor.getByRole("button", {
+        name: "Create a Story image",
+        exact: true,
+      }),
+    ).toHaveCount(0);
     await page.getByText("Sage", { exact: true }).click();
     await page.reload();
     await page.getByText("Customize wishlist", { exact: true }).click();

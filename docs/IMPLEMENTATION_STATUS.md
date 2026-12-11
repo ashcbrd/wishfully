@@ -699,7 +699,7 @@ The wishlist sign-in heading, illustration label, supporting copy and privacy no
 
 ## Public visitor actions and private-link hardening, 11 December 2026
 
-Public wishlists now end with one softly highlighted “Create your own wishlist” link, using the selected theme. Link copying, wishlist QR downloads and Story creation stay in the creator editor. Gift payment QR downloads remain available to recipients. Signing in to unlock a design returns the verified creator to their editor, not the public page.
+Public wishlists now end with one softly highlighted, full-width “Create your own wishlist” link, using the selected theme. Gift information opens from a padded info-icon row instead of a dropdown. A centered, labelled report icon replaces the left-aligned text link. Link copying, wishlist QR downloads and Story creation stay in the creator editor. Gift payment QR downloads remain available to recipients. Signing in to unlock a design returns the verified creator to their editor, not the public page.
 
 New private editing links carry the bearer secret in a URL fragment, exchange it in a server action, clear the fragment from browser history, and open a non-secret wishlist ID backed by an HttpOnly cookie. Separate bounded cookies support multiple guest lists. Existing legacy private links remain compatible; these older URLs can still enter provider access logs. Do not treat historical logs or previously shared private links as sanitized by this change.
 

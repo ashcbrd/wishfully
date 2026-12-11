@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Icon } from "@/components/icons/icon";
+import { WishlistActionDialog } from "./action-dialog";
 import type { PublicWishlist } from "@/domain/free-wishlist";
 import { wishlistDate } from "@/server/free-wishlists";
 import { WishlistPresentation } from "./presentation";
@@ -15,26 +17,37 @@ export function PublicWishlistPage({ wishlist }: { wishlist: PublicWishlist }) {
       style={wishlistThemeStyle(wishlist.theme)}
     >
       <WishlistPresentation wishlist={wishlist} />
-      <details className={styles.note}>
-        <summary>Before you choose a gift</summary>
-        <p>
-          Check the store for the latest price and availability. Gifts aren’t
-          reserved here, so someone else may choose the same one. To send cash,
-          use your own payment app. Wishfully doesn’t collect money or track
-          transfers.
-        </p>
-        <p>This wishlist expires {wishlistDate(wishlist.expires_at)}.</p>
-      </details>
+      <div className={styles.note}>
+        <WishlistActionDialog
+          label="Before you choose a gift"
+          title="Before you choose a gift"
+          icon="info"
+        >
+          <p>
+            Check the store for the latest price and availability. Gifts aren’t
+            reserved here, so someone else may choose the same one. To send
+            cash, use your own payment app. Wishfully doesn’t collect money or
+            track transfers.
+          </p>
+          <p>This wishlist expires {wishlistDate(wishlist.expires_at)}.</p>
+        </WishlistActionDialog>
+        <span>Before you choose a gift</span>
+      </div>
       <div className={styles.createOwn}>
         <Link href="/wishlists/new" className={styles.createButton}>
           Create your own wishlist
         </Link>
       </div>
-      <p className="subtle">
-        <Link href={"/wishlists/" + slug + "/report"}>
-          Report this wishlist
+      <div className={styles.report}>
+        <Link
+          href={"/wishlists/" + slug + "/report"}
+          aria-label="Report this wishlist"
+          data-tooltip="Report this wishlist"
+          className="wishlist-icon-action"
+        >
+          <Icon name="report" />
         </Link>
-      </p>
+      </div>
     </div>
   );
 }

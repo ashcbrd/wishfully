@@ -198,7 +198,7 @@ test("Story designs export only the public wishlist QR and recover from failures
       .click();
     await page.waitForURL("**/login");
     await account.signIn(page);
-    await page.waitForURL(/\/wishlists\/mine\/[a-f0-9-]{36}\?story=/);
+    await page.waitForURL(/\/wishlists\/mine\/[a-f0-9-]{36}(?:\?|$)/);
     const accountEditor = page.url().split("?")[0];
     await expect(page.getByRole("dialog")).toBeVisible();
     await expect(

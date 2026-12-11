@@ -2,30 +2,29 @@
   --line: #e7e4e5;
 }
 .page .note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
   max-width: 720px;
-  margin: 40px auto;
-  padding: 18px 0;
-  border-block: 1px solid var(--line);
-}
-.note summary {
+  margin: 24px auto;
+  padding: 16px;
+  color: var(--muted);
   font-size: 14px;
-  color: var(--muted);
-}
-.note p {
-  font-size: 13px;
-  line-height: 1.7;
-  color: var(--muted);
 }
 .createOwn {
   display: flex;
   justify-content: center;
-  margin: 32px 0 24px;
+  width: 100%;
+  max-width: 720px;
+  margin: 24px auto 12px;
 }
 .createButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 48px;
+  width: 100%;
   max-width: 100%;
   padding: 12px 24px;
   border: 1px solid transparent;
@@ -45,6 +44,26 @@
 .createButton:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
+}
+
+.report {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+.report a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--muted);
+  border-radius: 12px;
+  text-decoration: none;
+}
+.report a:hover {
+  color: var(--accent);
+  background: var(--wishlist-soft);
 }
 
 :global(.app-shell.public-wishlist-shell) > main {

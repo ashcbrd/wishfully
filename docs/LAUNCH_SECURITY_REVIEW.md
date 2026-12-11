@@ -12,7 +12,7 @@ Local checks cover invalid image formats, corrupt images, excessive decoded pixe
 
 ## Infrastructure and recovery
 
-GitHub vulnerability alerts and automated security fixes are enabled and verified. Secret scanning and push protection were already enabled. CI uses a read-only token and no persisted checkout credentials. GitHub failure-notification emails for the controlled health-alert test were observed in the configured inbox, resolving the earlier delivery uncertainty.
+GitHub vulnerability alerts and automated security fixes are enabled and verified. Secret scanning and push protection were already enabled. CI uses a read-only token and no persisted checkout credentials. Main now requires both feature-mode checks with an up-to-date branch, including for administrators, and rejects force pushes and deletion. GitHub failure-notification emails for the controlled health-alert test were observed in the configured inbox, resolving the earlier delivery uncertainty.
 
 The earlier encrypted database and media restore drill succeeded in isolation; local R2 integration again verifies exact-byte recovery and authorization. Recovery material must be copied to an operator-controlled password vault/offline backup. Never store the decryption key only alongside the encrypted archives.
 
