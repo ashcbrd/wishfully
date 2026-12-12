@@ -126,6 +126,7 @@ export function WishlistCollection({
   return (
     <div
       className={styles.collection}
+      data-design={design}
       ref={collection}
       id={preview ? "appearance-gifts" : "wishlist-gifts"}
     >

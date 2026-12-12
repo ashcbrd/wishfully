@@ -1,3 +1,4 @@
+import { isSpecialDesign } from "@/domain/special-designs";
 import type { WishlistCover } from "@/domain/wishlist-appearance";
 import Link from "next/link";
 import { WishlistPresentation } from "../free-wishlist/presentation";
@@ -17,6 +18,10 @@ export function SampleWishlist({
   cover?: WishlistCover;
 }) {
   const event = occasions[occasion];
+  const illustrated = isSpecialDesign(cover);
+  const gifts = illustrated
+    ? (["headphones", "espresso", "dinnerware"] as const)
+    : event.gifts;
   const defaults = {
     price: null,
     quantity: 1,
@@ -36,7 +41,8 @@ export function SampleWishlist({
       <WishlistPresentation
         headingId="sample-heading"
         wishlist={{
-          title: event.wishlistTitle,
+          title: illustrated ? "A few things I’d love." : event.wishlistTitle,
+          display_name: illustrated ? "Ash" : undefined,
           message:
             occasion === "christmas"
               ? "For anyone asking what I’d like this Christmas, here are a few ideas. No pressure, and thank you for thinking of me."
@@ -46,7 +52,7 @@ export function SampleWishlist({
           show_prices: true,
           show_goals: true,
           items: [
-            ...event.gifts.map((id) => ({
+            ...gifts.map((id) => ({
               ...defaults,
               id,
               name: products[id].name,
@@ -64,7 +70,7 @@ export function SampleWishlist({
         }}
         sampleContent={{
           ...Object.fromEntries(
-            event.gifts.map((id) => [
+            gifts.map((id) => [
               id,
               { image: <ProductPhoto product={id} size={400} /> },
             ]),

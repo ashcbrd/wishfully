@@ -140,3 +140,30 @@
   height: 80px;
   object-fit: contain;
 }
+.collection[data-design="velvet"] .heading h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: 32px;
+}
+.collection[data-design="daydream"] .heading {
+  border: 0;
+  background: #fff;
+  padding: 12px 16px;
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 #c9c8ee;
+}
+.collection[data-design="conservatory"] .heading h2 {
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-size: 16px;
+  font-weight: 500;
+}
+.collection[data-design="christmas"] .heading {
+  justify-content: center;
+}
+.collection[data-design="christmas"] .heading h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  color: #17432f;
+  font-size: 30px;
+}

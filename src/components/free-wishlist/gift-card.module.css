@@ -406,3 +406,37 @@
 .card[data-expanded]:global(.cash-gift-card) .photo {
   background: var(--wishlist-soft);
 }
+.grid[data-design="velvet"] .card {
+  border: 1px solid #ddcbb4;
+}
+.grid[data-design="velvet"] .title {
+  font-family: Georgia, serif;
+  font-weight: 500;
+}
+.grid[data-design="daydream"] .card {
+  border: 1px solid #b9bee6;
+}
+.grid[data-design="conservatory"] .body {
+  padding: 16px 6px 44px;
+}
+.grid[data-design="conservatory"] .title {
+  font-family: Georgia, serif;
+  font-weight: 500;
+}
+.grid[data-design="christmas"] .card {
+  border: 1px solid #d6c7ad;
+}
+.grid[data-design="christmas"] .body {
+  border-top: 2px solid #22613f;
+  margin-top: 12px;
+}
+
+.grid[data-design="conservatory"] .categoryBadge {
+  top: auto;
+  bottom: 8px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: #fffaf1;
+}

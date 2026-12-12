@@ -12,7 +12,7 @@ export const wishlistDesigns: Record<
 > = {
   velvet: {
     name: "Velvet Invitation",
-    artwork: brandArtwork.envelope,
+    artwork: brandArtwork.ribbon,
     note: "An invitation sealed with love.",
   },
   daydream: {

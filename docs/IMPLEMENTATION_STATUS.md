@@ -874,3 +874,9 @@ Verification: local SQL transaction tests cover entitlement enforcement, referra
 The four public views now have distinct page treatments: gilded burgundy invitation and striped paper (Velvet), constellation on a blue graph-paper canvas (Daydream), arched botanical stationery and trellis (Conservatory), and evergreen/gold panels with red ribbon stripes (Christmas). Collection panels, decorative dividers and header framing extend the illustration style beyond a single hero image. Mobile headers give the title its full width with a separate illustration beside the owner label. Story compositions and QR positions are unchanged.
 
 Validation for this visual refinement: lint, TypeScript, custom-control checks, architecture boundaries, duplicate checks and production build passed. Twenty responsive browser cases (four themes at 320/390/820/1280/1440 pixels) passed without horizontal overflow; gift dialogs opened and closed successfully.
+
+### Distinct public layouts, approved December 13, 2026
+
+Replaced the shared split-hero composition with four separate structures: centered invitation/catalogue (Velvet), introduction sidebar beside a two-column pinboard (Daydream), large editorial botanical masthead with arched gallery photos (Conservatory), and left-illustration festive shop window/awning (Christmas). Card typography and surfaces now vary with the page. The shared public sample uses four identical gifts and Ash's mock name to compare compositions fairly. Story geometry and referral/seasonal permissions are unchanged.
+
+The user approved all four compositions for production. Comparison page: `outputs/premium-designs/public-layouts.html`, served at port 4175; interactive public samples at port 3100. Lint, typecheck, controls, duplicate checks, boundaries and production build passed. Responsive checks cover four designs at five widths, two-column phones, filtering without expanding the remaining card and gift-dialog opening/closing.
