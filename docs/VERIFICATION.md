@@ -4,6 +4,8 @@ This records checks executed against the delivered local source. It is not a pro
 
 ## Full-page samples and gift detail divider, 12 December 2026
 
+- Live review found homepage-scoped product styles left the cup blank on the standalone route and an intrinsic grid track cropped the headphones. Product photos now own their CSS module and sample images are positioned within their photo frame. Rebuilt and reran both responsive matrix cases successfully, with assertions that the cup background exists and headphones fit inside the frame.
+
 - Production build, ESLint, custom controls, formatting and all 235 unit tests passed. Final selected browser run: 22 passed, two intentional mobile skips for viewport matrices already exercised in the desktop project. Matrix includes 320, 390, 768, 820, 1280 and 1440 px.
 - Verified homepage previews navigate to the matching sample page, browser Back and keyboard activation work, sample cash QR download/copy remains available, mobile detail dismissal returns focus, and gift-body bottom border is zero. Updated obsolete modal/list-toggle assertions to the new page/two-column behavior.
 - Unit route-reservation coverage caught a potential top-level sample/custom-link collision; sample pages now use the existing reserved `/wishlists` prefix. Initial browser assertions were corrected for preview scroll positioning and the Christmas sample destination before the clean final run.

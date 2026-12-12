@@ -1258,31 +1258,6 @@
   border-top: 1px solid #e7e0e4;
   padding: 18px 0;
 }
-.root :global(.product) {
-  display: block;
-  background-image: url(/hero/gifts.png);
-  background-repeat: no-repeat;
-  background-size: 300% 100%;
-  width: 100%;
-  aspect-ratio: 1;
-  border-radius: var(--control-radius);
-  background-color: #f7f5f6;
-  overflow: hidden;
-}
-.root :global(.product:has(img)) {
-  background-image: none;
-}
-.root :global(.product img) {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.root :global(.product-cup) {
-  background-position: 0% 0;
-}
-.root :global(.product-teddy) {
-  background-position: 100% 0;
-}
 .root :global(.gift-row h3) {
   font-size: 0.9375rem;
   line-height: 1.4;

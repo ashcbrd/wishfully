@@ -200,6 +200,22 @@ test("sample uses the public wishlist and hamburger navigation works across widt
       dialog.locator('[data-cover="gifts"][data-layout="gallery"]'),
     ).toBeVisible();
     await expect(dialog.locator(".gift-card")).toHaveCount(3);
+    const cup = dialog.getByRole("img", {
+      name: "Ceramic coffee cup",
+      exact: true,
+    });
+    await expect(cup).not.toHaveCSS("background-image", "none");
+    expect(
+      await dialog
+        .getByAltText("Wireless headphones", { exact: true })
+        .evaluate((img) => {
+          const image = img.getBoundingClientRect();
+          const photo =
+            img.parentElement!.parentElement!.getBoundingClientRect();
+          return image.top >= photo.top && image.bottom <= photo.bottom + 1;
+        }),
+    ).toBe(true);
+
     // Reproduce the mixed Gallery case: opening the last cash gift must not
     // leave its QR and controls in a narrow right-hand gallery column.
     if (screen.width <= 600) {
