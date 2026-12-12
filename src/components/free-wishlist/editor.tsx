@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { BrandSymbol } from "@/components/icons/brand-symbol";
 import { Form } from "@/app/forms";
-import { wishlistDate } from "@/server/free-wishlists";
+import { wishlistDate, wishlistAccount } from "@/server/free-wishlists";
 import {
   wishlistEditorPath,
   type EditableWishlist,
@@ -33,13 +33,14 @@ import { WishlistActionDialog } from "./action-dialog";
 import { DeleteWishlist } from "./delete-wishlist";
 import { WishlistImage, WishlistMediaProvider } from "./wishlist-image";
 
-export function WishlistEditor({
+export async function WishlistEditor({
   wishlist,
   access,
 }: {
   wishlist: EditableWishlist;
   access: WishlistAccess;
 }) {
+  const canUploadPaymentQr = Boolean(await wishlistAccount());
   const published = Boolean(wishlist.published_at);
   const atLimit = wishlist.items.length >= wishlist.item_limit;
   return (
@@ -154,7 +155,11 @@ export function WishlistEditor({
                           )}
                           label="Save gift changes"
                         >
-                          <WishlistGiftFields value={item} access={access} />
+                          <WishlistGiftFields
+                            value={item}
+                            access={access}
+                            canUploadPaymentQr={canUploadPaymentQr}
+                          />
                         </Form>
                         {item.kind === "item" && item.image_id && (
                           <Form
@@ -180,6 +185,7 @@ export function WishlistEditor({
                           title={`Receiving details for ${item.name}`}
                         >
                           <PaymentMethodEditor
+                            canUploadPaymentQr={canUploadPaymentQr}
                             access={access}
                             revision={wishlist.revision}
                             item={item}
@@ -403,7 +409,11 @@ export function WishlistEditor({
             ],
           }}
         >
-          <WishlistGiftFields key={wishlist.revision} access={access} />
+          <WishlistGiftFields
+            key={wishlist.revision}
+            access={access}
+            canUploadPaymentQr={canUploadPaymentQr}
+          />
         </Form>
       </section>
     );

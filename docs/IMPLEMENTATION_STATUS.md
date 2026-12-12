@@ -834,3 +834,9 @@ Removed List view and its active application implementation: visitor toggle/stat
 ### Stable filtered grid — 12 December 2026
 
 Gallery column counts now depend only on viewport/container size, not visible gift count. Filtering to a single cash gift keeps it in the first column at the same width as All wishes; three product gifts also preserve their slots. Removed the unused gift-count CSS variable. All six covers passed filtered-width/first-column checks at 1920, 1280, 820, 390 and 320px, along with equal-height/square-photo and dialog checks. Production build and 13 relevant browser cases passed.
+
+## Payment QR sign-in gate and themed gift dialogs — 12 December 2026
+
+Bank/wallet receiving QR uploads now require an active server-verified account. The check runs before decoding/writing combined cash-gift and receiving-method submissions, on standalone QR uploads, and at the shared image storage boundary. Gift photos, cash gifts without QR uploads and existing public QR viewing remain available without sign-in. The editor hides QR upload inputs for guests and offers sign-in that preserves the authorized draft through the existing claim flow. Private editing credentials alone cannot authorize a new QR upload.
+
+Gift dialogs carry the selected card's palette, surface, radius and shadow through the portal. Product dialogs are capped at 680px and cash dialogs at 880px, with a 240px desktop image column and no repeated gift heading. Phones retain stacked details. Payment QR downloads use a filled selected-accent primary button with white text. Verification and deployment evidence are recorded separately.

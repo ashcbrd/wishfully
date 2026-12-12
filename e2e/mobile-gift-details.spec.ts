@@ -30,11 +30,10 @@ test("legacy list preference normalizes to gallery and respects hidden prices", 
       .getByRole("button", { name: "View details for Mug", exact: true })
       .click();
     const dialog = page.getByRole("dialog", { name: "Mug", exact: true });
-    await expect(
-      dialog
-        .getByRole("heading", { name: "Mug", exact: true, level: 3 })
-        .locator(".."),
-    ).toHaveCSS("border-bottom-width", "0px");
+    await expect(dialog.locator("article > div").nth(1)).toHaveCSS(
+      "border-bottom-width",
+      "0px",
+    );
     await expect(
       dialog.getByText("No estimated price added.", { exact: true }),
     ).toHaveCount(0);
@@ -83,6 +82,14 @@ test("closing mobile gift details returns to the sample page", async ({
     }),
   ).toBeVisible();
   await detail.getByText("Example wallet or bank", { exact: true }).click();
+  const download = detail.getByRole("link", {
+    name: "Download sample QR",
+    exact: true,
+  });
+  await expect(download).toHaveCSS("color", "rgb(255, 255, 255)");
+  expect(
+    await download.evaluate((e) => getComputedStyle(e).backgroundColor),
+  ).not.toBe("rgba(0, 0, 0, 0)");
   await expect(
     detail.getByRole("link", { name: "Download sample QR", exact: true }),
   ).toBeVisible();

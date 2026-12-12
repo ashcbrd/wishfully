@@ -104,7 +104,7 @@ export function WishlistGiftCard({
             {cashGiftCategory(item.category).label}
           </p>
         )}
-        <h3 className={styles.title}>{item.name}</h3>
+        {!expanded && <h3 className={styles.title}>{item.name}</h3>}
         {showAmount &&
           item.price !== null &&
           (item.kind === "item" || item.price > 0) && (

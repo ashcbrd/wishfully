@@ -86,7 +86,11 @@
 }
 
 .giftDialog:global(.wf-picker.wf-popup) {
-  width: min(1040px, calc(100vw - 48px));
+  width: min(880px, calc(100vw - 48px));
+  color: var(--wishlist-ink, var(--ink));
+  border-color: var(--wishlist-line, var(--line));
+  border-radius: var(--wishlist-card-radius, 18px);
+  box-shadow: var(--wishlist-card-shadow, none);
 }
 .giftDialog:global(.wf-picker.wf-popup) > article {
   margin: 0;
@@ -94,6 +98,23 @@
 }
 @media (max-width: 600px) {
   .giftDialog:global(.wf-picker.wf-popup) {
+    width: calc(100vw - 32px);
+  }
+}
+
+.productDialog:global(.wf-picker.wf-popup) {
+  width: min(680px, calc(100vw - 48px));
+}
+.giftDialog :global(.wf-picker-heading) {
+  color: var(--accent);
+}
+.giftDialog :global(.wf-icon-button) {
+  color: var(--accent);
+  background: var(--wishlist-paper);
+  border-color: var(--wishlist-line);
+}
+@media (max-width: 600px) {
+  .productDialog:global(.wf-picker.wf-popup) {
     width: calc(100vw - 32px);
   }
 }

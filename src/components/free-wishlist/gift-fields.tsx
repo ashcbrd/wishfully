@@ -8,9 +8,11 @@ import { PaymentFields } from "./payment-fields";
 export function WishlistGiftFields({
   value,
   access,
+  canUploadPaymentQr,
 }: {
   value?: FreeGift;
   access: WishlistAccess;
+  canUploadPaymentQr: boolean;
 }) {
   const [kind, setKind] = useState<"item" | "cash">(value?.kind ?? "item");
   const kindInput = useRef<HTMLInputElement>(null);
@@ -56,7 +58,12 @@ export function WishlistGiftFields({
           disabled={kind !== "cash"}
         >
           <legend>Where can they send a cash gift?</legend>
-          <PaymentFields optional includeQr />
+          <PaymentFields
+            optional
+            includeQr
+            access={access}
+            canUploadPaymentQr={canUploadPaymentQr}
+          />
         </fieldset>
       )}
       {kind === "cash" && (

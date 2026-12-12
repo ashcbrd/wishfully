@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { randomBytes, randomUUID } from "node:crypto";
 import sharp from "sharp";
+import { designTestAccount } from "./design-account";
 import QRCode from "qrcode";
 import { createMediaStorage } from "../src/server/media-store";
 
@@ -18,6 +19,7 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
     process.env.NEXT_PUBLIC_SUPABASE_URL,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
   );
+  const account = await designTestAccount(service);
   const address = randomBytes(2);
   await page.context().setExtraHTTPHeaders({
     "x-forwarded-for": `198.19.${address[0]}.${address[1]}`,
@@ -196,6 +198,19 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
       fullPage: true,
     });
 
+    await page
+      .locator("#add-gift")
+      .getByRole("tab", { name: "A cash gift", exact: true })
+      .click();
+    await expect(
+      add.getByRole("button", {
+        name: "Sign in to add a payment QR",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(add.locator('input[name="payment_qr"]')).toHaveCount(0);
+    await account.signIn(page);
+    await page.goto(editingURL);
     await page
       .locator("#add-gift")
       .getByRole("tab", { name: "A cash gift", exact: true })
@@ -531,6 +546,7 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
     );
     expect((await page.request.get(qrPath!)).status()).toBe(404);
   } finally {
+    await account.remove();
     const { data: partial } = await service
       .from("free_wishlists")
       .select("id,slug")

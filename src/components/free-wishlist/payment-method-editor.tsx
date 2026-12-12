@@ -10,10 +10,12 @@ import { WishlistImage } from "./wishlist-image";
 
 export function PaymentMethodEditor({
   access,
+  canUploadPaymentQr,
   revision,
   item,
 }: {
   access: WishlistAccess;
+  canUploadPaymentQr: boolean;
   revision: number;
   item: FreeGift;
 }) {
@@ -64,7 +66,7 @@ export function PaymentMethodEditor({
                 )}
                 label="Save payment details"
               >
-                <PaymentFields value={method} />
+                <PaymentFields access={access} value={method} />
               </Form>
             </WishlistActionDialog>
             <WishlistActionDialog
@@ -89,6 +91,7 @@ export function PaymentMethodEditor({
             </WishlistActionDialog>
           </div>
           <WishlistImageEditor
+            canUploadPaymentQr={canUploadPaymentQr}
             access={access}
             revision={revision}
             gift={item.id}
@@ -111,7 +114,11 @@ export function PaymentMethodEditor({
             )}
             label="Add payment method"
           >
-            <PaymentFields includeQr />
+            <PaymentFields
+              includeQr
+              access={access}
+              canUploadPaymentQr={canUploadPaymentQr}
+            />
           </Form>
         </section>
       )}

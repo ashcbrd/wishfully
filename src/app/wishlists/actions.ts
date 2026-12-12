@@ -23,6 +23,7 @@ import {
 import { rememberFreeWishlist } from "@/server/free-wishlist-browser";
 import { encodeImage } from "@/server/images";
 import { storeWishlistImage } from "@/server/wishlist-image-storage";
+import { requirePaymentQrAccount } from "@/server/wishlist-payment-access";
 import { prepareWishlistPayment } from "@/server/wishlist-payment-input";
 import { decodeImportedPhoto } from "@/server/imported-photo";
 import { ActionError, attempt, field } from "@/server/result";
@@ -332,6 +333,7 @@ export async function uploadFreeGiftImage(
         : item.kind !== "item")
     )
       throw new Error("Unavailable");
+    if (method) await requirePaymentQrAccount();
     if (method && field(form, "visibility") !== "on")
       return {
         error:

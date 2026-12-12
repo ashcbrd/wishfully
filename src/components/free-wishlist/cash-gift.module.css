@@ -82,3 +82,13 @@
     gap: 28px;
   }
 }
+
+.method .actions > .action.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.method .actions > .action.primary:hover {
+  background: color-mix(in srgb, var(--accent), #000 12%);
+  color: #fff;
+}

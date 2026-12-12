@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { PickerDialog } from "@/components/controls/picker-dialog";
 import { ChoiceTabs } from "@/components/choice-tabs";
 import { BrandSymbol } from "@/components/icons/brand-symbol";
@@ -33,6 +39,7 @@ export function WishlistCollection({
   sampleContent?: SampleGiftContent;
 }) {
   const [selected, setSelected] = useState<PublicGift | null>(null);
+  const [dialogStyle, setDialogStyle] = useState<CSSProperties>({});
   const trigger = useRef<HTMLButtonElement | null>(null);
   const wasOpen = useRef(false);
   useEffect(() => {
@@ -61,6 +68,33 @@ export function WishlistCollection({
         onOpen={
           compact
             ? (event) => {
+                const card = event.currentTarget.closest("article")!;
+                const computed = getComputedStyle(card);
+                const variables = [
+                  "--accent",
+                  "--wishlist-soft",
+                  "--wishlist-medium",
+                  "--wishlist-highlight",
+                  "--wishlist-paper",
+                  "--wishlist-ink",
+                  "--wishlist-muted",
+                  "--wishlist-line",
+                  "--wishlist-card-radius",
+                  "--wishlist-card-shadow",
+                  "--wishlist-photo",
+                ];
+                setDialogStyle({
+                  ...Object.fromEntries(
+                    variables.map((name) => [
+                      name,
+                      computed.getPropertyValue(name),
+                    ]),
+                  ),
+                  backgroundColor:
+                    computed.backgroundColor === "rgba(0, 0, 0, 0)"
+                      ? computed.getPropertyValue("--wishlist-paper")
+                      : computed.backgroundColor,
+                } as CSSProperties);
                 trigger.current = event.currentTarget;
                 setSelected(item);
               }
@@ -97,7 +131,8 @@ export function WishlistCollection({
         <PickerDialog
           title={selected.name}
           onClose={() => setSelected(null)}
-          className={styles.giftDialog}
+          className={`${styles.giftDialog} ${selected.kind === "item" ? styles.productDialog : ""}`}
+          style={dialogStyle}
         >
           {renderCard(selected, false)}
         </PickerDialog>

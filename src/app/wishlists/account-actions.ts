@@ -86,3 +86,24 @@ export async function unlockWishlistDesign(
     return { link: "/login" };
   });
 }
+
+/** Preserve an authorized draft while asking its creator to sign in for payment QR uploads. */
+export async function unlockWishlistPaymentQr(
+  access: WishlistAccess,
+): Promise<Result> {
+  return attempt(async () => {
+    await limit("wishlist-claim", 20);
+    const editable = await editableWishlist(access);
+    if (!editable)
+      throw new ActionError("This wishlist is unavailable for editing.");
+    if (await wishlistAccount()) {
+      if ("token" in access) return { link: await claimWishlist(access.token) };
+      return { link: `/wishlists/mine/${editable.wishlist.id}` };
+    }
+    if (!("token" in access))
+      throw new ActionError("Sign in to your wishlist account.");
+    await setWishlistClaim(access.token);
+    await setDesignReturn(null);
+    return { link: "/login" };
+  });
+}

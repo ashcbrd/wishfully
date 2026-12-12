@@ -80,7 +80,7 @@ export function PaymentDetails({
           <div className={styles.actions}>
             {method.qr && !preview && (
               <a
-                className={`button-link secondary ${styles.action}`}
+                className={`button-link ${styles.action} ${styles.primary}`}
                 href={method.qr.download}
                 download={
                   sample ? "wishfully-sample-not-payment.png" : "payment-qr.png"

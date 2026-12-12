@@ -83,6 +83,14 @@ for (const cover of wishlistCoverIds) {
           name: "View details for Travel fund",
           exact: true,
         });
+        const palette = await cards.last().evaluate((e) => {
+          const style = getComputedStyle(e);
+          return {
+            accent: style.getPropertyValue("--accent"),
+            paper: style.getPropertyValue("--wishlist-paper"),
+            radius: style.getPropertyValue("--wishlist-card-radius"),
+          };
+        });
         await open.click();
         const dialog = page.getByRole("dialog", {
           name: "Travel fund",
@@ -97,6 +105,24 @@ for (const cover of wishlistCoverIds) {
         expect(
           await dialog.evaluate((e) => e.scrollWidth <= e.clientWidth + 1),
         ).toBe(true);
+        expect(
+          await dialog.evaluate((e) =>
+            getComputedStyle(e).getPropertyValue("--accent"),
+          ),
+        ).toBe(palette.accent);
+        expect(
+          await dialog.evaluate((e) =>
+            getComputedStyle(e).getPropertyValue("--wishlist-paper"),
+          ),
+        ).toBe(palette.paper);
+        expect(
+          await dialog.evaluate((e) =>
+            getComputedStyle(e).getPropertyValue("--wishlist-card-radius"),
+          ),
+        ).toBe(palette.radius);
+        await expect(
+          dialog.getByRole("heading", { name: "Travel fund", exact: true }),
+        ).toHaveCount(0);
         const detailGeometry = await dialog.locator("article").evaluate((e) => {
           const photo = e.children[0].getBoundingClientRect();
           const body = e.children[1].getBoundingClientRect();
@@ -110,7 +136,7 @@ for (const cover of wishlistCoverIds) {
         });
         if (width >= 760) {
           expect((await dialog.boundingBox())!.width).toBe(
-            Math.min(1040, width - 48),
+            Math.min(880, width - 48),
           );
           expect(detailGeometry.bodyLeft).toBeGreaterThan(
             detailGeometry.photoRight,
@@ -125,6 +151,17 @@ for (const cover of wishlistCoverIds) {
         }
         await dialog.press("Escape");
         await expect(open).toBeFocused();
+        await page
+          .getByRole("button", { name: "View details for Mug", exact: true })
+          .click();
+        const product = page.getByRole("dialog", { name: "Mug", exact: true });
+        await expect(product.getByText("Mug", { exact: true })).toHaveCount(1);
+        expect((await product.boundingBox())!.width).toBeLessThanOrEqual(680);
+        expect(
+          await product.evaluate((e) => e.scrollWidth <= e.clientWidth + 1),
+        ).toBe(true);
+        await product.press("Escape");
+
         await page.getByRole("heading", { name: "The wishlist 4" }).click();
         await page.screenshot({
           path: test.info().outputPath(`${cover}-${width}.png`),

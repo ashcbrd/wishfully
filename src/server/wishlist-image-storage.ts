@@ -1,5 +1,6 @@
 import { mediaStorage } from "@/server/media";
 import "server-only";
+import { requirePaymentQrAccount } from "./wishlist-payment-access";
 import { randomUUID } from "node:crypto";
 import { service } from "./service";
 import type { Result } from "@/app/forms";
@@ -12,6 +13,7 @@ export async function storeWishlistImage(
   method: string | null,
   bytes: Buffer,
 ): Promise<Result> {
+  if (method) await requirePaymentQrAccount();
   const c = service();
   const path = wishlist.id + "/" + randomUUID() + ".webp";
   const { data: mid, error: reserveError } = await c.rpc(
