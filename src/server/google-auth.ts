@@ -1,4 +1,9 @@
 import "server-only";
+import {
+  inviteIntent,
+  pendingPersonalInvite,
+  acceptPersonalInvite,
+} from "./personal-invites";
 import { cookies } from "next/headers";
 import { z } from "zod";
 import { db } from "@/lib/supabase";
@@ -30,6 +35,7 @@ const intentSchema = z.object({
     .nullable(),
   expires: z.number().int(),
   designReturn: designReturnPath.nullish(),
+  invite: inviteIntent.nullish(),
 });
 const callbackPath = "/auth/google/callback";
 async function saveIntent(value: string | null) {
@@ -87,6 +93,7 @@ export async function beginGoogleSignIn() {
     claim: await pendingWishlistClaim(),
     expires: Date.now() + 600000,
     designReturn: await pendingDesignReturn(),
+    invite: await pendingPersonalInvite(),
   });
   // Bind this attempt to its PKCE verifier and selected wishlist, never a URL token.
   await saveIntent(encrypt(JSON.stringify(intent)));
@@ -116,6 +123,7 @@ export async function completeGoogleSignIn(params: URLSearchParams) {
   });
   if (error || !data.user) return "/login?error=google_expired";
   try {
+    await acceptPersonalInvite(data.user.id, intent.invite);
     if (intent.claim) {
       const destination = await claimWishlist(intent.claim);
       if ((await pendingWishlistClaim()) === intent.claim)
@@ -126,7 +134,12 @@ export async function completeGoogleSignIn(params: URLSearchParams) {
     if (!(await wishlistAccount())) return "/login?error=google_failed";
     await setDesignReturn(null);
     return (
-      intent.designReturn ?? (eventsEnabled ? "/dashboard" : "/wishlists/mine")
+      intent.designReturn ??
+      (intent.invite
+        ? "/wishlists/new"
+        : eventsEnabled
+          ? "/dashboard"
+          : "/wishlists/mine")
     );
   } catch {
     return "/login?error=google_save";

@@ -1,5 +1,13 @@
 # Implementation status
 
+## Personal invites and referral progress, 13 December 2026
+
+Added **Invite friends** to the authenticated profile menu at `/account/invite`. The page provides a stable personal invite link even before the owner creates a wishlist, copy/native sharing, 0/3 progress, previews of Velvet Invitation, Daydream Club and The Conservatory, and an unlocked state. All three Story/public/modal design sets unlock together. Christmas remains a separate signed-in seasonal reward.
+
+Personal invite acceptance uses a server-authenticated encrypted 30-day cookie, bound into the Google PKCE intent. Attribution is registered before a guest wishlist is claimed. Only a new verified account publishing its first nonempty wishlist earns credit. Personal and existing public-wishlist referrals share one deduplicated credit table and durable reward. Self/existing-account/invalid/expired invites are rejected. Concurrent qualifying credits are serialized. Account deletion cascades referral records. Apply `202612130002_personal_invites.sql` before deploying.
+
+Validation: 254 unit tests plus five progress/unlocked render cases passed; both desktop and phone browser flows passed against disposable local Supabase. Both database suites passed with rolled-back fixtures, covering qualification, rejection, deduplication and three-design unlocks. Typecheck, lint, custom controls, boundaries, unused/duplicate checks and production build passed. Google handoff is covered by mocked provider tests; this increment does not claim a new live Google signup or physical-device test. Existing launch gates remain.
+
 ## Premium and seasonal HTML design previews, 13 December 2026
 
 Latest refinement: matched all four artwork sets to the landing-page second-section matte, softly faceted illustration family. Preserved public/modal layouts and distinct QR coordinates. Velvet now has a tall invitation and side bow, and Daydream headline/scene are straight while its ticket stays tilted. Five-width prototype checks, audio/offline checks and all four rendered QR decodes passed. Typecheck, controls and production build passed.

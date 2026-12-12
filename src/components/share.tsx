@@ -9,12 +9,14 @@ export function Share({
   compact = false,
   primary = false,
   showLink = false,
+  linkLabel = "Public wishlist link",
 }: {
   path: string;
   title: string;
   compact?: boolean;
   primary?: boolean;
   showLink?: boolean;
+  linkLabel?: string;
 }) {
   const wishlist = path.startsWith("/wishlists/");
   const [notice, setNotice] = useState("");
@@ -42,7 +44,7 @@ export function Share({
     <div className={`share-actions${compact ? " share-actions-compact" : ""}`}>
       {showLink && (
         <label className="public-share-url">
-          Public wishlist link
+          {linkLabel}
           <input
             readOnly
             value={origin + path}

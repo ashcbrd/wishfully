@@ -77,6 +77,17 @@ export default function Privacy() {
         </a>
         , including its Limited Use requirements.
       </p>
+      <h2>Invites and design rewards</h2>
+      <p>
+        When you accept a personal invite, an encrypted cookie remembers it in
+        this browser for up to 30 days. After you sign up, we store which
+        account invited you so your first published wishlist can count toward
+        their design rewards. Public wishlist creation links can also provide
+        referral credit. Friends see their progress, not a list of invited
+        accounts. Referral records are removed when the linked account is
+        deleted; earned design rewards remain until the reward owner’s account
+        is deleted.
+      </p>
       <h2>Cookies and information you add</h2>
       <p>
         A browser cookie remembers your most recently created wishlist for up to
