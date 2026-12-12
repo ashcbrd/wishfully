@@ -154,7 +154,7 @@ test("wishlist palettes preview locally, persist publicly and reject stale saves
     await visitor.goto(shared);
     await expect(
       visitor.getByRole("button", { name: "List view", exact: true }),
-    ).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    ).toHaveCount(0);
     await expect(visitor.locator("main")).toHaveCSS(
       "padding-top",
       testInfo.project.name === "mobile-chromium" ? "12px" : "24px",
@@ -165,7 +165,7 @@ test("wishlist palettes preview locally, persist publicly and reject stale saves
     );
     await save.click();
     await expect(
-      page.getByText("Saved: The wish edit · Ocean · Gallery", { exact: true }),
+      page.getByText("Saved: The wish edit · Ocean", { exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole("radio", { name: "Ocean", exact: true }),
@@ -207,7 +207,7 @@ test("wishlist palettes preview locally, persist publicly and reject stale saves
     await page.getByText("Sage", { exact: true }).click();
     await save.click();
     await expect(
-      page.getByText("Saved: The wish edit · Sage · Gallery", { exact: true }),
+      page.getByText("Saved: The wish edit · Sage", { exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole("radio", { name: "Sage", exact: true }),
@@ -229,7 +229,7 @@ test("wishlist palettes preview locally, persist publicly and reject stale saves
     await page.getByText("Wishfully", { exact: true }).click();
     await save.click();
     await expect(
-      page.getByText("Saved: The wish edit · Wishfully · Gallery", {
+      page.getByText("Saved: The wish edit · Wishfully", {
         exact: true,
       }),
     ).toBeVisible();
@@ -278,7 +278,7 @@ test("wishlist palettes preview locally, persist publicly and reject stale saves
       ).toHaveAttribute("data-cover", cover);
       await save.click();
       await expect(
-        page.getByText(`Saved: ${name} · ${color} · Gallery`, { exact: true }),
+        page.getByText(`Saved: ${name} · ${color}`, { exact: true }),
       ).toBeVisible();
       await visitor.reload();
       await expect(visitor.locator(".free-wishlist-public")).toHaveAttribute(
@@ -307,17 +307,11 @@ test("wishlist palettes preview locally, persist publicly and reject stale saves
         .getByRole("tab", { name: "Cash gifts (2)", exact: true })
         .click();
       await expect(visitor.locator("article.gift-card")).toHaveCount(2);
-      await visitor
-        .getByRole("button", { name: "List view", exact: true })
-        .click();
       await expect(
-        visitor.locator("[data-design][data-layout]"),
-      ).toHaveAttribute("data-layout", "list");
+        visitor.getByRole("button", { name: "List view", exact: true }),
+      ).toHaveCount(0);
       await visitor
         .getByRole("tab", { name: "All wishes (6)", exact: true })
-        .click();
-      await visitor
-        .getByRole("button", { name: "Gallery view", exact: true })
         .click();
       await visitor.screenshot({
         path: testInfo.outputPath(`public-design-${cover}.png`),

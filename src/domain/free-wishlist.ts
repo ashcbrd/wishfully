@@ -4,7 +4,6 @@ import { itemInput } from "./validation";
 import { wishlistThemeIds } from "./wishlist-theme";
 import {
   wishlistCoverIds,
-  wishlistLayoutIds,
   type WishlistAppearanceSettings,
 } from "./wishlist-appearance";
 import { textLength, textLimits } from "./text-limits";
@@ -13,7 +12,6 @@ export const wishlistThemeInput = z.enum(wishlistThemeIds);
 export const wishlistAppearanceInput = z.object({
   theme: wishlistThemeInput,
   cover: z.enum(wishlistCoverIds),
-  layout: z.enum(wishlistLayoutIds),
   show_prices: z.boolean(),
   show_goals: z.boolean(),
 });

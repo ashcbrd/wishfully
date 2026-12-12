@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { wishlistFixture } from "./wishlist-fixture";
 
-test("phone cards override saved list layout and respect hidden prices in details", async ({
+test("legacy list preference normalizes to gallery and respects hidden prices", async ({
   page,
 }) => {
   const fixture = await wishlistFixture(["Mug", "Book"]);
@@ -48,7 +48,7 @@ test("phone cards override saved list layout and respect hidden prices in detail
     await page.setViewportSize({ width: 1280, height: 900 });
     await expect(
       page.getByRole("button", { name: "List view", exact: true }),
-    ).toHaveAttribute("aria-pressed", "true");
+    ).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: "View details for Mug", exact: true }),
     ).toBeVisible();

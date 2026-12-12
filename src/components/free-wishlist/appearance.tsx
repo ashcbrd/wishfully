@@ -21,11 +21,6 @@ import {
 import { wishlistThemes, wishlistThemeStyle } from "./wishlist-theme";
 import styles from "./appearance.module.css";
 
-const layouts = [
-  { id: "gallery", name: "Gallery", detail: "Room for every photo" },
-  { id: "list", name: "List", detail: "Easy to browse" },
-] as const;
-
 export function WishlistAppearance({
   saved,
   action,
@@ -81,7 +76,6 @@ export function WishlistAppearance({
   const dirty =
     selection.theme !== saved.theme ||
     selection.cover !== saved.cover ||
-    selection.layout !== saved.layout ||
     selection.show_prices !== saved.show_prices ||
     selection.show_goals !== saved.show_goals;
   return (
@@ -187,37 +181,6 @@ export function WishlistAppearance({
                 onChange={(theme) => setSelection({ ...selection, theme })}
               />
               <fieldset className={styles.choices}>
-                <legend>Gift layout</legend>
-                <div className={styles.layouts}>
-                  {layouts.map((layout) => (
-                    <label className={styles.layoutOption} key={layout.id}>
-                      <input
-                        type="radio"
-                        name="layout"
-                        value={layout.id}
-                        checked={selection.layout === layout.id}
-                        onChange={() =>
-                          setSelection({ ...selection, layout: layout.id })
-                        }
-                      />
-                      <span
-                        className={styles.layoutIcon}
-                        data-layout={layout.id}
-                        aria-hidden="true"
-                      >
-                        <i />
-                        <i />
-                        <i />
-                      </span>
-                      <span>
-                        <strong>{layout.name}</strong>
-                        <small>{layout.detail}</small>
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <fieldset className={styles.choices}>
                 <legend>Amounts guests can see</legend>
                 <label className="checkbox">
                   <input
@@ -260,8 +223,7 @@ export function WishlistAppearance({
               </p>
               <p className={styles.saved}>
                 Saved: {wishlistDesigns[saved.cover].name} ·{" "}
-                {wishlistThemes[saved.theme].name} ·{" "}
-                {saved.layout === "gallery" ? "Gallery" : "List"}
+                {wishlistThemes[saved.theme].name}
               </p>
               {dirty && (
                 <button

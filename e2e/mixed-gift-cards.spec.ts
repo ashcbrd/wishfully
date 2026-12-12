@@ -77,6 +77,32 @@ for (const cover of wishlistCoverIds) {
         expect(
           await dialog.evaluate((e) => e.scrollWidth <= e.clientWidth + 1),
         ).toBe(true);
+        const detailGeometry = await dialog.locator("article").evaluate((e) => {
+          const photo = e.children[0].getBoundingClientRect();
+          const body = e.children[1].getBoundingClientRect();
+          return {
+            photoRight: photo.right,
+            photoTop: photo.top,
+            photoBottom: photo.bottom,
+            bodyLeft: body.left,
+            bodyTop: body.top,
+          };
+        });
+        if (width >= 760) {
+          expect((await dialog.boundingBox())!.width).toBe(
+            Math.min(1040, width - 48),
+          );
+          expect(detailGeometry.bodyLeft).toBeGreaterThan(
+            detailGeometry.photoRight,
+          );
+          expect(
+            Math.abs(detailGeometry.bodyTop - detailGeometry.photoTop),
+          ).toBeLessThan(1);
+        } else {
+          expect(detailGeometry.bodyTop).toBeGreaterThanOrEqual(
+            detailGeometry.photoBottom,
+          );
+        }
         await dialog.press("Escape");
         await expect(open).toBeFocused();
         await page.getByRole("heading", { name: "The wishlist 4" }).click();

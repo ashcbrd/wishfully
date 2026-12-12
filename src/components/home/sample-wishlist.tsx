@@ -36,7 +36,6 @@ export function SampleWishlist({ occasion }: { occasion: Occasion }) {
               : "A few gift ideas for anyone who asks. Thank you for thinking of me.",
           theme: "wishfully",
           cover: "gifts",
-          layout: "gallery",
           show_prices: true,
           show_goals: true,
           items: [

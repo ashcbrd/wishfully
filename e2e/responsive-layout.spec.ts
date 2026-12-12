@@ -133,21 +133,15 @@ test("editor, dialogs, navigation and public lists fit desktop, laptop, tablet a
         await noOverflow(page);
         await page.goto("/wishlists/" + fixture.slug);
         await expect(page.locator(".gift-card")).toHaveCount(3);
-        if (screen.width > 600) {
-          await page
-            .getByRole("button", { name: "List view", exact: true })
-            .click();
-        } else {
-          await expect(
-            page.getByRole("button", { name: "List view", exact: true }),
-          ).toBeHidden();
-          await expect(
-            page.getByRole("button", {
-              name: "View details for Mug",
-              exact: true,
-            }),
-          ).toBeVisible();
-        }
+        await expect(
+          page.getByRole("button", { name: "List view", exact: true }),
+        ).toHaveCount(0);
+        await expect(
+          page.getByRole("button", {
+            name: "View details for Mug",
+            exact: true,
+          }),
+        ).toBeVisible();
         await expect(page.locator(".gift-card").last()).toHaveCSS(
           "border-bottom-width",
           "0px",
@@ -196,9 +190,7 @@ test("sample uses the public wishlist and hamburger navigation works across widt
     await expect(page).toHaveURL(/\/wishlists\/sample\/birthday$/);
     const sample = page.locator("main");
     let dialog = sample;
-    await expect(
-      dialog.locator('[data-cover="gifts"][data-layout="gallery"]'),
-    ).toBeVisible();
+    await expect(dialog.locator('[data-cover="gifts"]')).toBeVisible();
     await expect(dialog.locator(".gift-card")).toHaveCount(3);
     const cup = dialog.getByRole("img", {
       name: "Ceramic coffee cup",
@@ -292,12 +284,9 @@ test("sample uses the public wishlist and hamburger navigation works across widt
       await noOverflow(page);
       continue;
     }
-    await dialog
-      .getByRole("button", { name: "List view", exact: true })
-      .click();
     await expect(
-      dialog.locator('[data-design][data-layout="list"]'),
-    ).toBeVisible();
+      page.getByRole("button", { name: "List view", exact: true }),
+    ).toHaveCount(0);
     await dialog
       .getByRole("tab", { name: "Cash gifts (1)", exact: true })
       .click();

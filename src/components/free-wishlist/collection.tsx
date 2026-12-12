@@ -3,13 +3,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PickerDialog } from "@/components/controls/picker-dialog";
 import { ChoiceTabs } from "@/components/choice-tabs";
-import { Icon } from "@/components/icons/icon";
 import { BrandSymbol } from "@/components/icons/brand-symbol";
 import type { PublicGift } from "@/domain/free-wishlist";
-import type {
-  WishlistCover,
-  WishlistLayout,
-} from "@/domain/wishlist-appearance";
+import type { WishlistCover } from "@/domain/wishlist-appearance";
 import { CashGift } from "./cash-gift";
 import { WishlistGiftCard, WishlistGiftGrid } from "./gift-card";
 import styles from "./collection.module.css";
@@ -23,7 +19,6 @@ export type SampleGiftContent = Record<
 type Filter = "all" | "item" | "cash";
 export function WishlistCollection({
   items,
-  layout,
   showPrices,
   showGoals,
   preview,
@@ -31,14 +26,12 @@ export function WishlistCollection({
   sampleContent,
 }: {
   items: PublicGift[];
-  layout: WishlistLayout;
   showPrices: boolean;
   showGoals: boolean;
   preview: boolean;
   design?: WishlistCover;
   sampleContent?: SampleGiftContent;
 }) {
-  const [view, setView] = useState(layout);
   const [selected, setSelected] = useState<PublicGift | null>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const wasOpen = useRef(false);
@@ -55,7 +48,7 @@ export function WishlistCollection({
       ? items.filter((item) => item.kind === filter)
       : items;
   const gifts = (
-    <WishlistGiftGrid layout={view} design={design} giftCount={visible.length}>
+    <WishlistGiftGrid design={design} giftCount={visible.length}>
       {visible.map((item) => renderCard(item, true))}
     </WishlistGiftGrid>
   );
@@ -113,21 +106,6 @@ export function WishlistCollection({
         <h2>
           The wishlist <span>{visible.length}</span>
         </h2>
-        {!preview && items.length > 1 && (
-          <div className={styles.layouts} role="group" aria-label="Gift layout">
-            {(["gallery", "list"] as const).map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-label={value === "gallery" ? "Gallery view" : "List view"}
-                aria-pressed={view === value}
-                onClick={() => setView(value)}
-              >
-                <Icon name={value === "gallery" ? "grid" : "list"} />
-              </button>
-            ))}
-          </div>
-        )}
       </div>
       {mixed ? (
         <ChoiceTabs<Filter>

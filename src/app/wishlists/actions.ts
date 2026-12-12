@@ -86,7 +86,7 @@ export async function saveWishlistAppearance(
     });
     if (!parsed.success)
       return {
-        error: "Choose an available cover, color palette and gift layout.",
+        error: "Choose an available cover and color palette.",
       };
     if (!wishlist.account_linked && !isFreeWishlistDesign(parsed.data.cover))
       return {
@@ -97,7 +97,6 @@ export async function saveWishlistAppearance(
       expected_revision: revision,
       palette: parsed.data.theme,
       cover_style: parsed.data.cover,
-      gift_layout: parsed.data.layout,
       display_prices: parsed.data.show_prices,
       display_goals: parsed.data.show_goals,
     });

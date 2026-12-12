@@ -16,7 +16,6 @@ export type WishlistPresentationData = Pick<
   | "items"
   | "theme"
   | "cover"
-  | "layout"
   | "show_prices"
   | "show_goals"
 >;
@@ -42,7 +41,6 @@ export function WishlistPresentation({
       className={styles.surface}
       style={wishlistThemeStyle(wishlist.theme)}
       data-cover={wishlist.cover}
-      data-layout={wishlist.layout}
     >
       <div className={styles.canvas}>
         <header
@@ -113,10 +111,8 @@ export function WishlistPresentation({
         </header>
         <div className={styles.collectionSurface}>
           <WishlistCollection
-            key={wishlist.layout}
             sampleContent={sampleContent}
             items={wishlist.items}
-            layout={wishlist.layout}
             showPrices={wishlist.show_prices}
             showGoals={wishlist.show_goals}
             preview={preview}

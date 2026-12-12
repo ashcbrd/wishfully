@@ -422,8 +422,7 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
     await expect(
       page.getByRole("img", { name: "A thoughtful gift", exact: true }),
     ).not.toHaveJSProperty("naturalWidth", 0);
-    const compact = page.viewportSize()!.width <= 600;
-    if (compact) {
+    {
       await page
         .getByRole("button", {
           name: "View details for A thoughtful gift",
@@ -446,11 +445,9 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
         })
         .click();
     }
-    const publicCash = compact
-      ? page
-          .getByRole("dialog", { name: "A travel fund", exact: true })
-          .locator("article.cash-gift-card")
-      : page.locator("article.cash-gift-card");
+    const publicCash = page
+      .getByRole("dialog", { name: "A travel fund", exact: true })
+      .locator("article.cash-gift-card");
     const singleProduct = await publicGift.evaluate((el) => ({
       width: el.getBoundingClientRect().width,
       imageWidth: el.querySelector("img")!.getBoundingClientRect().width,
@@ -458,7 +455,7 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
     }));
     // Gallery cards fill the available row; their photos stay compact.
     expect(singleProduct.imageWidth).toBeLessThanOrEqual(singleProduct.width);
-    expect(singleProduct.imageHeight).toBeLessThanOrEqual(240);
+    expect(singleProduct.imageHeight).toBeCloseTo(singleProduct.imageWidth, 0);
     await publicCash.getByText("Maya", { exact: true }).click();
     const qrPath = await publicCash
       .getByRole("link", { name: "Download payment QR", exact: true })
@@ -477,17 +474,14 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
     await expect(
       publicCash.getByText("0011223344", { exact: true }),
     ).toBeVisible();
-    // Payment details stay usable in the mobile modal and full desktop rows.
-    for (const layout of compact ? [null] : ["Gallery view", "List view"]) {
-      if (layout)
-        await page.getByRole("button", { name: layout, exact: true }).click();
+    // Payment controls remain usable inside gift details.
+    {
       const bounds = await publicCash.evaluate((el) => ({
         card: el.getBoundingClientRect().width,
         collection: el.parentElement!.getBoundingClientRect().width,
         overflow: el.scrollWidth > el.clientWidth,
       }));
-      if (!compact)
-        expect(Math.abs(bounds.card - bounds.collection)).toBeLessThan(2);
+      expect(bounds.card).toBeLessThanOrEqual(bounds.collection);
       expect(bounds.overflow).toBe(false);
       for (const action of await publicCash
         .locator("a[download], button")

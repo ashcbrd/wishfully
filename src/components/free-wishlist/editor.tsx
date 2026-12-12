@@ -291,7 +291,6 @@ export function WishlistEditor({
                 saved={{
                   theme: wishlist.theme,
                   cover: wishlist.cover,
-                  layout: wishlist.layout,
                   show_prices: wishlist.show_prices,
                   show_goals: wishlist.show_goals,
                 }}

@@ -44,9 +44,7 @@ for (const cover of wishlistCoverIds) {
       for (const width of [1920, 1440, 1280, 768, 390, 320]) {
         await page.setViewportSize({ width, height: 1000 });
         await page.locator("#wishlist-gifts").scrollIntoViewIfNeeded();
-        const grid = page.locator(
-          '[data-layout="gallery"][data-gift-count="4"]',
-        );
+        const grid = page.locator('[data-gift-count="4"]');
         const available = (await page.locator("#wishlist-gifts").boundingBox())!
           .width;
         const columns = width >= 1440 && available >= 1000 ? 4 : 2;
@@ -121,24 +119,9 @@ for (const cover of wishlistCoverIds) {
           await expect(trigger).toBeFocused();
           continue;
         }
-        await page
-          .getByRole("button", { name: "List view", exact: true })
-          .click();
-        const listGrid = page.locator(
-          '[data-layout="list"][data-gift-count="4"]',
-        );
-        await expect(listGrid).toBeVisible();
-        const listWidth = (await listGrid.boundingBox())!.width;
-        for (const card of await cards.all()) {
-          const box = (await card.boundingBox())!;
-          expect(Math.abs(box.width - listWidth)).toBeLessThan(1);
-        }
-        await page.screenshot({
-          path: test.info().outputPath(`four-gifts-list-${width}.png`),
-        });
-        await page
-          .getByRole("button", { name: "Gallery view", exact: true })
-          .click();
+        await expect(
+          page.getByRole("button", { name: "List view", exact: true }),
+        ).toHaveCount(0);
       }
     } finally {
       await fixture.cleanup();

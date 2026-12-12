@@ -27,36 +27,6 @@
   font-weight: 500;
   letter-spacing: 0;
 }
-.layouts {
-  display: flex;
-  gap: 4px;
-  flex-shrink: 0;
-}
-.collection .layouts button {
-  display: grid;
-  place-items: center;
-  padding: 0;
-  margin: 0;
-  border: 0;
-  width: 44px;
-  min-height: 44px;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--wishlist-muted, var(--muted));
-}
-.collection .layouts button:hover {
-  background: var(--wishlist-soft);
-  color: var(--accent);
-  transform: none;
-}
-.collection .layouts button[aria-pressed="true"] {
-  background: var(--wishlist-soft);
-  color: var(--accent);
-}
-.collection .layouts button svg {
-  width: 18px;
-  height: 18px;
-}
 .collection > [role="tablist"] {
   position: sticky;
   top: 0;
@@ -113,20 +83,17 @@
   .collection .heading h2 {
     font-size: 21px;
   }
-  .collection .layouts button {
-    width: 40px;
-  }
 }
 
-.giftDialog[class] {
-  width: min(560px, calc(100vw - 32px));
+.giftDialog:global(.wf-picker.wf-popup) {
+  width: min(1040px, calc(100vw - 48px));
 }
-.giftDialog[class] > article {
+.giftDialog:global(.wf-picker.wf-popup) > article {
   margin: 0;
   padding: 0;
 }
 @media (max-width: 600px) {
-  .collection .layouts {
-    display: none;
+  .giftDialog:global(.wf-picker.wf-popup) {
+    width: calc(100vw - 32px);
   }
 }

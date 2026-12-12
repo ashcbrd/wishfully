@@ -132,45 +132,6 @@
   border-bottom: 0;
   padding-bottom: 0;
 }
-.grid[data-layout="list"] {
-  grid-template-columns: 1fr;
-}
-.grid[data-layout="list"] > .card {
-  display: grid;
-  width: 100%;
-  justify-self: start;
-  grid-template-columns: minmax(100px, 120px) minmax(0, 1fr);
-  align-items: start;
-  gap: 20px;
-  border-bottom: 1px solid var(--line, #e7e4e5);
-  padding-bottom: 24px;
-}
-.grid[data-layout="list"] .photo {
-  aspect-ratio: 1;
-}
-.grid[data-layout="list"] .body {
-  padding-top: 8px;
-  border: 0;
-}
-@container (max-width: 430px) {
-  .grid[data-layout="list"] > .card {
-    grid-template-columns: 80px minmax(0, 1fr);
-    gap: 12px;
-  }
-  .grid[data-layout="list"] .body {
-    padding: 0 0 8px;
-  }
-  .grid[data-layout="list"] .title {
-    font-size: 18px;
-  }
-  .grid[data-layout="list"] p {
-    font-size: 13px;
-  }
-  .grid[data-layout="list"] .photo > img[aria-hidden] {
-    width: 64px;
-    height: 64px;
-  }
-}
 .card[class] :global(.payment-method) {
   background: transparent;
   border: 0;
@@ -218,12 +179,12 @@
   margin: 24px 0 0;
 }
 /* Equal-height cards share the grid; expanded details live in a dialog. */
-.grid[data-layout="gallery"] {
+.grid {
   grid-auto-rows: 1fr;
 }
 @media (min-width: 1440px) {
   @container (min-width: 1000px) {
-    .grid[data-design][data-layout="gallery"] {
+    .grid[data-design] {
       grid-template-columns: repeat(
         min(4, var(--wishlist-gift-count, 4)),
         minmax(0, 1fr)
@@ -266,24 +227,6 @@
 .grid[data-design] .card:only-child {
   border-radius: var(--wishlist-card-radius);
 }
-.grid[data-design][data-layout="list"] {
-  grid-template-columns: 1fr;
-  gap: 24px;
-}
-.grid[data-design][data-layout="list"] > .card {
-  border-bottom: 1px solid var(--wishlist-line);
-  padding-bottom: 24px;
-  border-radius: 0;
-}
-.grid[data-design][data-layout="list"] > .card:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-.grid[data-design="keepsake"][data-layout="list"] > .card {
-  padding: 14px;
-  border: 0;
-  border-radius: 16px;
-}
 @container (max-width:800px) {
   .grid[data-design] {
     gap: 28px 18px;
@@ -293,7 +236,7 @@
   }
 }
 @container (max-width:600px) {
-  .grid[data-design][data-layout="gallery"] {
+  .grid[data-design] {
     grid-template-columns: repeat(
       min(2, var(--wishlist-gift-count, 2)),
       minmax(0, 1fr)
@@ -321,13 +264,9 @@
   .grid[data-design] .details summary {
     font-size: 12px;
   }
-  .grid[data-design][data-layout="list"] > .card {
-    grid-template-columns: 85px minmax(0, 1fr);
-    gap: 14px;
-  }
 }
 @container (max-width:350px) {
-  .grid[data-design][data-layout="gallery"] {
+  .grid[data-design] {
     gap: 24px 11px;
   }
   .grid[data-design] .title {
@@ -351,14 +290,14 @@
   display: none;
 }
 
-/* Phones keep two compact columns even when the saved layout is List. */
+/* Phones keep two compact columns. */
 @media (max-width: 600px) {
-  .grid[data-layout][data-design] {
+  .grid[data-design] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-auto-rows: 1fr;
     gap: 16px 12px;
   }
-  .grid[data-layout][data-design] > .card[data-detail-card] {
+  .grid[data-design] > .card[data-detail-card] {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -368,21 +307,21 @@
     border: 0;
     border-radius: var(--wishlist-card-radius);
   }
-  .grid[data-layout][data-design] .card[data-detail-card] .photo {
+  .grid[data-design] .card[data-detail-card] .photo {
     width: 100%;
     aspect-ratio: 1;
     max-height: none;
   }
-  .grid[data-layout][data-design] .card[data-detail-card] .body {
+  .grid[data-design] .card[data-detail-card] .body {
     padding: 12px 0 32px;
     border: 0;
   }
-  .grid[data-layout][data-design] .card[data-detail-card] .title {
+  .grid[data-design] .card[data-detail-card] .title {
     font-size: 16px;
     line-height: 1.3;
     margin: 0 0 6px;
   }
-  .grid[data-layout][data-design] .card[data-detail-card] .price {
+  .grid[data-design] .card[data-detail-card] .price {
     font-size: 12px;
     margin: 0;
   }
@@ -444,4 +383,20 @@
   color: var(--wishlist-ink, var(--ink));
   font-size: 12px;
   line-height: 1.3;
+}
+
+/* Expanded gifts use available desktop width instead of a tall phone column. */
+@media (min-width: 760px) {
+  .card[data-expanded] {
+    display: grid;
+    grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
+    align-items: start;
+    gap: 24px 32px;
+  }
+  .card[data-expanded] .body {
+    padding: 0;
+  }
+  .card[data-expanded] .receiving {
+    grid-column: 1 / -1;
+  }
 }

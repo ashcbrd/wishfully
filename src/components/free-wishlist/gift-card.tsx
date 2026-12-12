@@ -4,27 +4,21 @@ import { Icon } from "@/components/icons/icon";
 import { cashGiftCategory } from "@/domain/gift-categories";
 import { pesos } from "@/domain/validation";
 import type { PublicGift } from "@/domain/free-wishlist";
-import type {
-  WishlistCover,
-  WishlistLayout,
-} from "@/domain/wishlist-appearance";
+import type { WishlistCover } from "@/domain/wishlist-appearance";
 import styles from "./gift-card.module.css";
 
 export function WishlistGiftGrid({
   children,
-  layout = "gallery",
   design,
   giftCount,
 }: {
   children: ReactNode;
-  layout?: WishlistLayout;
   design?: WishlistCover;
   giftCount: number;
 }) {
   return (
     <div
       className={styles.grid}
-      data-layout={layout}
       data-design={design}
       data-gift-count={giftCount}
       style={
