@@ -56,6 +56,14 @@
   width: 100%;
   height: 100%;
 }
+.photo > span:not(:has(img)) {
+  left: 50%;
+  right: auto;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+}
 .photo > span > img {
   position: absolute;
   inset: 7.5%;
