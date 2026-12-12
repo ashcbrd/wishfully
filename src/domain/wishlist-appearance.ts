@@ -8,6 +8,10 @@ export const wishlistCoverIds = [
   "keepsake",
   "journal",
   "evening",
+  "velvet",
+  "daydream",
+  "conservatory",
+  "christmas",
 ] as const;
 export type WishlistCover = (typeof wishlistCoverIds)[number];
 export type WishlistAppearanceSettings = {

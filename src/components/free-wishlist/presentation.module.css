@@ -234,6 +234,7 @@
 }
 .surface[data-cover="hearts"] .cover {
   border-bottom: 1px solid var(--wishlist-line);
+  display: grid;
   grid-template-columns: minmax(0, 1fr) 30%;
   padding-bottom: 34px;
 }
@@ -691,5 +692,135 @@
 @media (prefers-reduced-motion: reduce) {
   .art .illustration {
     animation: none;
+  }
+}
+
+/* Illustrated collections: compact public headers, independent of Story geometry. */
+.surface:is(
+  [data-cover="velvet"],
+  [data-cover="daydream"],
+  [data-cover="conservatory"],
+  [data-cover="christmas"]
+) {
+  --wishlist-canvas: var(--wishlist-soft);
+  --wishlist-card-surface: var(--wishlist-paper);
+  --wishlist-card-padding: 12px;
+  --wishlist-card-radius: 20px;
+  --wishlist-card-shadow: 0 4px 0
+    color-mix(in srgb, var(--accent), transparent 85%);
+}
+.surface:is(
+    [data-cover="velvet"],
+    [data-cover="daydream"],
+    [data-cover="conservatory"],
+    [data-cover="christmas"]
+  )
+  .cover {
+  min-height: 0;
+  padding: 28px 32px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30%;
+  gap: 24px;
+  border-radius: 24px;
+  background: var(--wishlist-paper);
+  margin-bottom: 28px;
+}
+.surface:is(
+    [data-cover="velvet"],
+    [data-cover="daydream"],
+    [data-cover="conservatory"],
+    [data-cover="christmas"]
+  )
+  .art {
+  position: relative;
+  inset: auto;
+  grid-column: 2;
+  height: 220px;
+  width: 100%;
+  aspect-ratio: auto;
+  transform: none;
+}
+.surface:is(
+    [data-cover="velvet"],
+    [data-cover="daydream"],
+    [data-cover="conservatory"],
+    [data-cover="christmas"]
+  )
+  .illustration {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: none;
+}
+.surface:is(
+    [data-cover="velvet"],
+    [data-cover="conservatory"],
+    [data-cover="christmas"]
+  )
+  .title {
+  font-family: Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+.surface[data-cover="velvet"] .cover {
+  background: #652739;
+  color: #fff2dc;
+  border: 1px solid #b9986866;
+}
+.surface[data-cover="daydream"] .cover {
+  background: #eef0ff;
+  color: #263775;
+}
+.surface[data-cover="conservatory"] .cover {
+  background: #f8faef;
+  color: #254837;
+  border: 1px solid #9aad8588;
+}
+.surface[data-cover="christmas"] .cover {
+  background: #173f30;
+  color: #fff3d8;
+  border: 1px solid #d4b76d88;
+}
+@container (max-width:600px) {
+  .surface:is(
+      [data-cover="velvet"],
+      [data-cover="daydream"],
+      [data-cover="conservatory"],
+      [data-cover="christmas"]
+    )
+    .cover {
+    padding: 22px 18px;
+    grid-template-columns: minmax(0, 1fr) 90px;
+    gap: 12px;
+    text-align: left;
+  }
+  .surface:is(
+      [data-cover="velvet"],
+      [data-cover="daydream"],
+      [data-cover="conservatory"],
+      [data-cover="christmas"]
+    )
+    .art {
+    height: 120px;
+    display: block;
+  }
+  .surface:is(
+      [data-cover="velvet"],
+      [data-cover="daydream"],
+      [data-cover="conservatory"],
+      [data-cover="christmas"]
+    )
+    .title {
+    font-size: clamp(24px, 7cqw, 36px);
+  }
+  .surface:is(
+      [data-cover="velvet"],
+      [data-cover="daydream"],
+      [data-cover="conservatory"],
+      [data-cover="christmas"]
+    )
+    .message {
+    font-size: 13px;
+    margin-top: 14px;
   }
 }

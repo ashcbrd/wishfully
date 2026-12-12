@@ -1,3 +1,4 @@
+import type { WishlistCover } from "@/domain/wishlist-appearance";
 import Link from "next/link";
 import { WishlistPresentation } from "../free-wishlist/presentation";
 import { PaymentDetails } from "../free-wishlist/cash-gift";
@@ -8,7 +9,13 @@ import { occasions, products, type Occasion } from "./samples";
 import styles from "./sample-wishlist.module.css";
 
 /** Fixture content only. The header, collection and controls are the public renderer. */
-export function SampleWishlist({ occasion }: { occasion: Occasion }) {
+export function SampleWishlist({
+  occasion,
+  cover = "gifts",
+}: {
+  occasion: Occasion;
+  cover?: WishlistCover;
+}) {
   const event = occasions[occasion];
   const defaults = {
     price: null,
@@ -35,7 +42,7 @@ export function SampleWishlist({ occasion }: { occasion: Occasion }) {
               ? "For anyone asking what I’d like this Christmas, here are a few ideas. No pressure, and thank you for thinking of me."
               : "A few gift ideas for anyone who asks. Thank you for thinking of me.",
           theme: "wishfully",
-          cover: "gifts",
+          cover,
           show_prices: true,
           show_goals: true,
           items: [

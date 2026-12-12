@@ -1,3 +1,4 @@
+import { designEntitlements } from "@/server/design-entitlements";
 import { unlockWishlistDesign } from "@/app/wishlists/account-actions";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
@@ -40,7 +41,9 @@ export async function WishlistEditor({
   wishlist: EditableWishlist;
   access: WishlistAccess;
 }) {
-  const canUploadPaymentQr = Boolean(await wishlistAccount());
+  const account = await wishlistAccount();
+  const canUploadPaymentQr = Boolean(account);
+  const designAccess = await designEntitlements(account?.id);
   const published = Boolean(wishlist.published_at);
   const atLimit = wishlist.items.length >= wishlist.item_limit;
   return (
@@ -291,6 +294,7 @@ export async function WishlistEditor({
             </section>
             <WishlistCustomLink wishlist={wishlist}>
               <WishlistAppearance
+                designAccess={designAccess}
                 member={wishlist.account_linked}
                 wishlistId={wishlist.id}
                 unlock={unlockWishlistDesign.bind(null, access, wishlist.slug)}

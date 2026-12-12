@@ -2,6 +2,39 @@ import { textLength } from "./text-limits";
 
 export const storyDesigns = [
   {
+    id: "velvet",
+    style: "illustrated",
+    name: "Velvet Invitation",
+    colour: "#f4cad9",
+    description: "An invitation tucked into an illustrated envelope.",
+    qr: { offsetY: 0, x: 405, y: 1020, size: 270, angle: 0, cx: 540, cy: 1155 },
+  },
+  {
+    id: "daydream",
+    style: "illustrated",
+    name: "Daydream Club",
+    colour: "#e8edff",
+    description: "Little wishes and a ticket to your daydreams.",
+    qr: { offsetY: 0, x: 151, y: 1220, size: 281, angle: 0, cx: 291, cy: 1360 },
+  },
+  {
+    id: "conservatory",
+    style: "illustrated",
+    name: "The Conservatory",
+    colour: "#e9efdf",
+    description: "A hanging keepsake in a flowering garden.",
+    qr: { offsetY: 0, x: 400, y: 1110, size: 281, angle: 0, cx: 540, cy: 1250 },
+  },
+  {
+    id: "christmas",
+    style: "illustrated",
+    name: "Pasko, With Love",
+    colour: "#173f30",
+    description: "Christmas parols and a ribbon-tied gift tag.",
+    qr: { offsetY: 0, x: 650, y: 1300, size: 302, angle: 0, cx: 801, cy: 1451 },
+  },
+
+  {
     id: "unwrapped",
     style: "illustrated",
     name: "Unwrapped",

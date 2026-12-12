@@ -118,3 +118,25 @@
     width: calc(100vw - 32px);
   }
 }
+.illustratedBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: var(--wishlist-soft);
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+}
+.illustratedBanner p {
+  font:
+    600 22px/1.2 Georgia,
+    serif;
+  color: var(--accent);
+  margin: 0;
+}
+.illustratedBanner img {
+  width: 100px;
+  height: 80px;
+  object-fit: contain;
+}

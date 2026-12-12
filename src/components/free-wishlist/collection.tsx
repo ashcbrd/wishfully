@@ -7,6 +7,8 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { isSpecialDesign } from "@/domain/special-designs";
+import { wishlistDesigns } from "./designs";
 import { PickerDialog } from "@/components/controls/picker-dialog";
 import { ChoiceTabs } from "@/components/choice-tabs";
 import { BrandSymbol } from "@/components/icons/brand-symbol";
@@ -134,6 +136,17 @@ export function WishlistCollection({
           className={`${styles.giftDialog} ${selected.kind === "item" ? styles.productDialog : ""}`}
           style={dialogStyle}
         >
+          {isSpecialDesign(design) && (
+            <div className={styles.illustratedBanner}>
+              <p>{wishlistDesigns[design].note}</p>
+              <img
+                src={wishlistDesigns[design].artwork}
+                alt=""
+                width={100}
+                height={80}
+              />
+            </div>
+          )}
           {renderCard(selected, false)}
         </PickerDialog>
       )}

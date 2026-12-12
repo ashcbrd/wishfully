@@ -1,5 +1,23 @@
 # Implementation status
 
+## Premium and seasonal HTML design previews, 13 December 2026
+
+Latest refinement: matched all four artwork sets to the landing-page second-section matte, softly faceted illustration family. Preserved public/modal layouts and distinct QR coordinates. Velvet now has a tall invitation and side bow, and Daydream headline/scene are straight while its ticket stays tilted. Five-width prototype checks, audio/offline checks and all four rendered QR decodes passed. Typecheck, controls and production build passed.
+
+Source fixes: row-menu hover/open state uses a subtle pale tint; empty appearance previews use four labelled sample gifts and photos without changing actual wishlist data or the appearance save payload. These source changes and the prototype refinement have not been deployed.
+
+QR composition revision: replaced the shared bottom Story panel with four individual treatments: invitation card, floating ticket, hanging garden tag, and ribbon-tied Christmas gift tag. The HTML previews passed the five-width layout matrix. Production integration remains on hold following the requested design revision; Christmas creator access will require server-verified sign-in when integrated.
+
+Illustration pass: generated four transparent dimensional artwork assets with the built-in image tool, using the existing Wishfully envelope as a style reference. Velvet uses a ribbon/envelope/seal scene, Daydream clouds/hearts/stars, Conservatory a flowering garden arch, and Christmas a green tree/red bows/parols/gifts. Shared art appears in each public hero, illustration-only Story and compact gift-modal banner. Christmas retains green/red styling and five-colour lights. Artwork and complete prompts are stored in the preview folder. These supersede the earlier flat decorative Story treatments.
+
+Created standalone HTML prototypes in `outputs/premium-designs/`: Velvet Invitation, Daydream Club, The Conservatory, and Pasko, With Love. Each has a responsive public wishlist, 9:16 Story composition, and matching product/cash gift dialog. Sample filters preserve normal card widths and first-column placement; phones use two columns.
+
+Christmas alone has opt-in credited CC BY 4.0 instrumental audio, pausable snowfall/twinkling lights, reduced-motion support, and a demonstrable expiry at `2027-01-07T00:00:00+08:00`. The preview switches to free Classic without changing sample gifts and stops audio. The audio is Kevin MacLeod's “Wish Background,” a Christmas instrumental, not a licensed Filipino recording. Track attribution and excerpt modifications are documented in the preview README and public credit.
+
+Chrome checks passed across 1440/1280/820/390/320px for all four sets: overflow, row heights, filtered card size/position, modal fit/Escape/focus return, Story ratio/fit, illustration-only Story imagery, matching modal artwork, five light colours, reduced motion, and simulated/clock expiry. Separate media/offline checks verified playback, stopping audio at expiration, pausing effects, and file-URL HTML operation. Screenshots and reproducible prototype checks are included in the output directory.
+
+These are design previews, not a production deployment. Referral qualification/entitlements, integration into the production template registry and Story renderer, server-time seasonal enforcement, and production fallback remain integration work. Existing production launch gates remain unchanged.
+
 The application is deployed at `https://wishfully.me` on Railway trial hosting with hosted Supabase and verified Google sign-in. This document separates existing code from provider activation and release verification. **Deployment is not public-launch approval. No real payment processing is enabled.** Earlier dated entries describe the state at that time; the latest deployment entries supersede them.
 
 Current standalone wishlist limits are **10 items without an account and 20 with a free account**, including cash gifts. Optional Google sign-in and recovery of saved lists are implemented. Local and hosted Google activation are verified, including the custom domain; remaining hosted acceptance cases are recorded in [setup](GOOGLE_SIGN_IN.md). Email-code sign-in is removed. Earlier dated entries below describe the previous 30-item model and are superseded by the account increment.
@@ -840,3 +858,13 @@ Gallery column counts now depend only on viewport/container size, not visible gi
 Bank/wallet receiving QR uploads now require an active server-verified account. The check runs before decoding/writing combined cash-gift and receiving-method submissions, on standalone QR uploads, and at the shared image storage boundary. Gift photos, cash gifts without QR uploads and existing public QR viewing remain available without sign-in. The editor hides QR upload inputs for guests and offers sign-in that preserves the authorized draft through the existing claim flow. Private editing credentials alone cannot authorize a new QR upload.
 
 Gift dialogs carry the selected card's palette, surface, radius and shadow through the portal. Product dialogs are capped at 680px and cash dialogs at 880px, with a 240px desktop image column and no repeated gift heading. Phones retain stacked details. Payment QR downloads use a filled selected-accent primary button with white text. Verification and deployment evidence are recorded separately.
+
+## Illustrated collection integration, December 13, 2026
+
+Velvet, Daydream, Conservatory and Christmas now have production public views, themed gift dialogs and server-rendered Story exports. Public pages use compact headers independent of Story layouts; Story QR compositions remain distinct. Appearance previews use sample gifts for empty lists. Menu hover is subtle.
+
+Three distinct new signed-in accounts publishing their first nonempty wishlist through an owner's public wishlist link unlock all three referral designs together. The database deduplicates credits, rejects self-referrals and permanently records earned rewards. Drafts and historical signups do not earn retroactive credit. Both save actions and export routes check server entitlements; anonymous previews do not grant saving/export rights.
+
+Christmas is available to signed-in accounts through January 6, 2027 (Philippine time). Expired public pages fall back to Minimal. Effects respect reduced motion and can be paused; audio starts only after an explicit click, pauses when hidden, and is exclusive to Christmas. Music attribution and bundled font licenses are included.
+
+Verification: local SQL transaction tests cover entitlement enforcement, referral qualification/deduplication/self-referrals and durable rewards. Unit tests cover access checks and seasonal boundaries. Responsive checks cover all four public designs at 320, 390, 820, 1280 and 1440 pixels, including gift dialogs.

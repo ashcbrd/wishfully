@@ -1,0 +1,86 @@
+.root {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 24px 0;
+  margin-bottom: 20px;
+  isolation: isolate;
+  overflow: hidden;
+}
+.root small {
+  width: 100%;
+  font-size: 10px;
+  color: var(--wishlist-muted);
+  position: relative;
+  z-index: 1;
+}
+.root button {
+  position: relative;
+  z-index: 1;
+}
+.lights {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-around;
+  border-top: 1px solid #476846;
+}
+.lights i {
+  width: 7px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--bulb, #f0c74f);
+  box-shadow: 0 0 8px var(--bulb, #f0c74f);
+}
+.lights i:nth-child(5n + 1) {
+  --bulb: #eb5b68;
+}
+.lights i:nth-child(5n + 2) {
+  --bulb: #65cd8c;
+}
+.lights i:nth-child(5n + 3) {
+  --bulb: #edc65a;
+}
+.lights i:nth-child(5n + 4) {
+  --bulb: #72b4f2;
+}
+.lights i:nth-child(5n) {
+  --bulb: #ed88c8;
+}
+.root[data-motion="true"] .lights i {
+  animation: twinkle 3s ease-in-out infinite alternate;
+}
+.lights i:nth-child(2n) {
+  animation-delay: -1.5s !important;
+}
+.snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.snow i {
+  position: absolute;
+  top: -16px;
+  color: #a8b7a5;
+  animation: snow 7s linear infinite;
+  font-size: 12px;
+  font-style: normal;
+}
+@keyframes snow {
+  to {
+    transform: translate(12px, 180px);
+  }
+}
+@keyframes twinkle {
+  to {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .root .lights i,
+  .snow i {
+    animation: none !important;
+  }
+}

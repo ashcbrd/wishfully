@@ -1,3 +1,5 @@
+import { christmasAvailable } from "@/domain/special-designs";
+import { ChristmasEffects } from "./christmas-effects";
 import Image from "next/image";
 import { brandArtwork } from "@/components/brand-artwork";
 import { Icon } from "@/components/icons/icon";
@@ -32,6 +34,8 @@ export function WishlistPresentation({
   sampleContent?: SampleGiftContent;
   headingId?: string;
 }) {
+  if (wishlist.cover === "christmas" && !christmasAvailable())
+    wishlist = { ...wishlist, cover: "minimal" };
   const Heading = preview ? "h2" : "h1";
   const design = wishlistDesigns[wishlist.cover];
   const titleLength = textLength(wishlist.title);
@@ -39,7 +43,7 @@ export function WishlistPresentation({
   return (
     <div
       className={styles.surface}
-      style={wishlistThemeStyle(wishlist.theme)}
+      style={wishlistThemeStyle(wishlist.theme, wishlist.cover)}
       data-cover={wishlist.cover}
     >
       <div className={styles.canvas}>
@@ -109,6 +113,7 @@ export function WishlistPresentation({
             )}
           </div>
         </header>
+        {wishlist.cover === "christmas" && !preview && <ChristmasEffects />}
         <div className={styles.collectionSurface}>
           <WishlistCollection
             sampleContent={sampleContent}

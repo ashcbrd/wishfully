@@ -10,6 +10,26 @@ export const wishlistDesigns: Record<
     note: string;
   }
 > = {
+  velvet: {
+    name: "Velvet Invitation",
+    artwork: brandArtwork.envelope,
+    note: "An invitation sealed with love.",
+  },
+  daydream: {
+    name: "Daydream Club",
+    artwork: "/artwork/collection/daydream.webp",
+    note: "Little wishes. Big daydreams.",
+  },
+  conservatory: {
+    name: "The Conservatory",
+    artwork: "/artwork/collection/conservatory.webp",
+    note: "Good things, gently gathered.",
+  },
+  christmas: {
+    name: "Pasko, With Love",
+    artwork: "/artwork/collection/christmas.webp",
+    note: "A little Christmas, a lot of love.",
+  },
   gifts: {
     name: "Unwrapped",
     artwork: "/brand/og-v3/ribbon.png",

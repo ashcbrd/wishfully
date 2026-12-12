@@ -1,3 +1,5 @@
+import { isSpecialDesign } from "@/domain/special-designs";
+import { renderSpecialStory } from "./special-story";
 import "server-only";
 import { join } from "node:path";
 import {
@@ -29,6 +31,10 @@ function assets() {
       )
     )
       throw new Error("Story font unavailable");
+    GlobalFonts.registerFromPath(
+      join(process.cwd(), "src/app/fonts/libre-baskerville.ttf"),
+      "Wishfully Serif",
+    );
     GlobalFonts.registerFromPath(
       join(process.cwd(), "src/app/fonts/nunito-og-extrabold.ttf"),
       "Wishfully Story",
@@ -88,6 +94,8 @@ async function renderStory(
   preview: boolean,
 ) {
   const artwork = await assets();
+  if (isSpecialDesign(design))
+    return renderSpecialStory(design, text, qrContent, width, preview);
   const qr = await loadImage(
     await QRCode.toBuffer(qrContent, {
       width: 512,

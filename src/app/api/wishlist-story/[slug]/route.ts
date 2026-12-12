@@ -1,3 +1,5 @@
+import { isSpecialDesign } from "@/domain/special-designs";
+import { designEntitlements } from "@/server/design-entitlements";
 import { z } from "zod";
 import { storyTextLimits } from "@/domain/story-designs";
 import { storyDesignIds } from "@/domain/design-access";
@@ -37,10 +39,7 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ slug: string }> },
 ) {
-  if (
-    request.headers.get("origin") !== origin() ||
-    request.headers.get("content-type")?.split(";")[0] !== "application/json"
-  )
+  if (!validRequest(request))
     return failure("This request could not be verified.", 403);
   const preview = new URL(request.url).searchParams.get("preview") === "1";
   try {
@@ -108,6 +107,8 @@ export async function POST(
 
       return parsed;
     }
+    const locked = await specialExportDenied(parsed.data.design, preview);
+    if (locked) return locked;
     const { slug } = await params;
     const wishlist = await readFreeWishlist(slug);
     if (!wishlist) return failure("This wishlist is no longer available.", 404);
@@ -155,4 +156,22 @@ export async function POST(
       error instanceof ActionError ? 429 : 500,
     );
   }
+}
+
+function validRequest(request: Request) {
+  return (
+    request.headers.get("origin") === origin() &&
+    request.headers.get("content-type")?.split(";")[0] === "application/json"
+  );
+}
+async function specialExportDenied(design: string, preview: boolean) {
+  if (preview || !isSpecialDesign(design)) return null;
+  const account = await wishlistAccount();
+  const access = await designEntitlements(account?.id);
+  return access.unlocked.includes(design)
+    ? null
+    : failure(
+        "This Story design is locked. Check referral progress or Christmas availability.",
+        403,
+      );
 }

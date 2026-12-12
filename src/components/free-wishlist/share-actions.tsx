@@ -1,3 +1,4 @@
+import { designEntitlements } from "@/server/design-entitlements";
 import { wishlistAccount } from "@/server/free-wishlists";
 import { ActionError } from "@/server/result";
 import { unlockWishlistDesign } from "@/app/wishlists/account-actions";
@@ -25,8 +26,11 @@ export async function WishlistShareActions({
   access?: WishlistAccess | null;
 }) {
   let member = false;
+  let designAccess = await designEntitlements();
   try {
-    member = Boolean(await wishlistAccount());
+    const account = await wishlistAccount();
+    member = Boolean(account);
+    designAccess = await designEntitlements(account?.id);
   } catch (error) {
     if (!(error instanceof ActionError)) throw error;
   }
@@ -36,6 +40,7 @@ export async function WishlistShareActions({
     <div className={styles.actions}>
       <Share path={path} title={title} compact primary showLink />
       <StoryDownload
+        designAccess={designAccess}
         member={member}
         unlock={unlockWishlistDesign.bind(null, access, slug)}
         slug={slug}

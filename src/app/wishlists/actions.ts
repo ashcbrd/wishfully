@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { textLimits } from "@/domain/text-limits";
+import { isSpecialDesign } from "@/domain/special-designs";
+import { designEntitlements } from "@/server/design-entitlements";
 import { isFreeWishlistDesign } from "@/domain/design-access";
 import {
   freeGiftInput,
@@ -93,6 +95,15 @@ export async function saveWishlistAppearance(
       return {
         error: "Save your wishlist to a free account to use this design.",
       };
+    if (isSpecialDesign(parsed.data.cover)) {
+      const account = await wishlistAccount();
+      const access = await designEntitlements(account?.id);
+      if (!access.unlocked.includes(parsed.data.cover))
+        return {
+          error:
+            "This design is locked. Check your referral progress or Christmas availability.",
+        };
+    }
     const { error } = await service().rpc("set_free_wishlist_appearance", {
       credential: wishlist.credential,
       expected_revision: revision,

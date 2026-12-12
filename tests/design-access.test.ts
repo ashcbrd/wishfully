@@ -9,6 +9,7 @@ import { freeStoryLayouts } from "../src/components/free-wishlist/story-free-lay
 import { wishlistCoverIds } from "../src/domain/wishlist-appearance";
 const mocks = vi.hoisted(() => ({
   account: vi.fn(),
+  access: vi.fn(),
   read: vi.fn(),
   render: vi.fn(),
   preview: vi.fn(),
@@ -16,6 +17,9 @@ const mocks = vi.hoisted(() => ({
   consume: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
+vi.mock("@/server/design-entitlements", () => ({
+  designEntitlements: mocks.access,
+}));
 vi.mock("@/server/config", () => ({ origin: () => "https://example.test" }));
 vi.mock("@/server/free-wishlists", () => ({
   wishlistAccount: mocks.account,
@@ -57,6 +61,7 @@ const invoke = (
   );
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.access.mockResolvedValue({ referrals: 0, unlocked: [] });
   mocks.account.mockResolvedValue({ id: "verified-user" });
   mocks.read.mockResolvedValue({ slug, title: "Saved wishlist title" });
   mocks.render.mockResolvedValue(Buffer.from("png"));
@@ -216,5 +221,26 @@ describe("protected Story exports", () => {
       180,
       300,
     );
+  });
+});
+
+describe("illustrated collection export entitlement", () => {
+  it.each(["velvet", "daydream", "conservatory", "christmas"])(
+    "rejects locked %s even for signed-in callers",
+    async (design) => {
+      expect((await invoke({ ...valid, design })).status).toBe(403);
+      expect(mocks.render).not.toHaveBeenCalled();
+      expect((await invoke({ ...valid, design }, undefined, true)).status).toBe(
+        200,
+      );
+    },
+  );
+  it("uses server eligibility for an unlocked design", async () => {
+    mocks.access.mockResolvedValue({
+      referrals: 3,
+      unlocked: ["velvet", "daydream", "conservatory"],
+    });
+    expect((await invoke({ ...valid, design: "velvet" })).status).toBe(200);
+    expect(mocks.access).toHaveBeenCalledWith("verified-user");
   });
 });

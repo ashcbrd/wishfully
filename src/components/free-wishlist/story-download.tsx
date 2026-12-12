@@ -1,5 +1,12 @@
 "use client";
 
+import {
+  isSpecialDesign,
+  specialDesignLocked,
+  designIsLocked,
+  designAccessLabel,
+  type SpecialDesign,
+} from "@/domain/special-designs";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   accountFreeStoryDesign,
@@ -31,6 +38,7 @@ type StoryProps = {
   title: string;
   theme?: WishlistTheme;
   member: boolean;
+  designAccess?: { referrals: number; unlocked: SpecialDesign[] };
   unlock: UnlockDesign;
 };
 type Renderer = Awaited<ReturnType<typeof createStoryRenderer>>;
@@ -129,6 +137,7 @@ function StoryDialog({
   settings,
   onChange,
   member,
+  designAccess = { referrals: 0, unlocked: [] },
   unlock,
 }: StoryProps & {
   onClose: () => void;
@@ -159,7 +168,13 @@ function StoryDialog({
   } | null>(null);
   const [error, setError] = useState("");
   const textValid = isStoryTextValid(text);
-  const locked = !member && !isFreeStoryDesign(design);
+  const exclusiveLocked = specialDesignLocked(design, designAccess.unlocked);
+  const locked = designIsLocked(
+    design,
+    member,
+    designAccess.unlocked,
+    isFreeStoryDesign,
+  );
   const ready =
     textValid &&
     result?.settings === settings &&
@@ -293,16 +308,18 @@ function StoryDialog({
                 : displayed && !ready && !error
                   ? "Updating your preview…"
                   : locked
-                    ? "Preview QR only · Free with an account"
+                    ? "Preview QR only · Unlock this design to download"
                     : "1080 × 1920 PNG · Ready for Stories"}
             </p>
           </div>
         </div>
         <div className={styles.controls}>
           <p id={`${id}-description`} className={styles.description}>
-            {locked
-              ? "Try a design with your own words and colors. Sign in for free to download it with your wishlist QR."
-              : "Choose a look, add your words, and make it yours. The QR opens your wishlist."}
+            {exclusiveLocked
+              ? "Preview the illustrated collection. Unlock it through referrals, or sign in for Christmas during the season."
+              : locked
+                ? "Try a design with your own words and colors. Sign in for free to download it with your wishlist QR."
+                : "Choose a look, add your words, and make it yours. The QR opens your wishlist."}
           </p>
           <fieldset className={styles.choices}>
             <legend>Choose a design</legend>
@@ -345,7 +362,7 @@ function StoryDialog({
                     <span className={styles.optionName}>{option.name}</span>
                     {!isFreeStoryDesign(option.id) && (
                       <span className={styles.accountBadge}>
-                        Free with an account
+                        {designAccessLabel(option.id)}
                       </span>
                     )}
                     <span className={styles.optionStyle} aria-hidden="true">
@@ -364,14 +381,11 @@ function StoryDialog({
               ))}
             </div>
           </fieldset>
-          <ThemePicker
-            value={theme}
+          <StoryThemeChoice
+            design={design}
+            theme={theme}
             onChange={(value) => onChange({ ...settings, theme: value })}
           />
-          <p className={styles.fieldHint}>
-            These colors only change this Story image. Your saved wishlist stays
-            the same.
-          </p>
           <div className={styles.personalize}>
             <div className={styles.sectionHeading}>
               <h3>Add your words.</h3>
@@ -528,7 +542,13 @@ function StoryDialog({
               : "Free to download. Yours to share."}
           </span>
         </p>
-        {locked ? (
+        {exclusiveLocked ? (
+          <p role="status">
+            {design === "christmas"
+              ? "Sign in during the Christmas season to download this design."
+              : `Share your public wishlist link. Three new accounts publishing their first wishlist unlock all three collection designs. Progress: ${Math.min(designAccess.referrals, 3)} / 3.`}
+          </p>
+        ) : locked ? (
           <DesignGate
             compact
             name={storyDesigns.find((item) => item.id === design)!.name}
@@ -566,4 +586,25 @@ function StoryDialog({
       </div>
     );
   }
+}
+
+function StoryThemeChoice({
+  design,
+  theme,
+  onChange,
+}: {
+  design: string;
+  theme: WishlistTheme;
+  onChange: (value: WishlistTheme) => void;
+}) {
+  if (isSpecialDesign(design)) return null;
+  return (
+    <>
+      <ThemePicker value={theme} onChange={onChange} />
+      <p className={styles.fieldHint}>
+        These colors only change this Story image. Your saved wishlist stays the
+        same.
+      </p>
+    </>
+  );
 }
