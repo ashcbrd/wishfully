@@ -695,132 +695,291 @@
   }
 }
 
-/* Illustrated collections: compact public headers, independent of Story geometry. */
-.surface:is(
-  [data-cover="velvet"],
-  [data-cover="daydream"],
-  [data-cover="conservatory"],
-  [data-cover="christmas"]
-) {
-  --wishlist-canvas: var(--wishlist-soft);
-  --wishlist-card-surface: var(--wishlist-paper);
+/* Each illustrated collection is a complete public page, not a Story poster. */
+.surface[data-illustrated="true"] {
+  --wishlist-canvas: var(--wishlist-paper);
+  --wishlist-card-surface: #fffdf8;
   --wishlist-card-padding: 12px;
-  --wishlist-card-radius: 20px;
-  --wishlist-card-shadow: 0 4px 0
-    color-mix(in srgb, var(--accent), transparent 85%);
+  --wishlist-card-radius: 18px;
+  --wishlist-card-shadow: 0 3px 0
+    color-mix(in srgb, var(--accent), transparent 83%);
 }
-.surface:is(
-    [data-cover="velvet"],
-    [data-cover="daydream"],
-    [data-cover="conservatory"],
-    [data-cover="christmas"]
-  )
-  .cover {
+.surface[data-illustrated="true"] .canvas {
+  padding: 24px;
+  overflow: hidden;
+  border: 1px solid var(--wishlist-line);
+}
+.surface[data-illustrated="true"] .cover {
   min-height: 0;
-  padding: 28px 32px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 30%;
-  gap: 24px;
-  border-radius: 24px;
-  background: var(--wishlist-paper);
-  margin-bottom: 28px;
+  grid-template-columns: minmax(0, 1fr) 34%;
+  gap: 28px;
+  padding: 40px 44px;
+  margin: 0;
+  border-radius: 16px;
 }
-.surface:is(
-    [data-cover="velvet"],
-    [data-cover="daydream"],
-    [data-cover="conservatory"],
-    [data-cover="christmas"]
-  )
-  .art {
+.surface[data-illustrated="true"] .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: 0.17em;
+  margin-bottom: 22px;
+}
+.surface[data-illustrated="true"] .eyebrow::before {
+  content: "";
+  width: 24px;
+  height: 1px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+.surface[data-illustrated="true"] .title {
+  font-size: clamp(34px, 5.4cqw, 66px);
+  letter-spacing: -0.045em;
+}
+.surface[data-illustrated="true"] .message {
+  font-size: 15px;
+  max-width: 43ch;
+}
+.surface[data-illustrated="true"] .meta {
+  margin-top: 22px;
+}
+.surface[data-illustrated="true"] .meta a {
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0 16px;
+  text-decoration: none;
+  transition: background 0.18s ease;
+}
+.surface[data-illustrated="true"] .meta a:hover {
+  background: #ffffff18;
+}
+.surface[data-illustrated="true"] .art {
   position: relative;
   inset: auto;
   grid-column: 2;
-  height: 220px;
   width: 100%;
+  height: 280px;
   aspect-ratio: auto;
   transform: none;
+  isolation: isolate;
 }
-.surface:is(
-    [data-cover="velvet"],
-    [data-cover="daydream"],
-    [data-cover="conservatory"],
-    [data-cover="christmas"]
-  )
-  .illustration {
+.surface[data-illustrated="true"] .illustration {
+  position: relative;
   width: 100%;
   height: 100%;
   object-fit: contain;
   transform: none;
+  animation: none;
+  z-index: 1;
 }
-.surface:is(
-    [data-cover="velvet"],
-    [data-cover="conservatory"],
-    [data-cover="christmas"]
-  )
-  .title {
-  font-family: Georgia, serif;
-  font-weight: 600;
-  letter-spacing: -0.04em;
+.artHalo {
+  position: absolute;
+  inset: 5% 0;
+  z-index: 0;
+}
+.collectionRibbon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 20px 12px;
+  color: var(--accent);
+}
+.collectionRibbon p {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+.collectionRibbon > span {
+  color: var(--accent);
+  font-size: 16px;
+}
+.surface[data-illustrated="true"] .collectionSurface {
+  padding: 28px 24px 0;
+  border-radius: 16px;
+  background: var(--wishlist-paper);
+  border: 1px solid var(--wishlist-line);
+}
+.surface[data-illustrated="true"] .closing {
+  margin-top: 28px;
+  padding: 24px 0;
+}
+/* Velvet: a burgundy invitation, gilded edges and fine striped wrapping paper. */
+.surface[data-cover="velvet"] .canvas {
+  background: repeating-linear-gradient(
+    90deg,
+    #edd5da 0 20px,
+    #f4e3e6 20px 40px
+  );
 }
 .surface[data-cover="velvet"] .cover {
-  background: #652739;
-  color: #fff2dc;
-  border: 1px solid #b9986866;
+  background:
+    radial-gradient(ellipse at 90% 20%, #883f55, transparent 65%), #542638;
+  color: #fff1dc;
+  border: 1px solid #ab8153;
+  outline: 1px solid #d5b17b80;
+  outline-offset: -9px;
+  box-shadow: 0 7px 0 #be8e9b;
+}
+.surface[data-cover="velvet"] .title,
+.surface[data-cover="conservatory"] .title,
+.surface[data-cover="christmas"] .title {
+  font-family: Georgia, serif;
+  font-weight: 500;
+}
+.surface[data-cover="velvet"] .artHalo {
+  border: 1px solid #d7b57a80;
+  outline: 1px solid #d7b57a50;
+  outline-offset: 9px;
+  border-radius: 50% 50% 8px 8px;
+  background: radial-gradient(ellipse, #b26e7540, transparent 70%);
+}
+.surface[data-cover="velvet"] .illustration {
+  padding: 36px;
+}
+.surface[data-cover="velvet"] .collectionRibbon {
+  margin-top: 7px;
+}
+/* Daydream: a blue graph-paper sky with a floating illustrated constellation. */
+.surface[data-cover="daydream"] .canvas {
+  background-color: #e5eaff;
+  background-image:
+    linear-gradient(#fff6 1px, transparent 1px),
+    linear-gradient(90deg, #fff6 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 .surface[data-cover="daydream"] .cover {
-  background: #eef0ff;
-  color: #263775;
+  background: #303f86;
+  color: #fff9df;
+  border-radius: 28px 28px 70px 28px;
+  box-shadow: 0 7px 0 #b4bce5;
+}
+.surface[data-cover="daydream"] .artHalo {
+  inset: 12% -5%;
+  border: 1px dashed #f0db8a99;
+  border-radius: 50%;
+  transform: rotate(-20deg);
+  background: radial-gradient(ellipse, #d9b6ea35, transparent 70%);
+}
+.surface[data-cover="daydream"] .collectionSurface {
+  border: 1px dashed #929dce;
+  border-radius: 28px;
+}
+/* Conservatory: botanical stationery, an arched illustration and green trellis. */
+.surface[data-cover="conservatory"] .canvas {
+  background:
+    repeating-linear-gradient(90deg, #dfe8d5 0 1px, transparent 1px 48px),
+    repeating-linear-gradient(0deg, #dfe8d5 0 1px, #edf1e6 1px 48px);
 }
 .surface[data-cover="conservatory"] .cover {
-  background: #f8faef;
+  background: #fffaf0;
   color: #254837;
-  border: 1px solid #9aad8588;
+  border: 1px solid #8ca17f;
+  border-radius: 100px 100px 12px 12px;
+  outline: 1px solid #b4c0a0;
+  outline-offset: -9px;
+}
+.surface[data-cover="conservatory"] .artHalo {
+  background: #e3ebd7;
+  border-radius: 50% 50% 0 0;
+  inset: 10% 12% 6%;
+}
+.surface[data-cover="conservatory"] .collectionSurface {
+  border-top: 4px double #8ca17f;
+}
+/* Pasko: deep green, red ribbon stripes, warm gold and parol illustrations. */
+.surface[data-cover="christmas"] .canvas {
+  background: repeating-linear-gradient(
+    45deg,
+    #a83b42 0 10px,
+    #bd4c50 10px 20px
+  );
+  border-color: #9d303b;
 }
 .surface[data-cover="christmas"] .cover {
-  background: #173f30;
+  background:
+    radial-gradient(ellipse at 90% 30%, #365e3c, transparent 65%), #173f30;
   color: #fff3d8;
-  border: 1px solid #d4b76d88;
+  border: 1px solid #dfbd75;
+  outline: 1px dashed #dfbd7580;
+  outline-offset: -10px;
+  border-radius: 16px 16px 48px 48px;
+}
+.surface[data-cover="christmas"] .artHalo {
+  border: 1px solid #d7b57a66;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #dcb75b22, transparent 65%);
+}
+.surface[data-cover="christmas"] .collectionRibbon {
+  color: #fff3d8;
+}
+.surface[data-cover="christmas"] .collectionRibbon > span {
+  color: #ffe099;
+}
+.surface[data-cover="christmas"] .collectionSurface {
+  border: 1px solid #d7b57a;
 }
 @container (max-width:600px) {
-  .surface:is(
-      [data-cover="velvet"],
-      [data-cover="daydream"],
-      [data-cover="conservatory"],
-      [data-cover="christmas"]
-    )
-    .cover {
-    padding: 22px 18px;
-    grid-template-columns: minmax(0, 1fr) 90px;
-    gap: 12px;
-    text-align: left;
+  .surface[data-illustrated="true"] .canvas {
+    padding: 12px;
+    border-radius: 22px;
   }
-  .surface:is(
-      [data-cover="velvet"],
-      [data-cover="daydream"],
-      [data-cover="conservatory"],
-      [data-cover="christmas"]
-    )
-    .art {
-    height: 120px;
+  .surface[data-illustrated="true"] .cover {
     display: block;
+    padding: 24px;
+    border-radius: 18px;
   }
-  .surface:is(
-      [data-cover="velvet"],
-      [data-cover="daydream"],
-      [data-cover="conservatory"],
-      [data-cover="christmas"]
-    )
-    .title {
-    font-size: clamp(24px, 7cqw, 36px);
+  .surface[data-illustrated="true"] .art {
+    position: absolute;
+    inset: 16px 16px auto auto;
+    width: 68px;
+    height: 68px;
   }
-  .surface:is(
-      [data-cover="velvet"],
-      [data-cover="daydream"],
-      [data-cover="conservatory"],
-      [data-cover="christmas"]
-    )
-    .message {
+  .surface[data-illustrated="true"] .artHalo {
+    inset: 0;
+    outline: none;
+  }
+  .surface[data-illustrated="true"] .illustration {
+    padding: 0;
+  }
+  .surface[data-illustrated="true"] .eyebrow {
+    display: flex;
+    min-height: 50px;
+    max-width: none;
+    padding-right: 64px;
+    font-size: 9px;
+    margin-bottom: 18px;
+  }
+  .surface[data-illustrated="true"] .eyebrow::before {
+    width: 12px;
+  }
+  .surface[data-illustrated="true"] .title {
+    font-size: clamp(30px, 8.7cqw, 42px);
+  }
+  .surface[data-illustrated="true"] .message {
     font-size: 13px;
-    margin-top: 14px;
+    margin-top: 16px;
+  }
+  .surface[data-illustrated="true"] .meta {
+    gap: 10px;
+    margin-top: 18px;
+    font-size: 11px;
+  }
+  .surface[data-illustrated="true"] .collectionSurface {
+    padding: 18px 10px 0;
+  }
+  .collectionRibbon {
+    gap: 10px;
+    padding: 18px 5px;
+  }
+  .collectionRibbon p {
+    font-size: 10px;
+  }
+  .surface[data-cover="daydream"] .cover {
+    border-bottom-right-radius: 44px;
+  }
+  .surface[data-cover="conservatory"] .cover {
+    border-radius: 42px 42px 12px 12px;
   }
 }

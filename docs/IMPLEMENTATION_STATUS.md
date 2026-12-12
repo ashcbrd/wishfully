@@ -868,3 +868,9 @@ Three distinct new signed-in accounts publishing their first nonempty wishlist t
 Christmas is available to signed-in accounts through January 6, 2027 (Philippine time). Expired public pages fall back to Minimal. Effects respect reduced motion and can be paused; audio starts only after an explicit click, pauses when hidden, and is exclusive to Christmas. Music attribution and bundled font licenses are included.
 
 Verification: local SQL transaction tests cover entitlement enforcement, referral qualification/deduplication/self-referrals and durable rewards. Unit tests cover access checks and seasonal boundaries. Responsive checks cover all four public designs at 320, 390, 820, 1280 and 1440 pixels, including gift dialogs.
+
+### Public collection art direction refinement
+
+The four public views now have distinct page treatments: gilded burgundy invitation and striped paper (Velvet), constellation on a blue graph-paper canvas (Daydream), arched botanical stationery and trellis (Conservatory), and evergreen/gold panels with red ribbon stripes (Christmas). Collection panels, decorative dividers and header framing extend the illustration style beyond a single hero image. Mobile headers give the title its full width with a separate illustration beside the owner label. Story compositions and QR positions are unchanged.
+
+Validation for this visual refinement: lint, TypeScript, custom-control checks, architecture boundaries, duplicate checks and production build passed. Twenty responsive browser cases (four themes at 320/390/820/1280/1440 pixels) passed without horizontal overflow; gift dialogs opened and closed successfully.

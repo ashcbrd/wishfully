@@ -1,4 +1,4 @@
-import { christmasAvailable } from "@/domain/special-designs";
+import { christmasAvailable, isSpecialDesign } from "@/domain/special-designs";
 import { ChristmasEffects } from "./christmas-effects";
 import Image from "next/image";
 import { brandArtwork } from "@/components/brand-artwork";
@@ -45,6 +45,7 @@ export function WishlistPresentation({
       className={styles.surface}
       style={wishlistThemeStyle(wishlist.theme, wishlist.cover)}
       data-cover={wishlist.cover}
+      data-illustrated={isSpecialDesign(wishlist.cover)}
     >
       <div className={styles.canvas}>
         <header
@@ -91,6 +92,7 @@ export function WishlistPresentation({
             </div>
           </div>
           <div className={styles.art} aria-hidden="true">
+            <span className={styles.artHalo} />
             {wishlist.cover === "minimal" && (
               <span className={styles.count}>
                 {String(wishlist.items.length).padStart(2, "0")}
@@ -113,6 +115,13 @@ export function WishlistPresentation({
             )}
           </div>
         </header>
+        {isSpecialDesign(wishlist.cover) && (
+          <div className={styles.collectionRibbon}>
+            <span aria-hidden="true">✦</span>
+            <p>{design.note}</p>
+            <span aria-hidden="true">✦</span>
+          </div>
+        )}
         {wishlist.cover === "christmas" && !preview && <ChristmasEffects />}
         <div className={styles.collectionSurface}>
           <WishlistCollection
