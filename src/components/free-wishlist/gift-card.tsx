@@ -60,6 +60,7 @@ export function WishlistGiftCard({
     item.kind === "item" && !item.description && !item.notes && !item.variant;
   return (
     <article
+      data-expanded={expanded || undefined}
       data-mobile-card={onOpen ? "true" : undefined}
       className={`${styles.card} gift-card${item.kind === "cash" ? ` ${styles.cash} cash-gift-card` : ""}`}
     >

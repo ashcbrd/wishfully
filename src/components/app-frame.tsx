@@ -34,7 +34,7 @@ function Frame({
   const pathname = usePathname();
   if (pathname === "/") return children;
   const publicWishlist =
-    /^\/wishlists\/[a-f0-9]{36}$/.test(pathname) ||
+    /^\/wishlists\/(?:[a-f0-9]{36}|sample\/[^/]+)$/.test(pathname) ||
     isCustomWishlistPath(pathname);
   const freeWishlist = publicWishlist || pathname.startsWith("/wishlists/");
   const guest =

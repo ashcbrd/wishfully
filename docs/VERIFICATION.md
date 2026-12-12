@@ -2,6 +2,12 @@
 
 This records checks executed against the delivered local source. It is not a production release approval or a claim that every feature has end-to-end coverage.
 
+## Full-page samples and gift detail divider, 12 December 2026
+
+- Production build, ESLint, custom controls, formatting and all 235 unit tests passed. Final selected browser run: 22 passed, two intentional mobile skips for viewport matrices already exercised in the desktop project. Matrix includes 320, 390, 768, 820, 1280 and 1440 px.
+- Verified homepage previews navigate to the matching sample page, browser Back and keyboard activation work, sample cash QR download/copy remains available, mobile detail dismissal returns focus, and gift-body bottom border is zero. Updated obsolete modal/list-toggle assertions to the new page/two-column behavior.
+- Unit route-reservation coverage caught a potential top-level sample/custom-link collision; sample pages now use the existing reserved `/wishlists` prefix. Initial browser assertions were corrected for preview scroll positioning and the Christmas sample destination before the clean final run.
+
 ## Mobile card padding, 12 December 2026
 
 - Application `f38a6b7` deployed successfully through Railway `3ef6d984-09ea-45cb-a880-52a778c100a8`. All six responsive gallery scenarios passed across 320–1920 px, along with production build and custom-control checks.

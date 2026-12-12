@@ -31,6 +31,11 @@ test("phone cards override saved list layout and respect hidden prices in detail
       .click();
     const dialog = page.getByRole("dialog", { name: "Mug", exact: true });
     await expect(
+      dialog
+        .getByRole("heading", { name: "Mug", exact: true, level: 3 })
+        .locator(".."),
+    ).toHaveCSS("border-bottom-width", "0px");
+    await expect(
       dialog.getByText("No estimated price added.", { exact: true }),
     ).toHaveCount(0);
     await expect(
@@ -52,7 +57,7 @@ test("phone cards override saved list layout and respect hidden prices in detail
   }
 });
 
-test("closing mobile gift details keeps the sample wishlist open", async ({
+test("closing mobile gift details returns to the sample page", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -60,6 +65,8 @@ test("closing mobile gift details keeps the sample wishlist open", async ({
   await page
     .getByRole("button", { name: "See a sample wishlist", exact: true })
     .click();
+  await expect(page).toHaveURL(/\/wishlists\/sample\/birthday$/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await page
     .getByRole("button", {
       name: "View details for A travel fund",
@@ -82,8 +89,12 @@ test("closing mobile gift details keeps the sample wishlist open", async ({
   await detail.press("Escape");
   await expect(detail).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "Close sample", exact: true }),
+    page.getByRole("heading", {
+      name: "Sofia’s birthday wishlist",
+      exact: true,
+    }),
   ).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(
     page.getByRole("button", {
       name: "View details for A travel fund",

@@ -4,7 +4,8 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import styles from "./public-page.module.css";
 
-export function PublicCreateBar({ slug }: { slug: string }) {
+export function PublicCreateBar({ slug }: { slug?: string }) {
+  const createHref = slug ? `/wishlists/new?from=${slug}` : "/wishlists/new";
   const [visible, setVisible] = useState(false);
   const [footer, setFooter] = useState<HTMLElement | null>(null);
   useEffect(() => {
@@ -41,7 +42,7 @@ export function PublicCreateBar({ slug }: { slug: string }) {
       {footer &&
         createPortal(
           <div className={styles.desktopCreate}>
-            <Link href={`/wishlists/new?from=${slug}`} className="button-link">
+            <Link href={createHref} className="button-link">
               Create your own wishlist
             </Link>
           </div>,
@@ -53,7 +54,7 @@ export function PublicCreateBar({ slug }: { slug: string }) {
         aria-hidden={!visible}
       >
         <Link
-          href={`/wishlists/new?from=${slug}`}
+          href={createHref}
           className="button-link"
           tabIndex={visible ? 0 : -1}
         >

@@ -133,9 +133,21 @@ test("editor, dialogs, navigation and public lists fit desktop, laptop, tablet a
         await noOverflow(page);
         await page.goto("/wishlists/" + fixture.slug);
         await expect(page.locator(".gift-card")).toHaveCount(3);
-        await page
-          .getByRole("button", { name: "List view", exact: true })
-          .click();
+        if (screen.width > 600) {
+          await page
+            .getByRole("button", { name: "List view", exact: true })
+            .click();
+        } else {
+          await expect(
+            page.getByRole("button", { name: "List view", exact: true }),
+          ).toBeHidden();
+          await expect(
+            page.getByRole("button", {
+              name: "View details for Mug",
+              exact: true,
+            }),
+          ).toBeVisible();
+        }
         await expect(page.locator(".gift-card").last()).toHaveCSS(
           "border-bottom-width",
           "0px",
@@ -181,13 +193,24 @@ test("sample uses the public wishlist and hamburger navigation works across widt
     await page
       .getByRole("button", { name: "See a sample wishlist", exact: true })
       .click();
-    const dialog = page.getByRole("dialog");
+    await expect(page).toHaveURL(/\/wishlists\/sample\/birthday$/);
+    const sample = page.locator("main");
+    let dialog = sample;
     await expect(
       dialog.locator('[data-cover="gifts"][data-layout="gallery"]'),
     ).toBeVisible();
     await expect(dialog.locator(".gift-card")).toHaveCount(3);
     // Reproduce the mixed Gallery case: opening the last cash gift must not
     // leave its QR and controls in a narrow right-hand gallery column.
+    if (screen.width <= 600) {
+      await page
+        .getByRole("button", {
+          name: "View details for A travel fund",
+          exact: true,
+        })
+        .click();
+      dialog = page.getByRole("dialog", { name: "A travel fund", exact: true });
+    }
     await dialog.getByText("Example wallet or bank", { exact: true }).click();
     const cash = dialog.locator(".cash-gift-card");
     await expect(cash.locator(".payment-qr")).toBeVisible();
@@ -201,8 +224,9 @@ test("sample uses the public wishlist and hamburger navigation works across widt
       const recipient = el
         .querySelector(".payment-account")!
         .getBoundingClientRect();
-      const actions = [...el.querySelectorAll("a[download], button")].map(
-        (action) => {
+      const actions = [...el.querySelectorAll("a[download], button")]
+        .filter((action) => action.getBoundingClientRect().height > 0)
+        .map((action) => {
           const rect = action.getBoundingClientRect();
           const css = getComputedStyle(action);
           return {
@@ -213,8 +237,7 @@ test("sample uses the public wishlist and hamburger navigation works across widt
             background: css.backgroundColor,
             radius: css.borderRadius,
           };
-        },
-      );
+        });
       return {
         card: card.width,
         grid: grid.width,
@@ -224,7 +247,8 @@ test("sample uses the public wishlist and hamburger navigation works across widt
         actions,
       };
     });
-    expect(Math.abs(geometry.card - geometry.grid)).toBeLessThan(2);
+    if (screen.width > 600)
+      expect(Math.abs(geometry.card - geometry.grid)).toBeLessThan(2);
     expect(geometry.qr.x).toBeGreaterThanOrEqual(geometry.method.x);
     expect(geometry.qr.right).toBeLessThanOrEqual(geometry.method.right + 1);
     if (geometry.method.width >= 560) {
@@ -246,6 +270,12 @@ test("sample uses the public wishlist and hamburger navigation works across widt
       path: test.info().outputPath(`sample-cash-${screen.width}.png`),
     });
     await dialog.getByText("Example wallet or bank", { exact: true }).click();
+    if (screen.width <= 600) {
+      await dialog.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await noOverflow(page);
+      continue;
+    }
     await dialog
       .getByRole("button", { name: "List view", exact: true })
       .click();
@@ -263,10 +293,8 @@ test("sample uses the public wishlist and hamburger navigation works across widt
     expect(
       await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),
     ).toBe(true);
-    await page
-      .getByRole("button", { name: "Close sample", exact: true })
-      .click();
-    await expect(dialog).not.toBeVisible();
+    await page.getByRole("link", { name: "Back to home", exact: true }).click();
+    await expect(page).toHaveURL("/");
     await noOverflow(page);
   }
 });

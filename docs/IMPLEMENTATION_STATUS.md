@@ -4,6 +4,12 @@ The application is deployed at `https://wishfully.me` on Railway trial hosting w
 
 Current standalone wishlist limits are **10 items without an account and 20 with a free account**, including cash gifts. Optional Google sign-in and recovery of saved lists are implemented. Local and hosted Google activation are verified, including the custom domain; remaining hosted acceptance cases are recorded in [setup](GOOGLE_SIGN_IN.md). Email-code sign-in is removed. Earlier dated entries below describe the previous 30-item model and are superseded by the account increment.
 
+## Full-page sample wishlists and detail cleanup, 12 December 2026
+
+Homepage wishlist previews now navigate to `/wishlists/sample/[occasion]`, using the shared public presentation, site navigation/footer and create action. All six sample occasions are supported; unknown occasions return 404. The existing invitation demo remains a dialog behind the events flag. Phone gift details remain dialogs; their inherited bottom divider and extra bottom padding are removed. Sample routes live beneath the reserved wishlist prefix to avoid custom-link collisions.
+
+Production build, ESLint, formatting, controls and 235 unit tests passed. The 22 selected production browser cases passed (two duplicate mobile viewport matrices intentionally skipped), covering desktop/laptop/tablet/phone, browser Back, sample QR download/copy, modal focus and hidden-price behavior.
+
 ## Mobile card padding correction, 12 December 2026
 
 Compact phone cards now have consistent 12px inner padding, including the image, text and detail-action alignment. This replaces template-dependent padding that resolved to zero in the plain design. Production build, custom-control checks and all six responsive gallery cases passed across phone, tablet, laptop and desktop widths.

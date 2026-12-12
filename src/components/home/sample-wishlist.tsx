@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { WishlistPresentation } from "../free-wishlist/presentation";
 import { PaymentDetails } from "../free-wishlist/cash-gift";
-import { BrandLogo } from "../brand-logo";
+import { PublicCreateBar } from "../free-wishlist/public-create-bar";
+import publicStyles from "../free-wishlist/public-page.module.css";
 import { ProductPhoto } from "./product-photo";
 import { occasions, products, type Occasion } from "./samples";
 import styles from "./sample-wishlist.module.css";
@@ -20,9 +21,9 @@ export function SampleWishlist({ occasion }: { occasion: Occasion }) {
     payment_methods: [],
   };
   return (
-    <div className={`app-shell wishlist-only ${styles.page}`}>
+    <div className={`free-wishlist-public ${publicStyles.page}`}>
       <div className={styles.topbar}>
-        <BrandLogo />
+        <Link href="/">Back to home</Link>
         <span>Sample wishlist</span>
       </div>
       <WishlistPresentation
@@ -87,10 +88,8 @@ export function SampleWishlist({ occasion }: { occasion: Occasion }) {
           This is a sample with example prices. Gifts aren’t reserved here, and
           the sample QR cannot receive money.
         </p>
-        <Link className="button-link" href="/wishlists/new">
-          Create your own wishlist
-        </Link>
       </div>
+      <PublicCreateBar />
     </div>
   );
 }
