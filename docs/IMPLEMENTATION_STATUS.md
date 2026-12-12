@@ -1,5 +1,15 @@
 # Implementation status
 
+## Mobile illustration refinement and Christmas autoplay, 13 December 2026
+
+Refined all four illustrated public surfaces and their shared chooser previews. Velvet uses a layered cream invitation, gilt edging and dimensional ribbon/seal; Daydream keeps its desktop sidebar but uses a full-width illustrated mobile header; Conservatory now has a framed botanical window and full-width mobile typography instead of a small floating image; Christmas has a larger illustrated tree/parol scene with green, red and gold framing. Story layouts and QR placements are unchanged. Two-column mobile gifts, normal filtered card widths and existing themed detail dialogs remain intact.
+
+Christmas public views attempt audible playback at 25% volume on mount. Browser-blocked autoplay retains the Play button; actual media events drive the Play/Pause label. Audio stops on unmount, hidden tabs and seasonal expiration. Other designs and appearance previews do not mount the audio component. Browser policy may still require one tap.
+
+Validation: 262 unit tests, production build, typecheck, lint and custom controls passed. All four designs passed 1440/1280/820/390/320px checks for overflow, two-column phones, consistent filtered widths and gift dialogs. Separate 580/390/320px containers within a desktop viewport passed long-title/art separation checks. Real Chrome playback checks passed both permitted autoplay at 25% volume and blocked-autoplay manual play/pause, plus no audio in Velvet.
+
+Refreshed the Desktop Threads set with the current four-gift grid and themed product modal, retained the working English Story/QR, and added the updated clearly-labelled mock QR as an optional image. Posting images exclude the account avatar. Previous files are archived separately.
+
 ## Personal invites and referral progress, 13 December 2026
 
 Added **Invite friends** to the authenticated profile menu at `/account/invite`. The page provides a stable personal invite link even before the owner creates a wishlist, copy/native sharing, 0/3 progress, previews of Velvet Invitation, Daydream Club and The Conservatory, and an unlocked state. All three Story/public/modal design sets unlock together. Christmas remains a separate signed-in seasonal reward.

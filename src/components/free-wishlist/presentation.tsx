@@ -104,7 +104,7 @@ export function WishlistPresentation({
               className={styles.illustration}
               width={400}
               height={500}
-              sizes="(max-width: 600px) 100px, 320px"
+              sizes="(max-width: 600px) 280px, 400px"
               priority={!preview}
             />
             {wishlist.cover === "hearts" && (

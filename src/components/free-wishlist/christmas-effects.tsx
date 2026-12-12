@@ -8,6 +8,15 @@ export function ChristmasEffects() {
   const [motion, setMotion] = useState(false);
   const [active, setActive] = useState(true);
   useEffect(() => {
+    const player = audio.current;
+    if (player && christmasAvailable() && !document.hidden) {
+      player.volume = 0.25;
+      // Audible autoplay may be blocked. Keep the explicit Play control usable.
+      void player.play().catch(() => {});
+    }
+    return () => player?.pause();
+  }, []);
+  useEffect(() => {
     const query = matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setMotion(!query.matches);
     update();
@@ -61,9 +70,11 @@ export function ChristmasEffects() {
       <audio
         ref={audio}
         src="/artwork/collection/christmas.mp3"
-        preload="none"
+        preload="auto"
         loop
+        onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
+        onError={() => setPlaying(false)}
       />
       <button
         type="button"
@@ -76,7 +87,6 @@ export function ChristmasEffects() {
             audio.current.volume = 0.25;
             try {
               await audio.current.play();
-              setPlaying(true);
             } catch {
               setPlaying(false);
             }
