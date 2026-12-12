@@ -830,3 +830,7 @@ Gift details now explicitly override the shared picker width: up to 1040px on de
 ## Gallery-only wishlists, 12 December 2026
 
 Removed List view and its active application implementation: visitor toggle/state, appearance radio choices, layout types/validation fields/props, list-specific styling and unused grid/list glyphs. Gift filtering remains. The application saves appearance without a layout argument. Migration `202612120002_gallery_only.sql` converts existing preferences to Gallery and constrains persisted layout to Gallery. Historical migrations and service-only legacy RPC signatures remain for safe rollout and replay, but old List requests normalize to Gallery; no List renderer remains. Story designs and unrelated event features are unchanged.
+
+### Stable filtered grid — 12 December 2026
+
+Gallery column counts now depend only on viewport/container size, not visible gift count. Filtering to a single cash gift keeps it in the first column at the same width as All wishes; three product gifts also preserve their slots. Removed the unused gift-count CSS variable. All six covers passed filtered-width/first-column checks at 1920, 1280, 820, 390 and 320px, along with equal-height/square-photo and dialog checks. Production build and 13 relevant browser cases passed.

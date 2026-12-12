@@ -171,10 +171,7 @@
 
 /* Public designs share content and controls; only presentation tokens vary. */
 .grid[data-design] {
-  grid-template-columns: repeat(
-    min(2, var(--wishlist-gift-count, 2)),
-    minmax(0, 1fr)
-  );
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px 20px;
   margin: 24px 0 0;
 }
@@ -185,10 +182,7 @@
 @media (min-width: 1440px) {
   @container (min-width: 1000px) {
     .grid[data-design] {
-      grid-template-columns: repeat(
-        min(4, var(--wishlist-gift-count, 4)),
-        minmax(0, 1fr)
-      );
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
 }
@@ -237,10 +231,7 @@
 }
 @container (max-width:600px) {
   .grid[data-design] {
-    grid-template-columns: repeat(
-      min(2, var(--wishlist-gift-count, 2)),
-      minmax(0, 1fr)
-    );
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 26px 14px;
   }
   .grid[data-design] .title {

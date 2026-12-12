@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode, MouseEvent } from "react";
+import type { ReactNode, MouseEvent } from "react";
 import { BrandSymbol } from "@/components/icons/brand-symbol";
 import { Icon } from "@/components/icons/icon";
 import { cashGiftCategory } from "@/domain/gift-categories";
@@ -21,9 +21,6 @@ export function WishlistGiftGrid({
       className={styles.grid}
       data-design={design}
       data-gift-count={giftCount}
-      style={
-        { "--wishlist-gift-count": Math.max(1, giftCount) } as CSSProperties
-      }
     >
       {children}
     </div>

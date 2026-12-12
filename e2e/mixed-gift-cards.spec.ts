@@ -59,6 +59,26 @@ for (const cover of wishlistCoverIds) {
           expect(Math.abs(box.height - boxes[0].height)).toBeLessThan(1);
           expect(Math.abs(box.photoWidth - box.photoHeight)).toBeLessThan(1);
         }
+        const firstColumn = (await cards.first().boundingBox())!.x;
+        await page
+          .getByRole("tab", { name: "Cash gifts (1)", exact: true })
+          .click();
+        await expect(cards).toHaveCount(1);
+        const filtered = (await cards.first().boundingBox())!;
+        expect(filtered.x).toBeCloseTo(firstColumn, 0);
+        expect(filtered.width).toBeCloseTo(boxes[3].width, 0);
+        expect(filtered.height).toBeCloseTo(boxes[3].height, 0);
+        await page
+          .getByRole("tab", { name: "Gift ideas (3)", exact: true })
+          .click();
+        await expect(cards).toHaveCount(3);
+        expect((await cards.first().boundingBox())!.width).toBeCloseTo(
+          boxes[0].width,
+          0,
+        );
+        await page
+          .getByRole("tab", { name: "All wishes (4)", exact: true })
+          .click();
         const open = page.getByRole("button", {
           name: "View details for Travel fund",
           exact: true,
