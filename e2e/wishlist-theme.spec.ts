@@ -112,7 +112,8 @@ test("wishlist palettes preview locally, persist publicly and reject stale saves
     }
     await page.setViewportSize(originalViewport);
     await expect(save).toBeDisabled();
-    await expect(save).toHaveCSS("background-color", "rgb(119, 114, 119)");
+    await expect(save).toHaveCSS("background-color", "rgb(112, 45, 68)");
+    await expect(save).toHaveCSS("opacity", "0.5");
     await expect(
       appearanceDialog.getByText("Free with an account", { exact: true }),
     ).toHaveCount(5);

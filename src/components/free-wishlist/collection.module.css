@@ -1,4 +1,5 @@
 .collection {
+  container-type: inline-size;
   min-width: 0;
   scroll-margin-top: 20px;
 }
@@ -114,5 +115,21 @@
   }
   .collection .layouts button {
     width: 40px;
+  }
+}
+
+.giftDialog[class] {
+  width: min(560px, calc(100vw - 32px));
+}
+.giftDialog[class] > article {
+  margin: 0;
+  padding: 0;
+}
+.giftDialog[class] > article > div:first-child {
+  max-height: 240px;
+}
+@media (max-width: 600px) {
+  .collection .layouts {
+    display: none;
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { PickerDialog } from "@/components/controls/picker-dialog";
 import { ChoiceTabs } from "@/components/choice-tabs";
 import { Icon } from "@/components/icons/icon";
 import { BrandSymbol } from "@/components/icons/brand-symbol";
@@ -38,6 +39,13 @@ export function WishlistCollection({
   sampleContent?: SampleGiftContent;
 }) {
   const [view, setView] = useState(layout);
+  const [selected, setSelected] = useState<PublicGift | null>(null);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !selected) trigger.current?.focus();
+    wasOpen.current = Boolean(selected);
+  }, [selected]);
   const [filter, setFilter] = useState<Filter>("all");
   const collection = useRef<HTMLDivElement>(null);
   const cashCount = items.filter((item) => item.kind === "cash").length;
@@ -52,38 +60,59 @@ export function WishlistCollection({
       design={design}
       giftCount={visible.filter((item) => item.kind === "item").length}
     >
-      {visible.map((item) => (
-        <WishlistGiftCard
-          key={item.id}
-          item={item}
-          showAmount={item.kind === "cash" ? showGoals : showPrices}
-          image={
-            sampleContent?.[item.id]?.image ??
-            (item.image_id ? (
-              <WishlistImage
-                mediaId={item.image_id}
-                alt={item.name}
-                width={400}
-                height={300}
-                loading="lazy"
-              />
-            ) : undefined)
-          }
-        >
-          {item.kind === "cash" &&
-            (sampleContent?.[item.id]?.receivingDetails ?? (
-              <CashGift methods={item.payment_methods} preview={preview} />
-            ))}
-        </WishlistGiftCard>
-      ))}
+      {visible.map((item) => renderCard(item, true))}
     </WishlistGiftGrid>
   );
+  function renderCard(item: PublicGift, compact: boolean) {
+    return (
+      <WishlistGiftCard
+        key={item.id}
+        item={item}
+        expanded={!compact}
+        onOpen={
+          compact
+            ? (event) => {
+                trigger.current = event.currentTarget;
+                setSelected(item);
+              }
+            : undefined
+        }
+        showAmount={item.kind === "cash" ? showGoals : showPrices}
+        image={
+          sampleContent?.[item.id]?.image ??
+          (item.image_id ? (
+            <WishlistImage
+              mediaId={item.image_id}
+              alt={item.name}
+              width={400}
+              height={300}
+              loading="lazy"
+            />
+          ) : undefined)
+        }
+      >
+        {item.kind === "cash" &&
+          (sampleContent?.[item.id]?.receivingDetails ?? (
+            <CashGift methods={item.payment_methods} preview={preview} />
+          ))}
+      </WishlistGiftCard>
+    );
+  }
   return (
     <div
       className={styles.collection}
       ref={collection}
       id={preview ? "appearance-gifts" : "wishlist-gifts"}
     >
+      {selected && (
+        <PickerDialog
+          title={selected.name}
+          onClose={() => setSelected(null)}
+          className={styles.giftDialog}
+        >
+          {renderCard(selected, false)}
+        </PickerDialog>
+      )}
       <div className={styles.heading}>
         <h2>
           The wishlist <span>{visible.length}</span>

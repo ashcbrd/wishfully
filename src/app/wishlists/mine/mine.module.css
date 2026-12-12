@@ -84,31 +84,30 @@
 }
 .dashboard .empty {
   display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
+  grid-template-columns: 220px minmax(0, 560px);
+  justify-content: center;
   gap: 48px;
   align-items: center;
-  padding: 48px 0 56px;
+  padding: clamp(24px, 4vw, 48px);
   border-block: 1px solid var(--line);
 }
 .emptyArt {
   display: grid;
   place-items: center;
-  background: #fff7ee;
   width: 220px;
   height: 220px;
-  border-radius: 50%;
 }
 .empty h2 {
   font-size: 32px;
   margin: 8px 0 16px;
-  max-width: 440px;
+  max-width: none;
   line-height: 1.2;
 }
 .empty p {
-  max-width: 480px;
+  max-width: none;
 }
-.empty a {
-  margin-top: 10px;
+.dashboard .empty a {
+  margin: 10px 0 0;
 }
 .help {
   margin-top: 32px;
@@ -167,7 +166,7 @@
   }
   .dashboard .empty {
     grid-template-columns: 1fr;
-    padding: 28px 0;
+    padding: 24px;
   }
   .emptyArt {
     width: 136px;
@@ -179,6 +178,11 @@
   }
   .empty h2 {
     font-size: 28px;
+  }
+  .empty a {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
   }
 }
 

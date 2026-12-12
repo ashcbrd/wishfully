@@ -53,6 +53,12 @@ test("profile navigation shows only the avatar, fits all screens and signs out",
         await expect(trigger).toHaveText("A");
         await expect(trigger).toHaveCSS("border-radius", "50%");
         await expect(trigger.locator("img")).toHaveCount(0);
+        await expect(
+          page
+            .locator("header")
+            .getByRole("link", { name: "Create wishlist", exact: true })
+            .filter({ visible: true }),
+        ).toHaveCount(0);
         await trigger.click();
         await expect(trigger).toHaveAttribute("aria-expanded", "true");
         await expect(trigger).toHaveCSS(
@@ -100,6 +106,19 @@ test("profile navigation shows only the avatar, fits all screens and signs out",
         await expect(trigger).toBeFocused();
       }
     }
+    await page.goto("/account");
+    await expect(
+      page.getByRole("heading", { name: "Account and privacy" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", {
+        name: /authenticator|Verify this session|Verify setup/i,
+      }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("link", { name: "Download my account data" }),
+    ).toBeVisible();
+    await page.goto("/wishlists/mine");
     await page
       .getByRole("button", { name: "Alexandra, account menu", exact: true })
       .click();
@@ -117,5 +136,44 @@ test("profile navigation shows only the avatar, fits all screens and signs out",
     ).toHaveCount(0);
   } finally {
     await account.remove();
+  }
+});
+
+test("guests can find optional sign in beside wishlist creation", async ({
+  page,
+}) => {
+  for (const path of ["/", "/login", "/wishlists/new"]) {
+    await page.goto(path);
+    const header = page.locator("header");
+    for (const width of [1440, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      if (width < 660)
+        await header
+          .getByRole("button", { name: "Open menu", exact: true })
+          .click();
+      const signIn = header
+        .getByRole("link", { name: "Sign in", exact: true })
+        .filter({ visible: true });
+      await expect(signIn).toBeVisible();
+      await expect(signIn).toHaveAttribute("href", "/login");
+      await expect(
+        header.getByRole("link", { name: "My wishlists", exact: true }),
+      ).toHaveCount(0);
+      await expect(
+        header
+          .getByRole("link", { name: "Create wishlist", exact: true })
+          .filter({ visible: true })
+          .first(),
+      ).toHaveAttribute("href", "/wishlists/new");
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      if (width < 660)
+        await header
+          .getByRole("button", { name: "Close menu", exact: true })
+          .click();
+    }
   }
 });

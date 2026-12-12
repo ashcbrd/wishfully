@@ -4,14 +4,7 @@ import Link from "next/link";
 import { host } from "@/lib/supabase";
 import { service } from "@/server/service";
 import { Form } from "../forms";
-import {
-  requestDeletion,
-  cancelDeletion,
-  restoreEvent,
-  verifyMfa,
-  removeMfa,
-} from "./actions";
-import { EnrollMfa } from "@/components/mfa";
+import { requestDeletion, cancelDeletion, restoreEvent } from "./actions";
 export const dynamic = "force-dynamic";
 export default async function Account() {
   let auth;
@@ -31,21 +24,19 @@ export default async function Account() {
       </PageIntro>
     );
   }
-  const { client, user } = auth;
-  const [{ data: deletion }, { data: deleted }, { data: factors }] =
-    await Promise.all([
-      service()
-        .from("account_deletions")
-        .select("requested_at")
-        .eq("user_id", user.id)
-        .maybeSingle(),
-      service()
-        .from("events")
-        .select("id,title,deleted_at")
-        .eq("owner_id", user.id)
-        .not("deleted_at", "is", null),
-      client.auth.mfa.listFactors(),
-    ]);
+  const { user } = auth;
+  const [{ data: deletion }, { data: deleted }] = await Promise.all([
+    service()
+      .from("account_deletions")
+      .select("requested_at")
+      .eq("user_id", user.id)
+      .maybeSingle(),
+    service()
+      .from("events")
+      .select("id,title,deleted_at")
+      .eq("owner_id", user.id)
+      .not("deleted_at", "is", null),
+  ]);
   return (
     <div className="account-settings">
       <PageIntro eyebrow="YOUR ACCOUNT" title="Account and privacy" icon="seal">
@@ -65,40 +56,6 @@ export default async function Account() {
             <Link href="/payments/result">Payment history</Link>
           </p>
         )}
-      </section>
-      <section>
-        <h2>Authenticator security</h2>
-        <p className="subtle">
-          Add an extra layer of protection to your account.
-        </p>
-        <EnrollMfa />
-        {factors?.totp
-          .filter((f) => f.status === "verified")
-          .map((f) => (
-            <section key={f.id}>
-              <p>{f.friendly_name ?? "Authenticator"}</p>
-              <Form
-                action={verifyMfa.bind(null, f.id)}
-                label="Verify this session"
-              >
-                <label>
-                  Code
-                  <input
-                    name="code"
-                    inputMode="numeric"
-                    pattern="[0-9]{6}"
-                    required
-                    autoComplete="one-time-code"
-                  />
-                </label>
-              </Form>
-              <Form
-                action={removeMfa.bind(null, f.id)}
-                label="Remove authenticator"
-                variant="danger"
-              />
-            </section>
-          ))}
       </section>
       {eventsEnabled && (
         <section>

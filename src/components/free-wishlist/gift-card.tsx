@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, ReactNode, MouseEvent } from "react";
 import { BrandSymbol } from "@/components/icons/brand-symbol";
 import { Icon } from "@/components/icons/icon";
 import { pesos } from "@/domain/validation";
@@ -41,6 +41,8 @@ export function WishlistGiftCard({
   image,
   children,
   showAmount = true,
+  onOpen,
+  expanded = false,
 }: {
   item: Pick<
     PublicGift,
@@ -49,9 +51,17 @@ export function WishlistGiftCard({
   image?: ReactNode;
   children?: ReactNode;
   showAmount?: boolean;
+  onOpen?: (event: MouseEvent<HTMLButtonElement>) => void;
+  expanded?: boolean;
 }) {
+  const missingPrice =
+    item.kind === "item" && showAmount && item.price === null;
+  const missingDetails =
+    item.kind === "item" && !item.description && !item.notes && !item.variant;
   return (
     <article
+      data-expanded={expanded || undefined}
+      data-mobile-card={onOpen ? "true" : undefined}
       className={`${styles.card} gift-card${item.kind === "cash" ? ` ${styles.cash} cash-gift-card` : ""}`}
     >
       <div className={styles.photo}>
@@ -63,6 +73,17 @@ export function WishlistGiftCard({
         )}
       </div>
       {renderGiftDescription()}
+      {onOpen && (
+        <button
+          type="button"
+          className={styles.open}
+          onClick={onOpen}
+          aria-label={`View details for ${item.name}`}
+          aria-haspopup="dialog"
+        >
+          <span>View details</span>
+        </button>
+      )}
       {item.kind === "cash" && (
         <div className={styles.receiving}>{children}</div>
       )}
@@ -82,16 +103,22 @@ export function WishlistGiftCard({
               {pesos(item.price)}
             </p>
           )}
+        {missingPrice && (
+          <p className={styles.emptyDetail}>No estimated price added.</p>
+        )}
         {item.variant && <p>{item.variant}</p>}
         {item.description && item.description.length <= 160 && (
           <p className={styles.description}>{item.description}</p>
         )}
         {(item.description.length > 160 || item.notes) && (
-          <details className={styles.details}>
+          <details className={styles.details} open={expanded || undefined}>
             <summary>Gift details</summary>
             {item.description.length > 160 && <p>{item.description}</p>}
             {item.notes && <p>{item.notes}</p>}
           </details>
+        )}
+        {missingDetails && (
+          <p className={styles.emptyDetail}>No extra details added.</p>
         )}
         {item.kind !== "cash" && children}
         {item.url && (

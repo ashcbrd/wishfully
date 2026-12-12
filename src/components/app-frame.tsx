@@ -34,7 +34,7 @@ function Frame({
   const pathname = usePathname();
   if (pathname === "/") return children;
   const publicWishlist =
-    /^\/wishlists\/[a-f0-9]{36}$/.test(pathname) ||
+    /^\/wishlists\/(?:[a-f0-9]{36}|sample\/[^/]+)$/.test(pathname) ||
     isCustomWishlistPath(pathname);
   const freeWishlist = publicWishlist || pathname.startsWith("/wishlists/");
   const guest =
@@ -68,10 +68,14 @@ function Frame({
               { href: "/new", label: "Create invitation" },
               { href: "/account", label: "Account" },
             ];
-  const links = availableLinks.filter(
+  const links = [
+    ...availableLinks.slice(0, 1),
+    ...(!profile ? [{ href: "/login", label: "Sign in" }] : []),
+    ...availableLinks.slice(1),
+  ].filter(
     (link) =>
-      !profile ||
-      !["/wishlists/mine", "/account", "/dashboard"].includes(link.href),
+      link.href !== "/wishlists/mine" &&
+      (!profile || !["/account", "/dashboard"].includes(link.href)),
   );
   return (
     <div
@@ -84,26 +88,28 @@ function Frame({
         <Link className="wordmark" href="/" aria-label="Wishfully home">
           <BrandLogo />
         </Link>
-        <nav
-          className="app-desktop-nav"
-          aria-label={
-            !eventsEnabled || freeWishlist
-              ? "Wishlist navigation"
-              : guest
-                ? "Guest navigation"
-                : "Host navigation"
-          }
-        >
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              aria-current={pathname === link.href ? "page" : undefined}
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
+        {!profile && (
+          <nav
+            className="app-desktop-nav"
+            aria-label={
+              !eventsEnabled || freeWishlist
+                ? "Wishlist navigation"
+                : guest
+                  ? "Guest navigation"
+                  : "Host navigation"
+            }
+          >
+            {links.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={pathname === link.href ? "page" : undefined}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+        )}
         <div className="app-header-actions" data-signed-in={Boolean(profile)}>
           {!profile && (
             <MobileNavigation
@@ -139,6 +145,7 @@ function Frame({
             </>
           )}
         </nav>
+        {publicWishlist && <div id="public-wishlist-footer-action" />}
       </footer>
     </div>
   );

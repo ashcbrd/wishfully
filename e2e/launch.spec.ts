@@ -16,13 +16,19 @@ test("the launch homepage offers wishlists and cash gifts without invitation con
     }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: /invitation|premium|reservation|sign in/i }),
+    page.getByRole("link", { name: /invitation|premium|reservation/i }),
   ).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "My wishlists", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Sign in", exact: true }).first(),
+  ).toHaveAttribute("href", "/login");
   await page
     .getByRole("button", { name: "See a sample wishlist", exact: true })
     .click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible();
+  await expect(page).toHaveURL(/\/wishlists\/sample\/birthday$/);
+  let dialog = page.locator("main");
   await expect(
     dialog.getByRole("heading", {
       name: "Sofia’s birthday wishlist",
@@ -35,6 +41,15 @@ test("the launch homepage offers wishlists and cash gifts without invitation con
   await expect(
     dialog.getByRole("button", { name: /reserve|attend/i }),
   ).toHaveCount(0);
+  if ((page.viewportSize()?.width ?? 1280) <= 600) {
+    await page
+      .getByRole("button", {
+        name: "View details for A travel fund",
+        exact: true,
+      })
+      .click();
+    dialog = page.getByRole("dialog", { name: "A travel fund", exact: true });
+  }
   await dialog.getByText("Example wallet or bank", { exact: true }).click();
   await expect(
     dialog.getByAltText("Sample QR code labelled not for payments"),
@@ -56,8 +71,7 @@ test("the launch homepage offers wishlists and cash gifts without invitation con
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     "SAMPLE ONLY. NOT AN ACCOUNT.",
   );
-  await page.getByRole("button", { name: "Close sample", exact: true }).click();
-  await expect(dialog).not.toBeVisible();
+  await page.goto("/");
   const howItWorks = page.getByRole("link", {
     name: "How it works",
     exact: true,
@@ -153,14 +167,13 @@ test("the hero preview stays clickable as the next section scrolls into view", a
     await expect.poll(isUncovered).toBe(true);
   }
   await preview.click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.getByRole("button", { name: "Close sample", exact: true }).click();
+  await expect(page).toHaveURL(/\/wishlists\/sample\/birthday$/);
+  await page.goBack();
   await expect.poll(isUncovered).toBe(true);
   await preview.focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await expect(page).toHaveURL(/\/wishlists\/sample\/birthday$/);
+  await page.goBack();
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
@@ -170,7 +183,7 @@ test("the hero preview stays clickable as the next section scrolls into view", a
   );
   await expect.poll(isUncovered).toBe(true);
   await preview.click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page).toHaveURL(/\/wishlists\/sample\/birthday$/);
 });
 
 test("navigation and card motion stay usable through the artwork transition", async ({
@@ -183,7 +196,7 @@ test("navigation and card motion stay usable through the artwork transition", as
     await expect(
       page
         .getByRole("navigation", { name: "Mobile navigation" })
-        .getByRole("link", { name: "My wishlists", exact: true }),
+        .getByRole("link", { name: "Sign in", exact: true }),
     ).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(
@@ -240,5 +253,5 @@ test("navigation and card motion stay usable through the artwork transition", as
     "none",
   );
   await card.getByRole("button").click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page).toHaveURL(/\/wishlists\/sample\/christmas$/);
 });

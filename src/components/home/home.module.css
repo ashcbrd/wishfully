@@ -186,18 +186,21 @@
   justify-content: center;
   gap: 8px;
   min-height: 50px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--primary-button);
   border-radius: var(--control-radius);
-  background: var(--ink);
+  background: var(--primary-button);
   color: white;
   font-size: 1rem;
   font-weight: 500;
   padding: 14px 24px;
   line-height: 1.2;
-  transition: filter 160ms;
+  transition:
+    background 160ms,
+    border-color 160ms;
 }
-.root :global(.button:hover) {
-  filter: brightness(0.95);
+.root :global(.button:not(.outline):not(.light):hover) {
+  background: var(--primary-button-hover);
+  border-color: var(--primary-button-hover);
 }
 .root :global(.button.small) {
   min-height: 44px;
@@ -205,10 +208,7 @@
   padding: 12px 18px;
   font-size: 0.875rem;
 }
-.root :global(.button.accent) {
-  background: var(--accent);
-  border-color: var(--accent);
-}
+
 .root :global(.button.outline) {
   background: white;
   color: var(--ink);
@@ -1258,31 +1258,6 @@
   border-top: 1px solid #e7e0e4;
   padding: 18px 0;
 }
-.root :global(.product) {
-  display: block;
-  background-image: url(/hero/gifts.png);
-  background-repeat: no-repeat;
-  background-size: 300% 100%;
-  width: 100%;
-  aspect-ratio: 1;
-  border-radius: var(--control-radius);
-  background-color: #f7f5f6;
-  overflow: hidden;
-}
-.root :global(.product:has(img)) {
-  background-image: none;
-}
-.root :global(.product img) {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.root :global(.product-cup) {
-  background-position: 0% 0;
-}
-.root :global(.product-teddy) {
-  background-position: 100% 0;
-}
 .root :global(.gift-row h3) {
   font-size: 0.9375rem;
   line-height: 1.4;
@@ -1508,6 +1483,11 @@
   }
   .root :global(.rsvp) {
     padding-top: 24px;
+  }
+}
+@media (max-width: 660px) {
+  .root :global(.header-actions > .header-sign-in) {
+    display: none;
   }
 }
 @media (max-width: 500px) {

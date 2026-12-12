@@ -32,7 +32,7 @@ The already-created local `.env.local` is ignored and is **not** part of the sou
 
 ## Preserved invitation and Premium surfaces (hidden for launch)
 
-- Browser-local drafts and artwork, host authentication/recovery/MFA, event editing, invitation templates/presets, cover cropping, publication and expiration.
+- Browser-local drafts and artwork, host authentication/recovery, event editing, invitation templates/presets, cover cropping, publication and expiration.
 - Separate invitation-only and invitation + wishlist links for the same event, a separate event-linked wishlist URL, copy/share, PNG QR codes, map links and calendar downloads.
 - Household access/revocation, capacity/deadlines, account-free RSVP edits, offline replies, counts, guest contact instructions and copyable reminder text.
 - PHP price bounds, gift details/images/notes/variants/quantities, retailer links, availability, anonymous atomic reservations, purchase reporting, cancellation, secure ownership cookies and private links.
@@ -40,7 +40,7 @@ The already-created local `.env.local` is ignored and is **not** part of the sou
 - Premium custom questions, branding controls, gallery, co-hosts, scheduled/cancelable reminders, tables/chairs, assignments, published personal seats, printable lists and draggable/keyboard-accessible table layouts.
 - Maya-hosted checkout adapter, verified settlement/reconciliation, event passes, receipts/history and reversal review. Merchant credentials and live tests are still required.
 - Approved affiliate-template adapter with exact-domain checks, disclosure and original-link fallback. No retailer approval or commission reporting is simulated.
-- Maintenance/outbox jobs, expiry notices, media/record cleanup, aggregate metrics, abuse reports, administrator MFA, operational health, verified backup manifests, media restoration and deletion-ledger replay tools.
+- Maintenance/outbox jobs, expiry notices, media/record cleanup, aggregate metrics, abuse reports, administrator allowlist, operational health, verified backup manifests, media restoration and deletion-ledger replay tools.
 
 ## Free wishlists and optional accounts
 
@@ -97,7 +97,7 @@ Copy values from `.env.example` into your deployment secret store. The required 
 | Recovery, reminders and receipts | `DATA_ENCRYPTION_KEY`, `RESEND_API_KEY`, `EMAIL_FROM`                                                                                                                          |
 | Wishlist account sign-in         | Supabase Google provider, exact callback allowlists, `ENABLE_GOOGLE_AUTH=true`; `DATA_ENCRYPTION_KEY` protects the pending sign-in cookie. See [setup](docs/GOOGLE_SIGN_IN.md) |
 | Maintenance and monitoring       | `CRON_SECRET`; authenticated POST `/api/jobs` every five minutes; GET `/api/health`                                                                                            |
-| Administration                   | `ADMIN_USER_IDS`; production sessions must verify an authenticator                                                                                                             |
+| Administration                   | `ADMIN_USER_IDS`; server-verified sessions and an explicit administrator allowlist                                                                                             |
 | Launch mode                      | `NEXT_PUBLIC_ENABLE_EVENTS=false` at build time; enable only for the later event release                                                                                       |
 | Maya checkout                    | `MAYA_PUBLIC_KEY`, `MAYA_SECRET_KEY`, `MAYA_ENVIRONMENT`, `ENABLE_PREMIUM_CHECKOUT`                                                                                            |
 | Affiliates                       | Approved merchant rules in `AFFILIATE_RULES_JSON`, then `ENABLE_AFFILIATES`                                                                                                    |

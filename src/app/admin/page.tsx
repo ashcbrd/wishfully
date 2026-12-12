@@ -7,7 +7,7 @@ export default async function Admin() {
   try {
     await admin();
   } catch {
-    return <p>Administrator access with MFA is required.</p>;
+    return <p>Administrator access is required.</p>;
   }
   const c = service();
   const [

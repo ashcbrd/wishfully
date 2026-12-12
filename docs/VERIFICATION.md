@@ -2,6 +2,39 @@
 
 This records checks executed against the delivered local source. It is not a production release approval or a claim that every feature has end-to-end coverage.
 
+## Full-page samples and gift detail divider, 12 December 2026
+
+- Final source `5c196e1` deployed successfully through Railway `94956714-62f5-41b8-bdb5-7b7a5165f0dd`. Live Chrome verified standalone birthday/Christmas sample pages, desktop gallery controls, phone gift modal with zero bottom border, complete headphone images and square cup sprite proportions. Evidence: `../wishfully-sample-page/mobile-page.jpg`, `desktop-page.jpg`, `detail-no-divider.jpg`. No production user data was changed.
+
+- Live review found homepage-scoped product styles left the cup blank on the standalone route and an intrinsic grid track cropped the headphones. Product photos now own their CSS module and sample images are positioned within their photo frame. Rebuilt and reran both responsive matrix cases successfully, with assertions that the cup background exists and headphones fit inside the frame.
+
+- Production build, ESLint, custom controls, formatting and all 235 unit tests passed. Final selected browser run: 22 passed, two intentional mobile skips for viewport matrices already exercised in the desktop project. Matrix includes 320, 390, 768, 820, 1280 and 1440 px.
+- Verified homepage previews navigate to the matching sample page, browser Back and keyboard activation work, sample cash QR download/copy remains available, mobile detail dismissal returns focus, and gift-body bottom border is zero. Updated obsolete modal/list-toggle assertions to the new page/two-column behavior.
+- Unit route-reservation coverage caught a potential top-level sample/custom-link collision; sample pages now use the existing reserved `/wishlists` prefix. Initial browser assertions were corrected for preview scroll positioning and the Christmas sample destination before the clean final run.
+
+## Mobile card padding, 12 December 2026
+
+- Application `f38a6b7` deployed successfully through Railway `3ef6d984-09ea-45cb-a880-52a778c100a8`. All six responsive gallery scenarios passed across 320–1920 px, along with production build and custom-control checks.
+- Live sample preview at 390 and 320 px confirmed 12px card padding and detail-action inset with no card overflow. Screenshot: `../wishfully-mobile-gift-details/mobile-padding-fixed.jpg`. The screenshot shows the homepage sample modal; shared public wishlists remain full pages.
+
+## Two-column phone cards, 12 December 2026
+
+- Source `2e89e16` deployed successfully through Railway `1b53c44f-e313-4d30-b692-704f1a055d60`. Live Chrome at 390 px confirmed two-column sample cards, product details, cash receiving/QR controls, and nested Escape dismissal. At 1440 px gallery/list controls remain visible, the list switch works and mobile detail triggers are hidden. Screenshots: `../wishfully-mobile-gift-details/`. No production wishlist or account was changed.
+
+- All 12 gallery browser cases passed across six templates at 320, 390, 768, 1280, 1440 and 1920 px; checks include row heights, overflow, mobile details and restored focus.
+- Desktop and mobile creator flows passed, including cash details and QR downloads. Four focused cases passed for saved-list mobile overrides, hidden prices and nested sample-dialog dismissal.
+- 235 unit tests, TypeScript, ESLint, custom-control checks and production build passed. One initial mobile assertion incorrectly expected the enabled empty-price state to be hidden; corrected it to match the fixture, then reran the mobile creator successfully.
+
+## Button audit, 12 December 2026
+
+- Deployed application commit `c87ce86` through Railway deployment `bf526bd4-dd31-470e-8c7d-c5d9549723be` (SUCCESS). Live desktop footer and phone menu checks confirmed zero guest My wishlists links. Screenshots are in `../wishfully-button-audit/`. The disposable QA wishlist remains pending the user’s deletion confirmation; no existing wishlist was changed.
+- Live Chrome checks covered homepage navigation, all nine FAQs, celebration tabs/advance/previews, sample filters/layouts/copy/QR download, guides and privacy, guest creation/validation, native photo upload/crop/preview, gift editing/reordering, cash consent and receiving-detail editing, display-name editing, appearance preview/reset/save and account gates, publishing, public filters/layouts/info/report validation, copy/share fallback, QR/Story downloads, source-wishlist return navigation, real Google sign-in/account claiming, custom-link confirmation cancellation, profile navigation, account export and sign-out. Phone viewport: 390 × 844; desktop used the normal Chrome viewport. Only the explicitly labeled QA wishlist was edited.
+- Found the homepage footer still exposed My wishlists to guests. It now shows Sign in for guests; My wishlists remains in the signed-in profile menu. Updated stale browser assertions to match optional Sign in, guest menu visibility and full-width gallery photos capped at 240 px tall.
+- Clean production-build browser rerun: 68 passed, 6 intentionally skipped in 9.4 minutes. Skips are disabled event flows and mobile duplicates of cross-viewport scenarios. Coverage includes 320/390/768/820/1280/1440/1920 layouts where applicable, guest/account limits, deletion recovery, all six public designs, Story design/color exports, custom links, account claiming and security boundaries. The initial run had 65 passes and three obsolete assertions; no unresolved failure remains in the clean run.
+- 231 unit tests, ESLint, custom-control checks, production build and diff whitespace checks passed. Downloaded live PNGs measured 1080 × 1920 (Story) and 512 × 512 (QR); independent OpenCV decoding matched the QA public URL for both. Google now visibly displays Wishfully and its logo.
+- Automated file selection was blocked by the Chrome extension file-URL permission; the native file picker completed upload successfully without changing that permission.
+- Scope limits: no false moderation report was submitted, no real account deletion or authenticator enrollment was performed, and no message/social post/payment was sent. Custom-link confirmation was opened and cancelled live; successful one-time saving and rejection are covered locally. Physical iOS/Android share sheets and every external retailer remain unverified. This is not a claim that every destructive or third-party action was executed live.
+
 ## Mobile upload alignment, 11 December 2026
 
 - The reported mobile modal used a 164-pixel upload button in a 320-pixel field, with a 180-pixel selector height and approximately 65 pixels between the button and filename. The shared selector's horizontal flex basis became a height in the gift field's column layout.
@@ -766,3 +799,26 @@ The production build and formatting passed. All four existing Google authenticat
 Railway deployment `3d4bd1cc-d77f-4f74-82cd-144397bd3f96` succeeded for application commit `7ba6975`. The live sign-in page passed the same six-width checks, with centered content, equal-width buttons, no overflow and no browser errors. Live screenshots and measurements are saved alongside the local evidence. After the data reset, the scheduled maintenance job ran successfully, the protected health check returned 200, and the provider settings still reported email disabled and Google enabled.
 
 Hosted CI run [48633036939](https://github.com/ashcbrd/wishfully/actions/runs/48633036939) has passed source/build, dependency/secret, database and production HTTP checks in both configurations. Both full browser suites are still running at the time of this record; no final hosted-suite result is claimed here. The focused four-case authentication suite and six-width local/live layout checks above have completed successfully.
+
+## Account simplification and empty-state spacing — 12 December 2026
+
+- Full source pipeline and production build passed with 235 unit tests, including four administrator authorization cases. Removed authenticator UI, actions and HTTP setup fixture; kept the server session and administrator allowlist checks. Local TOTP configuration is disabled.
+- Production HTTPS browser tests: 3 passed, 1 intentional skip. The signed-in scenario checks 1440, 1280, 820, 768, 390 and 320 pixel widths, dropdown navigation, account export visibility, absence of authenticator controls and sign-out. Guest navigation passes desktop/mobile projects. The skipped mobile duplicate is covered by the explicit responsive matrix.
+- The first run failed because the added account-page visit changed the location used for the existing dashboard sign-out redirect assertion. Restored dashboard navigation before that assertion; no expectations or timeouts were weakened.
+- Empty-state card padding is 24–48px, with a transparent illustration wrapper instead of the cream circle. Hosted visual verification follows deployment.
+
+Hosted follow-up: commit `5b98f24` deployed successfully as Railway web deployment `f9a9b280-08d5-4340-9d27-adb3229db643`. Signed-in live dashboard checks at 1440, 1280, 768, 390 and 320 pixels confirmed 48/48/30.72/24/24px card padding, transparent illustration backgrounds, and no horizontal overflow. Desktop and phone screenshots were visually reviewed. The profile menu still exposes Create wishlist, My wishlists, Account settings and Sign out, with no adjacent Create wishlist action. The live account page contains export and deletion controls and no authenticator section. Browser viewport override was reset. These are browser viewport checks, not physical-device tests.
+
+## Balanced empty-state card and accent action — 12 December 2026
+
+Source commits `61425fa` and `8681087` center the desktop illustration/text group, widen the copy column to 560px, use the burgundy accent action and make it full width below 520px. Custom-control checks, formatting and production builds passed. Railway deployment `a20ea39f-1deb-4b1a-ba8f-7a251a2ff68d` succeeded.
+
+Live Chrome checks at 1440, 1280, 768, 390 and 320px found no horizontal overflow. At 1440px the content group has equal 166px left/right insets. The button uses rgb(112,45,68) at every width and exactly matches its content width on phones (304px at 390px, 234px at 320px). Desktop and phone screenshots were reviewed and the temporary viewport override was reset. Physical devices were not used.
+
+## Shared primary-button colors — 12 December 2026
+
+Commit `c345ab4` deployed as Railway web deployment `f0bab86d-bb02-4e7d-8d64-b3b289d445f2` (SUCCESS). Shared primary/hover tokens cover app forms, homepage actions, dialog saves, appearance saves, picker confirmations, account design gates and public creation actions. Secondary/destructive/Google-branded controls retain their existing semantics.
+
+Formatting, custom-control checks and production build passed. Desktop/mobile creator flows passed (2 cases). The appearance tests initially expected the previous gray disabled button; updated that assertion to the requested burgundy with 0.5 opacity, retaining disabled and stale-save checks. Both appearance scenarios then passed (2 cases).
+
+Live creation-page checks at 1440, 1280, 768, 390 and 320px confirmed rgb(112,45,68) backgrounds with white text and no horizontal overflow. The homepage primary CTA matched at 1440 and 390px. Phone screenshot reviewed; viewport override reset. Physical devices were not used.

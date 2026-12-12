@@ -20,7 +20,7 @@
   border: 0;
   border-radius: 12px;
   padding: 12px 16px;
-  background: #702d44;
+  background: var(--primary-button);
   color: white;
   font: inherit;
   font-size: 14px;
@@ -28,7 +28,7 @@
   margin: 0;
 }
 .gate.gate button:hover {
-  background: #562236;
+  background: var(--primary-button-hover);
 }
 .gate.gate button:disabled {
   opacity: 0.55;
