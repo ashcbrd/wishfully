@@ -822,3 +822,9 @@ Commit `c345ab4` deployed as Railway web deployment `f0bab86d-bb02-4e7d-8d64-b3b
 Formatting, custom-control checks and production build passed. Desktop/mobile creator flows passed (2 cases). The appearance tests initially expected the previous gray disabled button; updated that assertion to the requested burgundy with 0.5 opacity, retaining disabled and stale-save checks. Both appearance scenarios then passed (2 cases).
 
 Live creation-page checks at 1440, 1280, 768, 390 and 320px confirmed rgb(112,45,68) backgrounds with white text and no horizontal overflow. The homepage primary CTA matched at 1440 and 390px. Phone screenshot reviewed; viewport override reset. Physical devices were not used.
+
+## Consistent mixed cards and category icons, 12 December 2026
+
+Application commit `af1a7ed` deployed successfully as Railway `bae23546-70b1-427c-8aef-9052c23c14ad`; additive category migration applied to hosted Supabase before rollout. Live Ash public wishlist checked at 1920×1000 and 390×844: all four cards have equal dimensions (259×369 desktop; 153×265.39 phone), with square photos (235×235 desktop; 129×129 phone), cash uses one slot, and the existing modal exposes the mock QR correctly. Viewport override reset. No live wishlist data changed.
+
+20 relevant production-build browser cases passed: 16 template/gallery/mobile/responsive cases plus category owner-form edits and sample QR download/copy on desktop and emulated phone. Build, lint, control policy, unused exports, dependency boundaries, 236 unit tests, and local database authorization/concurrency suite passed. Proof images saved locally in `outputs/card-verification/desktop.jpg` and `mobile.jpg` (ignored artifacts). Tests use local disposable data; viewport emulation is not physical-device certification.

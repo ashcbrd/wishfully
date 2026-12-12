@@ -41,7 +41,7 @@ test("the launch homepage offers wishlists and cash gifts without invitation con
   await expect(
     dialog.getByRole("button", { name: /reserve|attend/i }),
   ).toHaveCount(0);
-  if ((page.viewportSize()?.width ?? 1280) <= 600) {
+  {
     await page
       .getByRole("button", {
         name: "View details for A travel fund",
