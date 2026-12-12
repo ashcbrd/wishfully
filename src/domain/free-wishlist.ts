@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cashGiftCategoryIds } from "./gift-categories";
 import { itemInput } from "./validation";
 import { wishlistThemeIds } from "./wishlist-theme";
 import {
@@ -48,6 +49,7 @@ export const freeWishlistInput = z.object({
 export const freeGiftInput = itemInput
   .extend({
     kind: z.enum(["item", "cash"]).default("item"),
+    category: z.enum(cashGiftCategoryIds).optional(),
     price: z.preprocess(
       (value) =>
         value == null || (typeof value === "string" && !value.trim())

@@ -51,7 +51,7 @@ test("phone cards override saved list layout and respect hidden prices in detail
     ).toHaveAttribute("aria-pressed", "true");
     await expect(
       page.getByRole("button", { name: "View details for Mug", exact: true }),
-    ).toBeHidden();
+    ).toBeVisible();
   } finally {
     await fixture.cleanup();
   }

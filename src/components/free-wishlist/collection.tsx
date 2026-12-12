@@ -55,11 +55,7 @@ export function WishlistCollection({
       ? items.filter((item) => item.kind === filter)
       : items;
   const gifts = (
-    <WishlistGiftGrid
-      layout={view}
-      design={design}
-      giftCount={visible.filter((item) => item.kind === "item").length}
-    >
+    <WishlistGiftGrid layout={view} design={design} giftCount={visible.length}>
       {visible.map((item) => renderCard(item, true))}
     </WishlistGiftGrid>
   );
@@ -85,7 +81,7 @@ export function WishlistCollection({
               mediaId={item.image_id}
               alt={item.name}
               width={400}
-              height={300}
+              height={400}
               loading="lazy"
             />
           ) : undefined)

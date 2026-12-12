@@ -125,9 +125,6 @@
   margin: 0;
   padding: 0;
 }
-.giftDialog[class] > article > div:first-child {
-  max-height: 240px;
-}
 @media (max-width: 600px) {
   .collection .layouts {
     display: none;

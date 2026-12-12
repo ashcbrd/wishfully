@@ -93,3 +93,7 @@ The shared CSS disclosure arrow uses `public/icons/chevron-rounded.svg` through 
 The shared glyph set includes original rounded pencil, eye and bin paths for Edit, View and Delete. Dashboard controls are 44 × 44 CSS pixels with visible focus treatment, explicit accessible names and custom hover/focus labels. Destructive actions open the existing confirmation dialog. They do not delete on the first icon press.
 
 The 3D ribbon W is separate brand artwork at `public/brand/wishfully-mark-ribbon.webp`. `BrandLogo` places it beside the existing rounded wordmark, retaining transparent backgrounds. It remains in color over dark artwork while only the wordmark switches to white.
+
+### Cash gift category glyphs, 12 December 2026
+
+Hand-authored cake, tree, rings, baby, heart, star, graduation, home, plane, device, medical, paw, people, coins, bank, wallet and QR silhouettes extend the existing interface glyph JSON and palette. Category glyphs stay at interface size in labelled badges and details; the envelope illustration stays at artwork size. The shared category allowlist maps multiple related occasions to the same understandable symbol.

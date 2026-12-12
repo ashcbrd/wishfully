@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode, MouseEvent } from "react";
 import { BrandSymbol } from "@/components/icons/brand-symbol";
 import { Icon } from "@/components/icons/icon";
+import { cashGiftCategory } from "@/domain/gift-categories";
 import { pesos } from "@/domain/validation";
 import type { PublicGift } from "@/domain/free-wishlist";
 import type {
@@ -46,7 +47,14 @@ export function WishlistGiftCard({
 }: {
   item: Pick<
     PublicGift,
-    "name" | "kind" | "price" | "description" | "notes" | "variant" | "url"
+    | "name"
+    | "kind"
+    | "price"
+    | "description"
+    | "notes"
+    | "variant"
+    | "url"
+    | "category"
   >;
   image?: ReactNode;
   children?: ReactNode;
@@ -61,7 +69,7 @@ export function WishlistGiftCard({
   return (
     <article
       data-expanded={expanded || undefined}
-      data-mobile-card={onOpen ? "true" : undefined}
+      data-detail-card={onOpen ? "true" : undefined}
       className={`${styles.card} gift-card${item.kind === "cash" ? ` ${styles.cash} cash-gift-card` : ""}`}
     >
       <div className={styles.photo}>
@@ -70,6 +78,12 @@ export function WishlistGiftCard({
             name={item.kind === "cash" ? "envelope" : "gift"}
             size={96}
           />
+        )}
+        {item.kind === "cash" && onOpen && (
+          <div className={styles.categoryBadge}>
+            <Icon name={cashGiftCategory(item.category).icon} />
+            <span>{cashGiftCategory(item.category).label}</span>
+          </div>
         )}
       </div>
       {renderGiftDescription()}
@@ -93,7 +107,12 @@ export function WishlistGiftCard({
   function renderGiftDescription() {
     return (
       <div className={styles.body}>
-        {item.kind === "cash" && <p className="eyebrow">A CASH GIFT</p>}
+        {item.kind === "cash" && (
+          <p className="eyebrow">
+            <Icon name={cashGiftCategory(item.category).icon} />{" "}
+            {cashGiftCategory(item.category).label}
+          </p>
+        )}
         <h3 className={styles.title}>{item.name}</h3>
         {showAmount &&
           item.price !== null &&
