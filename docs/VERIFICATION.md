@@ -4,6 +4,8 @@ This records checks executed against the delivered local source. It is not a pro
 
 ## Full-page samples and gift detail divider, 12 December 2026
 
+- Final source `5c196e1` deployed successfully through Railway `94956714-62f5-41b8-bdb5-7b7a5165f0dd`. Live Chrome verified standalone birthday/Christmas sample pages, desktop gallery controls, phone gift modal with zero bottom border, complete headphone images and square cup sprite proportions. Evidence: `../wishfully-sample-page/mobile-page.jpg`, `desktop-page.jpg`, `detail-no-divider.jpg`. No production user data was changed.
+
 - Live review found homepage-scoped product styles left the cup blank on the standalone route and an intrinsic grid track cropped the headphones. Product photos now own their CSS module and sample images are positioned within their photo frame. Rebuilt and reran both responsive matrix cases successfully, with assertions that the cup background exists and headphones fit inside the frame.
 
 - Production build, ESLint, custom controls, formatting and all 235 unit tests passed. Final selected browser run: 22 passed, two intentional mobile skips for viewport matrices already exercised in the desktop project. Matrix includes 320, 390, 768, 820, 1280 and 1440 px.
