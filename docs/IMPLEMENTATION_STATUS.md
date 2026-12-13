@@ -1,5 +1,9 @@
 # Implementation status
 
+## Public card hover inset, 13 December 2026
+
+Public grid cards now have at least 12px of inner padding for every design, including The wish edit, whose zero-padding token let its hover outline touch the image and text on desktop. Padding is present before hover to prevent layout shifts; phone cards retain their existing 12px inset. Expanded modal layout is unchanged. Production build (including TypeScript) and custom-control checks passed.
+
 ## Guest publish priority, 13 December 2026
 
 Moved the optional Save to a free account prompt immediately below the publish/share section in the editor rail. The same order applies at the guest item limit, with no duplicate prompt above the gifts. Guests can still publish without signing in.
