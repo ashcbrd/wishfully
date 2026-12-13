@@ -1,4 +1,5 @@
 .collection {
+  container-type: inline-size;
   min-width: 0;
   scroll-margin-top: 20px;
 }
@@ -25,36 +26,6 @@
   color: var(--wishlist-muted, var(--muted));
   font-weight: 500;
   letter-spacing: 0;
-}
-.layouts {
-  display: flex;
-  gap: 4px;
-  flex-shrink: 0;
-}
-.collection .layouts button {
-  display: grid;
-  place-items: center;
-  padding: 0;
-  margin: 0;
-  border: 0;
-  width: 44px;
-  min-height: 44px;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--wishlist-muted, var(--muted));
-}
-.collection .layouts button:hover {
-  background: var(--wishlist-soft);
-  color: var(--accent);
-  transform: none;
-}
-.collection .layouts button[aria-pressed="true"] {
-  background: var(--wishlist-soft);
-  color: var(--accent);
-}
-.collection .layouts button svg {
-  width: 18px;
-  height: 18px;
 }
 .collection > [role="tablist"] {
   position: sticky;
@@ -112,7 +83,87 @@
   .collection .heading h2 {
     font-size: 21px;
   }
-  .collection .layouts button {
-    width: 40px;
+}
+
+.giftDialog:global(.wf-picker.wf-popup) {
+  width: min(880px, calc(100vw - 48px));
+  color: var(--wishlist-ink, var(--ink));
+  border-color: var(--wishlist-line, var(--line));
+  border-radius: var(--wishlist-card-radius, 18px);
+  box-shadow: var(--wishlist-card-shadow, none);
+}
+.giftDialog:global(.wf-picker.wf-popup) > article {
+  margin: 0;
+  padding: 0;
+}
+@media (max-width: 600px) {
+  .giftDialog:global(.wf-picker.wf-popup) {
+    width: calc(100vw - 32px);
   }
+}
+
+.productDialog:global(.wf-picker.wf-popup) {
+  width: min(680px, calc(100vw - 48px));
+}
+.giftDialog :global(.wf-picker-heading) {
+  color: var(--accent);
+}
+.giftDialog :global(.wf-icon-button) {
+  color: var(--accent);
+  background: var(--wishlist-paper);
+  border-color: var(--wishlist-line);
+}
+@media (max-width: 600px) {
+  .productDialog:global(.wf-picker.wf-popup) {
+    width: calc(100vw - 32px);
+  }
+}
+.illustratedBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: var(--wishlist-soft);
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+}
+.illustratedBanner p {
+  font:
+    600 22px/1.2 Georgia,
+    serif;
+  color: var(--accent);
+  margin: 0;
+}
+.illustratedBanner img {
+  width: 100px;
+  height: 80px;
+  object-fit: contain;
+}
+.collection[data-design="velvet"] .heading h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: 32px;
+}
+.collection[data-design="daydream"] .heading {
+  border: 0;
+  background: #fff;
+  padding: 12px 16px;
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 #c9c8ee;
+}
+.collection[data-design="conservatory"] .heading h2 {
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-size: 16px;
+  font-weight: 500;
+}
+.collection[data-design="christmas"] .heading {
+  justify-content: center;
+}
+.collection[data-design="christmas"] .heading h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  color: #17432f;
+  font-size: 30px;
 }

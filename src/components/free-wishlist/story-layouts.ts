@@ -1,3 +1,4 @@
+import { isSpecialDesign, type SpecialDesign } from "@/domain/special-designs";
 import {
   storyDesigns,
   type StoryDesign,
@@ -18,7 +19,7 @@ const layouts = {
   ...minimalStoryLayouts,
   ...freeStoryLayouts,
 } satisfies Record<
-  StoryDesign,
+  Exclude<StoryDesign, SpecialDesign>,
   (paint: StoryPainter, text: StoryText) => void | (() => void)
 >;
 
@@ -31,6 +32,8 @@ export function drawStory(
   palette: WishlistPalette,
   environment?: { font: string; path: (value: string) => Path2D },
 ) {
+  if (isSpecialDesign(design))
+    throw new Error("Illustrated collection renders on the server.");
   const option = storyDesigns.find((item) => item.id === design)!;
   const painter = createStoryPainter(
     context,

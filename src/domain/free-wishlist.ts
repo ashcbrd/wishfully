@@ -1,9 +1,9 @@
 import { z } from "zod";
+import { cashGiftCategoryIds } from "./gift-categories";
 import { itemInput } from "./validation";
 import { wishlistThemeIds } from "./wishlist-theme";
 import {
   wishlistCoverIds,
-  wishlistLayoutIds,
   type WishlistAppearanceSettings,
 } from "./wishlist-appearance";
 import { textLength, textLimits } from "./text-limits";
@@ -12,7 +12,6 @@ export const wishlistThemeInput = z.enum(wishlistThemeIds);
 export const wishlistAppearanceInput = z.object({
   theme: wishlistThemeInput,
   cover: z.enum(wishlistCoverIds),
-  layout: z.enum(wishlistLayoutIds),
   show_prices: z.boolean(),
   show_goals: z.boolean(),
 });
@@ -48,6 +47,7 @@ export const freeWishlistInput = z.object({
 export const freeGiftInput = itemInput
   .extend({
     kind: z.enum(["item", "cash"]).default("item"),
+    category: z.enum(cashGiftCategoryIds).optional(),
     price: z.preprocess(
       (value) =>
         value == null || (typeof value === "string" && !value.trim())

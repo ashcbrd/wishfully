@@ -12,8 +12,19 @@ const mocks = vi.hoisted(() => ({
   account: vi.fn(),
   designReturn: vi.fn(),
   clearDesign: vi.fn(),
+  invite: vi.fn(),
+  acceptInvite: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
+vi.mock("@/server/personal-invites", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("@/server/personal-invites")>();
+  return {
+    ...original,
+    pendingPersonalInvite: mocks.invite,
+    acceptPersonalInvite: mocks.acceptInvite,
+  };
+});
 vi.mock("next/headers", () => ({
   cookies: async () => ({
     get: (name: string) =>
@@ -276,4 +287,27 @@ it("returns to a validated design choice after sign-in while still claiming the 
 it("rejects an external design return destination before creating a sign-in intent", async () => {
   mocks.designReturn.mockResolvedValue("https://attacker.test");
   await expect(beginGoogleSignIn()).rejects.toThrow();
+});
+
+it("binds a personal invite through Google and accepts it before claiming a wishlist", async () => {
+  const invite = { code: "b".repeat(36), visited: Date.now() - 1000 };
+  mocks.invite.mockResolvedValue(invite);
+  await beginGoogleSignIn();
+  expect(JSON.parse(decrypt(mocks.jar.get(name)!)).invite).toEqual(invite);
+  expect(await completeGoogleSignIn(params())).toBe(
+    "/wishlists/mine/test-list",
+  );
+  expect(mocks.acceptInvite).toHaveBeenCalledWith("user", invite);
+  expect(mocks.acceptInvite.mock.invocationCallOrder[0]).toBeLessThan(
+    mocks.claim.mock.invocationCallOrder[0],
+  );
+});
+it("sends invited new creators to creation when no draft needs claiming", async () => {
+  mocks.pending.mockResolvedValue(null);
+  mocks.invite.mockResolvedValue({
+    code: "b".repeat(36),
+    visited: Date.now() - 1000,
+  });
+  await beginGoogleSignIn();
+  expect(await completeGoogleSignIn(params())).toBe("/wishlists/new");
 });

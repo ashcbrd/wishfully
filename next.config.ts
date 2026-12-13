@@ -9,6 +9,8 @@ const config: NextConfig = {
     "/api/wishlist-story/*": [
       "./src/app/fonts/nunito-og-*.ttf",
       "./src/app/fonts/notoemoji-variable.ttf",
+      "./src/app/fonts/libre-baskerville.ttf",
+      "./public/artwork/collection/*.webp",
     ],
   },
   // Only bundled artwork and public Google avatars may enter this cache.

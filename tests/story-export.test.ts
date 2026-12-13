@@ -62,6 +62,16 @@ it("renders the account compositions at full Story dimensions using bundled font
       "wishfully",
       "https://example.test/wishlists/" + "a".repeat(36),
     );
+    if (
+      process.env.STORY_PROOF_DIR &&
+      ["velvet", "daydream", "conservatory", "christmas"].includes(design.id)
+    ) {
+      await mkdir(process.env.STORY_PROOF_DIR, { recursive: true });
+      await writeFile(
+        join(process.env.STORY_PROOF_DIR, design.id + ".png"),
+        png,
+      );
+    }
     const meta = await sharp(png).metadata();
     expect([meta.width, meta.height, meta.format]).toEqual([1080, 1920, "png"]);
   }

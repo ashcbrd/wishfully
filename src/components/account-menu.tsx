@@ -47,6 +47,7 @@ function ProfileMenu({
         { href: "/wishlists/mine", label: "My wishlists" },
         ...links,
         ...(eventsEnabled ? [{ href: "/dashboard", label: "My events" }] : []),
+        { href: "/account/invite", label: "Invite friends" },
         { href: "/account", label: "Account settings" },
       ].map((link) => [link.href, link]),
     ).values(),

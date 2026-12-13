@@ -60,12 +60,11 @@ it("rejects arbitrary appearance payloads while accepting the available design c
       "journal",
       "evening",
     ]) {
-      for (const layout of ["gallery", "list"]) {
+      {
         expect(
           wishlistAppearanceInput.safeParse({
             theme,
             cover,
-            layout,
             show_prices: true,
             show_goals: true,
           }).success,
@@ -74,9 +73,8 @@ it("rejects arbitrary appearance payloads while accepting the available design c
     }
   }
   for (const value of [
-    { theme: "sage", cover: "url(https://example.test)", layout: "list" },
-    { theme: "sage", cover: "gifts", layout: "<script>" },
-    { theme: "sage", cover: null, layout: "gallery" },
+    { theme: "sage", cover: "url(https://example.test)" },
+    { theme: "sage", cover: null },
     { theme: "sage" },
   ])
     expect(

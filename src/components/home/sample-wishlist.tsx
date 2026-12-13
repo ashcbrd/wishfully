@@ -1,14 +1,27 @@
+import { isSpecialDesign } from "@/domain/special-designs";
+import type { WishlistCover } from "@/domain/wishlist-appearance";
 import Link from "next/link";
 import { WishlistPresentation } from "../free-wishlist/presentation";
 import { PaymentDetails } from "../free-wishlist/cash-gift";
-import { BrandLogo } from "../brand-logo";
+import { PublicCreateBar } from "../free-wishlist/public-create-bar";
+import publicStyles from "../free-wishlist/public-page.module.css";
 import { ProductPhoto } from "./product-photo";
 import { occasions, products, type Occasion } from "./samples";
 import styles from "./sample-wishlist.module.css";
 
 /** Fixture content only. The header, collection and controls are the public renderer. */
-export function SampleWishlist({ occasion }: { occasion: Occasion }) {
+export function SampleWishlist({
+  occasion,
+  cover = "gifts",
+}: {
+  occasion: Occasion;
+  cover?: WishlistCover;
+}) {
   const event = occasions[occasion];
+  const illustrated = isSpecialDesign(cover);
+  const gifts = illustrated
+    ? (["headphones", "espresso", "dinnerware"] as const)
+    : event.gifts;
   const defaults = {
     price: null,
     quantity: 1,
@@ -20,26 +33,26 @@ export function SampleWishlist({ occasion }: { occasion: Occasion }) {
     payment_methods: [],
   };
   return (
-    <div className={`app-shell wishlist-only ${styles.page}`}>
+    <div className={`free-wishlist-public ${publicStyles.page}`}>
       <div className={styles.topbar}>
-        <BrandLogo />
+        <Link href="/">Back to home</Link>
         <span>Sample wishlist</span>
       </div>
       <WishlistPresentation
         headingId="sample-heading"
         wishlist={{
-          title: event.wishlistTitle,
+          title: illustrated ? "A few things I’d love." : event.wishlistTitle,
+          display_name: illustrated ? "Ash" : undefined,
           message:
             occasion === "christmas"
               ? "For anyone asking what I’d like this Christmas, here are a few ideas. No pressure, and thank you for thinking of me."
               : "A few gift ideas for anyone who asks. Thank you for thinking of me.",
           theme: "wishfully",
-          cover: "gifts",
-          layout: "gallery",
+          cover,
           show_prices: true,
           show_goals: true,
           items: [
-            ...event.gifts.map((id) => ({
+            ...gifts.map((id) => ({
               ...defaults,
               id,
               name: products[id].name,
@@ -57,7 +70,7 @@ export function SampleWishlist({ occasion }: { occasion: Occasion }) {
         }}
         sampleContent={{
           ...Object.fromEntries(
-            event.gifts.map((id) => [
+            gifts.map((id) => [
               id,
               { image: <ProductPhoto product={id} size={400} /> },
             ]),
@@ -87,10 +100,8 @@ export function SampleWishlist({ occasion }: { occasion: Occasion }) {
           This is a sample with example prices. Gifts aren’t reserved here, and
           the sample QR cannot receive money.
         </p>
-        <Link className="button-link" href="/wishlists/new">
-          Create your own wishlist
-        </Link>
       </div>
+      <PublicCreateBar />
     </div>
   );
 }

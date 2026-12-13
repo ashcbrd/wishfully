@@ -4,37 +4,24 @@ async function phaseTime(phase: Locator) {
   return phase.evaluate((el) => Number(el.getAnimations()[0]?.currentTime));
 }
 
-test("sample previews survive reopening before a queued close event", async ({
+test("sample previews navigate to a full page and support browser back", async ({
   page,
 }) => {
+  test.skip(
+    process.env.NEXT_PUBLIC_ENABLE_EVENTS === "true",
+    "Event invitation previews retain their dialog.",
+  );
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const preview = page.locator(".art-caption button");
-  await preview.evaluate((button) =>
-    button.scrollIntoView({ block: "center" }),
-  );
-  await preview.click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible();
-  // Closing queues a native event. Reopen in the same task, then allow that
-  // event and React's updates to finish before checking the resulting state.
-  await page.evaluate(async () => {
-    document
-      .querySelector<HTMLButtonElement>('[aria-label="Close sample"]')!
-      .click();
-    document.querySelector<HTMLButtonElement>(".art-caption button")!.click();
-    await new Promise<void>((resolve) => {
-      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-    });
-  });
-  await expect(dialog).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(dialog).not.toBeVisible();
-  await expect(preview).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(dialog).toBeVisible();
-  await page.getByRole("button", { name: "Close sample", exact: true }).click();
-  await expect(dialog).not.toBeVisible();
+  await page
+    .locator(".art-caption button")
+    .evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await page.locator(".art-caption button").click();
+  await expect(page).toHaveURL(/\/wishlists\/sample\/birthday$/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.goBack();
+  await page.locator(".art-caption button").press("Enter");
+  await expect(page).toHaveURL(/\/wishlists\/sample\/birthday$/);
 });
 
 test("wish demos cycle, suspend offscreen and keep their preview actions usable", async ({
@@ -68,9 +55,8 @@ test("wish demos cycle, suspend offscreen and keep their preview actions usable"
   await card.getByRole("button").focus();
   await expect(phases[0]).toHaveCSS("animation-play-state", "paused");
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await expect(page).toHaveURL(/\/wishlists\/sample\//);
+  await page.goBack();
 
   if (process.env.NEXT_PUBLIC_ENABLE_EVENTS === "true") {
     const invitation = page.locator('[aria-labelledby="invitation-way-title"]');
@@ -110,7 +96,7 @@ test("wish demos cycle, suspend offscreen and keep their preview actions usable"
   const action = cash.getByText("Preview wishlist", { exact: true });
   await expect(action).toBeInViewport({ ratio: 0.99 });
   await cash.getByRole("button").click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page).toHaveURL(/\/wishlists\/sample\//);
 });
 
 test("lower sections animate independently and reduced motion leaves readable content", async ({

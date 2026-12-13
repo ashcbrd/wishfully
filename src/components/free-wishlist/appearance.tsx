@@ -6,6 +6,13 @@ import {
   wishlistCoverIds,
   type WishlistAppearanceSettings,
 } from "@/domain/wishlist-appearance";
+import {
+  isSpecialDesign,
+  specialDesignLocked,
+  designIsLocked,
+  designAccessLabel,
+  type SpecialDesign,
+} from "@/domain/special-designs";
 import { isFreeWishlistDesign } from "@/domain/design-access";
 import { wishlistAppearanceInput } from "@/domain/free-wishlist";
 import { DesignGate, type UnlockDesign } from "./design-gate";
@@ -20,14 +27,14 @@ import {
 } from "./presentation";
 import { wishlistThemes, wishlistThemeStyle } from "./wishlist-theme";
 import styles from "./appearance.module.css";
-
-const layouts = [
-  { id: "gallery", name: "Gallery", detail: "Room for every photo" },
-  { id: "list", name: "List", detail: "Easy to browse" },
-] as const;
+import {
+  appearanceSampleItems,
+  appearanceSamplePhotos,
+} from "./appearance-samples";
 
 export function WishlistAppearance({
   saved,
+  designAccess = { referrals: 0, unlocked: [] },
   action,
   published = true,
   member,
@@ -39,6 +46,7 @@ export function WishlistAppearance({
   "title" | "message" | "items" | "display_name"
 > & {
   saved: WishlistAppearanceSettings;
+  designAccess?: { referrals: number; unlocked: SpecialDesign[] };
   published?: boolean;
   member: boolean;
   wishlistId: string;
@@ -49,7 +57,17 @@ export function WishlistAppearance({
   const [selection, setSelection] = useState(saved);
   const launcher = useRef<HTMLButtonElement>(null);
   const draftKey = "wishfully:appearance:" + wishlistId;
-  const locked = !member && !isFreeWishlistDesign(selection.cover);
+  const exclusiveLocked = specialDesignLocked(
+    selection.cover,
+    designAccess.unlocked,
+  );
+  const locked = designIsLocked(
+    selection.cover,
+    member,
+    designAccess.unlocked,
+    isFreeWishlistDesign,
+  );
+  const showSamples = content.items.length === 0;
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       const requested = new URL(window.location.href).searchParams.get(
@@ -81,7 +99,6 @@ export function WishlistAppearance({
   const dirty =
     selection.theme !== saved.theme ||
     selection.cover !== saved.cover ||
-    selection.layout !== saved.layout ||
     selection.show_prices !== saved.show_prices ||
     selection.show_goals !== saved.show_goals;
   return (
@@ -117,7 +134,7 @@ export function WishlistAppearance({
                 <legend>Wishlist design</legend>
                 <div
                   className={styles.options}
-                  style={wishlistThemeStyle(selection.theme)}
+                  style={wishlistThemeStyle(selection.theme, selection.cover)}
                 >
                   {wishlistCoverIds.map((id) => {
                     const cover = { id, ...wishlistDesigns[id] };
@@ -153,7 +170,7 @@ export function WishlistAppearance({
                         <span>{cover.name}</span>
                         {!isFreeWishlistDesign(cover.id) && (
                           <span className={styles.accountBadge}>
-                            Free with an account
+                            {designAccessLabel(cover.id)}
                           </span>
                         )}
                       </label>
@@ -164,7 +181,7 @@ export function WishlistAppearance({
                   {wishlistDesigns[selection.cover].note}
                 </p>
               </fieldset>
-              {locked && (
+              {locked && !exclusiveLocked && (
                 <DesignGate
                   name={wishlistDesigns[selection.cover].name}
                   intent={{ kind: "appearance", design: selection.cover }}
@@ -181,42 +198,22 @@ export function WishlistAppearance({
                   }}
                 />
               )}
-              <ThemePicker
-                name="theme"
-                value={selection.theme}
-                onChange={(theme) => setSelection({ ...selection, theme })}
-              />
-              <fieldset className={styles.choices}>
-                <legend>Gift layout</legend>
-                <div className={styles.layouts}>
-                  {layouts.map((layout) => (
-                    <label className={styles.layoutOption} key={layout.id}>
-                      <input
-                        type="radio"
-                        name="layout"
-                        value={layout.id}
-                        checked={selection.layout === layout.id}
-                        onChange={() =>
-                          setSelection({ ...selection, layout: layout.id })
-                        }
-                      />
-                      <span
-                        className={styles.layoutIcon}
-                        data-layout={layout.id}
-                        aria-hidden="true"
-                      >
-                        <i />
-                        <i />
-                        <i />
-                      </span>
-                      <span>
-                        <strong>{layout.name}</strong>
-                        <small>{layout.detail}</small>
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
+              <p className={styles.hint}>
+                Invite friends through your public wishlist link. Three new
+                accounts publishing their first wishlist unlock Velvet, Daydream
+                and Conservatory together. Progress:{" "}
+                {Math.min(designAccess.referrals, 3)} / 3. Christmas is
+                available to signed-in users through January 6, 2027.
+              </p>
+              {!isSpecialDesign(selection.cover) ? (
+                <ThemePicker
+                  name="theme"
+                  value={selection.theme}
+                  onChange={(theme) => setSelection({ ...selection, theme })}
+                />
+              ) : (
+                <input type="hidden" name="theme" value={selection.theme} />
+              )}
               <fieldset className={styles.choices}>
                 <legend>Amounts guests can see</legend>
                 <label className="checkbox">
@@ -252,6 +249,13 @@ export function WishlistAppearance({
                   prices at the store.
                 </p>
               </fieldset>
+              {exclusiveLocked && (
+                <p role="status">
+                  {selection.cover === "christmas"
+                    ? "Sign in during the Christmas season to use this design."
+                    : "Share your public wishlist link. All three designs unlock after 3 qualifying referrals."}
+                </p>
+              )}
               <p className={styles.hint}>
                 {published
                   ? "Changes appear on your public link after you save."
@@ -260,8 +264,7 @@ export function WishlistAppearance({
               </p>
               <p className={styles.saved}>
                 Saved: {wishlistDesigns[saved.cover].name} ·{" "}
-                {wishlistThemes[saved.theme].name} ·{" "}
-                {saved.layout === "gallery" ? "Gallery" : "List"}
+                {wishlistThemes[saved.theme].name}
               </p>
               {dirty && (
                 <button
@@ -277,11 +280,13 @@ export function WishlistAppearance({
               <p className={styles.previewLabel}>
                 LIVE PREVIEW{" "}
                 <span>
-                  {dirty
-                    ? "Unsaved changes"
-                    : published
-                      ? "Your public design"
-                      : "Your draft design"}
+                  {showSamples
+                    ? "Sample gifts · preview only"
+                    : dirty
+                      ? "Unsaved changes"
+                      : published
+                        ? "Your public design"
+                        : "Your draft design"}
                 </span>
               </p>
               <div
@@ -289,7 +294,32 @@ export function WishlistAppearance({
                 aria-label="Wishlist appearance preview"
               >
                 <WishlistPresentation
-                  wishlist={{ ...content, ...selection }}
+                  wishlist={{
+                    ...content,
+                    ...selection,
+                    items: showSamples ? appearanceSampleItems : content.items,
+                  }}
+                  sampleContent={
+                    showSamples
+                      ? Object.fromEntries(
+                          Object.entries(appearanceSamplePhotos).map(
+                            ([id, src]) => [
+                              id,
+                              {
+                                image: (
+                                  <Image
+                                    src={src}
+                                    width={400}
+                                    height={400}
+                                    alt=""
+                                  />
+                                ),
+                              },
+                            ],
+                          ),
+                        )
+                      : undefined
+                  }
                   preview
                 />
               </div>

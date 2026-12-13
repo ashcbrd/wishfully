@@ -1,18 +1,23 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { PaymentMethod } from "@/domain/free-wishlist";
+import type { PaymentMethod, WishlistAccess } from "@/domain/free-wishlist";
 import { TextField } from "@/components/controls/text-field";
 import { FileField } from "@/components/controls/file";
 import { textLimits } from "@/domain/text-limits";
+import { PaymentQrGate } from "./payment-qr-gate";
 import { PaymentVisibility } from "./image-editor";
 
 export function PaymentFields({
   value,
+  access,
+  canUploadPaymentQr = false,
   optional = false,
   includeQr = false,
 }: {
   value?: PaymentMethod;
+  access: WishlistAccess;
+  canUploadPaymentQr?: boolean;
   optional?: boolean;
   includeQr?: boolean;
 }) {
@@ -81,12 +86,16 @@ export function PaymentFields({
           <h4>
             Payment QR <span className="field-optional">(optional)</span>
           </h4>
-          <FileField
-            name="payment_qr"
-            label="Upload payment QR"
-            accept="image/jpeg,image/png,image/webp"
-            onReadyChange={check}
-          />
+          {canUploadPaymentQr ? (
+            <FileField
+              name="payment_qr"
+              label="Upload payment QR"
+              accept="image/jpeg,image/png,image/webp"
+              onReadyChange={check}
+            />
+          ) : (
+            <PaymentQrGate access={access} />
+          )}
           <p className="subtle">
             Use your wallet or bank’s receiving QR, up to 5 MB. Keep the full
             code and border. Never upload a login or approval QR.

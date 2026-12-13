@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { textLimits } from "@/domain/text-limits";
+import { isSpecialDesign } from "@/domain/special-designs";
+import { designEntitlements } from "@/server/design-entitlements";
 import { isFreeWishlistDesign } from "@/domain/design-access";
 import {
   freeGiftInput,
@@ -23,6 +25,7 @@ import {
 import { rememberFreeWishlist } from "@/server/free-wishlist-browser";
 import { encodeImage } from "@/server/images";
 import { storeWishlistImage } from "@/server/wishlist-image-storage";
+import { requirePaymentQrAccount } from "@/server/wishlist-payment-access";
 import { prepareWishlistPayment } from "@/server/wishlist-payment-input";
 import { decodeImportedPhoto } from "@/server/imported-photo";
 import { ActionError, attempt, field } from "@/server/result";
@@ -86,18 +89,26 @@ export async function saveWishlistAppearance(
     });
     if (!parsed.success)
       return {
-        error: "Choose an available cover, color palette and gift layout.",
+        error: "Choose an available cover and color palette.",
       };
     if (!wishlist.account_linked && !isFreeWishlistDesign(parsed.data.cover))
       return {
         error: "Save your wishlist to a free account to use this design.",
       };
+    if (isSpecialDesign(parsed.data.cover)) {
+      const account = await wishlistAccount();
+      const access = await designEntitlements(account?.id);
+      if (!access.unlocked.includes(parsed.data.cover))
+        return {
+          error:
+            "This design is locked. Check your referral progress or Christmas availability.",
+        };
+    }
     const { error } = await service().rpc("set_free_wishlist_appearance", {
       credential: wishlist.credential,
       expected_revision: revision,
       palette: parsed.data.theme,
       cover_style: parsed.data.cover,
-      gift_layout: parsed.data.layout,
       display_prices: parsed.data.show_prices,
       display_goals: parsed.data.show_goals,
     });
@@ -333,6 +344,7 @@ export async function uploadFreeGiftImage(
         : item.kind !== "item")
     )
       throw new Error("Unavailable");
+    if (method) await requirePaymentQrAccount();
     if (method && field(form, "visibility") !== "on")
       return {
         error:

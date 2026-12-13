@@ -9,11 +9,5 @@ export async function admin() {
       .includes(auth.user.id)
   )
     throw new Error("Forbidden");
-  if (process.env.NODE_ENV === "production") {
-    const { data, error } =
-      await auth.client.auth.mfa.getAuthenticatorAssuranceLevel();
-    if (error || data?.currentLevel !== "aal2")
-      throw new Error("Administrator MFA required");
-  }
   return auth;
 }

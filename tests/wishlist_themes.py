@@ -38,7 +38,7 @@ def verify_wishlist_themes(sql, scalar, denied, key, server_sql):
                     sql(server_sql + write(theme, cover=cover, layout=layout))
                     for read in [f"read_free_wishlist('{slug}')", f"read_owned_free_wishlist('{credential}')"]:
                         result = json.loads(scalar(server_sql + f"select {read}"))
-                        assert (result['theme'], result['cover'], result['layout']) == (theme, cover, layout)
+                        assert (result['theme'], result['cover'], result['layout']) == (theme, cover, "gallery")
         denied(server_sql + write('sage', cover='url(example.test)'))
         denied(server_sql + write('sage', layout='custom-css'))
         denied(server_sql + f"select set_free_wishlist_appearance('{credential}',{revision()},'sage',null,'list');")

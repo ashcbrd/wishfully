@@ -3,6 +3,7 @@
 import { anonymousGiftLimit, accountGiftLimit } from "@/domain/free-wishlist";
 import { eventsEnabled } from "@/domain/launch";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { brandArtwork } from "@/components/brand-artwork";
 import { useRef, useState } from "react";
@@ -93,6 +94,7 @@ const launchQuestions = [
 ] as const;
 
 export function HomeHero() {
+  const router = useRouter();
   const profile = useNavigationProfile();
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLElement>(null);
@@ -100,10 +102,15 @@ export function HomeHero() {
   const [active, setActive] = useState(0);
   const [celebrationFocused, setCelebrationFocused] = useState(false);
   const [sample, setSample] = useState<SampleView | null>(null);
+  function openSample(selection: SampleView) {
+    if (!eventsEnabled || selection.view === "wishlist") {
+      router.push(`/wishlists/sample/${selection.occasion}`);
+    } else setSample(selection);
+  }
   useLandingMotion(root, stage, reduced);
   const scene = scenes[active];
   const explore = () =>
-    setSample({
+    openSample({
       occasion: "birthday",
       view: eventsEnabled ? "invitation-wishlist" : "wishlist",
     });
@@ -126,10 +133,16 @@ export function HomeHero() {
         </Link>
         <HomeNavigation />
         <div className="header-actions" data-signed-in={Boolean(profile)}>
-          {eventsEnabled && !profile && <Link href="/login">Sign in</Link>}
-          <Link className="button small" href="/wishlists/new">
-            Create wishlist
-          </Link>
+          {!profile && (
+            <Link className="header-sign-in" href="/login">
+              Sign in
+            </Link>
+          )}
+          {!profile && (
+            <Link className="button small" href="/wishlists/new">
+              Create wishlist
+            </Link>
+          )}
           <HomeNavigation mobile />
           <AccountMenu links={homeNavigationLinks} />
         </div>
@@ -137,7 +150,7 @@ export function HomeHero() {
       <main id="main">
         {renderHero()}
 
-        <WaysToUse onPreview={setSample} />
+        <WaysToUse onPreview={openSample} />
         <section
           className="joy-section section-wrap"
           id="how-it-works"
@@ -246,7 +259,7 @@ export function HomeHero() {
               </div>
               <button
                 onClick={() =>
-                  setSample({
+                  openSample({
                     occasion: eventsEnabled ? "birthday" : "christmas",
                     view: "wishlist",
                   })
@@ -301,7 +314,7 @@ export function HomeHero() {
                 className="photo-caption"
                 data-motion-part
                 onClick={() =>
-                  setSample({
+                  openSample({
                     occasion: scene.occasion,
                     view: eventsEnabled ? "invitation-wishlist" : "wishlist",
                   })
@@ -326,7 +339,7 @@ export function HomeHero() {
               <>
                 <button
                   onClick={() =>
-                    setSample({ occasion: "christmas", view: "wishlist" })
+                    openSample({ occasion: "christmas", view: "wishlist" })
                   }
                 >
                   View a Christmas wishlist
@@ -336,7 +349,7 @@ export function HomeHero() {
             )}
             <button
               onClick={() =>
-                setSample({
+                openSample({
                   occasion: "christening",
                   view: eventsEnabled ? "invitation" : "wishlist",
                 })
@@ -418,10 +431,9 @@ export function HomeHero() {
         <nav aria-label="Footer navigation">
           <Link href="/privacy">Privacy</Link>
           <Link href="/guides">Wishlist guides</Link>
-          <Link href="/wishlists/mine">My wishlists</Link>
+          {!profile && <Link href="/login">Sign in</Link>}
           {eventsEnabled && <Link href="/reservations">My reservations</Link>}
           <Link href="/wishlists/new">Free wishlist</Link>
-          {eventsEnabled && <Link href="/login">Sign in</Link>}
         </nav>
         <a className="back-top" href="#main">
           Back to top

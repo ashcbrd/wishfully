@@ -123,3 +123,20 @@ it("adds HTTPS to bare product links while preserving product paths and tracking
   ])
     expect(freeGiftInput.parse({ ...gift, url: input }).url).toBe(expected);
 });
+
+it("validates cash categories while accepting older clients without them", () => {
+  const cash = { ...gift, kind: "cash", variant: "", url: "" };
+  expect(freeGiftInput.parse(cash).category).toBeUndefined();
+  for (const category of [
+    "donation",
+    "birthday",
+    "christmas",
+    "wedding",
+    "travel",
+  ])
+    expect(freeGiftInput.parse({ ...cash, category }).category).toBe(category);
+  expect(
+    freeGiftInput.safeParse({ ...cash, category: "untrusted-category" })
+      .success,
+  ).toBe(false);
+});

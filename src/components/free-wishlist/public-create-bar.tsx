@@ -1,28 +1,34 @@
 "use client";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import styles from "./public-page.module.css";
 
-export function PublicCreateBar({ slug }: { slug: string }) {
+export function PublicCreateBar({ slug }: { slug?: string }) {
+  const createHref = slug ? `/wishlists/new?from=${slug}` : "/wishlists/new";
   const [visible, setVisible] = useState(false);
+  const [footer, setFooter] = useState<HTMLElement | null>(null);
   useEffect(() => {
-    const header = document.querySelector("[data-wishlist-header]");
-    if (!header) return;
+    const gifts = document.getElementById("wishlist-gifts");
     let frame = 0;
     const update = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const atBottom =
+        const lastGift = gifts?.querySelector("article:last-child");
+        setVisible(
           window.scrollY > 0 &&
-          window.scrollY + window.innerHeight >=
-            document.documentElement.scrollHeight - 2;
-        setVisible(header.getBoundingClientRect().bottom <= 0 || atBottom);
+            Boolean(
+              lastGift &&
+              lastGift.getBoundingClientRect().top < window.innerHeight - 100,
+            ),
+        );
+        setFooter(document.getElementById("public-wishlist-footer-action"));
       });
     };
-    const resize = new ResizeObserver(update);
-    resize.observe(header);
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
+    const resize = new ResizeObserver(update);
+    if (gifts) resize.observe(gifts);
     update();
     return () => {
       cancelAnimationFrame(frame);
@@ -32,18 +38,29 @@ export function PublicCreateBar({ slug }: { slug: string }) {
     };
   }, []);
   return (
-    <div
-      className={styles.createOwn}
-      data-visible={visible}
-      aria-hidden={!visible}
-    >
-      <Link
-        href={`/wishlists/new?from=${slug}`}
-        className="button-link"
-        tabIndex={visible ? 0 : -1}
+    <>
+      {footer &&
+        createPortal(
+          <div className={styles.desktopCreate}>
+            <Link href={createHref} className="button-link">
+              Create your own wishlist
+            </Link>
+          </div>,
+          footer,
+        )}
+      <div
+        className={styles.createOwn}
+        data-visible={visible}
+        aria-hidden={!visible}
       >
-        Create your own wishlist
-      </Link>
-    </div>
+        <Link
+          href={createHref}
+          className="button-link"
+          tabIndex={visible ? 0 : -1}
+        >
+          Create your own wishlist
+        </Link>
+      </div>
+    </>
   );
 }

@@ -40,10 +40,11 @@ export function PublicWishlistPage({ wishlist }: { wishlist: PublicWishlist }) {
           <Link
             href={"/wishlists/" + slug + "/report"}
             aria-label="Report this wishlist"
-            data-tooltip="Report this wishlist"
-            className="wishlist-icon-action"
           >
-            <Icon name="report" />
+            <span className={styles.reportIcon} aria-hidden="true">
+              <Icon name="report" />
+            </span>
+            <span className={styles.reportLabel}>Report wishlist</span>
           </Link>
         </div>
       </div>

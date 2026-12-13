@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { Select } from "@/components/controls/select";
+import { cashGiftCategories } from "@/domain/gift-categories";
 import { GiftFields } from "@/components/gift-fields";
 import type { FreeGift, WishlistAccess } from "@/domain/free-wishlist";
 import {
@@ -189,6 +191,14 @@ export function WishlistProductFields({
 
   return (
     <div ref={root}>
+      {cash && (
+        <Select
+          name="category"
+          label="Cash gift category"
+          options={cashGiftCategories}
+          defaultValue={value?.category}
+        />
+      )}
       <GiftFields
         value={value}
         simple

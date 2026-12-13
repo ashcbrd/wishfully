@@ -32,7 +32,7 @@ The already-created local `.env.local` is ignored and is **not** part of the sou
 
 ## Preserved invitation and Premium surfaces (hidden for launch)
 
-- Browser-local drafts and artwork, host authentication/recovery/MFA, event editing, invitation templates/presets, cover cropping, publication and expiration.
+- Browser-local drafts and artwork, host authentication/recovery, event editing, invitation templates/presets, cover cropping, publication and expiration.
 - Separate invitation-only and invitation + wishlist links for the same event, a separate event-linked wishlist URL, copy/share, PNG QR codes, map links and calendar downloads.
 - Household access/revocation, capacity/deadlines, account-free RSVP edits, offline replies, counts, guest contact instructions and copyable reminder text.
 - PHP price bounds, gift details/images/notes/variants/quantities, retailer links, availability, anonymous atomic reservations, purchase reporting, cancellation, secure ownership cookies and private links.
@@ -40,7 +40,7 @@ The already-created local `.env.local` is ignored and is **not** part of the sou
 - Premium custom questions, branding controls, gallery, co-hosts, scheduled/cancelable reminders, tables/chairs, assignments, published personal seats, printable lists and draggable/keyboard-accessible table layouts.
 - Maya-hosted checkout adapter, verified settlement/reconciliation, event passes, receipts/history and reversal review. Merchant credentials and live tests are still required.
 - Approved affiliate-template adapter with exact-domain checks, disclosure and original-link fallback. No retailer approval or commission reporting is simulated.
-- Maintenance/outbox jobs, expiry notices, media/record cleanup, aggregate metrics, abuse reports, administrator MFA, operational health, verified backup manifests, media restoration and deletion-ledger replay tools.
+- Maintenance/outbox jobs, expiry notices, media/record cleanup, aggregate metrics, abuse reports, administrator allowlist, operational health, verified backup manifests, media restoration and deletion-ledger replay tools.
 
 ## Free wishlists and optional accounts
 
@@ -50,7 +50,7 @@ Saved gifts have a left-side drag handle and right-side edit/remove actions. Dra
 
 Unfinished gift text, store links and prices are retained in session storage in the current tab. Payment details, uploaded files and private editing credentials are excluded. Saved submissions clear the draft even at the item limit. Completion feedback remains available after submission controls disappear. Optional sections reveal restored content and invalid fields automatically.
 
-A new cash gift can include its first bank/wallet details and receiving QR in the same submission. Details are optional, but starting them requires a provider, recipient and explicit visibility confirmation. The gift and receiving method commit in one database transaction using the existing authorization, revision and quota checks. QR decoding happens before writes; storage uses the existing lossless media lifecycle. An upload failure leaves a saved gift with a clear recovery message, and incomplete receiving methods stay unavailable to visitors. Apply `202612100001_cash_gift_setup.sql` before deploying this flow. Adding another receiving method can also include its QR in one save.
+A new cash gift can include its first bank/wallet details and receiving QR in the same submission. Adding a bank/wallet receiving QR requires an active signed-in account; gift photos and cash gifts without QR uploads remain available to guests. Details are optional, but starting them requires a provider, recipient and explicit visibility confirmation. The gift and receiving method commit in one database transaction using the existing authorization, revision and quota checks. QR decoding happens before writes; storage uses the existing lossless media lifecycle. An upload failure leaves a saved gift with a clear recovery message, and incomplete receiving methods stay unavailable to visitors. Apply `202612100001_cash_gift_setup.sql` before deploying this flow. Adding another receiving method can also include its QR in one save.
 
 New wishlists start as private drafts. Add multiple gifts and upload photos directly in the gift form, then choose **Publish wishlist** when ready. Publishing requires at least one gift. Draft pages, photos, payment QRs, share QRs and social previews are unavailable publicly; authorized owners can preview their media. Existing shared wishlists remain published. Saved changes after publication appear immediately. Publishing never extends the original 30-day expiration. Apply migrations through `202612090001_wishlist_publication.sql` before deploying this build.
 
@@ -97,7 +97,7 @@ Copy values from `.env.example` into your deployment secret store. The required 
 | Recovery, reminders and receipts | `DATA_ENCRYPTION_KEY`, `RESEND_API_KEY`, `EMAIL_FROM`                                                                                                                          |
 | Wishlist account sign-in         | Supabase Google provider, exact callback allowlists, `ENABLE_GOOGLE_AUTH=true`; `DATA_ENCRYPTION_KEY` protects the pending sign-in cookie. See [setup](docs/GOOGLE_SIGN_IN.md) |
 | Maintenance and monitoring       | `CRON_SECRET`; authenticated POST `/api/jobs` every five minutes; GET `/api/health`                                                                                            |
-| Administration                   | `ADMIN_USER_IDS`; production sessions must verify an authenticator                                                                                                             |
+| Administration                   | `ADMIN_USER_IDS`; server-verified sessions and an explicit administrator allowlist                                                                                             |
 | Launch mode                      | `NEXT_PUBLIC_ENABLE_EVENTS=false` at build time; enable only for the later event release                                                                                       |
 | Maya checkout                    | `MAYA_PUBLIC_KEY`, `MAYA_SECRET_KEY`, `MAYA_ENVIRONMENT`, `ENABLE_PREMIUM_CHECKOUT`                                                                                            |
 | Affiliates                       | Approved merchant rules in `AFFILIATE_RULES_JSON`, then `ENABLE_AFFILIATES`                                                                                                    |

@@ -1,3 +1,5 @@
+import { christmasAvailable, isSpecialDesign } from "@/domain/special-designs";
+import { ChristmasEffects } from "./christmas-effects";
 import Image from "next/image";
 import { brandArtwork } from "@/components/brand-artwork";
 import { Icon } from "@/components/icons/icon";
@@ -16,7 +18,6 @@ export type WishlistPresentationData = Pick<
   | "items"
   | "theme"
   | "cover"
-  | "layout"
   | "show_prices"
   | "show_goals"
 >;
@@ -33,6 +34,8 @@ export function WishlistPresentation({
   sampleContent?: SampleGiftContent;
   headingId?: string;
 }) {
+  if (wishlist.cover === "christmas" && !christmasAvailable())
+    wishlist = { ...wishlist, cover: "minimal" };
   const Heading = preview ? "h2" : "h1";
   const design = wishlistDesigns[wishlist.cover];
   const titleLength = textLength(wishlist.title);
@@ -40,9 +43,9 @@ export function WishlistPresentation({
   return (
     <div
       className={styles.surface}
-      style={wishlistThemeStyle(wishlist.theme)}
+      style={wishlistThemeStyle(wishlist.theme, wishlist.cover)}
       data-cover={wishlist.cover}
-      data-layout={wishlist.layout}
+      data-illustrated={isSpecialDesign(wishlist.cover)}
     >
       <div className={styles.canvas}>
         <header
@@ -89,6 +92,7 @@ export function WishlistPresentation({
             </div>
           </div>
           <div className={styles.art} aria-hidden="true">
+            <span className={styles.artHalo} />
             {wishlist.cover === "minimal" && (
               <span className={styles.count}>
                 {String(wishlist.items.length).padStart(2, "0")}
@@ -100,7 +104,7 @@ export function WishlistPresentation({
               className={styles.illustration}
               width={400}
               height={500}
-              sizes="(max-width: 600px) 100px, 320px"
+              sizes="(max-width: 600px) 280px, 400px"
               priority={!preview}
             />
             {wishlist.cover === "hearts" && (
@@ -111,12 +115,18 @@ export function WishlistPresentation({
             )}
           </div>
         </header>
+        {isSpecialDesign(wishlist.cover) && (
+          <div className={styles.collectionRibbon}>
+            <span aria-hidden="true">✦</span>
+            <p>{design.note}</p>
+            <span aria-hidden="true">✦</span>
+          </div>
+        )}
+        {wishlist.cover === "christmas" && !preview && <ChristmasEffects />}
         <div className={styles.collectionSurface}>
           <WishlistCollection
-            key={wishlist.layout}
             sampleContent={sampleContent}
             items={wishlist.items}
-            layout={wishlist.layout}
             showPrices={wishlist.show_prices}
             showGoals={wishlist.show_goals}
             preview={preview}

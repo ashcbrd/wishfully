@@ -25,7 +25,20 @@ export function PaymentDetails({
   const [status, setStatus] = useState("");
   return (
     <details className={`payment-method ${styles.method}`}>
-      <summary>{method.provider}</summary>
+      <summary>
+        <span>
+          <Icon
+            name={
+              method.qr
+                ? "qr"
+                : /bank/i.test(method.provider)
+                  ? "bank"
+                  : "wallet"
+            }
+          />{" "}
+          {method.provider}
+        </span>
+      </summary>
       <div className={styles.content}>
         {method.qr && (
           <div className={styles.qr}>
@@ -67,7 +80,7 @@ export function PaymentDetails({
           <div className={styles.actions}>
             {method.qr && !preview && (
               <a
-                className={`button-link secondary ${styles.action}`}
+                className={`button-link ${styles.action} ${styles.primary}`}
                 href={method.qr.download}
                 download={
                   sample ? "wishfully-sample-not-payment.png" : "payment-qr.png"

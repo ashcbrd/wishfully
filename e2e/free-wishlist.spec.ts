@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { randomBytes, randomUUID } from "node:crypto";
 import sharp from "sharp";
+import { designTestAccount } from "./design-account";
 import QRCode from "qrcode";
 import { createMediaStorage } from "../src/server/media-store";
 
@@ -18,6 +19,7 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
     process.env.NEXT_PUBLIC_SUPABASE_URL,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
   );
+  const account = await designTestAccount(service);
   const address = randomBytes(2);
   await page.context().setExtraHTTPHeaders({
     "x-forwarded-for": `198.19.${address[0]}.${address[1]}`,
@@ -196,6 +198,19 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
       fullPage: true,
     });
 
+    await page
+      .locator("#add-gift")
+      .getByRole("tab", { name: "A cash gift", exact: true })
+      .click();
+    await expect(
+      add.getByRole("button", {
+        name: "Sign in to add a payment QR",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(add.locator('input[name="payment_qr"]')).toHaveCount(0);
+    await account.signIn(page);
+    await page.goto(editingURL);
     await page
       .locator("#add-gift")
       .getByRole("tab", { name: "A cash gift", exact: true })
@@ -422,14 +437,40 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
     await expect(
       page.getByRole("img", { name: "A thoughtful gift", exact: true }),
     ).not.toHaveJSProperty("naturalWidth", 0);
-    const publicCash = page.locator("article.cash-gift-card");
+    {
+      await page
+        .getByRole("button", {
+          name: "View details for A thoughtful gift",
+          exact: true,
+        })
+        .click();
+      const giftDialog = page.getByRole("dialog", {
+        name: "A thoughtful gift",
+        exact: true,
+      });
+      await expect(giftDialog).not.toContainText("₱");
+      await expect(
+        giftDialog.getByText("No estimated price added.", { exact: true }),
+      ).toBeVisible();
+      await giftDialog.press("Escape");
+      await page
+        .getByRole("button", {
+          name: "View details for A travel fund",
+          exact: true,
+        })
+        .click();
+    }
+    const publicCash = page
+      .getByRole("dialog", { name: "A travel fund", exact: true })
+      .locator("article.cash-gift-card");
     const singleProduct = await publicGift.evaluate((el) => ({
       width: el.getBoundingClientRect().width,
       imageWidth: el.querySelector("img")!.getBoundingClientRect().width,
-      surfaceWidth: el.closest("[data-cover]")!.getBoundingClientRect().width,
+      imageHeight: el.querySelector("img")!.getBoundingClientRect().height,
     }));
-    if (singleProduct.surfaceWidth > 550)
-      expect(singleProduct.imageWidth).toBeLessThan(singleProduct.width / 2);
+    // Gallery cards fill the available row; their photos stay compact.
+    expect(singleProduct.imageWidth).toBeLessThanOrEqual(singleProduct.width);
+    expect(singleProduct.imageHeight).toBeCloseTo(singleProduct.imageWidth, 0);
     await publicCash.getByText("Maya", { exact: true }).click();
     const qrPath = await publicCash
       .getByRole("link", { name: "Download payment QR", exact: true })
@@ -448,19 +489,18 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
     await expect(
       publicCash.getByText("0011223344", { exact: true }),
     ).toBeVisible();
-    // Both QR-only and account-only methods use the same full-width receiving
-    // section on the real public page, including List view on phones.
-    for (const layout of ["Gallery view", "List view"]) {
-      await page.getByRole("button", { name: layout, exact: true }).click();
+    // Payment controls remain usable inside gift details.
+    {
       const bounds = await publicCash.evaluate((el) => ({
         card: el.getBoundingClientRect().width,
         collection: el.parentElement!.getBoundingClientRect().width,
         overflow: el.scrollWidth > el.clientWidth,
       }));
-      expect(Math.abs(bounds.card - bounds.collection)).toBeLessThan(2);
+      expect(bounds.card).toBeLessThanOrEqual(bounds.collection);
       expect(bounds.overflow).toBe(false);
       for (const action of await publicCash
         .locator("a[download], button")
+        .filter({ visible: true })
         .all()) {
         await expect(action).toBeVisible();
         expect((await action.boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -506,6 +546,7 @@ test("a creator builds a private draft with photos and cash gifts, publishes, ed
     );
     expect((await page.request.get(qrPath!)).status()).toBe(404);
   } finally {
+    await account.remove();
     const { data: partial } = await service
       .from("free_wishlists")
       .select("id,slug")

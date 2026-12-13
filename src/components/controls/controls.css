@@ -300,11 +300,11 @@
   color: var(--accent);
 }
 .wf-picker-actions .wf-primary {
-  background: var(--accent);
+  background: var(--primary-button);
   color: white;
 }
 .wf-picker-actions .wf-primary:hover {
-  background: #552034;
+  background: var(--primary-button-hover);
 }
 .wf-color-value {
   display: inline-flex;

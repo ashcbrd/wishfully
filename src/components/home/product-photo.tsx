@@ -1,4 +1,5 @@
 import Image from "next/image";
+import styles from "./product-photo.module.css";
 import { products, type Product } from "./samples";
 
 export function ProductPhoto({
@@ -10,7 +11,7 @@ export function ProductPhoto({
 }) {
   const item = products[product];
   return item.image ? (
-    <span className="product">
+    <span className={`${styles.product} product`}>
       <Image
         src={item.image}
         alt={item.name}
@@ -21,7 +22,8 @@ export function ProductPhoto({
     </span>
   ) : (
     <span
-      className={`product product-${product}`}
+      className={`${styles.product} product product-${product}`}
+      data-product={product}
       role="img"
       aria-label={item.name}
     />

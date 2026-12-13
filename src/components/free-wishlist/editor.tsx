@@ -1,9 +1,10 @@
+import { designEntitlements } from "@/server/design-entitlements";
 import { unlockWishlistDesign } from "@/app/wishlists/account-actions";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { BrandSymbol } from "@/components/icons/brand-symbol";
 import { Form } from "@/app/forms";
-import { wishlistDate } from "@/server/free-wishlists";
+import { wishlistDate, wishlistAccount } from "@/server/free-wishlists";
 import {
   wishlistEditorPath,
   type EditableWishlist,
@@ -33,13 +34,16 @@ import { WishlistActionDialog } from "./action-dialog";
 import { DeleteWishlist } from "./delete-wishlist";
 import { WishlistImage, WishlistMediaProvider } from "./wishlist-image";
 
-export function WishlistEditor({
+export async function WishlistEditor({
   wishlist,
   access,
 }: {
   wishlist: EditableWishlist;
   access: WishlistAccess;
 }) {
+  const account = await wishlistAccount();
+  const canUploadPaymentQr = Boolean(account);
+  const designAccess = await designEntitlements(account?.id);
   const published = Boolean(wishlist.published_at);
   const atLimit = wishlist.items.length >= wishlist.item_limit;
   return (
@@ -154,7 +158,11 @@ export function WishlistEditor({
                           )}
                           label="Save gift changes"
                         >
-                          <WishlistGiftFields value={item} access={access} />
+                          <WishlistGiftFields
+                            value={item}
+                            access={access}
+                            canUploadPaymentQr={canUploadPaymentQr}
+                          />
                         </Form>
                         {item.kind === "item" && item.image_id && (
                           <Form
@@ -180,6 +188,7 @@ export function WishlistEditor({
                           title={`Receiving details for ${item.name}`}
                         >
                           <PaymentMethodEditor
+                            canUploadPaymentQr={canUploadPaymentQr}
                             access={access}
                             revision={wishlist.revision}
                             item={item}
@@ -225,11 +234,6 @@ export function WishlistEditor({
                 </div>
               )}
             </section>
-            {!wishlist.account_linked &&
-              !atLimit &&
-              (published || wishlist.items.length > 0) && (
-                <WishlistAccountPrompt access={access} />
-              )}
           </div>
           <aside className="editor-rail">
             <section
@@ -283,15 +287,19 @@ export function WishlistEditor({
                 </>
               )}
             </section>
+            {!wishlist.account_linked &&
+              (published || wishlist.items.length > 0) && (
+                <WishlistAccountPrompt access={access} />
+              )}
             <WishlistCustomLink wishlist={wishlist}>
               <WishlistAppearance
+                designAccess={designAccess}
                 member={wishlist.account_linked}
                 wishlistId={wishlist.id}
                 unlock={unlockWishlistDesign.bind(null, access, wishlist.slug)}
                 saved={{
                   theme: wishlist.theme,
                   cover: wishlist.cover,
-                  layout: wishlist.layout,
                   show_prices: wishlist.show_prices,
                   show_goals: wishlist.show_goals,
                 }}
@@ -370,9 +378,6 @@ export function WishlistEditor({
                 : "account-free wishlist"}{" "}
               allows up to {wishlist.item_limit} items.
             </p>
-            {!wishlist.account_linked && (
-              <WishlistAccountPrompt access={access} />
-            )}
           </>
         ) : (
           <p className="subtle">
@@ -404,7 +409,11 @@ export function WishlistEditor({
             ],
           }}
         >
-          <WishlistGiftFields key={wishlist.revision} access={access} />
+          <WishlistGiftFields
+            key={wishlist.revision}
+            access={access}
+            canUploadPaymentQr={canUploadPaymentQr}
+          />
         </Form>
       </section>
     );

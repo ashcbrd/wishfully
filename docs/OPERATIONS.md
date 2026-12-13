@@ -15,7 +15,7 @@ Google Auth Platform branding is already named Wishfully. Showing that name on G
 5. Configure upload/body/timeout limits and object-storage quotas. Only enable `TRUST_PROXY=true` if the ingress overwrites client-supplied `x-forwarded-for`; test spoofed headers. Otherwise the shared fallback bucket is intentionally conservative.
 6. Configure Resend with a verified sender and a stable random 32-byte Base64 encryption key. Do not rotate the key without decrypting/re-encrypting existing recovery/outbox data and rebuilding keyed email lookups under a reviewed migration.
 7. Schedule authenticated **POST** `/api/jobs` every five minutes. Send `Authorization: Bearer <CRON_SECRET>` in the header, not a query string. Monitor authenticated GET `/api/health`; alert on stale maintenance, failed jobs, payment errors and backlog.
-8. Add administrator user UUIDs to `ADMIN_USER_IDS`. Administrators enroll and verify an authenticator under Account before using `/admin` in production. No default administrator is seeded.
+8. Add administrator user UUIDs to `ADMIN_USER_IDS`. Only server-authenticated accounts on this allowlist may use `/admin`. Account authenticator setup has been removed; Google sign-in is the user authentication flow. No default administrator is seeded.
 
 ## Payments and affiliates
 

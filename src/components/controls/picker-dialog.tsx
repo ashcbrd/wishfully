@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "../icons/icon";
 
@@ -10,11 +10,13 @@ export function PickerDialog({
   onClose,
   children,
   className,
+  style,
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
   className?: string;
+  style?: CSSProperties;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -26,6 +28,7 @@ export function PickerDialog({
   return createPortal(
     <dialog
       ref={dialog}
+      style={style}
       className={["wf-picker wf-popup", className].filter(Boolean).join(" ")}
       aria-label={title}
       onCancel={(event) => {

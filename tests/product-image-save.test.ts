@@ -1,6 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   owner: vi.fn(),
+  account: vi.fn(),
   rpc: vi.fn(),
   store: vi.fn(),
   decode: vi.fn(),
@@ -15,7 +16,7 @@ vi.mock("@/server/service", () => ({
 vi.mock("@/server/free-wishlists", () => ({
   editableWishlist: mocks.owner,
   readFreeWishlist: vi.fn(),
-  wishlistAccount: vi.fn(),
+  wishlistAccount: mocks.account,
 }));
 vi.mock("@/server/free-wishlist-browser", () => ({
   rememberFreeWishlist: vi.fn(),
@@ -27,7 +28,11 @@ vi.mock("@/server/images", () => ({ encodeImage: mocks.encode }));
 vi.mock("@/server/wishlist-image-storage", () => ({
   storeWishlistImage: mocks.store,
 }));
-import { saveFreeGift } from "../src/app/wishlists/actions";
+import {
+  saveFreeGift,
+  savePaymentMethod,
+  uploadFreeGiftImage,
+} from "../src/app/wishlists/actions";
 const access = { token: "a".repeat(64) };
 const gift = "bfe12744-54bc-463d-96a5-edcbeb9840a0";
 function form() {
@@ -46,6 +51,7 @@ function form() {
 }
 beforeEach(() => {
   vi.resetAllMocks();
+  mocks.account.mockResolvedValue({ id: "verified-user" });
   mocks.owner.mockResolvedValue({
     hash: "private-hash",
     wishlist: {
@@ -200,4 +206,57 @@ it("preserves a saved cash gift after a storage failure and directs recovery to 
   expect(result.focus).toBeUndefined();
   expect(result.success).toContain("Open Receiving details");
   expect(mocks.rpc).toHaveBeenCalledTimes(1);
+});
+
+function paymentForm() {
+  return cashForm();
+}
+
+it("rejects guest QR uploads before any gift or payment write", async () => {
+  mocks.account.mockResolvedValue(null);
+  for (const result of [
+    await saveFreeGift(access, 3, gift, false, {}, paymentForm()),
+    await savePaymentMethod(access, 3, gift, gift, false, {}, paymentForm()),
+  ])
+    expect(result.error).toContain("Sign in with Google");
+  expect(mocks.rpc).not.toHaveBeenCalled();
+  expect(mocks.encode).not.toHaveBeenCalled();
+  expect(mocks.store).not.toHaveBeenCalled();
+});
+it("rejects a guest calling the standalone QR upload action", async () => {
+  mocks.account.mockResolvedValue(null);
+  mocks.owner.mockResolvedValue({
+    hash: "private-hash",
+    wishlist: {
+      id: "test-list",
+      items: [{ id: gift, kind: "cash", payment_methods: [{ id: gift }] }],
+    },
+  });
+  const f = paymentForm();
+  f.set("image", f.get("payment_qr")!);
+  expect(
+    (await uploadFreeGiftImage(access, 3, gift, gift, {}, f)).error,
+  ).toContain("Sign in with Google");
+  expect(mocks.encode).not.toHaveBeenCalled();
+  expect(mocks.store).not.toHaveBeenCalled();
+});
+it("allows verified signed-in creators to attach a receiving QR", async () => {
+  mocks.account.mockResolvedValue({ id: "verified-user" });
+  const result = await saveFreeGift(access, 3, gift, false, {}, paymentForm());
+  expect(result.error).toBeUndefined();
+  expect(mocks.rpc).toHaveBeenCalledWith(
+    "write_free_wishlist_cash_gift",
+    expect.any(Object),
+  );
+  expect(mocks.store).toHaveBeenCalled();
+});
+it("still allows guest cash gifts with account details and no QR", async () => {
+  mocks.account.mockResolvedValue(null);
+  const f = paymentForm();
+  f.delete("payment_qr");
+  f.set("account", "123456");
+  expect(
+    (await saveFreeGift(access, 3, gift, false, {}, f)).error,
+  ).toBeUndefined();
+  expect(mocks.rpc).toHaveBeenCalled();
 });

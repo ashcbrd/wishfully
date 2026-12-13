@@ -19,3 +19,7 @@ Google Sans Medium is scoped to the Google sign-in button. The Latin WOFF2 is ho
 Source: [Google Sans on Google Fonts](https://fonts.google.com/specimen/Google+Sans). Copyright 2025 The Google Sans Project Authors.
 
 - `google-sans-medium.woff2`: SHA-256 `aa67606be3dafd79607ee181ff8bd43c1ee6de2f07d436e3859cca104028b0d7`.
+
+## Libre Baskerville
+
+Libre Baskerville is bundled for illustrated Story headings. Source: Google Fonts, `ofl/librebaskerville/LibreBaskerville[wght].ttf`, retrieved December 13, 2026. SIL Open Font License is preserved in `LIBRE_BASKERVILLE_OFL.txt`.

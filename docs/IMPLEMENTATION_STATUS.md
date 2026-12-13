@@ -1,8 +1,88 @@
 # Implementation status
 
+## Public card hover inset, 13 December 2026
+
+Public grid cards now have at least 12px of inner padding for every design, including The wish edit, whose zero-padding token let its hover outline touch the image and text on desktop. Padding is present before hover to prevent layout shifts; phone cards retain their existing 12px inset. Expanded modal layout is unchanged. Production build (including TypeScript) and custom-control checks passed.
+
+## Guest publish priority, 13 December 2026
+
+Moved the optional Save to a free account prompt immediately below the publish/share section in the editor rail. The same order applies at the guest item limit, with no duplicate prompt above the gifts. Guests can still publish without signing in.
+
+Validation: production build, typecheck, custom controls and targeted ESLint passed. 259 unit tests passed on the initial run; three image-rendering tests timed out under concurrent build load, then both affected suites passed in isolation (8 tests). No test limits or assertions were changed.
+
+## Mobile illustration refinement and Christmas autoplay, 13 December 2026
+
+Refined all four illustrated public surfaces and their shared chooser previews. Velvet uses a layered cream invitation, gilt edging and dimensional ribbon/seal; Daydream keeps its desktop sidebar but uses a full-width illustrated mobile header; Conservatory now has a framed botanical window and full-width mobile typography instead of a small floating image; Christmas has a larger illustrated tree/parol scene with green, red and gold framing. Story layouts and QR placements are unchanged. Two-column mobile gifts, normal filtered card widths and existing themed detail dialogs remain intact.
+
+Christmas public views attempt audible playback at 25% volume on mount. Browser-blocked autoplay retains the Play button; actual media events drive the Play/Pause label. Audio stops on unmount, hidden tabs and seasonal expiration. Other designs and appearance previews do not mount the audio component. Browser policy may still require one tap.
+
+Validation: 262 unit tests, production build, typecheck, lint and custom controls passed. All four designs passed 1440/1280/820/390/320px checks for overflow, two-column phones, consistent filtered widths and gift dialogs. Separate 580/390/320px containers within a desktop viewport passed long-title/art separation checks. Real Chrome playback checks passed both permitted autoplay at 25% volume and blocked-autoplay manual play/pause, plus no audio in Velvet.
+
+Refreshed the Desktop Threads set with the current four-gift grid and themed product modal, retained the working English Story/QR, and added the updated clearly-labelled mock QR as an optional image. Posting images exclude the account avatar. Previous files are archived separately.
+
+## Personal invites and referral progress, 13 December 2026
+
+Added **Invite friends** to the authenticated profile menu at `/account/invite`. The page provides a stable personal invite link even before the owner creates a wishlist, copy/native sharing, 0/3 progress, previews of Velvet Invitation, Daydream Club and The Conservatory, and an unlocked state. All three Story/public/modal design sets unlock together. Christmas remains a separate signed-in seasonal reward.
+
+Personal invite acceptance uses a server-authenticated encrypted 30-day cookie, bound into the Google PKCE intent. Attribution is registered before a guest wishlist is claimed. Only a new verified account publishing its first nonempty wishlist earns credit. Personal and existing public-wishlist referrals share one deduplicated credit table and durable reward. Self/existing-account/invalid/expired invites are rejected. Concurrent qualifying credits are serialized. Account deletion cascades referral records. Apply `202612130002_personal_invites.sql` before deploying.
+
+Validation: 254 unit tests plus five progress/unlocked render cases passed; both desktop and phone browser flows passed against disposable local Supabase. Both database suites passed with rolled-back fixtures, covering qualification, rejection, deduplication and three-design unlocks. Typecheck, lint, custom controls, boundaries, unused/duplicate checks and production build passed. Google handoff is covered by mocked provider tests; this increment does not claim a new live Google signup or physical-device test. Existing launch gates remain.
+
+## Premium and seasonal HTML design previews, 13 December 2026
+
+Latest refinement: matched all four artwork sets to the landing-page second-section matte, softly faceted illustration family. Preserved public/modal layouts and distinct QR coordinates. Velvet now has a tall invitation and side bow, and Daydream headline/scene are straight while its ticket stays tilted. Five-width prototype checks, audio/offline checks and all four rendered QR decodes passed. Typecheck, controls and production build passed.
+
+Source fixes: row-menu hover/open state uses a subtle pale tint; empty appearance previews use four labelled sample gifts and photos without changing actual wishlist data or the appearance save payload. These source changes and the prototype refinement have not been deployed.
+
+QR composition revision: replaced the shared bottom Story panel with four individual treatments: invitation card, floating ticket, hanging garden tag, and ribbon-tied Christmas gift tag. The HTML previews passed the five-width layout matrix. Production integration remains on hold following the requested design revision; Christmas creator access will require server-verified sign-in when integrated.
+
+Illustration pass: generated four transparent dimensional artwork assets with the built-in image tool, using the existing Wishfully envelope as a style reference. Velvet uses a ribbon/envelope/seal scene, Daydream clouds/hearts/stars, Conservatory a flowering garden arch, and Christmas a green tree/red bows/parols/gifts. Shared art appears in each public hero, illustration-only Story and compact gift-modal banner. Christmas retains green/red styling and five-colour lights. Artwork and complete prompts are stored in the preview folder. These supersede the earlier flat decorative Story treatments.
+
+Created standalone HTML prototypes in `outputs/premium-designs/`: Velvet Invitation, Daydream Club, The Conservatory, and Pasko, With Love. Each has a responsive public wishlist, 9:16 Story composition, and matching product/cash gift dialog. Sample filters preserve normal card widths and first-column placement; phones use two columns.
+
+Christmas alone has opt-in credited CC BY 4.0 instrumental audio, pausable snowfall/twinkling lights, reduced-motion support, and a demonstrable expiry at `2027-01-07T00:00:00+08:00`. The preview switches to free Classic without changing sample gifts and stops audio. The audio is Kevin MacLeod's “Wish Background,” a Christmas instrumental, not a licensed Filipino recording. Track attribution and excerpt modifications are documented in the preview README and public credit.
+
+Chrome checks passed across 1440/1280/820/390/320px for all four sets: overflow, row heights, filtered card size/position, modal fit/Escape/focus return, Story ratio/fit, illustration-only Story imagery, matching modal artwork, five light colours, reduced motion, and simulated/clock expiry. Separate media/offline checks verified playback, stopping audio at expiration, pausing effects, and file-URL HTML operation. Screenshots and reproducible prototype checks are included in the output directory.
+
+These are design previews, not a production deployment. Referral qualification/entitlements, integration into the production template registry and Story renderer, server-time seasonal enforcement, and production fallback remain integration work. Existing production launch gates remain unchanged.
+
 The application is deployed at `https://wishfully.me` on Railway trial hosting with hosted Supabase and verified Google sign-in. This document separates existing code from provider activation and release verification. **Deployment is not public-launch approval. No real payment processing is enabled.** Earlier dated entries describe the state at that time; the latest deployment entries supersede them.
 
 Current standalone wishlist limits are **10 items without an account and 20 with a free account**, including cash gifts. Optional Google sign-in and recovery of saved lists are implemented. Local and hosted Google activation are verified, including the custom domain; remaining hosted acceptance cases are recorded in [setup](GOOGLE_SIGN_IN.md). Email-code sign-in is removed. Earlier dated entries below describe the previous 30-item model and are superseded by the account increment.
+
+## Full-page sample wishlists and detail cleanup, 12 December 2026
+
+Homepage wishlist previews now navigate to `/wishlists/sample/[occasion]`, using the shared public presentation, site navigation/footer and create action. All six sample occasions are supported; unknown occasions return 404. The existing invitation demo remains a dialog behind the events flag. Phone gift details remain dialogs; their inherited bottom divider and extra bottom padding are removed. Sample routes live beneath the reserved wishlist prefix to avoid custom-link collisions.
+
+Production build, ESLint, formatting, controls and 235 unit tests passed. The 22 selected production browser cases passed (two duplicate mobile viewport matrices intentionally skipped), covering desktop/laptop/tablet/phone, browser Back, sample QR download/copy, modal focus and hidden-price behavior.
+
+## Mobile card padding correction, 12 December 2026
+
+Compact phone cards now have consistent 12px inner padding, including the image, text and detail-action alignment. This replaces template-dependent padding that resolved to zero in the plain design. Production build, custom-control checks and all six responsive gallery cases passed across phone, tablet, laptop and desktop widths.
+
+## Mobile gift details, 12 December 2026
+
+All six public templates and the sample wishlist use two compact columns on phones (up to 600 px), including saved list layouts. Tapping a card opens its full details in the shared accessible dialog; prices remain governed by visibility settings, and cash gifts retain receiving details and QR actions. Desktop/tablet layouts retain their existing layout controls. Dialog dismissal restores card focus and nested dismissal preserves the sample preview.
+
+## Consistent primary actions, 12 December 2026
+
+Primary app, homepage, dialog-save, appearance-save, picker, design-gate and public creation actions share fixed burgundy button tokens (#702d44 and #562236 on hover). Disabled appearance saves use the same accent with reduced opacity. Secondary, destructive and Google-branded controls retain their distinct semantics. Removed the redundant dashboard-only accent override. Production build and custom-control checks passed; responsive browser evidence is recorded in VERIFICATION.md.
+
+## Balanced desktop empty state, 12 December 2026
+
+The empty wishlist card centers its illustration and text columns as a group on wide screens, with a wider 560px text column. This distributes unused space evenly instead of leaving it on the right. Tablet and stacked phone layouts retain their responsive padding. The create action uses the burgundy accent on every screen and fills the content width on phones. CSS formatting, custom-control checks and production build passed; live responsive verification is recorded in VERIFICATION.md.
+
+## Account simplification and empty-state spacing, 12 December 2026
+
+The empty My wishlists card has responsive inset padding on every side, and its gift illustration no longer has a contrasting circular background. Signed-in headers keep Create wishlist in the profile dropdown without a duplicate adjacent action; signed-out navigation retains creation and optional sign-in.
+
+Removed the account authenticator interface, enrollment/verification/removal server actions, factor query and component, and the obsolete HTTP enrollment fixture. Local TOTP enrollment/verification is disabled. Administrators now use the existing server-verified session and explicit `ADMIN_USER_IDS` allowlist without an app authenticator requirement. This intentionally removes that second-factor requirement; ordinary users remain excluded. Supabase-managed auth tables and existing provider data are not dropped.
+
+Validation: full `npm run check` passed, including 235 unit tests, administrator allowlist rejection/acceptance tests, lint, boundaries, custom controls, unused/duplicate checks, backup/maintenance tests and production build. Responsive browser and live deployment evidence is recorded in VERIFICATION.md.
+
+## Button audit, 12 December 2026
+
+The live guest, creator and Google-account button audit found a remaining homepage-footer My wishlists link for signed-out visitors. The footer now offers Sign in to guests, while account navigation remains in the profile menu. The clean local production-browser suite passed 68 cases with six intentional skips, and 231 unit tests, lint, custom controls and production build passed. Live upload/crop, editing, publishing, copying, downloads, account claiming and sign-out worked. Google displayed the Wishfully name and logo. See VERIFICATION.md for exact coverage and the destructive, external-service and physical-device exclusions.
 
 ## Code-quality remediation and forwarded-IP verification, 11 December 2026
 
@@ -167,7 +247,7 @@ Supplier catalog/checkout/dropshipping, stock/fulfillment/shipping/refunds, comm
 
 ## Engineering controls
 
-Strict TypeScript; runtime schemas; shared form/domain helpers; SQL row-level and column permissions; service-only guest endpoints; cryptographic bearer tokens stored as hashes; AES-GCM recovery payloads; keyed email lookup; server-side session TTL; atomic quotas/quantity writes; idempotent payment settlement; versioned event/layout editing; image decoding/re-encoding; nonce CSP; no-store/private headers; MFA-gated administrators; redacted application errors.
+Strict TypeScript; runtime schemas; shared form/domain helpers; SQL row-level and column permissions; service-only guest endpoints; cryptographic bearer tokens stored as hashes; AES-GCM recovery payloads; keyed email lookup; server-side session TTL; atomic quotas/quantity writes; idempotent payment settlement; versioned event/layout editing; image decoding/re-encoding; nonce CSP; no-store/private headers; server-authenticated, explicitly allowlisted administrators; redacted application errors.
 
 Formatting, lint, import-boundary, unused-code/dependency, duplicate-code, secret, dependency, domain, database and HTTP checks are present. Duplicate scanning excludes migration history by scanning application source and uses a documented 100-token/8-line minimum to avoid treating short framework wrappers as duplicated business logic.
 
@@ -740,3 +820,91 @@ Apply `202612110001_wishlist_display_names.sql` before deploying. Default RPC ar
 Tested production in Chrome at 1440×900 and 390×844 with disposable wishlists and real Google account selection. Guest display-name edits persisted through account claiming and appeared on published public pages. The source-wishlist return link survived Google sign-in and opened the original list. The create bar appeared after scrolling and hid at the header. Custom-link cancellation retained input; confirmation saved the one-time link on both sizes.
 
 A pre-hydration custom-link submission could perform a native GET and discard input. The input and submit button now remain disabled until hydration. A server-render regression test covers that guard; the existing browser tests cover the enabled confirmation flow. Validation: 231 unit tests, full `npm run check` including production build, and six focused production-build browser tests passed using Chrome. Physical phones and Google branding verification remain separate checks; the live Google chooser still displays the Supabase host.
+
+## Compact public gift cards, 12 December 2026
+
+Single-gift gallery cards now use a bounded 180-pixel photo column (100 pixels on narrow containers) and a maximum 680-pixel card width instead of expanding into a page-wide hero. List photos are capped at 160 pixels. Cash receiving panels keep their full-width layout. Production build, custom-control checks and both desktop/mobile public-action browser scenarios passed, including overflow checks at 320, 390, 768, 1024, 1280 and 1440 pixels. Browser tests used the disposable local backend and installed Chrome. Physical devices were not tested.
+
+Follow-up: centered single-gallery and list cards now stop at 560 pixels wide rather than filling a desktop row, with list thumbnails capped at 120 pixels. This removes the oversized empty right side while retaining full available width on phones. Both responsive public-action scenarios passed against the production build over local HTTPS.
+
+Gallery follow-up: cards stretch to the height of the tallest card in each row, keeping their lower edges aligned when optional prices or text differ. Images retain their existing aspect ratio and full containment. Production build passed.
+
+Consistent gallery follow-up: all gift counts now share centered columns capped at 280 pixels, removing the special single-item row and oversized sparse galleries. Tightened body spacing while retaining equal row heights and contained images. Removed obsolete column-gap tokens. Production build and both production-HTTPS responsive public-action scenarios passed.
+
+Alignment follow-up: compact gallery columns and list cards align to the left edge of the collection instead of centering. Width caps and equal gallery row heights remain unchanged.
+
+## Four-card responsive gallery, 12 December 2026
+
+Gallery cards use two columns on laptop/tablet/phone and four on wide desktops (viewport at least 1440 pixels and collection width at least 1000 pixels). Collection-level container sizing keeps narrow previews and the journal sidebar readable. All columns remain left aligned and capped at 280 pixels. Product-only galleries use equal row tracks; cash receiving details retain natural expansion without stretching unrelated gifts. Removed obsolete design-specific column tokens.
+
+A disposable four-product fixture with differing titles, price and description passed production-HTTPS browser checks at 1920, 1440, 1280, 768, 390 and 320 pixels in desktop and mobile Chrome projects. Assertions cover column/row counts, left alignment, equal card heights, width caps and horizontal overflow. Both existing public-action scenarios passed too. Production build, focused lint, formatting and custom-control checks passed. Screenshots were visually inspected for desktop, laptop, tablet and phone. Physical devices were not tested.
+
+List-view clarification: removed the earlier 560-pixel card cap. List rows now fill their collection while keeping small contained thumbnails. The four-card regression now switches between Gallery and List at all six widths and asserts every list row matches its collection width. Both desktop/mobile production-HTTPS runs passed after this change.
+
+## Full-width grid across every template, 12 December 2026
+
+This supersedes the compact fixed-width/left-alignment experiments above. All six templates now distribute gallery cards evenly across the collection using flexible equal-width tracks. Four columns fit wide desktop collections; two columns fit smaller screens and narrower template content such as Journal. Product galleries maintain equal card heights. Gallery image frames are capped at 240 pixels tall to avoid oversized sparse layouts, while uploaded photos remain contained. List rows fill the collection width.
+
+All 12 production-HTTPS browser tests passed (six templates in desktop and mobile Chrome, each checked at 1920, 1440, 1280, 768, 390 and 320 pixels). They assert both grid edges reach the collection edges, equal widths/heights, expected column/row counts, full-width list rows and no horizontal overflow. Production build, focused lint, formatting and custom-control checks passed. Desktop screenshots of all six templates and representative laptop/tablet/phone screenshots were visually reviewed. Physical devices were not tested.
+
+Gift-card empty states: product cards now show muted “No estimated price added.” when an optional price is absent and visible, and “No extra details added.” when no description, notes or variant was supplied. Hidden prices remain hidden; cash gifts retain their existing presentation. All six templates share this rendering in gallery and list views. Production build, focused lint, controls, three amount-rendering tests and all 12 responsive browser tests passed. Desktop and phone screenshots were reviewed.
+
+Public report label: the report link now displays its flag and “Report wishlist” label above 660 pixels, matching the adjacent information action. On mobile only the flag is visible; the link retains “Report this wishlist” as its accessible name at every width. Both desktop/mobile public-action tests passed across 320–1440 pixels, including label visibility, right alignment and overflow checks. Desktop and phone screenshots were reviewed. Production build, focused lint, formatting and custom-control checks passed.
+
+Public create-action follow-up: mobile now reveals the fixed create bar as soon as scrollY is positive, rather than waiting for the wishlist header to leave the viewport. It hides at the top and while a dialog is open. Above 660 pixels, the same source-preserving creation link lives permanently in the app footer with no scroll visibility or fixed positioning. The desktop footer no longer reserves space for a floating bar. Both responsive browser scenarios passed at 320, 390, 768, 1024, 1280 and 1440 pixels, checking early-scroll visibility while the header is still visible, static desktop placement, source links and modal behavior. Production build, focused lint and custom-control checks passed; desktop screenshot reviewed.
+
+Footer refinement: above 800 pixels, the brand spans the two footer rows while the create action sits directly beneath the links, removing the empty lower-left row. Tablet layout remains stacked. Mobile reveal now waits until the last visible gift enters the viewport (100 pixels clear of the bottom) and the page has scrolled, superseding the first-scroll behavior. The bar uses a 300 ms fade and eased slide, with reduced-motion preferences respected. Both production-HTTPS responsive browser scenarios passed at six widths, asserting initial-scroll hiding, last-gift reveal, desktop compact alignment, source links and modal hiding. Production build and focused lint passed.
+
+Live footer/reveal verification: checked wishfully.me/asther in Chrome at 390×640 and 1440×900. The mobile bar remained hidden before the last gift crossed its reveal threshold; sampled intermediate opacity and translation values confirmed the fade/slide animation. Desktop footer action was static, 12 pixels below its links and alongside the brand block, with no extra grid row. Browser viewport override was reset afterward.
+
+Optional sign-in navigation: logged-out desktop visitors now have Sign in beside Create wishlist in the homepage and app navigation. Mobile menus include the same optional sign-in route; the homepage hides the extra inline link on phones to prevent crowding. Signed-in users retain the profile menu. Guest creation still routes directly to /wishlists/new. Production build, focused lint, custom-control checks and account navigation browser checks passed (three passed, one intentional duplicate responsive-test skip).
+
+Guest navigation correction: removed My wishlists from logged-out app and homepage navigation, including hamburger menus. The app header now offers Create wishlist and Sign in to guests; homepage informational links remain. My wishlists stays in the signed-in profile menu. Browser checks cover homepage, login and creation at desktop and phone widths, plus signed-in profile navigation and sign-out (three passed; one intentional duplicate responsive skip). Production build, focused lint, formatting and controls passed.
+
+## Consistent gift cards and cash categories, 12 December 2026
+
+All public/sample gift types now share equal gallery slots, square photo areas and the existing details dialog on desktop and phone. Cash gifts no longer span the gallery row. Uploaded product photos fill their square frame with `object-fit: cover`; receiving QR codes retain their uncropped image behavior inside details. List view remains full width. The grid count includes cash gifts.
+
+Cash gift forms now offer 28 purpose/occasion categories with matching original interface glyphs, including birthday, Christmas, wedding, travel and donation. A compact category badge accompanies the existing envelope illustration. Payment summaries show QR, bank or wallet glyphs (QR presence takes priority; bank is inferred from the creator's provider label). This does not add payment processing or payment links. Existing gifts default to General cash gift. The additive `202612120001_gift_categories.sql` migration preserves service-only privileges, row locking, quotas and atomic revisions and adds a database allowlist.
+
+Verification: production build, lint, custom-control checks and 236 unit tests passed. The local PostgreSQL authorization/concurrency suite passed with the new migration. Six mixed-card template tests and six product-gallery tests exercise 1920/1440/1280/820/768/390/320 widths as applicable; four mobile/responsive cases passed. Category editing through the real owner form passed on desktop and emulated mobile. No physical-device certification is implied. Deployment/live evidence is recorded separately after completion.
+
+## Wider gift details, 12 December 2026
+
+Gift details now explicitly override the shared picker width: up to 1040px on desktop with safe viewport margins. At 760px and above, the square photo sits beside the description; receiving methods use the full width below. Phones retain the stacked layout. The shared picker previously overrode the lower-specificity gift width, producing a 400px modal. Responsive assertions now check rendered width and image/detail placement for every public template.
+
+## Gallery-only wishlists, 12 December 2026
+
+Removed List view and its active application implementation: visitor toggle/state, appearance radio choices, layout types/validation fields/props, list-specific styling and unused grid/list glyphs. Gift filtering remains. The application saves appearance without a layout argument. Migration `202612120002_gallery_only.sql` converts existing preferences to Gallery and constrains persisted layout to Gallery. Historical migrations and service-only legacy RPC signatures remain for safe rollout and replay, but old List requests normalize to Gallery; no List renderer remains. Story designs and unrelated event features are unchanged.
+
+### Stable filtered grid — 12 December 2026
+
+Gallery column counts now depend only on viewport/container size, not visible gift count. Filtering to a single cash gift keeps it in the first column at the same width as All wishes; three product gifts also preserve their slots. Removed the unused gift-count CSS variable. All six covers passed filtered-width/first-column checks at 1920, 1280, 820, 390 and 320px, along with equal-height/square-photo and dialog checks. Production build and 13 relevant browser cases passed.
+
+## Payment QR sign-in gate and themed gift dialogs — 12 December 2026
+
+Bank/wallet receiving QR uploads now require an active server-verified account. The check runs before decoding/writing combined cash-gift and receiving-method submissions, on standalone QR uploads, and at the shared image storage boundary. Gift photos, cash gifts without QR uploads and existing public QR viewing remain available without sign-in. The editor hides QR upload inputs for guests and offers sign-in that preserves the authorized draft through the existing claim flow. Private editing credentials alone cannot authorize a new QR upload.
+
+Gift dialogs carry the selected card's palette, surface, radius and shadow through the portal. Product dialogs are capped at 680px and cash dialogs at 880px, with a 240px desktop image column and no repeated gift heading. Phones retain stacked details. Payment QR downloads use a filled selected-accent primary button with white text. Verification and deployment evidence are recorded separately.
+
+## Illustrated collection integration, December 13, 2026
+
+Velvet, Daydream, Conservatory and Christmas now have production public views, themed gift dialogs and server-rendered Story exports. Public pages use compact headers independent of Story layouts; Story QR compositions remain distinct. Appearance previews use sample gifts for empty lists. Menu hover is subtle.
+
+Three distinct new signed-in accounts publishing their first nonempty wishlist through an owner's public wishlist link unlock all three referral designs together. The database deduplicates credits, rejects self-referrals and permanently records earned rewards. Drafts and historical signups do not earn retroactive credit. Both save actions and export routes check server entitlements; anonymous previews do not grant saving/export rights.
+
+Christmas is available to signed-in accounts through January 6, 2027 (Philippine time). Expired public pages fall back to Minimal. Effects respect reduced motion and can be paused; audio starts only after an explicit click, pauses when hidden, and is exclusive to Christmas. Music attribution and bundled font licenses are included.
+
+Verification: local SQL transaction tests cover entitlement enforcement, referral qualification/deduplication/self-referrals and durable rewards. Unit tests cover access checks and seasonal boundaries. Responsive checks cover all four public designs at 320, 390, 820, 1280 and 1440 pixels, including gift dialogs.
+
+### Public collection art direction refinement
+
+The four public views now have distinct page treatments: gilded burgundy invitation and striped paper (Velvet), constellation on a blue graph-paper canvas (Daydream), arched botanical stationery and trellis (Conservatory), and evergreen/gold panels with red ribbon stripes (Christmas). Collection panels, decorative dividers and header framing extend the illustration style beyond a single hero image. Mobile headers give the title its full width with a separate illustration beside the owner label. Story compositions and QR positions are unchanged.
+
+Validation for this visual refinement: lint, TypeScript, custom-control checks, architecture boundaries, duplicate checks and production build passed. Twenty responsive browser cases (four themes at 320/390/820/1280/1440 pixels) passed without horizontal overflow; gift dialogs opened and closed successfully.
+
+### Distinct public layouts, approved December 13, 2026
+
+Replaced the shared split-hero composition with four separate structures: centered invitation/catalogue (Velvet), introduction sidebar beside a two-column pinboard (Daydream), large editorial botanical masthead with arched gallery photos (Conservatory), and left-illustration festive shop window/awning (Christmas). Card typography and surfaces now vary with the page. The shared public sample uses four identical gifts and Ash's mock name to compare compositions fairly. Story geometry and referral/seasonal permissions are unchanged.
+
+The user approved all four compositions for production. Comparison page: `outputs/premium-designs/public-layouts.html`, served at port 4175; interactive public samples at port 3100. Lint, typecheck, controls, duplicate checks, boundaries and production build passed. Responsive checks cover four designs at five widths, two-column phones, filtering without expanding the remaining card and gift-dialog opening/closing.

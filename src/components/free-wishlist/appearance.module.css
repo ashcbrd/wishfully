@@ -65,8 +65,7 @@
   position: relative;
   text-align: center;
 }
-.workspace .option input,
-.workspace .layoutOption input {
+.workspace .option input {
   position: absolute;
   opacity: 0;
   width: 1px;
@@ -169,58 +168,6 @@
   outline: 3px solid #702d44;
   outline-offset: 5px;
 }
-.layouts {
-  display: grid;
-  gap: 10px;
-}
-.workspace .choices .layoutOption {
-  display: flex;
-  align-items: center;
-  position: relative;
-  gap: 16px;
-  margin: 0;
-  padding: 12px;
-  border-radius: var(--control-radius);
-  border: 1px solid var(--line);
-  cursor: pointer;
-}
-.layoutOption:has(input:checked) {
-  border-color: #702d44;
-  background: #fff9ee;
-}
-.layoutOption:has(input:focus-visible) {
-  outline: 3px solid #702d44;
-  outline-offset: 3px;
-}
-.layoutOption strong,
-.layoutOption small {
-  display: block;
-}
-.layoutOption strong {
-  font-size: 14px;
-}
-.layoutOption small {
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--muted);
-  margin-top: 2px;
-}
-.layoutIcon {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  width: 44px;
-  height: 32px;
-  flex: 0 0 44px;
-}
-.layoutIcon i {
-  background: #f4cad9;
-  border: 1px solid #702d44;
-  border-radius: 3px;
-}
-.layoutIcon[data-layout="list"] {
-  grid-template-columns: 1fr;
-}
 .controls .hint,
 .controls .saved {
   font-size: 12px;
@@ -235,12 +182,16 @@
 .workspace[class] > button:enabled,
 .workspace[class] > button:disabled {
   width: 100%;
-  background: var(--ink);
+  background: var(--primary-button);
+  border-color: var(--primary-button);
   color: #fff;
 }
+.workspace[class] > button:enabled:hover {
+  background: var(--primary-button-hover);
+  border-color: var(--primary-button-hover);
+}
 .workspace[class] > button:disabled {
-  opacity: 1;
-  background: #777277;
+  opacity: 0.5;
 }
 .workspace[class] > [role="status"] {
   background: transparent;
