@@ -234,11 +234,6 @@ export async function WishlistEditor({
                 </div>
               )}
             </section>
-            {!wishlist.account_linked &&
-              !atLimit &&
-              (published || wishlist.items.length > 0) && (
-                <WishlistAccountPrompt access={access} />
-              )}
           </div>
           <aside className="editor-rail">
             <section
@@ -292,6 +287,10 @@ export async function WishlistEditor({
                 </>
               )}
             </section>
+            {!wishlist.account_linked &&
+              (published || wishlist.items.length > 0) && (
+                <WishlistAccountPrompt access={access} />
+              )}
             <WishlistCustomLink wishlist={wishlist}>
               <WishlistAppearance
                 designAccess={designAccess}
@@ -379,9 +378,6 @@ export async function WishlistEditor({
                 : "account-free wishlist"}{" "}
               allows up to {wishlist.item_limit} items.
             </p>
-            {!wishlist.account_linked && (
-              <WishlistAccountPrompt access={access} />
-            )}
           </>
         ) : (
           <p className="subtle">

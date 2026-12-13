@@ -1,5 +1,11 @@
 # Implementation status
 
+## Guest publish priority, 13 December 2026
+
+Moved the optional Save to a free account prompt immediately below the publish/share section in the editor rail. The same order applies at the guest item limit, with no duplicate prompt above the gifts. Guests can still publish without signing in.
+
+Validation: production build, typecheck, custom controls and targeted ESLint passed. 259 unit tests passed on the initial run; three image-rendering tests timed out under concurrent build load, then both affected suites passed in isolation (8 tests). No test limits or assertions were changed.
+
 ## Mobile illustration refinement and Christmas autoplay, 13 December 2026
 
 Refined all four illustrated public surfaces and their shared chooser previews. Velvet uses a layered cream invitation, gilt edging and dimensional ribbon/seal; Daydream keeps its desktop sidebar but uses a full-width illustrated mobile header; Conservatory now has a framed botanical window and full-width mobile typography instead of a small floating image; Christmas has a larger illustrated tree/parol scene with green, red and gold framing. Story layouts and QR placements are unchanged. Two-column mobile gifts, normal filtered card widths and existing themed detail dialogs remain intact.
